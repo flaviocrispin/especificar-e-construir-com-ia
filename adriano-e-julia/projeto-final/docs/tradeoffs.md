@@ -1,0 +1,78 @@
+# Registro de decisões e trade-offs
+
+Toda decisão técnica tem ganhos e perdas. Este arquivo registra cada uma no formato curto de ADR. Uma decisão nova ou alterada entra aqui **antes** do código. O contexto está em [`design.md`](design.md) e os requisitos em [`prd.md`](prd.md).
+
+Status possíveis: **Aceita**, **Substituída por TD-xx** ou **Em aberto**.
+
+---
+
+### TD-01. Motor de regras em Python, separado da aplicação TypeScript
+- **Status:** Aceita
+- **Ganhos:** `pytest` (exigência do laboratório), `Decimal` e `statistics` nativos, fronteira clara entre a Pessoa A e a Pessoa B.
+- **Perdas:** duas linguagens, um salto HTTP interno, risco de configuração da Python Function na Vercel.
+- **Mitigação:** um *spike* de deploy na Fase 0 e um contrato versionado com testes dos dois lados.
+
+### TD-02. Encerramento "sob leitura" em vez de agendador
+- **Status:** Aceita
+- **Ganhos:** zero infraestrutura extra, totalmente testável localmente, idempotente por construção.
+- **Perdas:** o vencedor e os alertas só aparecem quando um comprador ou o compliance acessa o sistema.
+- **Mitigação:** o sigilo e o bloqueio de propostas pós-prazo ficam na RLS, então não dependem do processamento. Um cron futuro chama a mesma função.
+
+### TD-03. Motor puro, sem acesso ao banco
+- **Status:** Aceita
+- **Ganhos:** testes rápidos e sem banco, nenhuma credencial no Python, entrada e saída reproduzíveis.
+- **Perdas:** a aplicação envia o histórico inteiro da categoria a cada execução.
+- **Mitigação:** volume pequeno por definição (não objetivo de escala).
+
+### TD-04. Autorização por RLS no Postgres, e não apenas na aplicação
+- **Status:** Aceita
+- **Ganhos:** um bug de tela ou uma chamada direta à API do Supabase não vaza dados.
+- **Perdas:** políticas SQL são mais difíceis de ler e testar que código.
+- **Mitigação:** cada política ganha um caso no roteiro de teste manual de RLS (`docs/plano.md`, B1) e um comentário no SQL.
+
+### TD-05. Papel na tabela `perfis`, nunca em `user_metadata`
+- **Status:** Aceita
+- **Ganhos:** o usuário não consegue se promover a compliance.
+- **Perdas:** um *join* a mais para descobrir o papel.
+
+### TD-06. Dinheiro em centavos inteiros
+- **Status:** Aceita
+- **Ganhos:** nenhum erro de arredondamento em soma, igual no TS (`number` inteiro seguro) e no Python (`int`).
+- **Perdas:** é preciso converter na entrada e na exibição.
+- **Regra:** `float` é proibido para dinheiro. Percentuais e CV usam `Decimal` no motor.
+
+### TD-07. Coeficiente de variação populacional (`pstdev`)
+- **Status:** Aceita
+- **Ganhos:** as propostas são a população inteira da cotação, então é o estimador correto.
+- **Perdas:** dá valores menores que o amostral com poucas propostas, o que torna a R3 um pouco mais sensível.
+- **Mitigação:** mínimo de 3 propostas para a R3 se aplicar.
+
+### TD-08. Limites fixos, versionados no código
+- **Status:** Aceita
+- **Ganhos:** alertas reproduzíveis, testes com valores esperados fixos, sem tela de configuração.
+- **Perdas:** mudar um limite exige deploy.
+- **Mitigação:** um único arquivo `motor/config.py`. Cada alerta grava os limites usados em `evidencias`.
+
+### TD-09. Regras determinísticas em vez de ML ou score
+- **Status:** Aceita
+- **Ganhos:** todo alerta é explicável e testável, com menor risco jurídico.
+- **Perdas:** só detecta os padrões codificados.
+
+### TD-10. Deduplicação de alertas por `fingerprint`
+- **Status:** Aceita
+- **Ganhos:** reprocessar não duplica alertas e preserva a triagem.
+- **Perdas:** se um alerta "cresce" (por exemplo, um rodízio de 6 que vira 9 cotações), nasce outro alerta com fingerprint diferente.
+- **Mitigação:** aceito no laboratório. A tela mostra os alertas que compartilham fornecedores.
+
+### TD-11. Desempate pela última alteração mais antiga
+- **Status:** Aceita
+- **Ganhos:** quem fixou o preço primeiro é premiado, e editar a proposta tem custo.
+- **Perdas:** um fornecedor que corrige um erro de digitação perde a prioridade no desempate.
+
+### TD-12. Vencedor calculado no motor, não no SQL
+- **Status:** Aceita
+- **Ganhos:** uma única implementação do desempate, coberta por `pytest`.
+- **Perdas:** o vencedor só existe depois do processamento.
+
+### TD-13. Stack mista aceita pelo instrutor?
+- **Status:** Em aberto (PRD, pergunta 1). Se a resposta for "não", rever a TD-01 (motor em TypeScript com Vitest).

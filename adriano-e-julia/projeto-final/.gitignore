@@ -1,0 +1,9 @@
+# Complementa o .gitignore da raiz do repositório do curso
+.next/
+.vercel/
+out/
+coverage/
+.pytest_cache/
+supabase/.temp/
+supabase/.branches/
+*.log
