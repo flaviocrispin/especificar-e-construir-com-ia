@@ -37,7 +37,8 @@ poderia virar pedido.
 | Catálogo | `dados/catalogo.json`: itens dos fornecedores com estoque, preço atual e quantidade mínima |
 | Preço no salvamento | Preço de contrato do item no momento em que o carrinho foi salvo |
 | Prazo de validade | 7 dias corridos contados a partir de `salvo_em` |
-| Indisponível | Item salvo que não tem estoque suficiente no catálogo ou que saiu do catálogo (ver pergunta P6) |
+| Indisponível | Item salvo que está com estoque 0 no catálogo ou que saiu do catálogo (ver P6) |
+| Carrinho atual | Itens que o comprador quer salvar, já completos: código, descrição, fornecedor, preço de contrato, quantidade e quantidade mínima (ver P7) |
 
 ## Jornadas
 
@@ -75,6 +76,7 @@ os itens escolhidos.
 - **Quando** executo `salvar`
 - **Então** vejo a confirmação "Carrinho salvo com N item(ns). Válido até DD/MM/AAAA HH:MM."
 - **E** existe o arquivo `dados/carrinhos/C1.json` com `comprador_id`, `empresa_id`, `salvo_em` (ISO 8601, igual a `agora`) e, para cada item, `codigo`, `fornecedor`, `quantidade` e `preco_no_salvamento`
+- **E** `preco_no_salvamento` é o preço de contrato que veio no item do carrinho atual (o salvamento não consulta o catálogo; ver P7)
 
 **Critério 1.2. Recuperar dentro do prazo** *(Pessoa B)*
 - **Dado** que salvei meu carrinho há até 7 dias, inclusive no limite exato de 7 dias
@@ -88,6 +90,8 @@ os itens escolhidos.
 
 > Adaptação: no PRD, o critério 1.3 trata de trocar de dispositivo. Com persistência
 > local, o equivalente mais próximo é outra execução lendo o mesmo arquivo (ver P8).
+> No teste, a "outra execução" é simulada gravando o arquivo JSON direto no disco e
+> chamando `abrir` só com o `comprador_id`, sem ter chamado `salvar` antes.
 
 **Critério 1.4. Carrinho expirado** *(Pessoa B)*
 - **Dado** que salvei meu carrinho há mais de 7 dias
@@ -109,9 +113,10 @@ Como comprador, quero saber o que mudou nos itens salvos, para decidir a compra 
 surpresas na emissão do pedido.
 
 **Critério 2.1. Item indisponível continua no carrinho** *(Pessoa B)*
-- **Dado** que um item salvo está com estoque 0 no catálogo
+- **Dado** que um item salvo está com estoque 0 no catálogo, ou não existe mais no catálogo
 - **Quando** executo `abrir`
 - **Então** vejo o item marcado como `[INDISPONÍVEL]`, sem que ele seja removido do carrinho
+- **E** um item com estoque maior que 0, mesmo menor que a quantidade salva, continua disponível (ver P6)
 
 **Critério 2.2. Total sem itens indisponíveis** *(Pessoa B)*
 - **Dado** que há um item indisponível no carrinho
@@ -179,8 +184,8 @@ Herdado do PRD e da adaptação B2B. Não será implementado, mesmo que pareça 
 
 ## Perguntas em aberto e decisões propostas
 
-As cinco primeiras vêm do PRD. As demais surgiram na adaptação B2B. Todas são propostas
-e aguardam aprovação da dupla.
+As cinco primeiras vêm do PRD. As demais surgiram na adaptação B2B. P6 a P8 já estão
+decididas; as demais são propostas e aguardam aprovação da dupla.
 
 | # | Pergunta | Decisão proposta |
 |---|---|---|
@@ -189,9 +194,9 @@ e aguardam aprovação da dupla.
 | P3 | O carrinho salvo substitui ou se junta ao de outro dispositivo? | Na CLI não existe carrinho de sessão para juntar. Salvar de novo **substitui** o carrinho anterior e reinicia o prazo de 7 dias. |
 | P4 | Salvar automaticamente, sem o botão? | Não. O salvamento é sempre explícito, pelo comando `salvar`. |
 | P5 | Há limite de itens? | Sem limite neste laboratório. Fica registrado como risco no design doc. |
-| P6 | Estoque maior que 0, mas menor que a quantidade salva: o item fica indisponível? | Proposta: sim, marcar como indisponível, porque o pedido não pode ser atendido. Item que saiu do catálogo também fica indisponível. **Precisa da decisão de vocês**, porque o PRD só fala em "sem estoque". |
-| P7 | De onde vêm descrição, fornecedor, preço de contrato e quantidade mínima ao salvar? | O comprador informa só código e quantidade. O resto vem do catálogo. Código que não existe no catálogo impede o salvamento, com a mensagem "Item CODIGO não encontrado no catálogo." **Precisa da decisão de vocês**, porque isso acrescenta um caso de erro. |
-| P8 | O critério 1.3 (outro dispositivo) faz sentido com arquivo local? | Adaptado para "outra execução lendo o mesmo arquivo". Alternativa: fundir 1.3 em 1.2. |
+| P6 | Estoque maior que 0, mas menor que a quantidade salva: o item fica indisponível? | **Decidido: não.** Indisponível é só estoque 0 (o "sem estoque" do PRD) ou item que saiu do catálogo (não há preço atual para o total). Estoque parcial continua disponível: reserva de estoque está fora do escopo, assim como revalidar o mínimo ao abrir. |
+| P7 | De onde vêm descrição, fornecedor, preço de contrato e quantidade mínima ao salvar? | **Decidido: do próprio carrinho atual.** Como no PRD ("tenho itens no carrinho"), os itens chegam completos a `salvar_carrinho`, que não consulta o catálogo (a interface combinada não recebe catálogo). Não há o erro "código não encontrado" ao salvar. O formato do carrinho atual na CLI fica para o design doc. |
+| P8 | O critério 1.3 (outro dispositivo) faz sentido com arquivo local? | **Decidido: manter 1.3 separado, adaptado** para "outra execução lendo o mesmo arquivo". Preserva a numeração do PRD e custa um teste simples: gravar o JSON direto no disco e chamar `abrir` sem ter chamado `salvar`. |
 | P9 | Exatamente 7 dias ainda vale? | Sim: vale enquanto `agora − salvo_em ≤ 7 dias`. Passou disso, expirou. |
 | P10 | Ao abrir um carrinho expirado, o arquivo é apagado? | Não é exigência da spec. A forma de expirar (apagar ou ignorar) fica para o design doc da Pessoa B. |
 
@@ -210,6 +215,8 @@ Os nomes dos testes são propostos e serão confirmados no plano (etapa 4).
 | 1.5 | `test_salvar_carrinho_vazio_e_recusado` | `tests/test_salvar.py` | A |
 | 1.5 | `test_salvar_vazio_nao_altera_carrinho_existente` | `tests/test_salvar.py` | A |
 | 2.1 | `test_item_sem_estoque_marcado_indisponivel_sem_remover` | `tests/test_recuperar.py` | B |
+| 2.1 | `test_item_fora_do_catalogo_marcado_indisponivel` | `tests/test_recuperar.py` | B |
+| 2.1 | `test_estoque_parcial_continua_disponivel` | `tests/test_recuperar.py` | B |
 | 2.2 | `test_total_exclui_itens_indisponiveis` | `tests/test_recuperar.py` | B |
 | 2.3 | `test_preco_alterado_mostra_atual_e_anterior` | `tests/test_recuperar.py` | B |
 | 3.1 | `test_falha_de_gravacao_retorna_erro_e_itens_intactos` | `tests/test_salvar.py` | A |
