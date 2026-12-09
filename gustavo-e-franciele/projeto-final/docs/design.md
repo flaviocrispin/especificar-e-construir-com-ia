@@ -27,7 +27,7 @@ tests/
 Princípios:
 - As funções de domínio não leem o relógio nem imprimem nada. Recebem `agora` e devolvem um objeto de resultado, e a CLI cuida de imprimir e do código de saída.
 - `salvar.py` e `recuperar.py` não importam um ao outro. O único contrato entre eles é o arquivo JSON (seção 3).
-- Só biblioteca padrão: `json`, `dataclasses`, `datetime`, `decimal`, `pathlib`, `os`, `argparse`.
+- Só biblioteca padrão: `re`, `json`, `dataclasses`, `datetime`, `decimal`, `pathlib`, `os`, `argparse`.
 - Nada de `logging` e nada de imprimir itens fora da saída normal do comando.
 
 ## 2. Dinheiro e datas
@@ -93,6 +93,7 @@ def salvar_carrinho(comprador_id, empresa_id, itens, agora, *, pasta=PASTA_CARRI
 
 As validações seguem esta ordem e param no primeiro tipo de erro encontrado:
 
+0. **ID inválido (P12):** se `comprador_id` não passa no padrão da seção 8, devolve `ok=False` com `"Identificador de comprador inválido."` e não toca no disco.
 1. **Vazio (1.5):** se `itens == []`, devolve `ok=False` com a mensagem `"Carrinho vazio: não há o que salvar."` e não toca no disco.
 2. **Mínimo (4.1–4.3):** verifica todos os itens e junta as violações (`quantidade < quantidade_minima`). Se houver alguma, devolve `ok=False` com uma linha por item, no formato `"Item P001 (Papelaria Sul): quantidade 5 abaixo do mínimo de 10 unidades."`, e não toca no disco.
 3. **Gravação atômica (1.1, 3.1):**
@@ -129,6 +130,7 @@ class CarrinhoAberto:
 def abrir_carrinho(comprador_id, catalogo, agora, *, pasta=PASTA_CARRINHOS) -> CarrinhoAberto
 ```
 
+- Com `comprador_id` inválido (P12), levanta `ValueError("Identificador de comprador inválido.")`, que a CLI converte em mensagem e saída 1. **[B decide]**: `CarrinhoAberto` não tem campo de erro, por isso a proposta usa exceção.
 - Se não existe arquivo, devolve um carrinho vazio com o aviso `"Nenhum carrinho salvo."`. **[B decide]**: a spec não define esta mensagem.
 - **Expirado (1.4):** devolve um carrinho vazio com `"Seu carrinho salvo expirou (salvo em DD/MM/AAAA)."`.
 - **P10 (proposta):** o arquivo expirado é **ignorado, não apagado**. Assim `abrir` só lê, o que é mais simples e mais fácil de testar. **[B decide]**
@@ -152,7 +154,7 @@ python -m carrinho abrir  --comprador C1
   Total: R$ 745,00
   1 item(ns) indisponível(is) fora do total
   ```
-- **Falta definir:** o que fazer se o arquivo do carrinho atual ou o catálogo não existir ou estiver malformado. A proposta é a mensagem `"Não foi possível ler o arquivo ARQUIVO."` com saída 1, sem detalhar o conteúdo. **[Dupla decide]**: isso não está na spec.
+- **Arquivo de entrada ausente ou malformado (P11, decidido):** se o carrinho atual (`salvar`) ou o catálogo (`abrir`) não existir ou não for um JSON válido, a CLI mostra `"Não foi possível ler o arquivo ARQUIVO."` e sai com 1, sem detalhar o conteúdo.
 
 ## 7. Testes
 
@@ -169,5 +171,5 @@ python -m carrinho abrir  --comprador C1
 | Sem limite de itens (P5) | Aceito no laboratório. Um arquivo muito grande seria lento, mas não quebra nada. |
 | Dois `salvar` ao mesmo tempo para o mesmo comprador | O último a gravar vence. A gravação atômica evita arquivo corrompido, mas não evita perder uma das duas versões. Fica fora do escopo. |
 | Fuso horário | Usar `datetime` com fuso em todo lugar. Comparar um `datetime` sem fuso com um com fuso levanta erro, e esse erro aparece cedo nos testes. |
-| `comprador_id` usado como nome de arquivo | Um ID com `/` ou `..` escaparia da pasta. Proposta: aceitar só letras, números, `-` e `_`, e recusar o resto antes de gravar ou ler. **[Dupla decide]**: isso acrescenta uma validação que não está na spec. |
+| `comprador_id` usado como nome de arquivo | Um ID com `/` ou `..` escaparia da pasta. **Decidido (P12):** só são aceitos letras, números, `-` e `_` (`re.fullmatch(r"[A-Za-z0-9_-]+", comprador_id)`). Qualquer outro ID é recusado por `salvar_carrinho` e `abrir_carrinho` antes de tocar no disco, com `"Identificador de comprador inválido."` e saída 1 na CLI. |
 | Dados do carrinho em log | Não há `logging`. As mensagens de erro não listam itens, exceto o código e o fornecedor do item abaixo do mínimo (4.2), que a spec exige. |

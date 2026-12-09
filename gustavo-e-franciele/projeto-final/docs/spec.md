@@ -184,8 +184,8 @@ Herdado do PRD e da adaptação B2B. Não será implementado, mesmo que pareça 
 
 ## Perguntas em aberto e decisões propostas
 
-As cinco primeiras vêm do PRD. As demais surgiram na adaptação B2B. P6 a P8 já estão
-decididas; as demais são propostas e aguardam aprovação da dupla.
+As cinco primeiras vêm do PRD. As demais surgiram na adaptação B2B. P6 a P8, P11 e P12 já
+estão decididas; as demais são propostas e aguardam aprovação da dupla.
 
 | # | Pergunta | Decisão proposta |
 |---|---|---|
@@ -199,6 +199,8 @@ decididas; as demais são propostas e aguardam aprovação da dupla.
 | P8 | O critério 1.3 (outro dispositivo) faz sentido com arquivo local? | **Decidido: manter 1.3 separado, adaptado** para "outra execução lendo o mesmo arquivo". Preserva a numeração do PRD e custa um teste simples: gravar o JSON direto no disco e chamar `abrir` sem ter chamado `salvar`. |
 | P9 | Exatamente 7 dias ainda vale? | Sim: vale enquanto `agora − salvo_em ≤ 7 dias`. Passou disso, expirou. |
 | P10 | Ao abrir um carrinho expirado, o arquivo é apagado? | Não é exigência da spec. A forma de expirar (apagar ou ignorar) fica para o design doc da Pessoa B. |
+| P11 | E se o arquivo do carrinho atual ou o catálogo não existir ou estiver malformado? | **Decidido:** a CLI mostra "Não foi possível ler o arquivo ARQUIVO." e termina com código de saída 1, sem detalhar o conteúdo. |
+| P12 | O `comprador_id` vira nome de arquivo: e se tiver `/` ou `..`? | **Decidido:** só são aceitos letras, números, `-` e `_`. Outro ID é recusado antes de tocar no disco, com "Identificador de comprador inválido." e código de saída 1. |
 
 ## Tabela critério → teste
 
@@ -226,3 +228,7 @@ Os nomes dos testes são propostos e serão confirmados no plano (etapa 4).
 | 4.3 | `test_quantidade_igual_ao_minimo_e_aceita` | `tests/test_salvar.py` | A |
 | CLI | `test_cli_salvar_codigo_de_saida` (sucesso = 0; erro ≠ 0) | `tests/test_cli.py` | A |
 | CLI | `test_cli_abrir_exibe_carrinho` | `tests/test_cli.py` | B |
+| P11 | `test_cli_salvar_arquivo_de_carrinho_invalido` | `tests/test_cli.py` | A |
+| P11 | `test_cli_abrir_catalogo_invalido` | `tests/test_cli.py` | B |
+| P12 | `test_salvar_recusa_comprador_id_invalido` | `tests/test_salvar.py` | A |
+| P12 | `test_abrir_recusa_comprador_id_invalido` | `tests/test_recuperar.py` | B |
