@@ -153,6 +153,7 @@ As permissões detalhadas estão em [`docs/design.md`](docs/design.md#permissõe
 ```
 .
 ├── docs/
+│   ├── constituicao.md   ← princípios que valem para toda tarefa
 │   ├── prd.md            ← requisitos: histórias e critérios de aceite
 │   ├── spec.md           ← regras exatas e exemplos verificáveis
 │   ├── design.md         ← decisões técnicas e alternativas consideradas
