@@ -22,33 +22,40 @@ Uma aplicação web de cotações B2B (laboratório ADA e Mercado Eletrônico) e
 
 1. `docs/constituicao.md`: regras do projeto.
 2. `docs/prd.md`: o quê e por quê; histórias e critérios de aceite; fora do escopo.
-3. `docs/design.md`: arquitetura, RLS e alternativas; detalhes em `docs/modelo-dados.md` e `docs/contrato-motor.md` (contrato do motor v1).
+3. `docs/design.md`: arquitetura, RLS e alternativas; detalhes em `docs/modelo-dados.md`, `docs/contrato-motor.md` (motor ↔ backend) e `docs/contrato-acoes.md` (backend ↔ frontend).
 4. `docs/tradeoffs.md`: decisões tomadas (TD-xx) e por quê.
-5. `docs/plano.md`: tarefas, dono de cada tarefa e "pronto quando".
+5. `docs/plano.md`: tarefas, dono de cada tarefa (Adriano ou Julia) e "pronto quando".
+6. `docs/progresso.md`: o que já foi entregue e quando. Leia antes de começar, para não refazer nada.
 
 Se o código e os documentos divergirem, **os documentos vencem**. Se os documentos forem ambíguos ou contraditórios, **pare e pergunte**. Não invente a resposta: registre a dúvida em "Perguntas em aberto" no PRD.
 
 ## Stack
 
-- **App:** Next.js (App Router) com TypeScript, na Vercel. Testes com **Vitest**.
+- **App:** Next.js (App Router) com TypeScript, na Vercel. Testes com **Vitest** (e Testing Library no frontend).
 - **Motor:** Python 3, pacote `motor/`, exposto como Vercel Python Function em `/api/motor/*`. Testes com **pytest**.
 - **Dados e auth:** Supabase (Postgres, Auth com e-mail e senha, RLS). Migrações em `supabase/migrations/`.
 
 ## Estrutura planejada
 
 ```
-app/                  # rotas Next: (auth)/, comprador/, fornecedor/, compliance/      [Pessoa B]
-lib/                  # domínio TS: dinheiro, cnpj, supabase, processarPendentes        [Pessoa B]
-supabase/             # migrations/ e seed.sql                                         [Pessoa B]
-tests/app/            # Vitest                                                         [Pessoa B]
-motor/                # Python puro: modelos, config, vencedor, regras/r1|r2|r3        [Pessoa A]
-api/motor/            # adaptador HTTP fino do motor                                   [Pessoa A]
-tests/motor/          # pytest                                                         [Pessoa A]
-tests/contrato/       # exemplo_v1.json: contrato compartilhado                        [A + B]
-docs/                 # PRD, design, trade-offs, plano, constituição, revisão          [A + B]
+app/                  # rotas e telas: (auth)/, comprador/, fornecedor/, compliance/   [Julia, frontend]
+components/           # componentes de interface                                      [Julia, frontend]
+lib/ui/               # formatação de dinheiro e datas, utilitários de tela           [Julia, frontend]
+tests/ui/             # Vitest + Testing Library                                      [Julia, frontend]
+lib/servidor/         # Server Actions, domínio (dinheiro, cnpj), processarPendentes  [Adriano, backend]
+middleware.ts         # proteção de rotas por papel                                   [Adriano, backend]
+supabase/             # migrations/ e seed.sql                                        [Adriano, backend]
+tests/servidor/       # Vitest das Server Actions e do domínio                        [Adriano, backend]
+motor/                # Python puro: modelos, config, vencedor, regras/r1|r2|r3       [Adriano, backend]
+api/motor/            # adaptador HTTP fino do motor                                  [Adriano, backend]
+tests/motor/          # pytest                                                        [Adriano, backend]
+tests/contrato/       # exemplo_v1.json: contrato do motor                            [compartilhado]
+docs/                 # PRD, design, contratos, trade-offs, plano, progresso          [compartilhado]
 ```
 
-**Zonas de propriedade:** um agente trabalhando para a Pessoa A não edita arquivos da Pessoa B, e vice-versa. `docs/` e `tests/contrato/` só mudam com a aprovação das duas. Isso evita conflitos entre funcionalidades desenvolvidas em paralelo.
+**Zonas de propriedade:** o **Adriano** cuida do **backend** e a **Julia** do **frontend**. Um agente trabalhando para um não edita as pastas do outro. `docs/` e `tests/contrato/` só mudam com a aprovação dos dois. Isso evita conflitos entre funcionalidades desenvolvidas em paralelo.
+
+**Fronteira entre frontend e backend:** as Server Actions descritas em `docs/contrato-acoes.md`. O frontend não importa nada de `lib/servidor/` além dessas ações, não acessa o Supabase diretamente e não chama o motor. Em especial, o frontend nunca calcula o total oficial da proposta, nunca decide o papel do usuário e nunca esconde um dado como forma de controle de acesso.
 
 ## Comandos (a criar na Fase 0)
 
@@ -67,7 +74,7 @@ supabase db reset      # aplica migrações e seed
 3. Implemente o mínimo para passar.
 4. Refatore com os testes verdes.
 5. Rode a suíte inteira da sua zona.
-6. Faça os commits em Conventional Commits (veja abaixo) e abra um PR para revisão humana.
+6. Peça confirmação para commitar e siga a seção "Git e GitHub" (pull, registro de progresso, add, commit, push).
 
 ## Regras de domínio que não podem ser quebradas
 
@@ -84,7 +91,7 @@ Cópia resumida de `docs/prd.md` (Premissas) e `docs/tradeoffs.md`, mantida aqui
 - Alertas são deduplicados por `fingerprint` e o reprocessamento **nunca** altera o status de triagem.
 - Textos de alerta são **neutros** ("indício", "padrão compatível com"). Nunca "cartel", "fraude" ou "culpado".
 
-## Segurança (checagem obrigatória em todo PR)
+## Segurança (checagem obrigatória antes de todo commit)
 
 - O papel vem da tabela `perfis`, **nunca** de `user_metadata` nem do cliente. O cadastro público só cria `fornecedor`.
 - Toda tabela nova nasce com RLS habilitada e política explícita.
@@ -92,18 +99,80 @@ Cópia resumida de `docs/prd.md` (Premissas) e `docs/tradeoffs.md`, mantida aqui
 - O motor exige o header `X-Motor-Secret`. Nenhum segredo em `NEXT_PUBLIC_*`, em logs ou no repositório.
 - Os logs não contêm preços, CNPJ nem e-mail, apenas IDs e o `correlation_id`.
 
-## Contrato entre motor e app
+## Contratos
 
-Definido em `docs/contrato-motor.md`, versão 1. Qualquer mudança exige: subir `versao`, atualizar o `docs/contrato-motor.md`, o `tests/contrato/exemplo_v1.json` (ou criar o `_v2`) e os dois lados, no **mesmo PR**, aprovado pelas duas pessoas.
+- **Motor ↔ backend:** `docs/contrato-motor.md`, versão 1. Os dois lados são do Adriano. Mudança exige subir `versao` e atualizar o documento, o `tests/contrato/exemplo_v1.json` (ou criar o `_v2`) e os dois lados no mesmo commit.
+- **Backend ↔ frontend:** `docs/contrato-acoes.md`, versão 1. Mudança de assinatura, campo ou mensagem de erro exige atualizar o documento no mesmo commit, com aprovação do Adriano e da Julia combinada antes do push.
 
-## Commits e branches
+## Git e GitHub (obrigatório para Claude Code e Codex)
+
+O Adriano usa o **Claude Code** e a Julia usa o **Codex**. Os dois agentes seguem exatamente estas regras.
+
+### Branch único da dupla
+
+- Todo o trabalho acontece direto no branch `aluno/adriano-e-julia`. Não crie branches de tarefa nem abra PR.
+- **Nunca** faça commit ou push na `main` do repositório do curso.
+- Antes de começar uma tarefa, confira o branch (`git branch --show-current`) e traga o que a outra pessoa enviou:
+
+```bash
+git pull --rebase --autostash origin aluno/adriano-e-julia
+```
+
+### Quando commitar
+
+O agente **nunca** commita por conta própria. A sequência é:
+
+1. Terminar a implementação e rodar a suíte inteira da zona da pessoa (`pytest -q` e/ou `npm test`).
+2. Mostrar à pessoa o resultado dos testes e o que mudou, e perguntar se pode commitar.
+3. Esperar uma confirmação explícita ("pode commitar", "sim, commita"). Sem ela, parar aqui. Silêncio ou "ok, legal" não contam.
+
+Uma implementação só é considerada **validada** quando os três passos acima foram cumpridos.
+
+### Sequência obrigatória depois da confirmação
+
+Sempre nesta ordem, sem pular etapas:
+
+```bash
+# 1. Trazer as alterações da outra pessoa ANTES de qualquer commit
+git pull --rebase --autostash origin aluno/adriano-e-julia
+
+# 2. Registrar a evolução em docs/progresso.md (ver "Registro de progresso" abaixo)
+
+# 3. Adicionar só os arquivos da tarefa (nunca "git add ." na raiz do repositório)
+git add <arquivos da tarefa> docs/progresso.md
+
+# 4. Commitar em Conventional Commits
+git commit -m "tipo(escopo): descrição"
+
+# 5. Enviar
+git push origin aluno/adriano-e-julia
+```
+
+`--rebase` mantém o histórico linear, sem commits de merge. `--autostash` guarda as alterações locais durante o pull e as devolve no final.
+
+### Se algo der errado
+
+- **Conflito no pull:** pare e mostre os arquivos em conflito para a pessoa. Nunca resolva um conflito descartando a alteração da outra pessoa. Conflito em arquivo da zona da outra pessoa só é resolvido com ela.
+- **Push recusado** (alguém enviou algo entre o pull e o push): repita o passo 1 e tente o push de novo.
+- **Proibido:** `git push --force`, `git reset --hard`, `git rebase -i`, apagar ou reescrever commits já enviados, e `git add` de `.env*`.
+
+### Mensagens de commit
 
 - Conventional Commits: `tipo(escopo): descrição no imperativo, em português`.
 - Tipos: `feat`, `fix`, `test`, `refactor`, `docs`, `chore`.
-- Escopos: `motor`, `db`, `auth`, `cotacao`, `proposta`, `encerramento`, `compliance`, `contrato`, `deploy`.
-- No TDD, o commit `test(...)` vem antes do `feat(...)`.
-- Branch base da dupla: `aluno/adriano-e-julia`. **Nunca** commitar na `main` do repositório do curso.
-- Branches de tarefa saem da base: `feat/motor-<tarefa>` ou `feat/app-<tarefa>`, e voltam para `aluno/adriano-e-julia` por PR. O merge é humano.
+- Escopos do backend: `motor`, `db`, `auth`, `acoes`, `cotacao`, `proposta`, `encerramento`, `compliance`.
+- Escopos do frontend: `ui-auth`, `ui-comprador`, `ui-fornecedor`, `ui-compliance`.
+- Escopos compartilhados: `contrato`, `deploy`, `progresso`.
+- No TDD, o commit `test(...)` vem antes do `feat(...)`. Se a pessoa confirmar os dois de uma vez, faça os dois commits em sequência, depois de um único pull, e um único push no final.
+
+### Registro de progresso
+
+O arquivo `docs/progresso.md` mostra em que pé está o projeto e o que mudou em cada entrega. Ele é atualizado **em toda implementação validada**, no passo 2 da sequência acima, e vai no mesmo push.
+
+- Atualize a linha da tarefa na tabela de status da sua trilha (backend ou frontend).
+- Adicione uma entrada no **topo** da seção de registro da sua trilha, seguindo o modelo do próprio arquivo.
+- Edite só a tabela e a seção da sua trilha. Isso evita conflito com a outra pessoa.
+- Não registre nada que ainda não foi validado. O registro descreve o que foi entregue, não o que se pretende fazer.
 
 ## Fora do escopo: rejeite se surgir
 

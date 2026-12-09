@@ -8,7 +8,7 @@ Status possíveis: **Aceita**, **Substituída por TD-xx** ou **Em aberto**.
 
 ### TD-01. Motor de regras em Python, separado da aplicação TypeScript
 - **Status:** Aceita
-- **Ganhos:** `pytest` (exigência do laboratório), `Decimal` e `statistics` nativos, fronteira clara entre a Pessoa A e a Pessoa B.
+- **Ganhos:** `pytest` (exigência do laboratório), `Decimal` e `statistics` nativos, motor isolado e testável sem banco.
 - **Perdas:** duas linguagens, um salto HTTP interno, risco de configuração da Python Function na Vercel.
 - **Mitigação:** um *spike* de deploy na Fase 0 e um contrato versionado com testes dos dois lados.
 
@@ -28,7 +28,7 @@ Status possíveis: **Aceita**, **Substituída por TD-xx** ou **Em aberto**.
 - **Status:** Aceita
 - **Ganhos:** um bug de tela ou uma chamada direta à API do Supabase não vaza dados.
 - **Perdas:** políticas SQL são mais difíceis de ler e testar que código.
-- **Mitigação:** cada política ganha um caso no roteiro de teste manual de RLS (`docs/plano.md`, B1) e um comentário no SQL.
+- **Mitigação:** cada política ganha um caso no roteiro de teste manual de RLS (`docs/plano.md`, S1) e um comentário no SQL.
 
 ### TD-05. Papel na tabela `perfis`, nunca em `user_metadata`
 - **Status:** Aceita
@@ -76,3 +76,9 @@ Status possíveis: **Aceita**, **Substituída por TD-xx** ou **Em aberto**.
 
 ### TD-13. Stack mista aceita pelo instrutor?
 - **Status:** Em aberto (PRD, pergunta 1). Se a resposta for "não", rever a TD-01 (motor em TypeScript com Vitest).
+
+### TD-14. Commits direto no branch da dupla, sem branches de tarefa nem PR
+- **Status:** Aceita
+- **Ganhos:** fluxo simples para dois agentes diferentes (Claude Code e Codex), sem branches esquecidos nem merges pendentes. O `git pull --rebase` antes de todo commit evita enviar trabalho desatualizado.
+- **Perdas:** não há revisão antes do código entrar no branch, e um erro de um lado aparece direto para o outro.
+- **Mitigação:** commit só com confirmação humana e testes passando, zonas de propriedade por pasta, `docs/progresso.md` editado por seções separadas e revisão cruzada dos commits no início de cada sessão.

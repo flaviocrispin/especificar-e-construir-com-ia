@@ -1,6 +1,6 @@
 # Modelo de dados
 
-Complemento do [`design.md`](design.md). As migrações em `supabase/migrations/` devem seguir esta tabela. Se elas divergirem, atualize este arquivo no mesmo PR.
+Complemento do [`design.md`](design.md). As migrações em `supabase/migrations/` devem seguir esta tabela. Se elas divergirem, atualize este arquivo no mesmo commit.
 
 | Tabela | Campos principais |
 |---|---|

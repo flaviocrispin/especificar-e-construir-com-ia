@@ -6,7 +6,7 @@
 |---|---|
 | Nome | ME-Cotação: Detector de Conluio em Cotações |
 | Versão | 0.1 (planejamento) |
-| Equipe | Adriano e Julia. Pessoa A (motor de regras) e Pessoa B (aplicação): definir quem é quem. |
+| Equipe | Adriano (backend: motor de regras, Supabase e Server Actions) e Julia (frontend: telas e componentes) |
 | Público-alvo | Empresa compradora (compradores e área de compliance) e seus fornecedores |
 | Responsável | Preencher |
 | Contexto acadêmico | Laboratório da Aula 10 do curso ADA em parceria com o Mercado Eletrônico |

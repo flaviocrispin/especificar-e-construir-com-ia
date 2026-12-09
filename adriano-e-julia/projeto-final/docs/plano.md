@@ -1,55 +1,58 @@
 # Plano de implementação
 
-A dupla se divide **por camada**: a **Pessoa A** cuida do motor Python e a **Pessoa B** da aplicação Next.js com Supabase. Cada pessoa revisa os PRs da outra. As tarefas são pequenas, cada uma com um "pronto quando" verificável, e seguem **TDD** (teste vermelho, implementação verde, refatoração) e **SDD** (todo teste aponta para uma história do PRD).
+A dupla se divide entre **backend**, com o **Adriano**, e **frontend**, com a **Julia**. Cada pessoa revisa os commits da outra. As tarefas são pequenas, cada uma com um "pronto quando" verificável, e seguem **TDD** (teste vermelho, implementação verde, refatoração) e **SDD** (todo teste aponta para uma história do PRD).
 
+| | Adriano (backend) | Julia (frontend) |
+|---|---|---|
+| Responsável por | Motor Python, Supabase (tabelas, RLS, seed), Server Actions, `middleware.ts` | Telas, componentes, formulários, navegação por perfil, formatação de valores e datas |
+| Pastas | `motor/`, `api/motor/`, `tests/motor/`, `supabase/`, `lib/servidor/`, `middleware.ts`, `tests/servidor/` | `app/`, `components/`, `lib/ui/`, `tests/ui/` |
+| Testes | `pytest` (motor) e Vitest (Server Actions e domínio) | Vitest com Testing Library (componentes e formatação) |
+| Fronteiras que mantém | [`contrato-motor.md`](contrato-motor.md) e [`contrato-acoes.md`](contrato-acoes.md) | Consome [`contrato-acoes.md`](contrato-acoes.md) |
+
+`docs/` e `tests/contrato/` são compartilhados: só mudam com os dois de acordo.
 
 ## Fase 0. Juntos, antes de dividir
 
 | # | Tarefa | Pronto quando |
 |---|---|---|
-| 0.1 | Criar o esqueleto Next.js em `adriano-e-julia/projeto-final/`, com a pasta `motor/` e `pytest` configurados | `npm run dev` sobe e `pytest` roda (0 testes) |
+| 0.1 | Criar o esqueleto Next.js em `adriano-e-julia/projeto-final/`, com a pasta `motor/`, `pytest` e Vitest configurados | `npm run dev` sobe; `pytest` e `npm test` rodam (0 testes) |
 | 0.2 | **Spike de deploy:** uma Python Function `/api/motor/saude` respondendo na Vercel ao lado do Next, com o *Root Directory* da Vercel apontando para `adriano-e-julia/projeto-final` | URL pública responde `{"ok": true}`. Se falhar, reabrir a TD-01. |
 | 0.3 | Criar o projeto no Supabase e configurar a CLI local | `supabase start` sobe localmente |
-| 0.4 | Congelar o contrato do motor v1 (`docs/contrato-motor.md`) e criar `tests/contrato/exemplo_v1.json` | Os dois leram e aprovaram o arquivo de exemplo |
+| 0.4 | Congelar os dois contratos (`contrato-motor.md` e `contrato-acoes.md`) e criar `tests/contrato/exemplo_v1.json` | Os dois leram e aprovaram |
+| 0.5 | Adriano cria os **stubs** de todas as Server Actions, com as assinaturas do contrato e dados fixos de exemplo | A Julia consegue montar qualquer tela sem banco |
 
-Commits esperados: `chore: inicializa projeto next e motor python`, `chore(deploy): valida python function na vercel`, `docs(contrato): congela contrato do motor v1`.
+Commits esperados: `chore: inicializa projeto next e motor python`, `chore(deploy): valida python function na vercel`, `docs(contrato): congela contratos do motor e das acoes`, `chore(acoes): cria stubs das server actions`.
 
-## Trilha A. Motor de regras (Python, `pytest`)
+## Trilha backend (Adriano)
 
-| # | Tarefa | História | Pronto quando |
-|---|---|---|---|
-| A1 | Modelos (`dataclasses`) e `config.py` com os limites | nenhuma (infra) | Os tipos existem e os limites batem com o PRD |
-| A2 | Vencedor com desempate | H9 | Testes de menor total, empate e cotação sem propostas passando |
-| A3 | R3, preços próximos | H10 | Testes do exemplo do PRD, CV = 0, 2 propostas e CV = 1% exato |
-| A4 | R1, cobertura | H11 | Testes de 5 e 4 participações, extremos de 5% e 20% e fornecedor que já venceu |
-| A5 | R2, rodízio (`groupby` com `frozenset`) | H12 | Testes de rodízio perfeito, repetição, troca de grupo, grupo de 2 e entrada fora de ordem |
-| A6 | Fingerprint e montagem das evidências | H13 | O mesmo histórico gera os mesmos fingerprints e as evidências incluem os limites usados |
-| A7 | Endpoint `/api/motor/detectar`: segredo, validação de versão e tamanho, logs | nenhuma (infra) | Teste com `exemplo_v1.json` passando; retorno 401 sem segredo e 422 com versão errada |
-
-Ordem dos commits em cada tarefa:
-```
-test(motor): <comportamento esperado>
-feat(motor): <implementação>
-refactor(motor): <se houver>
-```
-
-## Trilha B. Aplicação (Next.js, Supabase, Vitest)
+### Motor de regras (Python, `pytest`)
 
 | # | Tarefa | História | Pronto quando |
 |---|---|---|---|
-| B1 | Migrações: tabelas, constraints e **RLS**, com seed de comprador e compliance | H2, H5, H8, H15 | `supabase db reset` aplica tudo e o roteiro manual de RLS (abaixo) passa |
-| B2 | Cadastro do fornecedor com validação de CNPJ (Vitest), login e redirecionamento por papel | H1, H2 | Testes do validador de CNPJ passando e os três papéis caem nos painéis certos |
-| B3 | Comprador cria cotação, itens e convites | H3 | Testes de validação (prazo, quantidade, mínimo de convidados) passando |
-| B4 | Fornecedor vê convites e envia ou edita proposta; total calculado no servidor | H5, H6, H7 | Testes de `calcularTotal` (exemplo do PRD) passando; edição após o prazo recusada pelo banco |
-| B5 | `processarPendentes()` integrado ao motor (depende de A7) | H9, H13 | Prazo vencido gera vencedor e alertas; rodar duas vezes não duplica nada |
-| B6 | Telas pós-encerramento: comprador vê propostas, fornecedor vê só o resultado | H4, H8 | Os dois cenários verificados manualmente com o seed |
-| B7 | Painel de compliance: filtros, detalhe e triagem com justificativa e histórico | H14, H15 | Mudar o status sem justificativa é recusado e o histórico é gravado |
+| M1 | Modelos (`dataclasses`) e `config.py` com os limites | nenhuma (infra) | Os tipos existem e os limites batem com o PRD |
+| M2 | Vencedor com desempate | H9 | Testes de menor total, empate e cotação sem propostas passando |
+| M3 | R3, preços próximos | H10 | Testes do exemplo do PRD, CV = 0, 2 propostas e CV = 1% exato |
+| M4 | R1, cobertura | H11 | Testes de 5 e 4 participações, extremos de 5% e 20% e fornecedor que já venceu |
+| M5 | R2, rodízio (`groupby` com `frozenset`) | H12 | Testes de rodízio perfeito, repetição, troca de grupo, grupo de 2 e entrada fora de ordem |
+| M6 | Fingerprint e montagem das evidências | H13 | O mesmo histórico gera os mesmos fingerprints e as evidências incluem os limites usados |
+| M7 | Endpoint `/api/motor/detectar`: segredo, validação de versão e tamanho, logs | nenhuma (infra) | Teste com `exemplo_v1.json` passando; retorno 401 sem segredo e 422 com versão errada |
 
-Enquanto A7 não fica pronta, a B5 usa um *stub* que devolve `tests/contrato/exemplo_v1.json`.
+### Banco e Server Actions (Supabase, Vitest)
 
-Escopos de commit da Trilha B: `db`, `auth`, `cotacao`, `proposta`, `encerramento`, `compliance`.
+| # | Tarefa | História | Pronto quando |
+|---|---|---|---|
+| S1 | Migrações: tabelas, constraints e **RLS**, com seed de comprador e compliance | H2, H5, H8, H15 | `supabase db reset` aplica tudo e o roteiro manual de RLS (abaixo) passa |
+| S2 | `cadastrarFornecedor`, `entrar`, `sair`, `obterSessao`, validador de CNPJ e `middleware.ts` por papel | H1, H2 | Testes do CNPJ e das ações passando; rota de outro papel é bloqueada |
+| S3 | `criarCotacao`, `listarCategorias`, `listarFornecedores` e as consultas do comprador | H3, H4 | Testes de validação (prazo, quantidade, mínimo de convidados) passando |
+| S4 | `salvarProposta` com `calcularTotal`, `listarConvites`, `obterCotacaoFornecedor` | H5 a H8 | Teste do exemplo do PRD (R$ 128,80) passando; edição após o prazo recusada pelo banco |
+| S5 | `processarPendentes()` integrado ao motor (depende de M7) | H9, H13 | Prazo vencido gera vencedor e alertas; rodar duas vezes não duplica nada |
+| S6 | `listarAlertas`, `obterAlerta`, `mudarStatusAlerta` com histórico | H14, H15 | Mudar o status sem justificativa é recusado e o histórico é gravado |
 
-### Roteiro manual de RLS (B1)
+Enquanto M7 não fica pronta, a S5 usa um stub que devolve `tests/contrato/exemplo_v1.json`.
+
+Escopos de commit: `motor`, `db`, `auth`, `cotacao`, `proposta`, `encerramento`, `compliance`.
+
+#### Roteiro manual de RLS (S1)
 Com um usuário de cada papel, conferir:
 - [ ] Um fornecedor não convidado não lê a cotação.
 - [ ] Um fornecedor não lê a proposta de outro.
@@ -58,19 +61,40 @@ Com um usuário de cada papel, conferir:
 - [ ] O comprador e o fornecedor não leem `alertas`.
 - [ ] Ninguém altera o próprio `papel`.
 
+## Trilha frontend (Julia)
+
+Todas as telas chamam apenas as Server Actions do contrato. Até a ação real ficar pronta, a tela usa o stub da tarefa 0.5.
+
+| # | Tarefa | História | Pronto quando |
+|---|---|---|---|
+| F1 | Layout base, navegação por papel e `lib/ui/formatar.ts` (centavos ↔ `R$`, datas em `America/Sao_Paulo`) | H2 | Testes de formatação passando (incluindo `12880` → `R$ 128,80` e `"128,80"` → `12880`) |
+| F2 | Telas de login e de cadastro do fornecedor, com erro exibido junto ao campo | H1, H2 | Teste de componente: "CNPJ inválido" aparece sob o campo quando a ação devolve esse erro |
+| F3 | Comprador: formulário de nova cotação (itens dinâmicos, seleção de convidados) | H3 | Teste de componente: adicionar e remover itens; erros do contrato exibidos por campo |
+| F4 | Comprador: lista de cotações e detalhe (aberta mostra só a contagem; encerrada mostra propostas e vencedor) | H4, H9 | Os dois estados renderizados a partir dos dados do stub |
+| F5 | Fornecedor: lista de convites e formulário de proposta (editável até o prazo, bloqueado depois) | H5, H6, H7 | Teste de componente: formulário desabilitado com cotação encerrada; total exibido é o devolvido pela ação |
+| F6 | Fornecedor: resultado da cotação ("venceu" ou "não venceu"), sem dados de concorrentes | H8 | Tela verificada com o stub nos dois resultados |
+| F7 | Compliance: fila com filtros, detalhe do alerta com evidências e triagem com justificativa | H13, H14, H15 | Teste de componente: justificativa exigida para Descartado e Procedente; textos neutros |
+
+Escopos de commit: `ui-auth`, `ui-comprador`, `ui-fornecedor`, `ui-compliance`.
+
+O frontend nunca calcula o total oficial, nunca decide o papel do usuário e nunca esconde um dado como forma de controle de acesso. Essas três coisas são do backend.
+
 ## Fase final. Juntos
 
-| # | Tarefa | Pronto quando |
-|---|---|---|
-| F1 | Seed de demonstração que dispara exatamente R1, R2 e R3 | Ao rodar o processamento, surgem os 3 alertas esperados |
-| F2 | Revisão cruzada final e `docs/revisao.md` (pelo menos 3 decisões contra o agente) | Relatório com a saída do `pytest` e do Vitest colada |
-| F3 | README no formato Diátaxis | Uma pessoa de fora roda o projeto em menos de 5 minutos |
-| F4 | Conferência do checklist de entrega do laboratório | Todos os itens marcados |
+| # | Tarefa | Responsável | Pronto quando |
+|---|---|---|---|
+| X1 | Seed de demonstração que dispara exatamente R1, R2 e R3 | Adriano | Ao rodar o processamento, surgem os 3 alertas esperados |
+| X2 | Teste ponta a ponta manual do fluxo completo com o seed, nos três perfis | Julia | Roteiro executado sem erro, com capturas de tela |
+| X3 | Revisão cruzada final e `docs/revisao.md` (pelo menos 3 decisões contra o agente) | Os dois | Relatório com a saída do `pytest` e do Vitest colada |
+| X4 | README no formato Diátaxis | Julia | Uma pessoa de fora roda o projeto em menos de 5 minutos |
+| X5 | Conferência do checklist de entrega do laboratório | Os dois | Todos os itens marcados |
 
 ## Fluxo de trabalho da dupla
 
 - O branch base da dupla é `aluno/adriano-e-julia` (padrão do repositório do curso). A `main` do curso nunca recebe commits.
-- Branches curtas saem da base: `feat/motor-r3`, `feat/app-proposta`, etc.
-- Um PR por tarefa para `aluno/adriano-e-julia`, revisado pela outra pessoa. O merge é decisão humana.
-- **Zonas de propriedade:** a Pessoa A edita só `motor/`, `api/motor/` e `tests/motor/`. A Pessoa B edita só `app/`, `lib/`, `supabase/` e `tests/app/`. `docs/` e `tests/contrato/` só mudam com as duas de acordo.
-- Antes de cada execução autônoma do agente, respondam as cinco perguntas do laboratório. O padrão: "pronto" é o critério de aceite da tarefa, a verificação é a suíte de testes, o alcance é a zona da pessoa, a parada é a tarefa concluída ou um teste que não passa após 3 tentativas, e o resultado é um PR revisado pela outra pessoa.
+- Os dois trabalham direto nesse branch, sem branches de tarefa nem PR. O Adriano usa o Claude Code e a Julia usa o Codex, e os dois agentes seguem a seção "Git e GitHub" do `AGENTS.md`.
+- Nenhum commit sem confirmação da pessoa. Depois da confirmação, a ordem é sempre: `git pull --rebase --autostash origin aluno/adriano-e-julia`, atualizar `docs/progresso.md`, `git add`, `git commit`, `git push`.
+- Revisão cruzada: no início de cada sessão, cada pessoa lê no GitHub os commits que a outra enviou desde a última vez e registra o que discordar em `docs/revisao.md`.
+- Cada pessoa edita só as pastas da sua coluna na tabela do início. Se uma tarefa exigir mudar a pasta da outra pessoa ou um contrato, combine com ela antes de commitar.
+- Antes de cada execução autônoma do agente, respondam as cinco perguntas do laboratório. O padrão: "pronto" é o critério de aceite da tarefa, a verificação é a suíte de testes, o alcance são as pastas da pessoa, a parada é a tarefa concluída ou um teste que não passa após 3 tentativas, e o resultado é um commit confirmado pela pessoa e registrado em `docs/progresso.md`.
+- A trilha backend tem mais tarefas. Se o backend atrasar, a Julia pode assumir a X1 (seed) depois de terminar a F7, com revisão do Adriano.

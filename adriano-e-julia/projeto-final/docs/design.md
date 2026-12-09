@@ -11,7 +11,7 @@ Aplicação web com três perfis e dois fluxos: o transacional (cotação, convi
 - Autorização garantida no Postgres (RLS), para que um bug de tela não vaze dados.
 - Motor de regras sem I/O: recebe dados, devolve resultados. Cada critério de aceite de H9 a H13 tem pelo menos um teste em `tests/motor/`.
 - Processamento idempotente: rodar duas vezes produz o mesmo estado.
-- Um contrato único e versionado entre a aplicação (Pessoa B) e o motor (Pessoa A).
+- Dois contratos versionados: motor ↔ backend ([`contrato-motor.md`](contrato-motor.md)) e backend ↔ frontend ([`contrato-acoes.md`](contrato-acoes.md)), que também é a fronteira de trabalho entre Adriano e Julia.
 
 ## Não objetivos
 
@@ -72,8 +72,8 @@ O sigilo do prazo não depende desse fluxo: a RLS de `propostas` já recusa escr
 
 ### A1. Motor de regras em TypeScript, no próprio Next.js
 - **Prós:** uma linguagem, um toolchain, nenhum salto de rede, deploy trivial.
-- **Contras:** perde o `pytest` previsto no laboratório e o `Decimal` nativo, e mistura a fronteira das duas pessoas da dupla no mesmo código.
-- **Decisão:** rejeitada. O isolamento do motor em Python funciona também como fronteira de trabalho da dupla.
+- **Contras:** perde o `pytest` previsto no laboratório e o `Decimal` nativo.
+- **Decisão:** rejeitada. O `pytest` é exigência do laboratório e o `Decimal` evita erros de arredondamento nos percentuais.
 
 ### A2. Encerramento ativo por agendador (`pg_cron` com `pg_net`, ou Vercel Cron)
 - **Prós:** processa no instante do prazo, sem depender de acesso.

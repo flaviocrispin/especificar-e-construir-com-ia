@@ -1,0 +1,90 @@
+# Progresso do projeto
+
+Mostra o que já foi entregue e o que mudou em cada entrega. É atualizado pelo agente (Claude Code ou Codex) **em toda implementação validada**: testes passando e confirmação da pessoa para commitar. Regras completas na seção "Git e GitHub" do [`AGENTS.md`](../AGENTS.md).
+
+Para evitar conflito entre os dois agentes, cada trilha edita só a própria tabela e a própria seção de registro. Entradas novas entram no **topo** da seção.
+
+Status possíveis: `pendente`, `em andamento`, `validada`.
+
+## Status: Fase 0 e Fase final (compartilhado)
+
+| Tarefa | Status | Responsável | Data |
+|---|---|---|---|
+| 0.1 Esqueleto Next.js + `motor/` + testes | pendente | Os dois | |
+| 0.2 Spike de deploy da Python Function | pendente | Os dois | |
+| 0.3 Supabase local | pendente | Os dois | |
+| 0.4 Congelar contratos | pendente | Os dois | |
+| 0.5 Stubs das Server Actions | pendente | Adriano | |
+| X1 Seed de demonstração | pendente | Adriano | |
+| X2 Teste ponta a ponta manual | pendente | Julia | |
+| X3 Revisão cruzada e `revisao.md` | pendente | Os dois | |
+| X4 README Diátaxis | pendente | Julia | |
+| X5 Checklist de entrega | pendente | Os dois | |
+
+## Status: backend (Adriano, Claude Code)
+
+| Tarefa | Status | Data |
+|---|---|---|
+| M1 Modelos e `config.py` | pendente | |
+| M2 Vencedor com desempate | pendente | |
+| M3 R3, preços próximos | pendente | |
+| M4 R1, cobertura | pendente | |
+| M5 R2, rodízio | pendente | |
+| M6 Fingerprint e evidências | pendente | |
+| M7 Endpoint do motor | pendente | |
+| S1 Migrações e RLS | pendente | |
+| S2 Sessão, cadastro e `middleware.ts` | pendente | |
+| S3 Ações do comprador | pendente | |
+| S4 Ações do fornecedor e `calcularTotal` | pendente | |
+| S5 `processarPendentes()` | pendente | |
+| S6 Ações do compliance | pendente | |
+
+## Status: frontend (Julia, Codex)
+
+| Tarefa | Status | Data |
+|---|---|---|
+| F1 Layout, navegação e formatação | pendente | |
+| F2 Login e cadastro | pendente | |
+| F3 Nova cotação | pendente | |
+| F4 Lista e detalhe do comprador | pendente | |
+| F5 Convites e proposta | pendente | |
+| F6 Resultado do fornecedor | pendente | |
+| F7 Painel de compliance | pendente | |
+
+## Modelo de entrada
+
+```markdown
+### AAAA-MM-DD · <ID da tarefa> · <título curto>
+- **Quem:** <Adriano ou Julia> com <Claude Code ou Codex>
+- **Histórias:** H<n>, H<n>
+- **O que mudou:** <1 a 3 linhas: comportamento novo ou alterado, do ponto de vista de quem usa ou integra>
+- **Arquivos principais:** <caminhos>
+- **Testes:** <comando> → <resumo da saída, ex.: "14 passed in 0.21s">
+- **Impacto na outra trilha:** <nenhum, ou o que a outra pessoa precisa saber (ex.: ação real substituiu o stub)>
+```
+
+## Registro: compartilhado
+
+### 2026-12-09 · Planejamento · Divisão entre backend e frontend e fluxo de git
+- **Quem:** Adriano com Claude Code
+- **Histórias:** nenhuma (documentação)
+- **O que mudou:** a divisão passou a ser Adriano no backend e Julia no frontend, com `contrato-acoes.md` como fronteira. Definido o fluxo de git para os dois agentes (pull com rebase antes de todo commit, sem branches de tarefa) e criado este registro.
+- **Arquivos principais:** `AGENTS.md`, `CLAUDE.md`, `docs/plano.md`, `docs/contrato-acoes.md`, `docs/tradeoffs.md` (TD-14), `docs/progresso.md`
+- **Testes:** não se aplica
+- **Impacto na outra trilha:** a Julia deve ler a seção "Git e GitHub" do `AGENTS.md` e o `contrato-acoes.md` antes de começar.
+
+### 2026-12-09 · Planejamento · Documentos iniciais
+- **Quem:** Adriano com Claude Code
+- **Histórias:** nenhuma (documentação)
+- **O que mudou:** criados PRD, design, modelo de dados, contrato do motor, trade-offs, plano, constituição, `AGENTS.md` e `CLAUDE.md`.
+- **Arquivos principais:** `docs/`, `AGENTS.md`, `CLAUDE.md`
+- **Testes:** não se aplica
+- **Impacto na outra trilha:** nenhum
+
+## Registro: backend (Adriano)
+
+Nenhuma entrega ainda.
+
+## Registro: frontend (Julia)
+
+Nenhuma entrega ainda.
