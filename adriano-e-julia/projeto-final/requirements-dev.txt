@@ -1,0 +1,2 @@
+# Dependências de desenvolvimento do motor (o motor não tem dependências de runtime)
+pytest==8.3.4

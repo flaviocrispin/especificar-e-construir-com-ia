@@ -1,0 +1,10 @@
+[project]
+name = "motor-conluio"
+version = "0.1.0"
+description = "Motor de regras do detector de conluio em cotações"
+requires-python = ">=3.12"
+
+[tool.pytest.ini_options]
+testpaths = ["tests/motor"]
+pythonpath = [".", "tests/motor"]
+addopts = "-q"
