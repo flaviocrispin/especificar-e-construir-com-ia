@@ -1,0 +1,447 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Achados — página principal logada</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="ds/desapegaai/tokens.css">
+<link rel="stylesheet" href="ds/desapegaai/components/bundle.css">
+<script src="ds/desapegaai/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800;900&amp;family=Titan+One&amp;display=swap">
+<style>
+body{margin:0;background:var(--surface);color:var(--ink);font-family:var(--font-sans)}
+*{scrollbar-width:thin;scrollbar-color:var(--orange) transparent}
+::-webkit-scrollbar{width:8px;height:8px;background:transparent}::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--orange);border-radius:var(--radius-pill)}::-webkit-scrollbar-corner{background:transparent}
+a{color:var(--orange-deep);font-weight:800}a:hover{color:var(--ink)}
+.fld{display:flex;flex-direction:column;gap:6px}
+.fld label{font-weight:800;font-size:14px}
+.fld input,.fld select,.fld textarea{font:inherit;font-size:16px;min-height:48px;padding:0 16px;border:2px solid var(--line);border-radius:var(--radius-sm);background:var(--surface-raised);color:var(--ink);box-sizing:border-box}
+.fld textarea{padding:12px 16px;min-height:120px;resize:vertical}
+input:focus,select:focus,textarea:focus,.cardbtn:focus-visible,.navb:focus-visible,.fav:focus-visible{outline:none;box-shadow:0 0 0 2px var(--surface),0 0 0 5px var(--focus)}
+.err{color:var(--danger);font-size:14px;font-weight:700}
+.cardbtn{all:unset;cursor:pointer;display:block;border-radius:var(--radius-lg);transition:transform 160ms ease}.cardbtn:hover{transform:translateY(-3px)}
+.linkbtn{background:none;border:0;padding:0;font:inherit;font-weight:800;color:var(--orange-deep);text-decoration:underline;cursor:pointer}
+.btnlink{display:inline-flex;align-items:center;height:60px;padding:0 32px;border:2px solid var(--line);border-radius:var(--radius-pill);background:var(--surface-raised);color:var(--ink);font-weight:800;font-size:18px;text-decoration:none}
+.panel{background:var(--surface-raised);border:2px solid var(--line);border-radius:var(--radius-lg)}
+.navb{position:relative;display:inline-flex;align-items:center;gap:8px;background:none;border:0;font:inherit;font-weight:800;font-size:16px;color:var(--ink);cursor:pointer;padding:8px 0;text-decoration:none;border-radius:0}
+.badge{position:absolute;top:-2px;left:16px;min-width:20px;height:20px;padding:0 5px;box-sizing:border-box;border-radius:var(--radius-pill);background:var(--orange-deep);color:var(--on-orange-deep);font-size:12px;font-weight:900;display:flex;align-items:center;justify-content:center}
+.fav{position:absolute;top:22px;right:22px;width:44px;height:44px;border-radius:var(--radius-pill);border:2px solid var(--line);display:flex;align-items:center;justify-content:center;cursor:pointer;z-index:2}
+.row{display:flex;gap:24px;overflow-x:auto;padding:24px 24px 20px;margin:0 -24px;scroll-snap-type:x mandatory;scroll-padding-left:24px;scrollbar-width:none}.row::-webkit-scrollbar{display:none}.row>div{flex:0 0 264px;scroll-snap-align:start}
+</style>
+</helmet>
+<div style="min-height: 100vh; background: var(--surface); display: flex; flex-direction: column;">
+
+<header style="border-bottom: 2px solid var(--line-soft);">
+<div style="max-width: 1520px; margin: 0 auto; padding: 16px 32px; display: flex; align-items: center; gap: 32px;">
+<button type="button" onClick="{{goHome}}" aria-label="Desapega Aí — página inicial" style="all: unset; cursor: pointer; display: block; width: 236px; height: 40px; overflow: hidden;">
+<img src="/_blob/05eeac5748edb58ccf6fe61dd7849194" alt="Desapega Aí" style="height: 40px; margin-left: -24px; display: block;">
+</button>
+<sc-if value="{{logged}}" hint-placeholder-val="{{ true }}">
+<nav aria-label="Principal" style="display: flex; align-items: center; gap: 24px; flex-grow: 1; justify-content: flex-end;">
+<button type="button" class="navb" onClick="{{goHome}}" style="border-bottom: 3px solid {{lineHome}};">Achados</button>
+<button type="button" class="navb" onClick="{{goFavs}}" style="border-bottom: 3px solid {{lineFavs}};">
+<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7-4.4-9-9a5 5 0 0 1 9-3 5 5 0 0 1 9 3c-2 4.6-9 9-9 9z"></path></svg>
+Favoritos
+<sc-if value="{{favCount}}" hint-placeholder-val="{{ true }}"><span class="badge">{{favCount}}</span></sc-if>
+</button>
+<button type="button" class="navb" onClick="{{goCart}}" style="border-bottom: 3px solid {{lineCart}};">
+<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1.2 11.2a2 2 0 0 1-2 1.8H8.2a2 2 0 0 1-2-1.8z"></path><path d="M9 8V6a3 3 0 0 1 6 0v2"></path></svg>
+Carrinho
+<sc-if value="{{cartCount}}" hint-placeholder-val="{{ false }}"><span class="badge">{{cartCount}}</span></sc-if>
+</button>
+<a class="navb" href="Fluxo3.dc.html">Minha loja</a>
+<a href="Fluxo4.dc.html" aria-label="Meu perfil" style="width: 44px; height: 44px; border-radius: var(--radius-pill); background: var(--lilac); border: 2px solid var(--line); display: flex; align-items: center; justify-content: center; font-family: var(--font-display); font-size: 20px; color: var(--ink); text-decoration: none;">C</a>
+</nav>
+</sc-if>
+</div>
+</header>
+
+<sc-if value="{{isLogin}}" hint-placeholder-val="{{ false }}">
+<main style="flex-grow: 1; background: var(--butter); display: flex; justify-content: center; align-items: flex-start; padding: 64px 32px 96px;">
+<form onSubmit="{{submitLogin}}" class="panel" style="width: 440px; box-shadow: var(--shadow-pop); padding: 40px; display: flex; flex-direction: column; gap: 20px;">
+<h1 class="h1" style="margin: 0; color: var(--orange);">Bora entrar?</h1>
+<p class="body" style="margin: 0; color: var(--ink-muted);">Entre para falar com quem anuncia e fechar negócio.</p>
+<div class="fld"><label for="le">E-mail</label><input id="le" type="text" inputMode="email" placeholder="voce@email.com" value="{{email}}" onChange="{{onEmail}}"></div>
+<div class="fld"><label for="lp">Senha</label><input id="lp" type="password" placeholder="Sua senha" value="{{pass}}" onChange="{{onPass}}"></div>
+<sc-if value="{{loginErr}}" hint-placeholder-val="{{ false }}">
+<p class="err" role="alert" style="margin: 0; padding: 12px 16px; border: 2px solid var(--danger); border-radius: var(--radius-sm);">{{loginErr}}</p>
+</sc-if>
+<x-import component-from-global-scope="DesapegaAi.Button" type="submit" size="lg">Entrar</x-import>
+<p class="small" style="margin: 0; text-align: center; color: var(--ink-muted);">Esqueceu a senha? <button type="button" class="linkbtn">Recuperar acesso</button></p>
+</form>
+</main>
+</sc-if>
+
+<sc-if value="{{isHome}}" hint-placeholder-val="{{ true }}">
+<main style="flex-grow: 1;">
+<section style="background: var(--sun); color: var(--on-sun);">
+<div style="max-width: 1520px; margin: 0 auto; padding: 32px 32px 8px;">
+<div style="display: flex; align-items: flex-end; justify-content: space-between; gap: 24px;">
+<div>
+<span class="caption">Imperdíveis pra você</span>
+<h1 class="h1" style="margin: 4px 0 4px;">Baixou o preço do que você salvou!</h1>
+<p class="body" style="margin: 0;">Produtos dos seus favoritos que ficaram mais baratos.</p>
+</div>
+<button type="button" class="linkbtn" style="color: var(--on-sun);" onClick="{{goFavs}}">Ver todos os favoritos</button>
+</div>
+<div class="row" style="margin-top: 4px;" aria-label="Imperdíveis — role para o lado" tabIndex="0">
+<sc-for list="{{deals}}" as="p" hint-placeholder-count="5">
+<div style="position: relative;">
+<button type="button" class="cardbtn" onClick="{{p.open}}" aria-label="Ver {{p.title}}">
+<x-import component-from-global-scope="DesapegaAi.ListingCard" title="{{p.title}}" price="{{p.priceLabel}}" was="{{p.wasLabel}}" condition="{{p.cond}}" location="{{p.loc}}" tone="{{p.tone}}"></x-import>
+</button>
+<button type="button" class="fav" onClick="{{p.toggleFav}}" aria-pressed="{{p.fav}}" aria-label="{{p.favLabel}}" style="background: {{p.favBg}}; color: {{p.favFg}};"><svg width="20" height="20" viewBox="0 0 24 24" fill="{{p.favFill}}" stroke="currentColor" stroke-width="2.25" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7-4.4-9-9a5 5 0 0 1 9-3 5 5 0 0 1 9 3c-2 4.6-9 9-9 9z"></path></svg></button>
+<div style="position: absolute; left: -6px; top: -10px; z-index: 2;"><x-import component-from-global-scope="DesapegaAi.Sticker" tone="pink" size="sm" rotate="{{tilt}}">{{p.off}}</x-import></div>
+</div>
+</sc-for>
+</div>
+</div>
+</section>
+<x-import component-from-global-scope="DesapegaAi.WaveDivider" above="sun" below="surface"></x-import>
+
+<section style="max-width: 1520px; margin: 0 auto; padding: 24px 32px 72px; width: 100%; box-sizing: border-box; display: flex; flex-direction: column; gap: 20px;">
+<div>
+<span class="caption" style="color: var(--orange-deep);">Sugeridos pra você</span>
+<h2 class="h1" style="margin: 4px 0 4px; color: var(--orange);">Com base no que você viu e comprou</h2>
+<p class="body" style="margin: 0; color: var(--ink-muted);">Você olhou bastante Moda e Infantil por aqui.</p>
+</div>
+<form onSubmit="{{noSubmit}}" role="search" style="display: flex; gap: 12px; max-width: 760px;">
+<label for="q" style="position: absolute; left: -9999px;">Buscar produtos</label>
+<input id="q" placeholder="Busque por jaqueta, berço, livro…" value="{{q}}" onChange="{{onQ}}" style="flex-grow: 1; font: inherit; font-size: 17px; height: 52px; padding: 0 24px; border: 2px solid var(--line); border-radius: var(--radius-pill); background: var(--surface-raised); color: var(--ink);">
+<x-import component-from-global-scope="DesapegaAi.Button" variant="brand" type="submit">Buscar</x-import>
+</form>
+<div style="display: flex; gap: 12px; flex-wrap: wrap;">
+<sc-for list="{{chips}}" as="c" hint-placeholder-count="6">
+<x-import component-from-global-scope="DesapegaAi.Chip" selected="{{c.on}}" on-click="{{c.pick}}">{{c.label}}</x-import>
+</sc-for>
+</div>
+<div style="display: flex; gap: 16px; align-items: flex-end; flex-wrap: wrap;">
+<div class="fld" style="width: 220px;"><label for="fc">Condição</label>
+<select id="fc" value="{{cond}}" onChange="{{onCond}}"><option value="">Todas</option><option>Novo com etiqueta</option><option>Seminovo</option><option>Usado</option><option>Com detalhes</option></select></div>
+<div class="fld" style="width: 200px;"><label for="fm">Modalidade</label>
+<select id="fm" value="{{mod}}" onChange="{{onMod}}"><option value="">Venda e doação</option><option value="venda">Só venda</option><option value="doacao">Só doação</option></select></div>
+<span class="small" style="flex-grow: 1; color: var(--ink-muted); padding-bottom: 14px;">{{countLabel}}</span>
+<sc-if value="{{hasFilters}}" hint-placeholder-val="{{ false }}">
+<x-import component-from-global-scope="DesapegaAi.Button" variant="ghost" size="sm" on-click="{{clear}}">Limpar filtros</x-import>
+</sc-if>
+</div>
+<sc-if value="{{hasResults}}" hint-placeholder-val="{{ true }}">
+<div style="display: grid; grid-template-columns: repeat(auto-fill, 264px); gap: 32px 24px; justify-content: space-between;">
+<sc-for list="{{list}}" as="p" hint-placeholder-count="10">
+<div style="position: relative;">
+<button type="button" class="cardbtn" onClick="{{p.open}}" aria-label="Ver {{p.title}}">
+<x-import component-from-global-scope="DesapegaAi.ListingCard" title="{{p.title}}" price="{{p.priceLabel}}" was="{{p.wasLabel}}" condition="{{p.cond}}" location="{{p.loc}}" tone="{{p.tone}}"></x-import>
+</button>
+<button type="button" class="fav" onClick="{{p.toggleFav}}" aria-pressed="{{p.fav}}" aria-label="{{p.favLabel}}" style="background: {{p.favBg}}; color: {{p.favFg}};"><svg width="20" height="20" viewBox="0 0 24 24" fill="{{p.favFill}}" stroke="currentColor" stroke-width="2.25" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7-4.4-9-9a5 5 0 0 1 9-3 5 5 0 0 1 9 3c-2 4.6-9 9-9 9z"></path></svg></button>
+</div>
+</sc-for>
+</div>
+</sc-if>
+<sc-if value="{{noResults}}" hint-placeholder-val="{{ false }}">
+<div class="panel" style="padding: 48px; display: flex; flex-direction: column; align-items: center; gap: 16px; text-align: center;">
+<x-import component-from-global-scope="DesapegaAi.Sticker" tone="lilac" rotate="{{tilt}}">Xi!</x-import>
+<h2 class="h2" style="margin: 0;">Nada por aqui com esses filtros</h2>
+<p class="body" style="margin: 0; color: var(--ink-muted);">Tente outra palavra ou tire algum filtro. Itens novos chegam todo dia.</p>
+<x-import component-from-global-scope="DesapegaAi.Button" on-click="{{clear}}">Limpar busca e filtros</x-import>
+</div>
+</sc-if>
+</section>
+</main>
+</sc-if>
+
+<sc-if value="{{isFavs}}" hint-placeholder-val="{{ false }}">
+<main style="flex-grow: 1; max-width: 1520px; margin: 0 auto; padding: 40px 32px 80px; width: 100%; box-sizing: border-box;">
+<h1 class="h1" style="margin: 0 0 4px; color: var(--orange);">Meus favoritos</h1>
+<p class="body" style="margin: 0 0 28px; color: var(--ink-muted);">Avisamos aqui e nos Imperdíveis quando algum baixar de preço.</p>
+<sc-if value="{{hasFavs}}" hint-placeholder-val="{{ true }}">
+<div style="display: grid; grid-template-columns: repeat(auto-fill, 264px); gap: 32px 24px; justify-content: space-between;">
+<sc-for list="{{favList}}" as="p" hint-placeholder-count="4">
+<div style="position: relative;">
+<button type="button" class="cardbtn" onClick="{{p.open}}" aria-label="Ver {{p.title}}">
+<x-import component-from-global-scope="DesapegaAi.ListingCard" title="{{p.title}}" price="{{p.priceLabel}}" was="{{p.wasLabel}}" condition="{{p.cond}}" location="{{p.loc}}" tone="{{p.tone}}"></x-import>
+</button>
+<button type="button" class="fav" onClick="{{p.toggleFav}}" aria-pressed="{{p.fav}}" aria-label="{{p.favLabel}}" style="background: {{p.favBg}}; color: {{p.favFg}};"><svg width="20" height="20" viewBox="0 0 24 24" fill="{{p.favFill}}" stroke="currentColor" stroke-width="2.25" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7-4.4-9-9a5 5 0 0 1 9-3 5 5 0 0 1 9 3c-2 4.6-9 9-9 9z"></path></svg></button>
+</div>
+</sc-for>
+</div>
+</sc-if>
+<sc-if value="{{noFavs}}" hint-placeholder-val="{{ false }}">
+<div class="panel" style="padding: 56px; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 16px; border-style: dashed;">
+<h2 class="h2" style="margin: 0;">Nenhum favorito ainda</h2>
+<p class="body" style="margin: 0; color: var(--ink-muted);">Toque no coração de um produto para salvar e ser avisado quando o preço baixar.</p>
+<x-import component-from-global-scope="DesapegaAi.Button" on-click="{{goHome}}">Ver achados</x-import>
+</div>
+</sc-if>
+</main>
+</sc-if>
+
+<sc-if value="{{isDetail}}" hint-placeholder-val="{{ false }}">
+<main style="flex-grow: 1; max-width: 1520px; margin: 0 auto; padding: 32px 32px 72px; width: 100%; box-sizing: border-box;">
+<p class="small" style="margin: 0 0 24px;"><button type="button" class="linkbtn" onClick="{{goHome}}">Achados</button> <span style="color: var(--ink-muted);">/ {{cur.cat}} / {{cur.title}}</span></p>
+<div style="display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 48px;">
+<div style="grid-column: span 7; display: flex; flex-direction: column; gap: 16px;">
+<div data-picture-slot style="width: 100%; aspect-ratio: 4 / 3; border-radius: var(--radius-xl); border: 2px solid var(--line); background: var(--{{cur.tone}}); display: flex; align-items: center; justify-content: center;"><span class="caption">Foto do produto</span></div>
+<div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px;">
+<div style="aspect-ratio: 1; border-radius: var(--radius-md); border: 2px solid var(--line); background: var(--{{cur.tone}});"></div>
+<div style="aspect-ratio: 1; border-radius: var(--radius-md); border: 2px solid var(--line-soft); background: var(--butter);"></div>
+<div style="aspect-ratio: 1; border-radius: var(--radius-md); border: 2px solid var(--line-soft); background: var(--lime);"></div>
+<div style="aspect-ratio: 1; border-radius: var(--radius-md); border: 2px solid var(--line-soft); background: var(--lilac);"></div>
+</div>
+</div>
+<div style="grid-column: span 5; display: flex; flex-direction: column; gap: 20px;">
+<div style="display: flex; gap: 8px; flex-wrap: wrap;">
+<span class="caption" style="padding: 4px 12px; border: 2px solid var(--line); border-radius: var(--radius-pill);">{{cur.modLabel}}</span>
+<span class="caption" style="padding: 4px 12px; border: 2px solid var(--line); border-radius: var(--radius-pill); background: var(--lime);">{{cur.cond}}</span>
+<span class="caption" style="padding: 4px 12px; border: 2px solid var(--line); border-radius: var(--radius-pill); background: var(--lilac);">{{cur.cat}}</span>
+</div>
+<h1 class="h1" style="margin: 0;">{{cur.title}}</h1>
+<div style="display: flex; align-items: center; gap: 16px;">
+<x-import component-from-global-scope="DesapegaAi.PriceTag" size="lg" was="{{cur.wasLabel}}">{{cur.priceLabel}}</x-import>
+<sc-if value="{{cur.isVenda}}" hint-placeholder-val="{{ true }}"><span class="small" style="color: var(--ink-muted);">+ frete {{cur.freteLabel}}</span></sc-if>
+</div>
+<p class="body" style="margin: 0;">{{cur.desc}}</p>
+<p class="small" style="margin: 0; color: var(--ink-muted);">{{cur.loc}} · Publicado há 2 dias</p>
+<div class="panel" style="padding: 16px; display: flex; align-items: center; gap: 16px;">
+<span style="width: 48px; height: 48px; border-radius: var(--radius-pill); background: var(--pink); border: 2px solid var(--line); display: flex; align-items: center; justify-content: center; font-family: var(--font-display); font-size: 20px; color: var(--on-pink);">{{cur.sellerInitial}}</span>
+<div style="flex-grow: 1;"><p class="body-strong" style="margin: 0;">{{cur.seller}}</p><p class="small" style="margin: 0; color: var(--ink-muted);">No Desapega Aí desde 2025 · 12 anúncios</p></div>
+</div>
+<div style="display: flex; gap: 12px; flex-wrap: wrap;">
+<sc-if value="{{cur.isVenda}}" hint-placeholder-val="{{ true }}">
+<x-import component-from-global-scope="DesapegaAi.Button" size="lg" on-click="{{addToCart}}">{{cur.cartCta}}</x-import>
+</sc-if>
+<sc-if value="{{cur.isDoacao}}" hint-placeholder-val="{{ false }}">
+<x-import component-from-global-scope="DesapegaAi.Button" size="lg" on-click="{{goDonation}}">Quero a doação</x-import>
+</sc-if>
+<x-import component-from-global-scope="DesapegaAi.Button" variant="ghost" size="lg" on-click="{{cur.toggleFav}}">{{cur.favCta}}</x-import>
+</div>
+<button type="button" class="linkbtn" style="align-self: flex-start;" onClick="{{openAsk}}">Perguntar ao vendedor</button>
+<sc-if value="{{asked}}" hint-placeholder-val="{{ false }}">
+<p class="small" role="status" style="margin: 0; padding: 12px 16px; border: 2px solid var(--success); border-radius: var(--radius-sm); color: var(--success);">Pergunta enviada! {{cur.seller}} vai responder no seu e-mail.</p>
+</sc-if>
+</div>
+</div>
+</main>
+</sc-if>
+
+<sc-if value="{{isCart}}" hint-placeholder-val="{{ false }}">
+<main style="flex-grow: 1; max-width: 1520px; margin: 0 auto; padding: 40px 32px 80px; width: 100%; box-sizing: border-box;">
+<h1 class="h1" style="margin: 0 0 4px; color: var(--orange);">Meu carrinho</h1>
+<p class="body" style="margin: 0 0 28px; color: var(--ink-muted);">Cada produto vem de uma pessoa diferente, então o frete é somado item a item.</p>
+<sc-if value="{{hasCart}}" hint-placeholder-val="{{ true }}">
+<div style="display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 32px; align-items: start;">
+<div style="grid-column: span 8; display: flex; flex-direction: column; gap: 16px;">
+<sc-for list="{{cartItems}}" as="c" hint-placeholder-count="2">
+<article class="panel" style="padding: 16px; display: flex; gap: 20px; align-items: center;">
+<div style="width: 112px; height: 84px; flex-shrink: 0; border-radius: var(--radius-md); border: 2px solid var(--line); background: var(--{{c.tone}});"></div>
+<div style="flex-grow: 1; display: flex; flex-direction: column; gap: 4px;">
+<p class="small" style="margin: 0; color: var(--ink-muted);">Enviado por {{c.seller}} · {{c.loc}}</p>
+<h2 class="body-strong" style="margin: 0; font-size: 18px;">{{c.title}}</h2>
+<p class="small" style="margin: 0;">Produto {{c.priceLabel}} + frete {{c.freteLabel}}</p>
+<button type="button" class="linkbtn" style="align-self: flex-start; color: var(--danger); font-size: 14px;" onClick="{{c.remove}}">Remover</button>
+</div>
+<div style="text-align: right;"><span class="caption" style="color: var(--ink-muted);">Subtotal</span><p class="price" style="margin: 4px 0 0;">{{c.subLabel}}</p></div>
+</article>
+</sc-for>
+</div>
+<aside class="panel" style="grid-column: span 4; padding: 24px; display: flex; flex-direction: column; gap: 12px; box-shadow: var(--shadow-pop);">
+<h2 class="h3" style="margin: 0;">Resumo</h2>
+<div class="body" style="display: flex; justify-content: space-between;"><span>Produtos ({{cartCount}})</span><span>{{sumItems}}</span></div>
+<div class="body" style="display: flex; justify-content: space-between;"><span>Fretes ({{cartCount}} envios)</span><span>{{sumFrete}}</span></div>
+<div style="display: flex; justify-content: space-between; align-items: center; border-top: 2px solid var(--line-soft); padding-top: 12px;"><span class="body-strong">Total</span><x-import component-from-global-scope="DesapegaAi.PriceTag">{{sumTotal}}</x-import></div>
+<x-import component-from-global-scope="DesapegaAi.Button" size="lg" on-click="{{goCheckout}}">Finalizar compra</x-import>
+<button type="button" class="linkbtn" onClick="{{goHome}}">Continuar procurando</button>
+</aside>
+</div>
+</sc-if>
+<sc-if value="{{noCart}}" hint-placeholder-val="{{ false }}">
+<div class="panel" style="padding: 56px; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 16px; border-style: dashed;">
+<h2 class="h2" style="margin: 0;">Seu carrinho está vazio</h2>
+<p class="body" style="margin: 0; color: var(--ink-muted);">Que tal dar uma olhada nos imperdíveis de hoje?</p>
+<x-import component-from-global-scope="DesapegaAi.Button" on-click="{{goHome}}">Ver achados</x-import>
+</div>
+</sc-if>
+</main>
+</sc-if>
+
+<sc-if value="{{isCheckout}}" hint-placeholder-val="{{ false }}">
+<main style="flex-grow: 1; background: var(--lilac); padding: 48px 32px 80px;">
+<div style="max-width: 1040px; margin: 0 auto; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 32px; align-items: start;">
+<form onSubmit="{{confirm}}" class="panel" style="grid-column: span 7; padding: 40px; display: flex; flex-direction: column; gap: 20px; box-shadow: var(--shadow-pop);">
+<p class="small" style="margin: 0;"><button type="button" class="linkbtn" onClick="{{backCheckout}}">Voltar</button></p>
+<h1 class="h1" style="margin: 0; color: var(--orange);">{{coTitle}}</h1>
+<p class="body" style="margin: 0;">{{coIntro}}</p>
+<div class="fld"><label for="wa">Seu WhatsApp para contato</label><input id="wa" placeholder="(11) 90000-0000" value="{{phone}}" onChange="{{onPhone}}" style="border-color: {{phoneBorder}}">
+<sc-if value="{{phoneErr}}" hint-placeholder-val="{{ false }}"><span class="err">{{phoneErr}}</span></sc-if></div>
+<div class="fld"><label for="cep">CEP para entrega</label><input id="cep" placeholder="00000-000"></div>
+<div class="fld"><label for="msg">Recado para quem anuncia (opcional)</label><textarea id="msg" placeholder="Posso retirar sábado de manhã?"></textarea></div>
+<x-import component-from-global-scope="DesapegaAi.Button" type="submit" size="lg">{{coCta}}</x-import>
+</form>
+<aside class="panel" style="grid-column: span 5; padding: 24px; display: flex; flex-direction: column; gap: 12px;">
+<h2 class="h3" style="margin: 0;">Resumo</h2>
+<sc-for list="{{coItems}}" as="c" hint-placeholder-count="2">
+<div style="display: flex; gap: 12px; align-items: center;">
+<div style="width: 56px; height: 56px; flex-shrink: 0; border-radius: var(--radius-sm); border: 2px solid var(--line); background: var(--{{c.tone}});"></div>
+<div style="flex-grow: 1;"><p class="small" style="margin: 0; font-weight: 800;">{{c.title}}</p><p class="small" style="margin: 0; color: var(--ink-muted);">{{c.seller}} · frete {{c.freteLabel}}</p></div>
+<span class="body-strong">{{c.subLabel}}</span>
+</div>
+</sc-for>
+<div style="display: flex; justify-content: space-between; align-items: center; border-top: 2px solid var(--line-soft); padding-top: 12px;"><span class="body-strong">Total</span><x-import component-from-global-scope="DesapegaAi.PriceTag">{{coTotal}}</x-import></div>
+<p class="small" style="margin: 0; color: var(--ink-muted);">O pagamento é combinado direto com cada pessoa que anuncia. O Desapega Aí não cobra taxas nem processa pagamentos.</p>
+</aside>
+</div>
+</main>
+</sc-if>
+
+<sc-if value="{{isDone}}" hint-placeholder-val="{{ false }}">
+<main style="flex-grow: 1; background: var(--sun); display: flex; justify-content: center; padding: 80px 32px 96px;">
+<div style="max-width: 680px; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 24px; color: var(--on-sun);">
+<x-import component-from-global-scope="DesapegaAi.Sticker" tone="pink" size="lg" rotate="{{tilt}}">Fechou!</x-import>
+<h1 class="display-l" style="margin: 0;">{{doneTitle}}</h1>
+<p class="lead" style="margin: 0;">{{doneText}} Os anúncios ficam reservados enquanto vocês conversam.</p>
+<div style="display: flex; gap: 12px;">
+<x-import component-from-global-scope="DesapegaAi.Button" variant="brand" size="lg" on-click="{{goHome}}">Ver mais achados</x-import>
+<a class="btnlink" href="Fluxo3.dc.html">Ir para minha loja</a>
+</div>
+</div>
+</main>
+</sc-if>
+
+<sc-if value="{{askOpen}}" hint-placeholder-val="{{ false }}">
+<div style="position: fixed; inset: 0; background: rgba(58, 26, 11, 0.55); display: flex; align-items: center; justify-content: center; padding: 32px; z-index: 10;">
+<form onSubmit="{{sendAsk}}" role="dialog" aria-modal="true" aria-labelledby="askt" class="panel" style="width: 520px; padding: 32px; display: flex; flex-direction: column; gap: 16px; box-shadow: var(--shadow-pop);">
+<h2 id="askt" class="h2" style="margin: 0; color: var(--orange);">Pergunte para {{cur.seller}}</h2>
+<p class="small" style="margin: 0; color: var(--ink-muted);">Sobre: {{cur.title}}</p>
+<div style="display: flex; gap: 8px; flex-wrap: wrap;">
+<sc-for list="{{quick}}" as="qq" hint-placeholder-count="3">
+<x-import component-from-global-scope="DesapegaAi.Chip" on-click="{{qq.pick}}">{{qq.label}}</x-import>
+</sc-for>
+</div>
+<div class="fld"><label for="ask">Sua pergunta</label><textarea id="ask" value="{{askText}}" onChange="{{onAsk}}" placeholder="Escreva sua dúvida" style="border-color: {{askBorder}}"></textarea>
+<sc-if value="{{askErr}}" hint-placeholder-val="{{ false }}"><span class="err">{{askErr}}</span></sc-if></div>
+<div style="display: flex; gap: 12px; justify-content: flex-end;">
+<x-import component-from-global-scope="DesapegaAi.Button" variant="ghost" on-click="{{closeAsk}}">Cancelar</x-import>
+<x-import component-from-global-scope="DesapegaAi.Button" type="submit">Enviar pergunta</x-import>
+</div>
+</form>
+</div>
+</sc-if>
+
+<sc-if value="{{toast}}" hint-placeholder-val="{{ false }}">
+<div role="status" style="position: fixed; left: 50%; bottom: 32px; transform: translateX(-50%); z-index: 20; display: flex; align-items: center; gap: 16px; padding: 12px 12px 12px 24px; background: var(--ink); color: var(--surface); border-radius: var(--radius-pill); box-shadow: var(--shadow-pop);">
+<span class="body-strong">{{toast}}</span>
+<x-import component-from-global-scope="DesapegaAi.Button" size="sm" on-click="{{goCart}}">Ver carrinho</x-import>
+</div>
+</sc-if>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"inicio":{"editor":"enum","options":["login","home"],"default":"home"},"$preview":{"width":1680,"height":1700}}'>
+class Component extends DCLogic {
+  constructor(p) {
+    super(p);
+    this.state = { screen: (p && p.inicio) || 'home', email: '', pass: '', loginErr: '', q: '', cat: 'Tudo', cond: '', mod: '', sel: 0, askOpen: false, askText: '', askErr: '', asked: false, phone: '', phoneErr: '', favs: { 0: 1, 3: 1, 8: 1, 9: 1, 10: 1 }, cart: [], toast: '', coMode: 'cart', prev: 'home', done: 'cart' };
+  }
+  go(s, extra) { this.setState(Object.assign({ screen: s, askOpen: false, toast: '' }, extra || {})); if (typeof window !== 'undefined') window.scrollTo(0, 0); }
+  renderVals() {
+    var s = this.state, self = this;
+    var brl = function (n) { return 'R$ ' + n.toFixed(2).replace('.', ',').replace(',00', ''); };
+    var items = [
+      { title: 'Jaqueta jeans oversized, tam. M', price: 89, was: 120, frete: 18.9, mod: 'venda', cond: 'Seminovo', loc: 'Pinheiros, SP', tone: 'lilac', cat: 'Moda', seller: 'Marina', desc: 'Jaqueta jeans azul médio, modelagem oversized. Usei duas vezes, sem manchas nem rasgos. Cabe bem de P a M.' },
+      { title: 'Berço de madeira com colchão', price: 0, mod: 'doacao', cond: 'Usado', loc: 'Tijuca, RJ', tone: 'lime', cat: 'Infantil', seller: 'Rafael', desc: 'Berço de madeira maciça com colchão. Tem marcas de uso nas grades, mas está firme. Retirar desmontado.' },
+      { title: 'Luminária de mesa retrô', price: 45, frete: 22.5, mod: 'venda', cond: 'Usado', loc: 'Centro, BH', tone: 'butter', cat: 'Casa', seller: 'Joana', desc: 'Luminária amarela de metal, braço articulado. Funcionando, lâmpada inclusa.' },
+      { title: 'Box Harry Potter, 7 livros', price: 95, was: 120, frete: 24, mod: 'venda', cond: 'Seminovo', loc: 'Savassi, BH', tone: 'pink', cat: 'Livros', seller: 'Pedro', desc: 'Coleção completa em português, capas sem dobras. Lidos uma vez.' },
+      { title: 'Vestido midi floral, tam. P', price: 60, frete: 15.9, mod: 'venda', cond: 'Novo com etiqueta', loc: 'Moema, SP', tone: 'butter', cat: 'Moda', seller: 'Bia', desc: 'Vestido de viscose, nunca usado, ainda com etiqueta. Não serviu.' },
+      { title: 'Cadeira de escritório', price: 0, mod: 'doacao', cond: 'Com detalhes', loc: 'Asa Norte, DF', tone: 'lilac', cat: 'Casa', seller: 'Lucas', desc: 'Cadeira giratória com regulagem de altura. O apoio de braço esquerdo está solto.' },
+      { title: 'Fone bluetooth com case', price: 150, frete: 19.9, mod: 'venda', cond: 'Seminovo', loc: 'Boa Viagem, PE', tone: 'lime', cat: 'Eletrônicos', seller: 'Ana', desc: 'Fone sem fio, bateria segurando 5 horas. Acompanha case e cabo.' },
+      { title: 'Kit de livros infantis', price: 0, mod: 'doacao', cond: 'Usado', loc: 'Pinheiros, SP', tone: 'pink', cat: 'Infantil', seller: 'Marina', desc: '10 livros ilustrados para crianças de 3 a 6 anos. Alguns com cantos amassados.' },
+      { title: 'Tênis de corrida, nº 38', price: 110, was: 180, frete: 21, mod: 'venda', cond: 'Seminovo', loc: 'Vila Mariana, SP', tone: 'lime', cat: 'Moda', seller: 'Carol', desc: 'Usado em poucas corridas, solado inteiro. Acompanha a caixa.' },
+      { title: 'Cadeirinha de carro infantil', price: 140, was: 220, frete: 35, mod: 'venda', cond: 'Usado', loc: 'Barra, RJ', tone: 'lilac', cat: 'Infantil', seller: 'Rafael', desc: 'Para crianças de 9 a 18 kg. Capa lavada, sem avarias.' },
+      { title: 'Bolsa de couro caramelo', price: 70, was: 110, frete: 16.5, mod: 'venda', cond: 'Seminovo', loc: 'Savassi, BH', tone: 'butter', cat: 'Moda', seller: 'Joana', desc: 'Bolsa transversal de couro legítimo, alça regulável.' }
+    ];
+    var red = 'var(--danger)';
+    var decorate = function (it, i) {
+      var fav = !!s.favs[i], don = it.mod === 'doacao';
+      return Object.assign({}, it, {
+        idx: i, fav: fav, priceLabel: don ? 'Doação' : brl(it.price), wasLabel: it.was ? brl(it.was) : undefined,
+        off: it.was ? '-' + Math.round((1 - it.price / it.was) * 100) + '%' : '',
+        favLabel: fav ? 'Tirar dos favoritos' : 'Salvar nos favoritos', favBg: fav ? 'var(--orange-deep)' : 'var(--surface-raised)', favFg: fav ? 'var(--on-orange-deep)' : 'var(--ink)', favFill: fav ? 'currentColor' : 'none',
+        toggleFav: function () { var f = Object.assign({}, self.state.favs); if (f[i]) delete f[i]; else f[i] = 1; self.setState({ favs: f }); },
+        open: function () { self.go('detail', { sel: i, asked: false }); }
+      });
+    };
+    var all = items.map(decorate);
+    var deals = all.filter(function (it) { return it.fav && it.was; });
+    var q = s.q.trim().toLowerCase();
+    var order = [4, 8, 7, 0, 2, 6, 3, 1, 5, 9, 10];
+    var list = order.map(function (i) { return all[i]; }).filter(function (it) {
+      return (s.cat === 'Tudo' || it.cat === s.cat) && (!s.cond || it.cond === s.cond) && (!s.mod || it.mod === s.mod) && (!q || it.title.toLowerCase().indexOf(q) >= 0 || it.desc.toLowerCase().indexOf(q) >= 0);
+    }).slice(0, 10);
+    var favList = all.filter(function (it) { return it.fav; });
+    var c = all[s.sel], inCart = s.cart.indexOf(s.sel) >= 0;
+    var cur = Object.assign({}, c, {
+      sellerInitial: c.seller.charAt(0), modLabel: c.mod === 'doacao' ? 'Doação' : 'Venda', isVenda: c.mod === 'venda', isDoacao: c.mod === 'doacao',
+      priceLabel: c.mod === 'doacao' ? 'Grátis' : c.priceLabel, freteLabel: c.frete ? brl(c.frete) : '',
+      cartCta: inCart ? 'Já está no carrinho' : 'Adicionar ao carrinho', favCta: c.fav ? 'Salvo nos favoritos' : 'Salvar nos favoritos'
+    });
+    var line = function (i) { var it = all[i]; return Object.assign({}, it, { freteLabel: brl(it.frete), subLabel: brl(it.price + it.frete), remove: function () { self.setState({ cart: self.state.cart.filter(function (x) { return x !== i; }) }); } }); };
+    var cartItems = s.cart.map(line);
+    var sumI = 0, sumF = 0; s.cart.forEach(function (i) { sumI += items[i].price; sumF += items[i].frete; });
+    var coDon = s.coMode === 'doacao';
+    var coItems = coDon ? [Object.assign({}, c, { freteLabel: 'combinado', subLabel: 'Grátis' })] : cartItems;
+    var tab = function (n) { return s.screen === n ? 'var(--orange)' : 'transparent'; };
+    return {
+      logged: s.screen !== 'login', isLogin: s.screen === 'login', isHome: s.screen === 'home', isFavs: s.screen === 'favs', isDetail: s.screen === 'detail', isCart: s.screen === 'cart', isCheckout: s.screen === 'checkout', isDone: s.screen === 'done',
+      lineHome: tab('home'), lineFavs: tab('favs'), lineCart: tab('cart'), tilt: -8,
+      favCount: favList.length || '', cartCount: s.cart.length || '',
+      email: s.email, pass: s.pass, loginErr: s.loginErr,
+      onEmail: function (e) { self.setState({ email: e.target.value, loginErr: '' }); },
+      onPass: function (e) { self.setState({ pass: e.target.value, loginErr: '' }); },
+      submitLogin: function (e) { e.preventDefault(); if (!s.email.trim() || !s.pass) self.setState({ loginErr: 'Preencha e-mail e senha para entrar.' }); else self.go('home'); },
+      goHome: function () { if (s.screen !== 'login') self.go('home'); },
+      goFavs: function () { self.go('favs'); }, goCart: function () { self.go('cart'); },
+      deals: deals, q: s.q, onQ: function (e) { self.setState({ q: e.target.value }); }, noSubmit: function (e) { e.preventDefault(); },
+      chips: ['Tudo', 'Moda', 'Casa', 'Infantil', 'Livros', 'Eletrônicos'].map(function (x) { return { label: x, on: s.cat === x, pick: function () { self.setState({ cat: x }); } }; }),
+      cond: s.cond, mod: s.mod,
+      onCond: function (e) { self.setState({ cond: e.target.value }); }, onMod: function (e) { self.setState({ mod: e.target.value }); },
+      hasFilters: !!(q || s.cat !== 'Tudo' || s.cond || s.mod),
+      clear: function () { self.setState({ q: '', cat: 'Tudo', cond: '', mod: '' }); },
+      list: list, hasResults: list.length > 0, noResults: list.length === 0,
+      countLabel: list.length === 1 ? '1 sugestão' : list.length + ' sugestões',
+      favList: favList, hasFavs: favList.length > 0, noFavs: favList.length === 0,
+      cur: cur, asked: s.asked,
+      addToCart: function () { if (self.state.cart.indexOf(s.sel) < 0) self.setState({ cart: self.state.cart.concat([s.sel]), toast: 'Adicionado ao carrinho!' }); else self.go('cart'); },
+      goDonation: function () { self.go('checkout', { coMode: 'doacao', phoneErr: '', prev: 'detail' }); },
+      goCheckout: function () { self.go('checkout', { coMode: 'cart', phoneErr: '', prev: 'cart' }); },
+      backCheckout: function () { self.go(s.prev); },
+      openAsk: function () { self.setState({ askOpen: true, askErr: '' }); },
+      closeAsk: function () { self.setState({ askOpen: false }); },
+      askOpen: s.askOpen, askText: s.askText, askErr: s.askErr, askBorder: s.askErr ? red : 'var(--line)',
+      onAsk: function (e) { self.setState({ askText: e.target.value, askErr: '' }); },
+      quick: ['Ainda está disponível?', 'Aceita oferta?', 'Pode enviar mais fotos?'].map(function (t) { return { label: t, pick: function () { self.setState({ askText: t, askErr: '' }); } }; }),
+      sendAsk: function (e) { e.preventDefault(); if (!s.askText.trim()) self.setState({ askErr: 'Escreva sua pergunta antes de enviar.' }); else self.setState({ askOpen: false, asked: true, askText: '' }); },
+      cartItems: cartItems, hasCart: s.cart.length > 0, noCart: s.cart.length === 0,
+      sumItems: brl(sumI), sumFrete: brl(sumF), sumTotal: brl(sumI + sumF),
+      coTitle: coDon ? 'Pedir esta doação' : 'Finalizar compra',
+      coIntro: coDon ? 'Avisaremos ' + c.seller + ' do seu pedido.' : 'Avisaremos cada pessoa que anuncia para combinar pagamento e envio com você.',
+      coCta: coDon ? 'Confirmar pedido de doação' : 'Confirmar compra', coItems: coItems, coTotal: coDon ? 'Grátis' : brl(sumI + sumF),
+      toast: s.toast,
+      phone: s.phone, phoneErr: s.phoneErr, phoneBorder: s.phoneErr ? red : 'var(--line)',
+      onPhone: function (e) { self.setState({ phone: e.target.value, phoneErr: '' }); },
+      confirm: function (e) {
+        e.preventDefault();
+        if (s.phone.replace(/\D/g, '').length < 10) self.setState({ phoneErr: 'Informe um WhatsApp com DDD, por exemplo (11) 91234-5678.' });
+        else self.go('done', coDon ? { done: 'doacao' } : { done: 'cart', cart: [] });
+      },
+      doneTitle: s.done === 'doacao' ? 'Pedido de doação enviado!' : 'Compra confirmada!',
+      doneText: s.done === 'doacao' ? 'Avisamos ' + c.seller + ', que vai chamar você no WhatsApp ' + s.phone + '.' : 'Avisamos cada pessoa que anuncia. Elas vão chamar você no WhatsApp ' + s.phone + ' para combinar pagamento e envio.'
+    };
+  }
+}
+</script>
+</body>
+</html>
