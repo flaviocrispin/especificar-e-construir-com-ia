@@ -10,7 +10,7 @@ Status possíveis: `pendente`, `em andamento`, `validada`.
 
 | Tarefa | Status | Responsável | Data |
 |---|---|---|---|
-| 0.1 Esqueleto Next.js + `motor/` + testes | pendente | Os dois | |
+| 0.1 Esqueleto Next.js + `motor/` + testes | em andamento (parte Python pronta) | Os dois | 2026-12-10 |
 | 0.2 Spike de deploy da Python Function | pendente | Os dois | |
 | 0.3 Supabase local | pendente | Os dois | |
 | 0.4 Congelar contratos | pendente | Os dois | |
@@ -25,8 +25,8 @@ Status possíveis: `pendente`, `em andamento`, `validada`.
 
 | Tarefa | Status | Data |
 |---|---|---|
-| M1 Modelos e `config.py` | pendente | |
-| M2 Vencedor com desempate | pendente | |
+| M1 Modelos e `config.py` | validada | 2026-12-10 |
+| M2 Vencedor com desempate | validada | 2026-12-10 |
 | M3 R3, preços próximos | pendente | |
 | M4 R1, cobertura | pendente | |
 | M5 R2, rodízio | pendente | |
@@ -38,6 +38,7 @@ Status possíveis: `pendente`, `em andamento`, `validada`.
 | S4 Ações do fornecedor e `calcularTotal` | pendente | |
 | S5 `processarPendentes()` | pendente | |
 | S6 Ações do compliance | pendente | |
+| S7 Avaliação do fornecedor | pendente | |
 
 ## Status: frontend (Julia, Codex)
 
@@ -50,6 +51,7 @@ Status possíveis: `pendente`, `em andamento`, `validada`.
 | F5 Convites e proposta | pendente | |
 | F6 Resultado do fornecedor | pendente | |
 | F7 Painel de compliance | pendente | |
+| F8 Avaliação com estrelas | pendente | |
 
 ## Modelo de entrada
 
@@ -64,6 +66,14 @@ Status possíveis: `pendente`, `em andamento`, `validada`.
 ```
 
 ## Registro: compartilhado
+
+### 2026-12-10 · Especificação · Avaliação do fornecedor como desempate
+- **Quem:** Adriano com Claude Code
+- **Histórias:** H9 (novos critérios), H16 (nova)
+- **O que mudou:** o comprador passa a avaliar o vencedor de 1 a 5. Em empate de total, vence o fornecedor com a maior avaliação na categoria. O contrato do motor ganhou `avaliacao` e `vencedor_id`, e o das ações ganhou `avaliarFornecedor`. Nova tabela `avaliacoes`. O motor pode usar bibliotecas externas se uma medição justificar (TD-16).
+- **Arquivos principais:** `docs/prd.md`, `docs/contrato-motor.md`, `docs/contrato-acoes.md`, `docs/modelo-dados.md`, `docs/plano.md`, `docs/tradeoffs.md`, `AGENTS.md`
+- **Testes:** não se aplica
+- **Impacto na outra trilha:** nova tarefa F8 para a Julia (estrelas na cotação encerrada) e campo `avaliacao` em `obterCotacaoComprador`.
 
 ### 2026-12-09 · Planejamento · Divisão entre backend e frontend e fluxo de git
 - **Quem:** Adriano com Claude Code
@@ -83,7 +93,13 @@ Status possíveis: `pendente`, `em andamento`, `validada`.
 
 ## Registro: backend (Adriano)
 
-Nenhuma entrega ainda.
+### 2026-12-10 · M1 + M2 · Modelos, limites e escolha do vencedor
+- **Quem:** Adriano com Claude Code
+- **Histórias:** H9
+- **O que mudou:** o motor tem os limites fixos do PRD em `config.py`, os modelos (`Proposta`, `Cotacao`, `Alerta`, `Resultado`) e `definir_vencedor`: menor total, depois maior avaliação (sem avaliação fica atrás), depois última alteração mais antiga, depois menor id. Cotação com `vencedor_id` já fixado não é recalculada. Também foram criados o ambiente Python (`pyproject.toml`, `requirements-dev.txt`) e os helpers de teste.
+- **Arquivos principais:** `motor/config.py`, `motor/modelos.py`, `motor/vencedor.py`, `tests/motor/`
+- **Testes:** `.venv/bin/python -m pytest` → 11 passed in 0.02s
+- **Impacto na outra trilha:** nenhum
 
 ## Registro: frontend (Julia)
 
