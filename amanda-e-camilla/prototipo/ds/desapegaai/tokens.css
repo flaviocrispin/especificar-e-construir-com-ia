@@ -1,0 +1,33 @@
+/* Desapega Aí — generated from tokens.json */
+:root, [data-theme="light"] {
+  --surface: #fdf5c9; --surface-raised: #fffbe6; --ink: #3a1a0b; --ink-muted: #7a4a2e;
+  --orange: #e4561b; --orange-deep: #b53a0c; --on-orange-deep: #fdf5c9;
+  --sun: #ffd60a; --on-sun: #3a1a0b; --butter: #fbe98a; --lilac: #e9d3f7; --lime: #d3efa0;
+  --pink: #ff9fbf; --on-pink: #3a1a0b; --line: #3a1a0b; --line-soft: #eadfae;
+  --success: #2e7d32; --danger: #c62828; --focus: #3a1a0b;
+  --shadow-pop: 0 4px 0 #3a1a0b; --shadow-card: 0 6px 0 #eadfae;
+}
+[data-theme="dark"] {
+  --surface: #1f1009; --surface-raised: #2c170c; --ink: #fdf5c9; --ink-muted: #d9c79a;
+  --orange: #ff6a2b; --orange-deep: #ff8a55; --on-orange-deep: #1f1009;
+  --butter: #3a300a; --lilac: #3b2650; --lime: #2f4115; --line: #fdf5c9; --line-soft: #4a2e1c;
+  --success: #8bd48f; --danger: #ff8a80; --focus: #ffd60a;
+  --shadow-pop: 0 4px 0 #000000; --shadow-card: 0 6px 0 #120904;
+}
+:root {
+  --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px; --space-6: 24px; --space-8: 32px; --space-12: 48px; --space-16: 64px;
+  --radius-sm: 8px; --radius-md: 16px; --radius-lg: 28px; --radius-xl: 44px; --radius-pill: 999px;
+  --font-display: "Titan One", "Arial Rounded MT Bold", system-ui, sans-serif;
+  --font-sans: "Nunito", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+.display-xl { font-family: var(--font-display); font-size: 96px; line-height: .92; font-weight: 400; letter-spacing: -0.01em; }
+.display-l { font-family: var(--font-display); font-size: 64px; line-height: .95; font-weight: 400; }
+.h1 { font-family: var(--font-display); font-size: 44px; line-height: 1; font-weight: 400; }
+.h2 { font-family: var(--font-display); font-size: 32px; line-height: 1.05; font-weight: 400; }
+.h3 { font-family: var(--font-display); font-size: 24px; line-height: 1.15; font-weight: 400; }
+.price { font-family: var(--font-display); font-size: 22px; line-height: 1; font-weight: 400; }
+.lead { font-family: var(--font-sans); font-size: 20px; line-height: 30px; font-weight: 700; }
+.body { font-family: var(--font-sans); font-size: 16px; line-height: 24px; font-weight: 500; }
+.body-strong { font-family: var(--font-sans); font-size: 16px; line-height: 24px; font-weight: 800; }
+.small { font-family: var(--font-sans); font-size: 14px; line-height: 20px; font-weight: 600; }
+.caption { font-family: var(--font-sans); font-size: 12px; line-height: 16px; font-weight: 900; letter-spacing: .08em; text-transform: uppercase; }
