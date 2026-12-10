@@ -49,7 +49,11 @@ começar, onde vai faltar gente. Detalhes em `prd.md`, seções "Objetivos" e
 **RN4. Limite de dias seguidos.** Nenhum funcionário tem mais de 6 dias seguidos
 com plantão em nenhum trecho do mês. Isso vale na geração e em qualquer ajuste
 posterior: ao incluir alguém num dia, contam também os dias seguintes já
-escalados.
+escalados. Na geração, o gerador tenta primeiro um limite mais curto, de
+**5 dias seguidos**: o 6º dia fica de reserva, para que um colega de folga
+possa cobrir um ajuste (RN11) sem passar de 6. Se essa tentativa deixar mais
+vagas livres do que a geração com o limite de 6, vale a de 6: cobrir os turnos
+vem antes da reserva.
 
 **RN5. Rodízio da folga semanal.** As folgas semanais de cada funcionário caem
 em pelo menos 2 dias da semana diferentes no mês. A regra vale para quem tem 2
@@ -57,9 +61,13 @@ ou mais folgas semanais no mês. Quem tem menos, porque as folgas aprovadas já
 cobrem os dias sem plantão, não tem rodízio a cumprir.
 
 **RN6. Escolha.** Entre os disponíveis para uma vaga, entra quem tem menos
-plantões no mês até ali. No empate, entra quem tem menos dias seguidos. Se
-ainda houver empate, decide a ordem do cadastro. A mesma entrada gera sempre
-a mesma escala.
+plantões no mês até ali. No empate, na tentativa com limite de 5 (RN4), entra
+quem tem **mais** dias seguidos, para manter a sequência de quem já está
+trabalhando e juntar as folgas em blocos; na tentativa com limite de 6, entra
+quem tem **menos** dias seguidos. Se ainda houver empate, decide a ordem do
+cadastro. A mesma entrada gera sempre a
+mesma escala. No ajuste de um dia (RN11), o empate continua sendo decidido por
+quem tem menos dias seguidos antes da data.
 
 **RN7. Vaga livre.** Se não há ninguém disponível para uma vaga, ela fica `LIVRE`
 com um motivo:
@@ -141,7 +149,9 @@ por um teste.
 |---|---|---|---|
 | 1.1 | 11 funcionários ativos, sem folgas aprovadas, mês de janeiro de 2026 | gerar | 31 dias × 9 vagas = 279 plantões, todos `OCUPADO`, com 3 por turno |
 | 1.2 | 11 funcionários; a folga de Ana em `2026-01-10` está aprovada | gerar | Ana não ocupa nenhuma vaga em `2026-01-10` |
-| 1.3 | 11, 12 e 15 funcionários; meses de 28, 30 e 31 dias | gerar | nenhum funcionário tem 7 dias seguidos com plantão |
+| 1.3 | 11, 12 e 15 funcionários, sem folgas aprovadas; meses de 28, 30 e 31 dias | gerar | nenhum funcionário tem 6 dias seguidos com plantão (vale a tentativa com limite de 5, RN4) |
+| 1.3 | qualquer escala gerada, com ou sem folgas aprovadas, e depois ajustada | revisar o mês | nenhum funcionário tem 7 dias seguidos com plantão |
+| 1.1 | 11 funcionários; 2 folgas aprovadas em `2026-01-20` | gerar | a escala tem tantas vagas livres quanto a geração com limite de 6, nunca mais (RN4) |
 | 1.4 | qualquer escala gerada | revisar cada dia | nenhum funcionário aparece em duas vagas do mesmo dia |
 | 1.5 | 11, 12 e 15 funcionários, sem folgas aprovadas | gerar | as folgas semanais de cada funcionário caem em pelo menos 2 dias da semana diferentes |
 | 1.6 | o mês já tem escala | gerar de novo e confirmar | a escala anterior do mês é substituída, e a de outro mês continua igual |
@@ -173,6 +183,7 @@ por um teste.
 | 4.2 | pedido pendente para `2026-02-10` | o gestor aprova e gera fevereiro | o funcionário não ocupa vaga em `2026-02-10` |
 | 4.3 | pedido pendente para `2026-02-10` | o gestor recusa e gera fevereiro | o pedido aparece `RECUSADO`, e a escala de fevereiro é idêntica à gerada sem o pedido |
 | 4.4 | Bruno tem plantão de `2026-01-11` a `2026-01-16` | ajustar `2026-01-10` | Bruno não pode substituir ninguém em `2026-01-10`, porque ficaria com 7 dias seguidos (RN4) |
+| 4.4 | Bruno tem plantão de `2026-01-11` a `2026-01-15` | ajustar `2026-01-10` | Bruno pode substituir em `2026-01-10`: ficaria com 6 dias seguidos, o limite dos ajustes (RN4) |
 | 4.5 | escala de janeiro gerada com 12 funcionários; Carla tem plantão em `2026-01-20` | o gestor aprova folga de Carla em `2026-01-20` | Carla sai do dia 20, e a vaga dela fica com o disponível que a RN6 escolhe; os outros 30 dias ficam idênticos |
 | 4.5 | escala de janeiro gerada com 11 funcionários e 2 folgas aprovadas em `2026-01-20`; os outros 9, Carla entre eles, têm plantão nesse dia | o gestor cadastra folga de Carla em `2026-01-20` | ninguém pode substituí-la, porque os outros 8 já têm plantão no dia (RN2): a vaga dela fica `LIVRE` com `FUNCIONARIOS_DE_FOLGA`; os outros 30 dias ficam idênticos |
 | 4.6 | hoje é `2026-01-28` | o funcionário pede folga para `2026-02-03` (6 dias) | o pedido é recusado com a mensagem de que a folga precisa ser pedida com 7 dias de antecedência |
@@ -201,6 +212,8 @@ por um teste.
 | Desativar um funcionário com escala já gerada | A escala gerada não muda. Ele sai na próxima geração (RN12). |
 | Folgas aprovadas cobrem todos os dias sem plantão de alguém | A RN5 não se aplica a essa pessoa no mês. |
 | Excluir unidade que ainda tem usuários ou escalas | A exclusão é recusada (RN15). |
+| Folga aprovada depois da geração, numa unidade com 11 ou 12 funcionários | Nem sempre há substituto: quem está de folga pode já ter dias seguidos demais em volta da data. A vaga fica `LIVRE` com `FUNCIONARIOS_DE_FOLGA` (RN7). Na simulação da decisão D6 do plano, com 13 a 15 funcionários houve substituto em todos os casos. |
+| Unidade no limite (11 funcionários) com folgas aprovadas antes da geração | A tentativa com limite de 5 costuma deixar vagas livres, então vale a geração com limite de 6, e a reserva para ajustes some nesse mês (RN4). |
 
 ## Fora do escopo
 

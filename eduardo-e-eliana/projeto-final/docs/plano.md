@@ -30,6 +30,7 @@ dupla decidiu:
 | D3 | CPF, e-mail e telefone não eram usados por nenhuma história. | Manter os dados e criar a História 5 no PRD, que os usa (CPF validado e único, contato visto pelo gestor). |
 | D4 | Fixar a folga semanal antes da geração pode criar 7 dias seguidos na virada da semana. Ordenar por "menos plantões no mês" já faz a folga girar. | Folga rotativa, sem dia fixo. A folga semanal sai da ordem de escolha do gerador, e o passo que fixava a folga antes da geração saiu do design. |
 | D5 | A pasta era `DOCS/`, e o laboratório pede `docs/`. | Renomeada para `docs/`. |
+| D6 | O QA do protótipo mostrou que, com 11 ou 12 funcionários, o gerador caía no padrão "3 dias de trabalho, 1 de folga": quem folgava num dia não podia cobrir uma folga aprovada sem passar de 6 dias seguidos, e o exemplo 4.5 da spec falhava (só 14–20% das folgas achavam substituto). | O gerador faz duas tentativas: A, com teto de 5 dias seguidos e empate por **mais** dias seguidos; B, com teto de 6 e empate por menos. Vale a A se não tiver mais vagas livres que a B (RN4 e RN6 da spec). A cobertura nunca piora, e a substituição com 12 funcionários sobe de 20–41% para 41–56%. Com 13 ou mais, 100%. Variantes descartadas e números: ver `design.md`. |
 
 ## Tarefas
 
@@ -58,13 +59,18 @@ dupla decidiu:
 - Testes, um por regra:
   - com folga aprovada no dia, não está disponível (1.2);
   - já escalado em outro turno do dia, não está disponível (1.4);
-  - depois de 6 dias seguidos de trabalho, não está disponível (1.3, 4.4);
+  - na geração, quem chegou ao teto da tentativa (5 ou 6 dias seguidos) não está disponível (1.3, D6);
+  - num ajuste, não está disponível se ficaria com 7 dias seguidos, contando os dias antes e depois (4.4);
   - funcionário desativado não está disponível.
 - Commit: `feat(dominio): regra de disponibilidade do funcionário`
 
 **Tarefa 3. Gerar escala completa**
 - `gerarEscala({ ano, mes, funcionarios, folgasAprovadas })`, ordenando por
-  menos plantões no mês e, no empate, por menos dias seguidos.
+  menos plantões no mês, com as duas tentativas da D6 (teto 5 com empate por
+  mais dias seguidos; teto 6 com empate por menos) e ficando com a A se ela não
+  tiver mais vagas livres que a B.
+- Teste extra (D6): 11 funcionários com 2 folgas aprovadas no mesmo dia, em que
+  a escala gerada não tem mais vagas livres que a tentativa B sozinha.
 - Criar em `tests/dominio/regras.js` um verificador de regras reaproveitável
   pelos testes: cobertura, um turno por dia, folgas e dias seguidos.
 - Testes:
@@ -74,7 +80,8 @@ dupla decidiu:
 
 **Tarefa 4. Regras de descanso em meses reais**
 - Testes com o verificador da tarefa 3, em meses de 28, 30 e 31 dias:
-  - ninguém trabalha mais de 6 dias seguidos (1.3, 4.4);
+  - sem folgas aprovadas, ninguém trabalha mais de 5 dias seguidos (1.3, D6);
+  - com folgas aprovadas, ninguém trabalha mais de 6 dias seguidos (1.3, 4.4);
   - ninguém aparece em dois turnos no mesmo dia (1.4);
   - com folgas aprovadas, o funcionário não aparece nesses dias (1.2).
 - Commit: `test(dominio): regras de descanso em meses de 28 a 31 dias`
@@ -104,7 +111,9 @@ dupla decidiu:
   - o funcionário sai dos turnos do dia e entra outro disponível;
   - sem ninguém disponível, a vaga fica `LIVRE`;
   - os outros dias da escala ficam idênticos;
-  - quem entra no lugar não passa de 6 dias seguidos (4.4).
+  - quem entra no lugar não passa de 6 dias seguidos (4.4);
+  - o exemplo 4.5 da spec com 12 funcionários: em `2026-01-20` a vaga é
+    preenchida por outro funcionário (D6).
 - Commit: `feat(dominio): ajusta um dia da escala após folga aprovada`
 
 **Tarefa 8. Antecedência do pedido de folga**

@@ -93,21 +93,49 @@ PRD vira um teste de unidade com Vitest, sem precisar subir o Next.js.
 
 **Algoritmo guloso, dia a dia:**
 
+O gerador roda o mesmo algoritmo duas vezes, com dois **tetos** de dias
+seguidos, e fica com uma das escalas (decisão D6):
+
+- **Tentativa A, teto 5:** empate por **mais** dias seguidos. Quem já está
+  trabalhando continua, as folgas se juntam em blocos e o 6º dia fica de
+  reserva para ajustes.
+- **Tentativa B, teto 6:** empate por **menos** dias seguidos, que espalha as
+  folgas e cobre mais quando a unidade está no limite.
+- Vale a A se ela tiver **no máximo** tantas vagas livres quanto a B. Senão,
+  vale a B. A cobertura nunca piora por causa da reserva.
+
+Cada tentativa:
+
 1. Para cada dia do mês, e para cada turno (manhã, tarde, noite):
    1. Monta a lista de **disponíveis**: quem está ativo, não está de folga
-      aprovada, ainda não está em outro turno no dia (1.4) e não trabalhou 6
-      dias seguidos (1.3 e 4.4).
+      aprovada, ainda não está em outro turno no dia (1.4) e não chegou ao
+      teto de dias seguidos (1.3 e 4.4).
    2. Ordena os disponíveis por quem tem **menos plantões no mês**, para
-      distribuir o trabalho. No empate, vem primeiro quem trabalhou **menos dias
-      seguidos**, para reduzir a chance de alguém ser forçado a folgar depois.
-      Se ainda houver empate, decide o `id` (ordem do cadastro), para que a
+      distribuir o trabalho. No empate, pelos dias seguidos, como diz a
+      tentativa. Se ainda houver empate, decide o `id` (ordem do cadastro), para que a
       geração não dependa da ordem em que os dados chegam.
    3. Escala os 3 primeiros (`status = OCUPADO`).
    4. Se houver menos de 3, cada vaga que sobrou vira um plantão `LIVRE`, com o motivo:
       - `FUNCIONARIOS_INSUFICIENTES` se a unidade tem menos de 11 funcionários ativos;
       - `FUNCIONARIOS_DE_FOLGA` nos outros casos.
-2. A regra dos 6 dias seguidos é verificada **a cada dia**: o 7º dia vira
-   folga obrigatória.
+2. O limite de dias seguidos é verificado **a cada dia**: o dia depois do
+   teto vira folga obrigatória. Nos ajustes, o limite é sempre o da regra,
+   6 dias, e o 7º dia nunca é escalado.
+
+**Por que duas tentativas (decisão D6):** só com a tentativa B, uma unidade de
+11 ou 12 funcionários caía no padrão "3 dias de trabalho, 1 de folga". Quem
+estava de folga num dia tinha 3 dias de trabalho antes e 3 depois, e cobrir uma
+folga aprovada daria 7 dias seguidos. Só 14% (11 funcionários) e 20% (12) das
+folgas aprovadas depois da geração achavam substituto, e o exemplo 4.5 da spec
+falhava. Só com a tentativa A, a substituição sobe para 38–43% e 56–80%, mas,
+quando já há folgas aprovadas, a geração deixa vagas livres que a B cobriria
+(2,4 a 5,2 por mês com 11 funcionários). Ficando com a melhor das duas, a
+cobertura é igual à da B em todos os casos simulados, e a substituição com 12
+funcionários fica entre 41% e 56%. Com 11 funcionários e folgas aprovadas, a B
+quase sempre vence, e a substituição fica em 16–17%, como antes: com tão pouca
+gente não há reserva possível. Simulação (`prototipo/qa/sim2.js`): meses de 28
+a 31 dias, 11 a 15 funcionários, 0 a 8 folgas aprovadas sorteadas por mês, 30
+meses por caso. Com 13 a 15 funcionários, houve substituto em 100% dos casos.
 
 **Folga semanal rotativa, sem dia fixo (decisão D4):** o algoritmo não reserva
 um dia da semana de folga para cada funcionário. A folga semanal é
@@ -115,9 +143,10 @@ consequência da escolha do passo 1.2: quem já trabalhou mais fica para trás
 na fila e folga, e por isso o dia da folga muda de uma semana para a outra
 (critério 1.5). Fixar a folga antes da geração foi descartado porque, ao
 alternar o dia de uma semana para a outra, podia criar 7 dias seguidos na
-virada da semana. Numa simulação com 11, 12 e 15 funcionários, em meses de 28
-a 31 dias, a folga de cada pessoa caiu em pelo menos 4 dias da semana
-diferentes, sem nenhuma vaga livre.
+virada da semana. Numa simulação com 11 a 15 funcionários, em meses de 28
+a 31 dias, com o teto de 5 da decisão D6, a folga de cada pessoa caiu em pelo
+menos 3 dias da semana diferentes, sem nenhuma vaga livre (sem folgas
+aprovadas, vale sempre a tentativa A).
 
 **Ajuste de um dia (critério 4.5):** uma segunda função pura,
 `ajustarDia(escala, data, funcionarioId)`, tira o funcionário dos turnos do
@@ -196,6 +225,12 @@ um botão na tela (critério 3.1) é só conforto para o usuário: a proteção 
   um dia de folga por semana, alternando o dia da semana. Descartado (decisão
   D4): ao alternar o dia, a virada de uma semana para a outra podia deixar 7
   dias seguidos de trabalho, e a folga rotativa já sai da ordem de escolha.
+- **Outras ordens de escolha (decisão D6):** colocar "mais dias seguidos" antes
+  de "menos plantões no mês" levou a substituição a 68–75% com 11 e 12
+  funcionários, mas deixou 152 vagas livres na geração nos casos simulados, o
+  que quebra o critério 1.1. Um teto de 4 dias na geração deixou 22 vagas
+  livres. Usar só a tentativa A deixava vagas livres quando já havia folgas
+  aprovadas. As três foram descartadas.
 - **Solver de restrições ou backtracking para a escala:** encontraria escalas
   melhores ou provaria quando não existe solução, mas é bem mais difícil de
   entender e testar. O algoritmo guloso basta para as regras do PRD e mostra o
