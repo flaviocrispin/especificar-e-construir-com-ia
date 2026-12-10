@@ -159,6 +159,10 @@ As permissões detalhadas estão em [`docs/design.md`](docs/design.md#permissõe
 │   ├── design.md         ← decisões técnicas e alternativas consideradas
 │   ├── plano.md          ← tarefas de implementação
 │   └── aulas/            ← material de referência do laboratório
+├── prototipo/
+│   ├── Main.dc.html      ← protótipo navegável (canvas de design do Claude)
+│   ├── canvas.json       ← índice do canvas
+│   └── qa/               ← QA do protótipo: `npm run qa:prototipo` e simulações da decisão D6
 ├── public/               ← arquivos estáticos
 ├── src/
 │   └── app/              ← páginas do Next.js

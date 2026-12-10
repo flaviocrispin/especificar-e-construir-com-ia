@@ -1,0 +1,1366 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Agenda de plantão</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Plus+Jakarta+Sans:wght@600;700;800&amp;display=swap">
+<style>
+body{margin:0}
+*{box-sizing:border-box}
+a{color:#A3134D}a:hover{color:#7A0E3A}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}button:disabled{cursor:not-allowed;opacity:.5}
+:focus-visible{outline:3px solid #1D4ED8;outline-offset:2px}
+.skip{position:absolute;left:-9999px;top:8px;z-index:90;background:#fff;padding:10px 16px;border-radius:10px}.skip:focus{left:8px}
+.only-sm{display:none}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.btn-p{transition:filter .15s}.btn-p:hover{filter:brightness(.9)}
+.btn-s:hover,.row:hover{background:#FDF2F7!important}
+.day{transition:border-color .15s}.day:hover{border-color:#C2185B!important}
+h1,h2,h3{font-family:'Plus Jakarta Sans',Inter,system-ui,sans-serif;letter-spacing:-0.01em}
+@media (max-width:760px){
+.side{flex-direction:row!important;overflow-x:auto;padding:8px 12px!important;border-right:0!important;border-bottom:1px solid #EDE3E8}
+.side button{flex:0 0 auto;width:auto!important}
+.cal-detail,.hide-sm{display:none!important}.only-sm{display:inline}
+.day{min-height:3.4em!important;padding:0.3em!important}
+.main-pad{padding:1.25em 1em 3em!important}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+</style>
+</helmet>
+<div style="min-height: 100vh; background: #FFFFFF; color: {{c.text}}; font-family: Inter, system-ui, sans-serif; font-size: {{fontePx}}; line-height: 1.5">
+<a href="#conteudo" class="skip">Pular para o conteúdo</a>
+
+<sc-if value="{{isLogin}}" hint-placeholder-val="{{true}}">
+<main id="conteudo" style="min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 2em 1em; background: {{c.soft}}">
+<div style="width: 100%; max-width: 27em; display: flex; flex-direction: column; gap: 1.25em">
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 1em; flex-wrap: wrap">
+<div style="display: flex; align-items: center; gap: 0.625em">
+<span style="width: 2.5em; height: 2.5em; border-radius: 0.875em; background: {{c.accent}}; color: #FFFFFF; display: inline-flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2v4M16 2v4M3 10h18M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM9 16l2 2 4-4"></path></svg></span>
+<span style="font-family: 'Plus Jakarta Sans', Inter, sans-serif; font-weight: 800; font-size: 1.25em">Plantão</span>
+</div>
+<div role="group" aria-label="Acessibilidade" style="display: flex; gap: 0.375em">
+<button type="button" class="btn-s" onClick="{{fonteMenos}}" disabled="{{fonteMinDis}}" aria-label="Diminuir o tamanho do texto" style="min-width: 44px; min-height: 44px; border: 1px solid {{c.border}}; border-radius: 0.75em; background: #FFFFFF; font-weight: 700">A−</button>
+<button type="button" class="btn-s" onClick="{{fonteMais}}" disabled="{{fonteMaxDis}}" aria-label="Aumentar o tamanho do texto" style="min-width: 44px; min-height: 44px; border: 1px solid {{c.border}}; border-radius: 0.75em; background: #FFFFFF; font-weight: 700">A+</button>
+<button type="button" class="btn-s" onClick="{{toggleContraste}}" aria-pressed="{{contrasteStr}}" aria-label="Alto contraste" style="min-width: 44px; min-height: 44px; border: 1px solid {{c.border}}; border-radius: 0.75em; background: #FFFFFF; display: inline-flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"></circle><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"></path></svg></button>
+</div>
+</div>
+<div style="background: #FFFFFF; border: 1px solid {{c.border}}; border-radius: 1.5em; padding: 2em 1.75em; box-shadow: 0 12px 40px rgba(31,26,29,0.06); display: flex; flex-direction: column; gap: 1.25em">
+<div>
+<h1 style="margin: 0; font-size: 1.75em; line-height: 1.2">Boas-vindas!</h1>
+<p style="margin: 0.375em 0 0; color: {{c.muted}}">Entre para ver a escala de plantões da sua unidade.</p>
+</div>
+<form onSubmit="{{entrar}}" style="display: flex; flex-direction: column; gap: 1em">
+<div style="display: flex; flex-direction: column; gap: 0.375em">
+<label for="lg-usuario" style="font-weight: 600; font-size: 0.9375em">Usuário</label>
+<input id="lg-usuario" value="{{lgUsuario}}" onChange="{{onLgUsuario}}" aria-invalid="{{lgInv}}" aria-describedby="lg-erro" style="width: 100%; height: 3em; padding: 0 1em; border: 1.5px solid {{c.inputBorder}}; border-radius: 0.875em; background: #FFFFFF; font-size: 1em">
+</div>
+<div style="display: flex; flex-direction: column; gap: 0.375em">
+<label for="lg-senha" style="font-weight: 600; font-size: 0.9375em">Senha</label>
+<div style="position: relative">
+<input id="lg-senha" type="{{senhaTipo}}" value="{{lgSenha}}" onChange="{{onLgSenha}}" aria-invalid="{{lgInv}}" aria-describedby="lg-erro" style="width: 100%; height: 3em; padding: 0 3.5em 0 1em; border: 1.5px solid {{c.inputBorder}}; border-radius: 0.875em; background: #FFFFFF; font-size: 1em">
+<button type="button" onClick="{{toggleSenha}}" aria-pressed="{{verSenhaStr}}" aria-label="Mostrar senha" style="position: absolute; right: 2px; top: 50%; transform: translateY(-50%); width: 44px; height: 44px; border: 0; border-radius: 0.75em; background: transparent; color: {{c.muted}}; display: inline-flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z"></path></svg></button>
+</div>
+</div>
+<sc-if value="{{temLgErro}}" hint-placeholder-val="{{false}}"><p id="lg-erro" role="alert" style="margin: 0; padding: 0.625em 0.875em; border-radius: 0.75em; background: {{c.erroBg}}; color: {{c.erro}}; font-weight: 600; font-size: 0.9375em">{{lgErro}}</p></sc-if>
+<button type="submit" class="btn-p" style="min-height: 3.25em; border: 0; border-radius: 0.875em; background: {{c.accent}}; color: #FFFFFF; font-weight: 700; font-size: 1em">Entrar</button>
+</form>
+</div>
+<div style="background: #FFFFFF; border: 1px solid {{c.border}}; border-radius: 1.5em; padding: 1.25em; display: flex; flex-direction: column; gap: 0.75em">
+<div>
+<h2 style="margin: 0; font-size: 1em">Acesso de demonstração</h2>
+<p style="margin: 0.125em 0 0; font-size: 0.875em; color: {{c.muted}}">Escolha um perfil para entrar. A senha de todos é 1234.</p>
+</div>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(10.5em, 1fr)); gap: 0.5em">
+<sc-for list="{{demos}}" as="dm" hint-placeholder-count="4">
+<button type="button" class="btn-s" onClick="{{dm.go}}" style="min-height: 44px; padding: 0.625em 0.875em; border: 1px solid {{c.border}}; border-radius: 1em; background: #FFFFFF; text-align: left; display: flex; flex-direction: column; gap: 0.125em">
+<span style="font-weight: 700">{{dm.label}}</span>
+<span style="font-size: 0.8125em; color: {{c.muted}}">{{dm.sub}}</span>
+</button>
+</sc-for>
+</div>
+</div>
+</div>
+</main>
+</sc-if>
+
+<sc-if value="{{isApp}}" hint-placeholder-val="{{false}}">
+<div style="min-height: 100vh; display: flex; flex-direction: column">
+<header style="display: flex; align-items: center; justify-content: space-between; gap: 0.75em; flex-wrap: wrap; padding: 0.625em 1.25em; border-bottom: 1px solid {{c.border}}; background: #FFFFFF">
+<div style="display: flex; align-items: center; gap: 0.75em; min-width: 0">
+<span style="width: 2.25em; height: 2.25em; border-radius: 0.75em; background: {{c.accent}}; color: #FFFFFF; display: inline-flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2v4M16 2v4M3 10h18M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM9 16l2 2 4-4"></path></svg></span>
+<span style="font-family: 'Plus Jakarta Sans', Inter, sans-serif; font-weight: 800; font-size: 1.125em">Plantão</span>
+<span class="hide-sm" style="padding: 0.25em 0.75em; border-radius: 999px; background: {{c.soft}}; color: {{c.accent}}; font-size: 0.8125em; font-weight: 600">{{meContexto}}</span>
+</div>
+<div style="display: flex; align-items: center; gap: 0.375em; flex-wrap: wrap">
+<div role="group" aria-label="Acessibilidade" style="display: flex; gap: 0.25em">
+<button type="button" class="btn-s" onClick="{{fonteMenos}}" disabled="{{fonteMinDis}}" aria-label="Diminuir o tamanho do texto" style="min-width: 44px; min-height: 44px; border: 1px solid {{c.border}}; border-radius: 0.75em; background: #FFFFFF; font-weight: 700">A−</button>
+<button type="button" class="btn-s" onClick="{{fonteMais}}" disabled="{{fonteMaxDis}}" aria-label="Aumentar o tamanho do texto" style="min-width: 44px; min-height: 44px; border: 1px solid {{c.border}}; border-radius: 0.75em; background: #FFFFFF; font-weight: 700">A+</button>
+<button type="button" class="btn-s" onClick="{{toggleContraste}}" aria-pressed="{{contrasteStr}}" aria-label="Alto contraste" style="min-width: 44px; min-height: 44px; border: 1px solid {{c.border}}; border-radius: 0.75em; background: #FFFFFF; display: inline-flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"></circle><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"></path></svg></button>
+</div>
+<button type="button" class="btn-s" onClick="{{irMeus}}" aria-label="Meus dados: {{meNome}}" style="min-height: 44px; display: inline-flex; align-items: center; gap: 0.5em; padding: 0.25em 0.75em 0.25em 0.25em; border: 1px solid {{c.border}}; border-radius: 999px; background: #FFFFFF">
+<span aria-hidden="true" style="width: 2.25em; height: 2.25em; border-radius: 999px; display: inline-flex; align-items: center; justify-content: center; font-weight: 700; font-size: 0.875em; {{meAvatar}}">{{meIni}}</span>
+<span class="hide-sm" style="display: flex; flex-direction: column; align-items: flex-start; line-height: 1.2"><span style="font-weight: 600; font-size: 0.875em">{{meNome}}</span><span style="font-size: 0.75em; color: {{c.muted}}">{{mePerfil}}</span></span>
+</button>
+<button type="button" class="btn-s" onClick="{{sair}}" style="min-height: 44px; display: inline-flex; align-items: center; gap: 0.375em; padding: 0 0.875em; border: 1px solid {{c.border}}; border-radius: 0.75em; background: #FFFFFF; font-weight: 600"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"></path></svg>Sair</button>
+</div>
+</header>
+<div style="flex: 1; display: flex; flex-wrap: wrap; width: 100%; max-width: 86em; margin: 0 auto">
+<nav aria-label="Menu principal" class="side" style="flex: 1 1 14em; display: flex; flex-direction: column; gap: 0.25em; padding: 1.25em 0.75em; border-right: 1px solid {{c.border}}">
+<sc-for list="{{nav}}" as="n" hint-placeholder-count="4">
+<button type="button" class="btn-s" onClick="{{n.go}}" aria-current="{{n.cur}}" style="width: 100%; min-height: 44px; display: flex; align-items: center; gap: 0.75em; padding: 0.625em 0.875em; border: 0; border-radius: 0.875em; text-align: left; font-weight: 600; {{n.style}}">
+<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="{{n.icon}}"></path></svg>
+<span style="flex: 1">{{n.label}}</span>
+<sc-if value="{{n.temBadge}}" hint-placeholder-val="{{false}}"><span style="min-width: 1.5em; padding: 0 0.4em; border-radius: 999px; background: {{c.accent}}; color: #FFFFFF; font-size: 0.75em; font-weight: 700; text-align: center">{{n.badge}}</span></sc-if>
+</button>
+</sc-for>
+</nav>
+<main id="conteudo" class="main-pad" style="flex: 999 1 560px; min-width: 0; padding: 2em 2.25em 3em">
+
+<sc-if value="{{telaEscala}}" hint-placeholder-val="{{true}}">
+<div style="display: flex; flex-direction: column; gap: 1.25em">
+<div style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 1em">
+<div>
+<p style="margin: 0; font-size: 0.875em; font-weight: 600; color: {{c.accent}}">{{esc.unidadeNome}}</p>
+<h1 style="margin: 0.125em 0 0; font-size: 1.75em; line-height: 1.2">Escala de plantões</h1>
+</div>
+<sc-if value="{{esc.mostraGerar}}" hint-placeholder-val="{{true}}">
+<button type="button" class="btn-p" onClick="{{esc.gerar}}" style="min-height: 44px; display: inline-flex; align-items: center; gap: 0.5em; padding: 0 1.25em; border: 0; border-radius: 0.875em; background: {{c.accent}}; color: #FFFFFF; font-weight: 700"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8M21 3v5h-5"></path></svg>{{esc.gerarLabel}}</button>
+</sc-if>
+</div>
+<sc-if value="{{esc.isAdmin}}" hint-placeholder-val="{{false}}">
+<div role="group" aria-label="Unidade" style="display: flex; flex-wrap: wrap; gap: 0.5em">
+<sc-for list="{{esc.unidades}}" as="uc" hint-placeholder-count="3">
+<button type="button" onClick="{{uc.pick}}" aria-pressed="{{uc.sel}}" style="min-height: 44px; padding: 0 1em; border-radius: 999px; font-weight: 600; {{uc.style}}">{{uc.nome}}</button>
+</sc-for>
+</div>
+</sc-if>
+<div style="display: flex; align-items: center; gap: 0.5em; flex-wrap: wrap">
+<button type="button" class="btn-s" onClick="{{esc.prev}}" aria-label="Mês anterior" style="width: 44px; height: 44px; border: 1px solid {{c.border}}; border-radius: 0.875em; background: #FFFFFF; display: inline-flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"></path></svg></button>
+<h2 aria-live="polite" style="margin: 0; min-width: 9.5em; text-align: center; font-size: 1.25em">{{esc.mesTitulo}}</h2>
+<button type="button" class="btn-s" onClick="{{esc.next}}" aria-label="Próximo mês" style="width: 44px; height: 44px; border: 1px solid {{c.border}}; border-radius: 0.875em; background: #FFFFFF; display: inline-flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"></path></svg></button>
+<button type="button" class="btn-s" onClick="{{esc.irHoje}}" style="min-height: 44px; padding: 0 1em; border: 1px solid {{c.border}}; border-radius: 0.875em; background: #FFFFFF; font-weight: 600">Hoje</button>
+</div>
+<sc-if value="{{esc.bannerInsuf}}" hint-placeholder-val="{{false}}">
+<div role="note" style="display: flex; gap: 0.75em; align-items: flex-start; padding: 0.875em 1em; border-radius: 1em; background: {{c.warnBg}}; border: 1px solid {{c.warnBorder}}; color: {{c.warnText}}">
+<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex: none; margin-top: 2px"><path d="M12 9v4M12 17h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"></path></svg>
+<p style="margin: 0; font-size: 0.9375em">{{esc.bannerTxt}}</p>
+</div>
+</sc-if>
+<sc-if value="{{esc.semEscala}}" hint-placeholder-val="{{false}}">
+<div style="border: 1.5px dashed {{c.softBorder}}; border-radius: 1.5em; padding: 2.5em 1.5em; background: {{c.soft}}; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 0.75em">
+<span style="width: 4em; height: 4em; border-radius: 999px; background: #FFFFFF; color: {{c.accent}}; display: inline-flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2v4M16 2v4M3 10h18M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"></path></svg></span>
+<h2 style="margin: 0; font-size: 1.25em">{{esc.vazioTitulo}}</h2>
+<p style="margin: 0; max-width: 32em; color: {{c.muted}}">{{esc.vazioTxt}}</p>
+<sc-if value="{{esc.mostraGerar}}" hint-placeholder-val="{{true}}">
+<button type="button" class="btn-p" onClick="{{esc.gerar}}" style="min-height: 3em; padding: 0 1.5em; border: 0; border-radius: 0.875em; background: {{c.accent}}; color: #FFFFFF; font-weight: 700">Gerar escala agora</button>
+</sc-if>
+</div>
+</sc-if>
+<sc-if value="{{esc.temEscala}}" hint-placeholder-val="{{true}}">
+<ul aria-label="Resumo do mês" style="list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(9.5em, 1fr)); gap: 0.75em">
+<sc-for list="{{esc.resumo}}" as="r" hint-placeholder-count="4">
+<li style="border: 1px solid {{c.border}}; border-radius: 1em; padding: 0.75em 1em">
+<p style="margin: 0; font-size: 0.8125em; color: {{c.muted}}">{{r.label}}</p>
+<p style="margin: 0.125em 0 0; font-size: 1.1875em; font-weight: 700; {{r.style}}">{{r.valor}}</p>
+</li>
+</sc-for>
+</ul>
+<div style="display: flex; flex-wrap: wrap; gap: 1.25em; align-items: flex-start">
+<div style="flex: 999 1 30em; min-width: 0; border: 1px solid {{c.border}}; border-radius: 1.25em; padding: 0.875em">
+<div aria-hidden="true" style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 0.375em; margin-bottom: 0.375em">
+<sc-for list="{{esc.semana}}" as="w" hint-placeholder-count="7"><div style="text-align: center; font-size: 0.75em; font-weight: 700; color: {{c.muted}}; text-transform: uppercase; letter-spacing: 0.04em">{{w.t}}</div></sc-for>
+</div>
+<div style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 0.375em">
+<sc-for list="{{esc.celulas}}" as="d" hint-placeholder-count="35">
+<sc-if value="{{d.vazio}}" hint-placeholder-val="{{false}}"><div aria-hidden="true"></div></sc-if>
+<sc-if value="{{d.dia}}" hint-placeholder-val="{{true}}">
+<button type="button" class="day" onClick="{{d.pick}}" aria-label="{{d.aria}}" aria-pressed="{{d.sel}}" style="width: 100%; min-height: 5em; display: flex; flex-direction: column; align-items: flex-start; gap: 0.25em; padding: 0.4375em; border-radius: 0.875em; text-align: left; overflow: hidden; {{d.style}}">
+<span style="width: 1.75em; height: 1.75em; border-radius: 999px; display: inline-flex; align-items: center; justify-content: center; font-weight: 700; font-size: 0.875em; {{d.numStyle}}">{{d.num}}</span>
+<sc-if value="{{d.temMeu}}" hint-placeholder-val="{{false}}"><span style="max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 0.0625em 0.5em; border-radius: 999px; font-size: 0.6875em; font-weight: 700; {{d.meuStyle}}"><span class="cal-detail">{{d.meu}}</span><span class="only-sm">{{d.meuCurto}}</span></span></sc-if>
+<sc-if value="{{d.incompleto}}" hint-placeholder-val="{{false}}"><span style="display: inline-flex; align-items: center; gap: 0.25em; font-size: 0.75em; font-weight: 700; color: {{c.warnText}}"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4M12 17h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"></path></svg><span class="cal-detail">{{d.faltaTxt}}</span></span></sc-if>
+<sc-if value="{{d.completo}}" hint-placeholder-val="{{true}}"><span class="cal-detail" style="display: inline-flex; align-items: center; gap: 0.25em; font-size: 0.75em; font-weight: 600; color: {{c.okText}}"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"></path></svg>9/9</span></sc-if>
+</button>
+</sc-if>
+</sc-for>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 0.5em 1.25em; margin-top: 0.875em; font-size: 0.8125em; color: {{c.muted}}">
+<span style="display: inline-flex; align-items: center; gap: 0.375em"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="{{c.okText}}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"></path></svg>Turnos completos</span>
+<span style="display: inline-flex; align-items: center; gap: 0.375em"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="{{c.warnText}}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4M12 17h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"></path></svg>Vagas livres</span>
+<span style="display: inline-flex; align-items: center; gap: 0.375em"><span aria-hidden="true" style="width: 1.25em; height: 1.25em; border-radius: 999px; background: {{c.accent}}"></span>Hoje</span>
+<sc-if value="{{esc.isFunc}}" hint-placeholder-val="{{false}}"><span style="display: inline-flex; align-items: center; gap: 0.375em"><span aria-hidden="true" style="padding: 0 0.5em; border-radius: 999px; background: {{c.accent}}; color: #FFFFFF; font-weight: 700; font-size: 0.85em">Manhã</span>Seu turno</span></sc-if>
+</div>
+</div>
+<section aria-labelledby="dia-titulo" style="flex: 1 1 19em; min-width: 0; display: flex; flex-direction: column; gap: 0.75em">
+<div>
+<h2 id="dia-titulo" tabindex="-1" style="margin: 0; font-size: 1.125em">{{dia.titulo}}</h2>
+<p style="margin: 0.125em 0 0; color: {{c.muted}}; font-size: 0.875em">{{dia.resumo}}</p>
+</div>
+<sc-for list="{{dia.turnos}}" as="t" hint-placeholder-count="3">
+<div style="border: 1px solid {{t.borda}}; background: {{t.fundo}}; border-radius: 1.125em; padding: 0.875em 1em; display: flex; flex-direction: column; gap: 0.625em">
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 0.5em">
+<h3 style="margin: 0; font-size: 1em; display: flex; align-items: center; gap: 0.5em"><span aria-hidden="true" style="width: 2em; height: 2em; border-radius: 0.625em; background: {{c.soft}}; color: {{c.accent}}; display: inline-flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="{{t.icon}}"></path></svg></span>{{t.label}}</h3>
+<span style="padding: 0.125em 0.625em; border-radius: 999px; font-size: 0.8125em; font-weight: 700; {{t.pillStyle}}">{{t.status}}</span>
+</div>
+<ul style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.375em">
+<sc-for list="{{t.pessoas}}" as="p" hint-placeholder-count="3">
+<li style="display: flex; align-items: center; gap: 0.625em">
+<span aria-hidden="true" style="flex: none; width: 2em; height: 2em; border-radius: 999px; display: inline-flex; align-items: center; justify-content: center; font-size: 0.75em; font-weight: 700; {{p.avStyle}}">{{p.ini}}</span>
+<span style="flex: 1; min-width: 0">{{p.nome}}</span>
+<sc-if value="{{p.voce}}" hint-placeholder-val="{{false}}"><span style="padding: 0 0.5em; border-radius: 999px; background: {{c.accent}}; color: #FFFFFF; font-size: 0.75em; font-weight: 700">Você</span></sc-if>
+<sc-if value="{{p.inativo}}" hint-placeholder-val="{{false}}"><span style="font-size: 0.75em; color: {{c.muted}}">desativado</span></sc-if>
+</li>
+</sc-for>
+<sc-for list="{{t.livres}}" as="l" hint-placeholder-count="0">
+<li style="display: flex; align-items: center; gap: 0.625em; color: {{c.warnText}}">
+<span aria-hidden="true" style="flex: none; width: 2em; height: 2em; border-radius: 999px; border: 1.5px dashed {{c.warnText}}"></span>
+<span style="font-weight: 600">Vaga livre</span>
+</li>
+</sc-for>
+</ul>
+<sc-if value="{{t.incompleto}}" hint-placeholder-val="{{false}}"><p style="margin: 0; font-size: 0.875em; font-weight: 600; color: {{c.warnText}}">{{t.faltaTxt}}</p></sc-if>
+</div>
+</sc-for>
+<sc-if value="{{dia.temFora}}" hint-placeholder-val="{{true}}">
+<div>
+<h3 style="margin: 0 0 0.5em; font-size: 0.875em; color: {{c.muted}}">Sem plantão neste dia</h3>
+<ul style="list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.375em">
+<sc-for list="{{dia.fora}}" as="f" hint-placeholder-count="2"><li style="padding: 0.25em 0.75em; border-radius: 999px; background: #F6F1F4; font-size: 0.8125em">{{f.nome}} · <span style="color: {{c.muted}}">{{f.tipo}}</span></li></sc-for>
+</ul>
+</div>
+</sc-if>
+</section>
+</div>
+</sc-if>
+</div>
+</sc-if>
+
+<sc-if value="{{telaFolgas}}" hint-placeholder-val="{{false}}">
+<div style="display: flex; flex-direction: column; gap: 1.25em; max-width: 50em">
+<div>
+<p style="margin: 0; font-size: 0.875em; font-weight: 600; color: {{c.accent}}">{{fol.unidadeNome}}</p>
+<h1 style="margin: 0.125em 0 0; font-size: 1.75em; line-height: 1.2">Folgas</h1>
+</div>
+<sc-if value="{{fol.isFunc}}" hint-placeholder-val="{{true}}">
+<form onSubmit="{{fol.enviar}}" style="border: 1px solid {{c.border}}; border-radius: 1.25em; padding: 1.25em; display: flex; flex-direction: column; gap: 0.875em">
+<div>
+<h2 style="margin: 0; font-size: 1.125em">Pedir folga</h2>
+<p id="pf-dica" style="margin: 0.125em 0 0; font-size: 0.875em; color: {{c.muted}}">{{fol.dica}}</p>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 0.75em; align-items: flex-end">
+<div style="flex: 1 1 14em; display: flex; flex-direction: column; gap: 0.375em">
+<label for="pf-data" style="font-weight: 600; font-size: 0.9375em">Dia da folga</label>
+<input id="pf-data" type="date" min="{{fol.min}}" value="{{fol.data}}" onChange="{{fol.onData}}" aria-invalid="{{fol.inv}}" aria-describedby="pf-dica pf-erro" style="width: 100%; height: 3em; padding: 0 1em; border: 1.5px solid {{fol.borda}}; border-radius: 0.875em; background: #FFFFFF; font-size: 1em">
+</div>
+<button type="submit" class="btn-p" style="flex: 0 0 auto; min-height: 3em; padding: 0 1.5em; border: 0; border-radius: 0.875em; background: {{c.accent}}; color: #FFFFFF; font-weight: 700">Enviar pedido</button>
+</div>
+<sc-if value="{{fol.temErro}}" hint-placeholder-val="{{false}}"><p id="pf-erro" role="alert" style="margin: 0; padding: 0.625em 0.875em; border-radius: 0.75em; background: {{c.erroBg}}; color: {{c.erro}}; font-weight: 600; font-size: 0.9375em">{{fol.erro}}</p></sc-if>
+</form>
+<section aria-labelledby="meus-pedidos" style="display: flex; flex-direction: column; gap: 0.625em">
+<h2 id="meus-pedidos" style="margin: 0; font-size: 1.125em">Meus pedidos</h2>
+<sc-if value="{{fol.semMeus}}" hint-placeholder-val="{{false}}"><p style="margin: 0; color: {{c.muted}}">Você ainda não pediu folgas.</p></sc-if>
+<ul style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.5em">
+<sc-for list="{{fol.meus}}" as="f" hint-placeholder-count="3">
+<li style="display: flex; align-items: center; gap: 0.875em; padding: 0.75em 1em; border: 1px solid {{c.border}}; border-radius: 1em">
+<span aria-hidden="true" style="flex: none; width: 2.5em; height: 2.5em; border-radius: 0.75em; background: {{c.soft}}; color: {{c.accent}}; display: inline-flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1"><span style="font-weight: 800">{{f.dd}}</span><span style="font-size: 0.625em; font-weight: 700; text-transform: uppercase">{{f.mmm}}</span></span>
+<div style="flex: 1; min-width: 0"><p style="margin: 0; font-weight: 600">{{f.dataLonga}}</p><p style="margin: 0; font-size: 0.8125em; color: {{c.muted}}">{{f.sub}}</p></div>
+<span style="padding: 0.125em 0.625em; border-radius: 999px; font-size: 0.8125em; font-weight: 700; {{f.pillStyle}}">{{f.status}}</span>
+</li>
+</sc-for>
+</ul>
+</section>
+</sc-if>
+<sc-if value="{{fol.isGestor}}" hint-placeholder-val="{{false}}">
+<div role="group" aria-label="Seções de folgas" style="display: flex; flex-wrap: wrap; gap: 0.375em; padding: 0.3125em; border-radius: 1em; background: #F6F1F4; align-self: flex-start">
+<sc-for list="{{fol.tabs}}" as="tb" hint-placeholder-count="3">
+<button type="button" onClick="{{tb.go}}" aria-pressed="{{tb.sel}}" style="min-height: 44px; padding: 0 1em; border: 0; border-radius: 0.75em; font-weight: 600; {{tb.style}}">{{tb.label}}</button>
+</sc-for>
+</div>
+<sc-if value="{{fol.tabPend}}" hint-placeholder-val="{{true}}">
+<sc-if value="{{fol.semPend}}" hint-placeholder-val="{{false}}">
+<div style="padding: 2em 1.25em; border-radius: 1.25em; background: {{c.okBg}}; text-align: center">
+<p style="margin: 0; font-weight: 700; color: {{c.okText}}">Nenhum pedido pendente.</p>
+<p style="margin: 0.25em 0 0; color: {{c.muted}}; font-size: 0.9375em">Quando alguém da equipe pedir folga, o pedido aparece aqui.</p>
+</div>
+</sc-if>
+<ul style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.625em">
+<sc-for list="{{fol.pend}}" as="p" hint-placeholder-count="2">
+<li style="display: flex; flex-wrap: wrap; align-items: center; gap: 0.875em; padding: 1em; border: 1px solid {{c.border}}; border-radius: 1.125em">
+<span aria-hidden="true" style="flex: none; width: 2.5em; height: 2.5em; border-radius: 999px; display: inline-flex; align-items: center; justify-content: center; font-size: 0.875em; font-weight: 700; {{p.avStyle}}">{{p.ini}}</span>
+<div style="flex: 1 1 12em; min-width: 0">
+<p style="margin: 0; font-weight: 700">{{p.nome}}</p>
+<p style="margin: 0; font-size: 0.9375em">{{p.dataLonga}}</p>
+<p style="margin: 0; font-size: 0.8125em; color: {{c.muted}}">{{p.sub}}</p>
+</div>
+<div style="display: flex; gap: 0.5em; flex-wrap: wrap">
+<button type="button" class="btn-s" onClick="{{p.recusar}}" aria-label="Recusar a folga de {{p.nome}} em {{p.dataCurta}}" style="min-height: 44px; padding: 0 1.125em; border: 1.5px solid {{c.inputBorder}}; border-radius: 0.875em; background: #FFFFFF; font-weight: 700">Recusar</button>
+<button type="button" class="btn-p" onClick="{{p.aprovar}}" aria-label="Aprovar a folga de {{p.nome}} em {{p.dataCurta}}" style="min-height: 44px; padding: 0 1.125em; border: 0; border-radius: 0.875em; background: {{c.accent}}; color: #FFFFFF; font-weight: 700">Aprovar</button>
+</div>
+</li>
+</sc-for>
+</ul>
+</sc-if>
+<sc-if value="{{fol.tabCad}}" hint-placeholder-val="{{false}}">
+<form onSubmit="{{fol.cadastrar}}" style="border: 1px solid {{c.border}}; border-radius: 1.25em; padding: 1.25em; display: flex; flex-direction: column; gap: 1em">
+<div>
+<h2 style="margin: 0; font-size: 1.125em">Cadastrar folga</h2>
+<p style="margin: 0.125em 0 0; font-size: 0.875em; color: {{c.muted}}">Folga cadastrada por você já entra aprovada e não exige antecedência. Se o mês já tem escala, só esse dia é ajustado.</p>
+</div>
+<fieldset style="border: 0; margin: 0; padding: 0">
+<legend style="padding: 0; margin-bottom: 0.5em; font-weight: 600; font-size: 0.9375em">Funcionário</legend>
+<div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(11em, 1fr)); gap: 0.5em">
+<sc-for list="{{fol.pessoas}}" as="pp" hint-placeholder-count="6">
+<label style="min-height: 44px; display: flex; align-items: center; gap: 0.5em; padding: 0.5em 0.75em; border-radius: 0.875em; cursor: pointer; {{pp.style}}"><input type="radio" name="cf-pessoa" checked="{{pp.sel}}" onChange="{{pp.pick}}" style="width: 1.125em; height: 1.125em; accent-color: {{c.accent}}"><span>{{pp.nome}}</span></label>
+</sc-for>
+</div>
+</fieldset>
+<div style="display: flex; flex-wrap: wrap; gap: 0.75em; align-items: flex-end">
+<div style="flex: 1 1 14em; display: flex; flex-direction: column; gap: 0.375em">
+<label for="cf-data" style="font-weight: 600; font-size: 0.9375em">Dia da folga</label>
+<input id="cf-data" type="date" value="{{fol.cfData}}" onChange="{{fol.onCfData}}" aria-describedby="cf-erro" style="width: 100%; height: 3em; padding: 0 1em; border: 1.5px solid {{c.inputBorder}}; border-radius: 0.875em; background: #FFFFFF; font-size: 1em">
+</div>
+<button type="submit" class="btn-p" style="flex: 0 0 auto; min-height: 3em; padding: 0 1.5em; border: 0; border-radius: 0.875em; background: {{c.accent}}; color: #FFFFFF; font-weight: 700">Cadastrar folga</button>
+</div>
+<sc-if value="{{fol.temCfErro}}" hint-placeholder-val="{{false}}"><p id="cf-erro" role="alert" style="margin: 0; padding: 0.625em 0.875em; border-radius: 0.75em; background: {{c.erroBg}}; color: {{c.erro}}; font-weight: 600; font-size: 0.9375em">{{fol.cfErro}}</p></sc-if>
+</form>
+</sc-if>
+<sc-if value="{{fol.tabHist}}" hint-placeholder-val="{{false}}">
+<sc-if value="{{fol.semHist}}" hint-placeholder-val="{{false}}"><p style="margin: 0; color: {{c.muted}}">Nenhuma folga registrada ainda.</p></sc-if>
+<ul style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.5em">
+<sc-for list="{{fol.hist}}" as="h" hint-placeholder-count="4">
+<li style="display: flex; flex-wrap: wrap; align-items: center; gap: 0.75em; padding: 0.75em 1em; border: 1px solid {{c.border}}; border-radius: 1em">
+<div style="flex: 1 1 14em; min-width: 0"><p style="margin: 0; font-weight: 600">{{h.nome}} · {{h.dataLonga}}</p><p style="margin: 0; font-size: 0.8125em; color: {{c.muted}}">{{h.sub}}</p></div>
+<span style="padding: 0.125em 0.625em; border-radius: 999px; font-size: 0.8125em; font-weight: 700; {{h.pillStyle}}">{{h.status}}</span>
+</li>
+</sc-for>
+</ul>
+</sc-if>
+</sc-if>
+</div>
+</sc-if>
+
+<sc-if value="{{telaEquipe}}" hint-placeholder-val="{{false}}">
+<div style="display: flex; flex-direction: column; gap: 1.125em">
+<div style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 1em">
+<div style="min-width: 0">
+<h1 style="margin: 0; font-size: 1.75em; line-height: 1.2">{{eq.titulo}}</h1>
+<p style="margin: 0.25em 0 0; color: {{c.muted}}; font-size: 0.9375em">{{eq.sub}}</p>
+</div>
+<button type="button" class="btn-p" onClick="{{eq.novo}}" style="min-height: 44px; display: inline-flex; align-items: center; gap: 0.5em; padding: 0 1.25em; border: 0; border-radius: 0.875em; background: {{c.accent}}; color: #FFFFFF; font-weight: 700"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"></path></svg>{{eq.novoLabel}}</button>
+</div>
+<sc-if value="{{eq.bannerInsuf}}" hint-placeholder-val="{{false}}">
+<div role="note" style="display: flex; gap: 0.75em; align-items: flex-start; padding: 0.875em 1em; border-radius: 1em; background: {{c.warnBg}}; border: 1px solid {{c.warnBorder}}; color: {{c.warnText}}">
+<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex: none; margin-top: 2px"><path d="M12 9v4M12 17h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"></path></svg>
+<p style="margin: 0; font-size: 0.9375em">{{eq.bannerTxt}}</p>
+</div>
+</sc-if>
+<div style="display: flex; flex-wrap: wrap; gap: 0.625em; align-items: center">
+<div style="flex: 1 1 16em; position: relative">
+<label for="eq-busca" class="sr">Buscar pelo nome</label>
+<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="{{c.muted}}" stroke-width="2" stroke-linecap="round" style="position: absolute; left: 0.875em; top: 50%; transform: translateY(-50%)"><path d="M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16zM21 21l-4.3-4.3"></path></svg>
+<input id="eq-busca" type="search" placeholder="Buscar pelo nome" value="{{eq.busca}}" onChange="{{eq.onBusca}}" style="width: 100%; height: 2.875em; padding: 0 1em 0 2.625em; border: 1.5px solid {{c.inputBorder}}; border-radius: 999px; background: #FFFFFF; font-size: 1em">
+</div>
+<div role="group" aria-label="Situação do cadastro" style="display: flex; flex-wrap: wrap; gap: 0.375em">
+<sc-for list="{{eq.status}}" as="st" hint-placeholder-count="3"><button type="button" onClick="{{st.pick}}" aria-pressed="{{st.sel}}" style="min-height: 44px; padding: 0 0.875em; border-radius: 999px; font-weight: 600; font-size: 0.875em; {{st.style}}">{{st.label}}</button></sc-for>
+</div>
+</div>
+<sc-if value="{{eq.isAdmin}}" hint-placeholder-val="{{false}}">
+<div style="display: flex; flex-wrap: wrap; gap: 0.625em 1.25em">
+<div role="group" aria-label="Filtrar por unidade" style="display: flex; flex-wrap: wrap; gap: 0.375em">
+<sc-for list="{{eq.unidades}}" as="uf" hint-placeholder-count="4"><button type="button" onClick="{{uf.pick}}" aria-pressed="{{uf.sel}}" style="min-height: 44px; padding: 0 0.875em; border-radius: 999px; font-weight: 600; font-size: 0.875em; {{uf.style}}">{{uf.label}}</button></sc-for>
+</div>
+<div role="group" aria-label="Filtrar por perfil" style="display: flex; flex-wrap: wrap; gap: 0.375em">
+<sc-for list="{{eq.perfis}}" as="pf" hint-placeholder-count="3"><button type="button" onClick="{{pf.pick}}" aria-pressed="{{pf.sel}}" style="min-height: 44px; padding: 0 0.875em; border-radius: 999px; font-weight: 600; font-size: 0.875em; {{pf.style}}">{{pf.label}}</button></sc-for>
+</div>
+</div>
+</sc-if>
+<p aria-live="polite" style="margin: 0; font-size: 0.875em; color: {{c.muted}}">{{eq.contagem}}</p>
+<ul style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.5em">
+<sc-for list="{{eq.lista}}" as="p" hint-placeholder-count="6">
+<li>
+<button type="button" class="row" onClick="{{p.abrir}}" aria-label="Abrir cadastro de {{p.nome}}" style="width: 100%; min-height: 44px; display: flex; align-items: center; gap: 0.875em; padding: 0.75em 1em; border: 1px solid {{c.border}}; border-radius: 1em; background: #FFFFFF; text-align: left">
+<span aria-hidden="true" style="flex: none; width: 2.5em; height: 2.5em; border-radius: 999px; display: inline-flex; align-items: center; justify-content: center; font-size: 0.875em; font-weight: 700; {{p.avStyle}}">{{p.ini}}</span>
+<span style="flex: 1; min-width: 0; display: flex; flex-direction: column"><span style="font-weight: 600">{{p.nome}}</span><span style="font-size: 0.8125em; color: {{c.muted}}; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">{{p.sub}}</span></span>
+<span style="flex: none; padding: 0.125em 0.625em; border-radius: 999px; font-size: 0.75em; font-weight: 700; {{p.statusStyle}}">{{p.status}}</span>
+<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="{{c.muted}}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="m9 18 6-6-6-6"></path></svg>
+</button>
+</li>
+</sc-for>
+</ul>
+<sc-if value="{{eq.vazio}}" hint-placeholder-val="{{false}}"><p style="margin: 0; padding: 1.5em; text-align: center; color: {{c.muted}}; border: 1.5px dashed {{c.border}}; border-radius: 1em">Ninguém encontrado com esses filtros.</p></sc-if>
+</div>
+</sc-if>
+
+<sc-if value="{{telaUnidades}}" hint-placeholder-val="{{false}}">
+<div style="display: flex; flex-direction: column; gap: 1.25em">
+<div style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 1em">
+<div>
+<h1 style="margin: 0; font-size: 1.75em; line-height: 1.2">Unidades</h1>
+<p style="margin: 0.25em 0 0; color: {{c.muted}}; font-size: 0.9375em">{{un.sub}}</p>
+</div>
+<button type="button" class="btn-p" onClick="{{un.nova}}" style="min-height: 44px; display: inline-flex; align-items: center; gap: 0.5em; padding: 0 1.25em; border: 0; border-radius: 0.875em; background: {{c.accent}}; color: #FFFFFF; font-weight: 700"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"></path></svg>Nova unidade</button>
+</div>
+<ul style="list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(17em, 1fr)); gap: 0.875em">
+<sc-for list="{{un.lista}}" as="u" hint-placeholder-count="3">
+<li style="border: 1px solid {{c.border}}; border-radius: 1.25em; padding: 1.125em; display: flex; flex-direction: column; gap: 0.75em">
+<div style="display: flex; align-items: center; gap: 0.75em">
+<span aria-hidden="true" style="flex: none; width: 2.5em; height: 2.5em; border-radius: 0.75em; background: {{c.soft}}; color: {{c.accent}}; display: inline-flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16M16 9h2a2 2 0 0 1 2 2v10M2 21h20M8 7h4M8 11h4M8 15h4"></path></svg></span>
+<h2 style="margin: 0; font-size: 1.0625em; min-width: 0">{{u.nome}}</h2>
+</div>
+<ul style="list-style: none; margin: 0; padding: 0; font-size: 0.875em; color: {{c.muted}}; display: flex; flex-direction: column; gap: 0.125em">
+<sc-for list="{{u.linhas}}" as="ln" hint-placeholder-count="3"><li>{{ln.t}}</li></sc-for>
+</ul>
+<div style="display: flex; flex-wrap: wrap; gap: 0.375em; margin-top: auto">
+<button type="button" class="btn-s" onClick="{{u.ver}}" aria-label="Ver a escala de {{u.nome}}" style="min-height: 44px; padding: 0 0.875em; border: 1.5px solid {{c.inputBorder}}; border-radius: 0.75em; background: #FFFFFF; font-weight: 600; font-size: 0.875em">Ver escala</button>
+<button type="button" class="btn-s" onClick="{{u.renomear}}" aria-label="Renomear {{u.nome}}" style="min-height: 44px; padding: 0 0.875em; border: 1.5px solid {{c.inputBorder}}; border-radius: 0.75em; background: #FFFFFF; font-weight: 600; font-size: 0.875em">Renomear</button>
+<button type="button" class="btn-s" onClick="{{u.excluir}}" aria-label="Excluir {{u.nome}}" style="min-height: 44px; padding: 0 0.875em; border: 0; border-radius: 0.75em; background: transparent; color: {{c.erro}}; font-weight: 600; font-size: 0.875em">Excluir</button>
+</div>
+</li>
+</sc-for>
+</ul>
+</div>
+</sc-if>
+
+<sc-if value="{{telaMeus}}" hint-placeholder-val="{{false}}">
+<div style="display: flex; flex-direction: column; gap: 1.25em; max-width: 40em">
+<h1 style="margin: 0; font-size: 1.75em; line-height: 1.2">Meus dados</h1>
+<div style="border: 1px solid {{c.border}}; border-radius: 1.5em; overflow: hidden">
+<div style="display: flex; align-items: center; gap: 1em; padding: 1.5em; background: {{c.soft}}">
+<span aria-hidden="true" style="flex: none; width: 3.5em; height: 3.5em; border-radius: 999px; display: inline-flex; align-items: center; justify-content: center; font-size: 1.125em; font-weight: 800; {{meAvatar}}">{{meIni}}</span>
+<div style="min-width: 0"><h2 style="margin: 0; font-size: 1.25em">{{meNome}}</h2><p style="margin: 0; color: {{c.muted}}">{{meContexto}}</p></div>
+</div>
+<dl style="margin: 0; padding: 0.5em 1.5em 1.25em; display: grid; grid-template-columns: repeat(auto-fit, minmax(14em, 1fr)); gap: 0 1.5em">
+<sc-for list="{{md}}" as="f" hint-placeholder-count="6"><div style="padding: 0.75em 0; border-bottom: 1px solid {{c.border}}"><dt style="font-size: 0.8125em; color: {{c.muted}}">{{f.k}}</dt><dd style="margin: 0.125em 0 0; font-weight: 600; overflow-wrap: anywhere">{{f.v}}</dd></div></sc-for>
+</dl>
+</div>
+<p style="margin: 0; font-size: 0.875em; color: {{c.muted}}">{{mdNota}}</p>
+</div>
+</sc-if>
+
+</main>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{modalAberto}}" hint-placeholder-val="{{false}}">
+<div style="position: fixed; inset: 0; z-index: 70; background: rgba(31,26,29,0.5); display: flex; align-items: center; justify-content: center; padding: 1em">
+<div role="dialog" aria-modal="true" aria-labelledby="modal-titulo" ref="{{dialogRef}}" onKeyDown="{{modalKey}}" style="width: 100%; max-width: 33em; max-height: calc(100vh - 2em); overflow: auto; background: #FFFFFF; border-radius: 1.5em; padding: 1.5em; display: flex; flex-direction: column; gap: 1em; box-shadow: 0 24px 64px rgba(31,26,29,0.25)">
+
+<sc-if value="{{mGerar}}" hint-placeholder-val="{{false}}">
+<h2 id="modal-titulo" style="margin: 0; font-size: 1.25em">Substituir a escala?</h2>
+<p style="margin: 0; color: {{c.muted}}">{{mgTxt}}</p>
+<div style="display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 0.5em">
+<button type="button" class="btn-s" onClick="{{fecharModal}}" style="min-height: 44px; padding: 0 1.25em; border: 1.5px solid {{c.inputBorder}}; border-radius: 0.875em; background: #FFFFFF; font-weight: 700">Cancelar</button>
+<button type="button" class="btn-p" onClick="{{confirmarGerar}}" style="min-height: 44px; padding: 0 1.25em; border: 0; border-radius: 0.875em; background: {{c.accent}}; color: #FFFFFF; font-weight: 700">Substituir escala</button>
+</div>
+</sc-if>
+
+<sc-if value="{{mPessoa}}" hint-placeholder-val="{{false}}">
+<div style="display: flex; align-items: center; gap: 0.875em">
+<span aria-hidden="true" style="flex: none; width: 3em; height: 3em; border-radius: 999px; display: inline-flex; align-items: center; justify-content: center; font-weight: 800; {{mp.avStyle}}">{{mp.ini}}</span>
+<div style="flex: 1; min-width: 0"><h2 id="modal-titulo" style="margin: 0; font-size: 1.25em">{{mp.nome}}</h2><p style="margin: 0; font-size: 0.875em; color: {{c.muted}}">{{mp.sub}}</p></div>
+<button type="button" class="btn-s" onClick="{{fecharModal}}" aria-label="Fechar" style="flex: none; width: 44px; height: 44px; border: 0; border-radius: 0.75em; background: transparent; display: inline-flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"></path></svg></button>
+</div>
+<sc-if value="{{mp.inativo}}" hint-placeholder-val="{{false}}"><p style="margin: 0; padding: 0.625em 0.875em; border-radius: 0.75em; background: #F6F1F4; font-size: 0.875em">Cadastro desativado. A pessoa continua nas escalas já geradas, mas não entra nas próximas.</p></sc-if>
+<dl style="margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(12em, 1fr)); gap: 0 1.25em">
+<sc-for list="{{mp.campos}}" as="f" hint-placeholder-count="5">
+<div style="padding: 0.625em 0; border-bottom: 1px solid {{c.border}}">
+<dt style="font-size: 0.8125em; color: {{c.muted}}">{{f.k}}</dt>
+<dd style="margin: 0.125em 0 0; font-weight: 600; overflow-wrap: anywhere">
+<sc-if value="{{f.temLink}}" hint-placeholder-val="{{false}}"><a href="{{f.href}}">{{f.v}}</a></sc-if>
+<sc-if value="{{f.semLink}}" hint-placeholder-val="{{true}}">{{f.v}}</sc-if>
+</dd>
+</div>
+</sc-for>
+</dl>
+<sc-if value="{{mp.podeEditar}}" hint-placeholder-val="{{false}}">
+<div style="display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 0.5em">
+<button type="button" class="btn-s" onClick="{{mp.alternar}}" style="min-height: 44px; padding: 0 1.125em; border: 1.5px solid {{c.inputBorder}}; border-radius: 0.875em; background: #FFFFFF; font-weight: 700">{{mp.alternarLabel}}</button>
+<button type="button" class="btn-p" onClick="{{mp.editar}}" style="min-height: 44px; padding: 0 1.25em; border: 0; border-radius: 0.875em; background: {{c.accent}}; color: #FFFFFF; font-weight: 700">Editar cadastro</button>
+</div>
+</sc-if>
+</sc-if>
+
+<sc-if value="{{mForm}}" hint-placeholder-val="{{false}}">
+<form onSubmit="{{fm.salvar}}" style="display: flex; flex-direction: column; gap: 0.875em">
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 0.75em">
+<h2 id="modal-titulo" style="margin: 0; font-size: 1.25em">{{fm.titulo}}</h2>
+<button type="button" class="btn-s" onClick="{{fecharModal}}" aria-label="Fechar" style="flex: none; width: 44px; height: 44px; border: 0; border-radius: 0.75em; background: transparent; display: inline-flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"></path></svg></button>
+</div>
+<p style="margin: 0; font-size: 0.875em; color: {{c.muted}}">Todos os campos são obrigatórios.</p>
+<sc-if value="{{fm.temErros}}" hint-placeholder-val="{{false}}"><p role="alert" style="margin: 0; padding: 0.625em 0.875em; border-radius: 0.75em; background: {{c.erroBg}}; color: {{c.erro}}; font-weight: 600; font-size: 0.9375em">{{fm.resumoErros}}</p></sc-if>
+<div style="display: flex; flex-direction: column; gap: 0.375em">
+<label for="f-nome" style="font-weight: 600; font-size: 0.9375em">Nome completo</label>
+<input id="f-nome" value="{{fm.v.nome}}" onChange="{{fm.on.nome}}" aria-invalid="{{fm.e.nome.inv}}" aria-describedby="f-nome-erro" style="width: 100%; height: 3em; padding: 0 1em; border: 1.5px solid {{fm.e.nome.borda}}; border-radius: 0.875em; background: #FFFFFF; font-size: 1em">
+<sc-if value="{{fm.e.nome.tem}}" hint-placeholder-val="{{false}}"><p id="f-nome-erro" style="margin: 0; color: {{c.erro}}; font-size: 0.875em; font-weight: 600">{{fm.e.nome.msg}}</p></sc-if>
+</div>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(12em, 1fr)); gap: 0.875em">
+<div style="display: flex; flex-direction: column; gap: 0.375em">
+<label for="f-cpf" style="font-weight: 600; font-size: 0.9375em">CPF</label>
+<input id="f-cpf" inputmode="numeric" placeholder="000.000.000-00" value="{{fm.v.cpf}}" onChange="{{fm.on.cpf}}" aria-invalid="{{fm.e.cpf.inv}}" aria-describedby="f-cpf-erro" style="width: 100%; height: 3em; padding: 0 1em; border: 1.5px solid {{fm.e.cpf.borda}}; border-radius: 0.875em; background: #FFFFFF; font-size: 1em">
+<sc-if value="{{fm.e.cpf.tem}}" hint-placeholder-val="{{false}}"><p id="f-cpf-erro" style="margin: 0; color: {{c.erro}}; font-size: 0.875em; font-weight: 600">{{fm.e.cpf.msg}}</p></sc-if>
+</div>
+<div style="display: flex; flex-direction: column; gap: 0.375em">
+<label for="f-tel" style="font-weight: 600; font-size: 0.9375em">Telefone com DDD</label>
+<input id="f-tel" type="tel" placeholder="(11) 98765-4321" value="{{fm.v.telefone}}" onChange="{{fm.on.telefone}}" aria-invalid="{{fm.e.telefone.inv}}" aria-describedby="f-tel-erro" style="width: 100%; height: 3em; padding: 0 1em; border: 1.5px solid {{fm.e.telefone.borda}}; border-radius: 0.875em; background: #FFFFFF; font-size: 1em">
+<sc-if value="{{fm.e.telefone.tem}}" hint-placeholder-val="{{false}}"><p id="f-tel-erro" style="margin: 0; color: {{c.erro}}; font-size: 0.875em; font-weight: 600">{{fm.e.telefone.msg}}</p></sc-if>
+</div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 0.375em">
+<label for="f-email" style="font-weight: 600; font-size: 0.9375em">E-mail</label>
+<input id="f-email" type="email" value="{{fm.v.email}}" onChange="{{fm.on.email}}" aria-invalid="{{fm.e.email.inv}}" aria-describedby="f-email-erro" style="width: 100%; height: 3em; padding: 0 1em; border: 1.5px solid {{fm.e.email.borda}}; border-radius: 0.875em; background: #FFFFFF; font-size: 1em">
+<sc-if value="{{fm.e.email.tem}}" hint-placeholder-val="{{false}}"><p id="f-email-erro" style="margin: 0; color: {{c.erro}}; font-size: 0.875em; font-weight: 600">{{fm.e.email.msg}}</p></sc-if>
+</div>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(12em, 1fr)); gap: 0.875em">
+<div style="display: flex; flex-direction: column; gap: 0.375em">
+<label for="f-login" style="font-weight: 600; font-size: 0.9375em">Usuário de acesso</label>
+<input id="f-login" value="{{fm.v.login}}" onChange="{{fm.on.login}}" aria-invalid="{{fm.e.login.inv}}" aria-describedby="f-login-erro" style="width: 100%; height: 3em; padding: 0 1em; border: 1.5px solid {{fm.e.login.borda}}; border-radius: 0.875em; background: #FFFFFF; font-size: 1em">
+<sc-if value="{{fm.e.login.tem}}" hint-placeholder-val="{{false}}"><p id="f-login-erro" style="margin: 0; color: {{c.erro}}; font-size: 0.875em; font-weight: 600">{{fm.e.login.msg}}</p></sc-if>
+</div>
+<sc-if value="{{fm.novo}}" hint-placeholder-val="{{true}}">
+<div style="display: flex; flex-direction: column; gap: 0.375em">
+<label for="f-senha" style="font-weight: 600; font-size: 0.9375em">Senha inicial</label>
+<input id="f-senha" type="password" value="{{fm.v.senha}}" onChange="{{fm.on.senha}}" aria-invalid="{{fm.e.senha.inv}}" aria-describedby="f-senha-erro" style="width: 100%; height: 3em; padding: 0 1em; border: 1.5px solid {{fm.e.senha.borda}}; border-radius: 0.875em; background: #FFFFFF; font-size: 1em">
+<sc-if value="{{fm.e.senha.tem}}" hint-placeholder-val="{{false}}"><p id="f-senha-erro" style="margin: 0; color: {{c.erro}}; font-size: 0.875em; font-weight: 600">{{fm.e.senha.msg}}</p></sc-if>
+</div>
+</sc-if>
+</div>
+<sc-if value="{{fm.escolheUnidade}}" hint-placeholder-val="{{false}}">
+<fieldset style="border: 0; margin: 0; padding: 0">
+<legend style="padding: 0; margin-bottom: 0.5em; font-weight: 600; font-size: 0.9375em">Unidade</legend>
+<div style="display: flex; flex-wrap: wrap; gap: 0.5em">
+<sc-for list="{{fm.unidades}}" as="fu" hint-placeholder-count="3">
+<label style="min-height: 44px; display: flex; align-items: center; gap: 0.5em; padding: 0.5em 0.875em; border-radius: 0.875em; cursor: pointer; {{fu.style}}"><input type="radio" name="f-unidade" checked="{{fu.sel}}" onChange="{{fu.pick}}" style="width: 1.125em; height: 1.125em; accent-color: {{c.accent}}"><span>{{fu.nome}}</span></label>
+</sc-for>
+</div>
+<sc-if value="{{fm.e.unidade.tem}}" hint-placeholder-val="{{false}}"><p style="margin: 0.375em 0 0; color: {{c.erro}}; font-size: 0.875em; font-weight: 600">{{fm.e.unidade.msg}}</p></sc-if>
+</fieldset>
+</sc-if>
+<div style="display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 0.5em; margin-top: 0.25em">
+<button type="button" class="btn-s" onClick="{{fecharModal}}" style="min-height: 44px; padding: 0 1.25em; border: 1.5px solid {{c.inputBorder}}; border-radius: 0.875em; background: #FFFFFF; font-weight: 700">Cancelar</button>
+<button type="submit" class="btn-p" style="min-height: 44px; padding: 0 1.25em; border: 0; border-radius: 0.875em; background: {{c.accent}}; color: #FFFFFF; font-weight: 700">{{fm.salvarLabel}}</button>
+</div>
+</form>
+</sc-if>
+
+<sc-if value="{{mUnidade}}" hint-placeholder-val="{{false}}">
+<form onSubmit="{{um.salvar}}" style="display: flex; flex-direction: column; gap: 0.875em">
+<h2 id="modal-titulo" style="margin: 0; font-size: 1.25em">{{um.titulo}}</h2>
+<div style="display: flex; flex-direction: column; gap: 0.375em">
+<label for="u-nome" style="font-weight: 600; font-size: 0.9375em">Nome da unidade</label>
+<input id="u-nome" value="{{um.nome}}" onChange="{{um.onNome}}" aria-invalid="{{um.inv}}" aria-describedby="u-nome-erro" style="width: 100%; height: 3em; padding: 0 1em; border: 1.5px solid {{um.borda}}; border-radius: 0.875em; background: #FFFFFF; font-size: 1em">
+<sc-if value="{{um.temErro}}" hint-placeholder-val="{{false}}"><p id="u-nome-erro" role="alert" style="margin: 0; color: {{c.erro}}; font-size: 0.875em; font-weight: 600">{{um.erro}}</p></sc-if>
+</div>
+<div style="display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 0.5em">
+<button type="button" class="btn-s" onClick="{{fecharModal}}" style="min-height: 44px; padding: 0 1.25em; border: 1.5px solid {{c.inputBorder}}; border-radius: 0.875em; background: #FFFFFF; font-weight: 700">Cancelar</button>
+<button type="submit" class="btn-p" style="min-height: 44px; padding: 0 1.25em; border: 0; border-radius: 0.875em; background: {{c.accent}}; color: #FFFFFF; font-weight: 700">Salvar unidade</button>
+</div>
+</form>
+</sc-if>
+
+<sc-if value="{{mExcluir}}" hint-placeholder-val="{{false}}">
+<h2 id="modal-titulo" style="margin: 0; font-size: 1.25em">Excluir {{mxNome}}?</h2>
+<p style="margin: 0; color: {{c.muted}}">A unidade não tem usuários nem escalas. Esta ação não pode ser desfeita.</p>
+<div style="display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 0.5em">
+<button type="button" class="btn-s" onClick="{{fecharModal}}" style="min-height: 44px; padding: 0 1.25em; border: 1.5px solid {{c.inputBorder}}; border-radius: 0.875em; background: #FFFFFF; font-weight: 700">Cancelar</button>
+<button type="button" class="btn-p" onClick="{{confirmarExcluir}}" style="min-height: 44px; padding: 0 1.25em; border: 0; border-radius: 0.875em; background: {{c.erro}}; color: #FFFFFF; font-weight: 700">Excluir unidade</button>
+</div>
+</sc-if>
+
+</div>
+</div>
+</sc-if>
+
+<div role="status" aria-live="polite" style="position: fixed; left: 0; right: 0; bottom: 1.25em; z-index: 80; display: flex; justify-content: center; padding: 0 1em; pointer-events: none">
+<sc-if value="{{temToast}}" hint-placeholder-val="{{false}}">
+<div style="pointer-events: auto; max-width: 36em; display: flex; align-items: flex-start; gap: 0.75em; padding: 0.875em 0.875em 0.875em 1.125em; border-radius: 1em; background: #1F1A1D; color: #FFFFFF; box-shadow: 0 12px 32px rgba(31,26,29,0.3)">
+<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="{{toastCor}}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="flex: none; margin-top: 2px"><path d="{{toastIcon}}"></path></svg>
+<p style="margin: 0; flex: 1">{{toastTxt}}</p>
+<button type="button" onClick="{{fecharToast}}" aria-label="Fechar aviso" style="flex: none; width: 44px; height: 44px; margin: -0.5em -0.25em -0.5em 0; border: 0; border-radius: 0.75em; background: transparent; color: #FFFFFF; display: inline-flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"></path></svg></button>
+</div>
+</sc-if>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#C2185B","options":["#C2185B","#BE185D","#AD1457","#9D174D"]},"$preview":{"width":1440,"height":1000}}'>
+class Component extends DCLogic {
+  static L = (function () {
+    const TURNOS = ['MANHA', 'TARDE', 'NOITE'];
+    const TURNO_LABEL = { MANHA: 'Manhã', TARDE: 'Tarde', NOITE: 'Noite' };
+    const MOTIVO = { FUNCIONARIOS_DE_FOLGA: 'funcionários de folga', FUNCIONARIOS_INSUFICIENTES: 'funcionários insuficientes na unidade' };
+    const MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
+    const SEMANA = ['domingo', 'segunda-feira', 'terça-feira', 'quarta-feira', 'quinta-feira', 'sexta-feira', 'sábado'];
+    const SEMANA_CURTA = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'];
+    const I = {
+      cal: 'M7 3v3M17 3v3M4 8h16M5 5h14a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z',
+      folga: 'M4 9h13v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5V9zM17 10h1.5a2.5 2.5 0 0 1 0 5H17M8 3v3M12 3v3',
+      equipe: 'M16 20v-1a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v1M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM22 20v-1a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8',
+      unidade: 'M4 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16M16 9h2a2 2 0 0 1 2 2v10M2 21h20M8 7h4M8 11h4M8 15h4',
+      user: 'M20 21v-1a5 5 0 0 0-5-5H9a5 5 0 0 0-5 5v1M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z',
+      manha: 'M12 3v2M12 19v2M4.2 4.2l1.4 1.4M18.4 18.4l1.4 1.4M3 12h2M19 12h2M4.2 19.8l1.4-1.4M18.4 5.6l1.4-1.4M12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8z',
+      tarde: 'M3 18h18M7 18a5 5 0 0 1 10 0M12 6v3M5 11l1.4 1.4M19 11l-1.4 1.4M2 15h2M20 15h2',
+      noite: 'M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z',
+      ok: 'M20 6 9 17l-5-5',
+      alerta: 'M12 9v4M12 17h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z'
+    };
+    const pad = (n) => String(n).padStart(2, '0');
+    const dataStr = (a, m, d) => a + '-' + pad(m) + '-' + pad(d);
+    const parse = (s) => { const p = s.split('-').map(Number); return Date.UTC(p[0], p[1] - 1, p[2]); };
+    const iso = (t) => { const x = new Date(t); return dataStr(x.getUTCFullYear(), x.getUTCMonth() + 1, x.getUTCDate()); };
+    const addDias = (s, n) => iso(parse(s) + n * 86400000);
+    const diffDias = (a, b) => Math.round((parse(b) - parse(a)) / 86400000);
+    const diaSemana = (s) => new Date(parse(s)).getUTCDay();
+    const diasDoMes = (a, m) => { const n = new Date(Date.UTC(a, m, 0)).getUTCDate(); const r = []; for (let i = 1; i <= n; i++) r.push(dataStr(a, m, i)); return r; };
+    const hojeBrasilia = () => {
+      try { return new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date()); }
+      catch (e) { const d = new Date(); return dataStr(d.getFullYear(), d.getMonth() + 1, d.getDate()); }
+    };
+    const podePedirFolga = (dataFolga, hoje) => diffDias(hoje, dataFolga) >= 7;
+    const fmtBR = (s) => { const p = s.split('-'); return p[2] + '/' + p[1] + '/' + p[0]; };
+    const fmtCurto = (s) => { const p = s.split('-'); return p[2] + '/' + p[1]; };
+    const fmtLongo = (s) => { const p = s.split('-').map(Number); return SEMANA[diaSemana(s)] + ', ' + p[2] + ' de ' + MESES[p[1] - 1]; };
+    const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
+    const dig = (s) => String(s == null ? '' : s).replace(/\D/g, '');
+    const dv = (d, t) => { let s = 0; for (let i = 0; i < t; i++) s += Number(d[i]) * (t + 1 - i); return ((s * 10) % 11) % 10; };
+    const cpfValido = (cpf) => { const d = dig(cpf); if (d.length !== 11 || /^(\d)\1{10}$/.test(d)) return false; return dv(d, 9) === Number(d[9]) && dv(d, 10) === Number(d[10]); };
+    const cpfCompletar = (nove) => { let d = String(nove); d += dv(d, 9); d += dv(d, 10); return d; };
+    const mascaraCPF = (v) => { const d = dig(v).slice(0, 11); let o = d.slice(0, 3); if (d.length > 3) o += '.' + d.slice(3, 6); if (d.length > 6) o += '.' + d.slice(6, 9); if (d.length > 9) o += '-' + d.slice(9); return o; };
+    const mascaraTel = (v) => {
+      const d = dig(v).slice(0, 11); if (!d) return ''; if (d.length <= 2) return '(' + d;
+      const r = d.slice(2); const ddd = '(' + d.slice(0, 2) + ') ';
+      if (r.length <= 4) return ddd + r;
+      if (d.length === 11) return ddd + r.slice(0, 5) + '-' + r.slice(5);
+      return ddd + r.slice(0, 4) + '-' + r.slice(4);
+    };
+    const emailValido = (e) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(e || '').trim());
+    const semAcento = (s) => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+    const iniciais = (nome) => { const p = String(nome || '?').trim().split(/\s+/); return ((p[0] || '?')[0] + (p.length > 1 ? p[p.length - 1][0] : '')).toUpperCase(); };
+    const AV = [['#FCE7F3', '#9D174D'], ['#E0E7FF', '#3730A3'], ['#DCFCE7', '#166534'], ['#FEF3C7', '#92400E'], ['#E0F2FE', '#075985'], ['#F3E8FF', '#6B21A8']];
+    const avatar = (id) => { const a = AV[(Number(id) || 0) % AV.length]; return 'background: ' + a[0] + '; color: ' + a[1]; };
+
+    // D6: duas tentativas. A: teto de 5 dias seguidos e empate por MAIS seguidos (junta as
+    // folgas e deixa o 6º dia de reserva para ajustes). B: teto de 6 e empate por MENOS
+    // seguidos. Vale a A se não tiver mais vagas livres que a B: cobertura vem primeiro.
+    const tentativa = ({ ano, mes, funcionarios, folgasAprovadas }, teto, maisSeguidos) => {
+      const dias = diasDoMes(ano, mes);
+      const ativos = funcionarios.slice().sort((a, b) => a.ordem - b.ordem);
+      const folga = new Set((folgasAprovadas || []).map((f) => f.funcionarioId + '|' + f.data));
+      const qtd = {}; const seg = {};
+      ativos.forEach((f) => { qtd[f.id] = 0; seg[f.id] = 0; });
+      const motivo = ativos.length < 11 ? 'FUNCIONARIOS_INSUFICIENTES' : 'FUNCIONARIOS_DE_FOLGA';
+      const plantoes = [];
+      dias.forEach((data) => {
+        const noDia = new Set();
+        TURNOS.forEach((turno) => {
+          const disp = ativos.filter((f) => !folga.has(f.id + '|' + data) && !noDia.has(f.id) && seg[f.id] < teto)
+            .sort((a, b) => qtd[a.id] - qtd[b.id] || (maisSeguidos ? seg[b.id] - seg[a.id] : seg[a.id] - seg[b.id]) || a.ordem - b.ordem);
+          for (let v = 0; v < 3; v++) {
+            const f = disp[v];
+            if (f) { noDia.add(f.id); qtd[f.id]++; plantoes.push({ data, turno, vaga: v + 1, funcionarioId: f.id, status: 'OCUPADO', motivo: null }); }
+            else plantoes.push({ data, turno, vaga: v + 1, funcionarioId: null, status: 'LIVRE', motivo });
+          }
+        });
+        ativos.forEach((f) => { seg[f.id] = noDia.has(f.id) ? seg[f.id] + 1 : 0; });
+      });
+      return plantoes;
+    };
+    const gerarEscala = (entrada) => {
+      const livres = (ps) => ps.filter((p) => p.status === 'LIVRE').length;
+      const a = tentativa(entrada, 5, true); const b = tentativa(entrada, 6, false);
+      return { plantoes: livres(a) <= livres(b) ? a : b };
+    };
+
+    const mapaTrabalho = (plantoes) => { const m = {}; plantoes.forEach((p) => { if (p.funcionarioId != null) (m[p.funcionarioId] = m[p.funcionarioId] || new Set()).add(p.data); }); return m; };
+    const seguidosAntes = (set, data) => { let n = 0; let d = addDias(data, -1); while (set && set.has(d)) { n++; d = addDias(d, -1); } return n; };
+    const seguidosDepois = (set, data) => { let n = 0; let d = addDias(data, 1); while (set && set.has(d)) { n++; d = addDias(d, 1); } return n; };
+
+    const ajustarDia = (escala, data, funcionarioId, ctx) => {
+      const plantoes = escala.plantoes.map((p) => Object.assign({}, p));
+      const alvo = plantoes.filter((p) => p.data === data && p.funcionarioId === funcionarioId);
+      if (!alvo.length) return { plantoes: escala.plantoes, mudou: false, substitutos: [] };
+      const dias = diasDoMes(escala.ano, escala.mes);
+      const folga = new Set((ctx.folgasAprovadas || []).map((f) => f.funcionarioId + '|' + f.data));
+      const ativos = ctx.funcionarios.slice().sort((a, b) => a.ordem - b.ordem);
+      const motivo = ativos.length < 11 ? 'FUNCIONARIOS_INSUFICIENTES' : 'FUNCIONARIOS_DE_FOLGA';
+      alvo.forEach((s) => { s.funcionarioId = null; s.status = 'LIVRE'; s.motivo = motivo; });
+      const substitutos = [];
+      alvo.forEach((slot) => {
+        const trab = mapaTrabalho(plantoes);
+        const noDia = new Set(plantoes.filter((p) => p.data === data && p.funcionarioId != null).map((p) => p.funcionarioId));
+        const rodizioOk = (id) => {
+          const set = trab[id] || new Set();
+          const semanais = dias.filter((d) => d !== data && !set.has(d) && !folga.has(id + '|' + d));
+          if (semanais.length < 2) return true;
+          return new Set(semanais.map(diaSemana)).size >= 2;
+        };
+        const cand = ativos
+          .filter((f) => f.id !== funcionarioId && !folga.has(f.id + '|' + data) && !noDia.has(f.id)
+            && seguidosAntes(trab[f.id], data) + seguidosDepois(trab[f.id], data) + 1 <= 6 && rodizioOk(f.id))
+          .map((f) => ({ f, qtd: trab[f.id] ? trab[f.id].size : 0, antes: seguidosAntes(trab[f.id], data) }))
+          .sort((a, b) => a.qtd - b.qtd || a.antes - b.antes || a.f.ordem - b.f.ordem);
+        if (cand.length) { slot.funcionarioId = cand[0].f.id; slot.status = 'OCUPADO'; slot.motivo = null; substitutos.push(cand[0].f.id); }
+      });
+      return { plantoes, mudou: true, substitutos };
+    };
+
+    const pode = (u, acao, alvo) => {
+      if (!u || !u.ativo) return false;
+      const a = alvo || {};
+      const adm = u.perfil === 'ADMIN'; const ges = u.perfil === 'GESTOR'; const fun = u.perfil === 'FUNCIONARIO';
+      const mesma = a.unidadeId != null && a.unidadeId === u.unidadeId;
+      switch (acao) {
+        case 'CADASTRAR_UNIDADE': case 'CADASTRAR_GESTOR': return adm;
+        case 'CADASTRAR_FUNCIONARIO': case 'CADASTRAR_FOLGA': case 'APROVAR_FOLGA': return ges && mesma;
+        case 'GERAR_ESCALA': return adm || (ges && mesma);
+        case 'CONSULTAR_ESCALA': return adm || mesma;
+        case 'PEDIR_FOLGA': return fun && a.usuarioId === u.id;
+        case 'VER_DADOS_PESSOAIS': return a.id === u.id || adm || (ges && a.perfil === 'FUNCIONARIO' && mesma);
+        default: return false;
+      }
+    };
+
+    const seed = (hoje) => {
+      const p = hoje.split('-').map(Number); const ano = p[0]; const mes = p[1]; const dia = p[2];
+      const nDias = diasDoMes(ano, mes).length;
+      const unidades = [{ id: 1, nome: 'Central Paulista' }, { id: 2, nome: 'Unidade Norte' }, { id: 3, nome: 'Unidade Sul' }];
+      const usuarios = []; let id = 0;
+      const slug = (n) => semAcento(n).replace(/[^a-z ]/g, '').trim().split(/\s+/).join('.');
+      const add = (nome, perfil, unidadeId, login, ativo) => {
+        id++;
+        const nove = String(123456789 + id * 7919373).slice(-9);
+        usuarios.push({ id, nome, perfil, unidadeId, login: login || slug(nome).split('.')[0], senha: '1234', ativo: ativo !== false,
+          cpf: cpfCompletar(nove), email: slug(nome) + '@exemplo.com.br', telefone: '119' + String(80000000 + id * 1234567).slice(-8) });
+      };
+      add('Renata Alves', 'ADMIN', null, 'admin');
+      add('Marcos Pereira', 'GESTOR', 1, 'gestor');
+      add('Júlia Ramos', 'GESTOR', 2, 'julia');
+      ['Ana Souza', 'Bruno Lima', 'Carla Mendes', 'Diego Rocha', 'Elaine Castro', 'Felipe Nunes', 'Gabriela Dias', 'Heitor Campos', 'Isabela Martins', 'João Ferreira', 'Larissa Gomes', 'Mateus Barros']
+        .forEach((n) => add(n, 'FUNCIONARIO', 1));
+      add('Otávio Prado', 'FUNCIONARIO', 1, 'otavio', false);
+      ['Natália Freitas', 'Paulo Teixeira', 'Quésia Moura', 'Rafael Duarte', 'Sabrina Lopes', 'Tiago Cardoso', 'Úrsula Vieira', 'Vinícius Pires']
+        .forEach((n) => add(n, 'FUNCIONARIO', 2));
+      const uid = (login) => usuarios.find((u) => u.login === login).id;
+      let fid = 0; const folgas = [];
+      const fol = (login, data, origem, status, criadaEm) => { fid++; folgas.push({ id: fid, usuarioId: uid(login), data, origem, status, criadaEm: criadaEm || hoje }); };
+      fol('ana', dataStr(ano, mes, Math.max(1, dia - 4)), 'PEDIDA', 'APROVADA', addDias(hoje, -15));
+      fol('bruno', dataStr(ano, mes, Math.min(nDias, dia + 6)), 'CADASTRADA_GESTOR', 'APROVADA', addDias(hoje, -2));
+      fol('carla', addDias(hoje, 20), 'PEDIDA', 'RECUSADA', addDias(hoje, -1));
+      fol('ana', addDias(hoje, 12), 'PEDIDA', 'PENDENTE', addDias(hoje, -1));
+      fol('diego', addDias(hoje, 9), 'PEDIDA', 'PENDENTE', hoje);
+      const db = { unidades, usuarios, folgas, escalas: [], seq: 1000 };
+      [1, 2].forEach((u) => {
+        const ids = new Set(usuarios.filter((x) => x.unidadeId === u).map((x) => x.id));
+        const funcs = usuarios.filter((x) => x.unidadeId === u && x.perfil === 'FUNCIONARIO' && x.ativo).map((x) => ({ id: x.id, ordem: x.id }));
+        const aprov = folgas.filter((f) => f.status === 'APROVADA' && ids.has(f.usuarioId)).map((f) => ({ funcionarioId: f.usuarioId, data: f.data }));
+        db.escalas.push({ unidadeId: u, ano, mes, geradaEm: fmtBR(dataStr(ano, mes, 1)) + ' às 08:00', plantoes: gerarEscala({ ano, mes, funcionarios: funcs, folgasAprovadas: aprov }).plantoes });
+      });
+      return db;
+    };
+
+    return { TURNOS, TURNO_LABEL, MOTIVO, MESES, SEMANA, SEMANA_CURTA, I, pad, dataStr, addDias, diffDias, diaSemana, diasDoMes, hojeBrasilia,
+      podePedirFolga, fmtBR, fmtCurto, fmtLongo, cap, dig, cpfValido, cpfCompletar, mascaraCPF, mascaraTel, emailValido, semAcento, iniciais,
+      avatar, gerarEscala, ajustarDia, pode, seed };
+  })();
+
+  constructor(props) {
+    super(props);
+    const L = Component.L;
+    const hoje = L.hojeBrasilia();
+    const p = hoje.split('-').map(Number);
+    this.state = {
+      db: L.seed(hoje), hoje, userId: null, tela: 'escala', ano: p[0], mes: p[1], unidadeSel: 1, diaSel: hoje,
+      lgUsuario: '', lgSenha: '', lgErro: '', verSenha: false, modal: null, toast: null, fonte: 16, contraste: false,
+      pfData: '', pfErro: '', folTab: 'pendentes', cfUsuario: null, cfData: '', cfErro: '',
+      busca: '', filtroStatus: 'ATIVOS', filtroUnidade: 0, filtroPerfil: 'TODOS', form: null, formErros: {}, uForm: null
+    };
+    this.dialogRef = (el) => { this._dlg = el || null; };
+  }
+
+  componentWillUnmount() { clearTimeout(this._tt); }
+
+  eu() { return this.state.db.usuarios.find((u) => u.id === this.state.userId) || null; }
+  usuario(id) { return this.state.db.usuarios.find((u) => u.id === id) || null; }
+  unidade(id) { return this.state.db.unidades.find((u) => u.id === id) || null; }
+  unidadeEscala() { const u = this.eu(); if (!u) return null; return u.perfil === 'ADMIN' ? this.state.unidadeSel : u.unidadeId; }
+  ativosDe(uid, db) { return (db || this.state.db).usuarios.filter((u) => u.unidadeId === uid && u.perfil === 'FUNCIONARIO' && u.ativo).map((u) => ({ id: u.id, ordem: u.id })); }
+  folgasAprovadasDe(uid, db) {
+    const d = db || this.state.db;
+    const ids = new Set(d.usuarios.filter((u) => u.unidadeId === uid).map((u) => u.id));
+    return d.folgas.filter((f) => f.status === 'APROVADA' && ids.has(f.usuarioId)).map((f) => ({ funcionarioId: f.usuarioId, data: f.data }));
+  }
+  escalaDe(uid, ano, mes, db) { return (db || this.state.db).escalas.find((e) => e.unidadeId === uid && e.ano === ano && e.mes === mes) || null; }
+  primeiroNome(u) { return u ? u.nome.split(' ')[0] : ''; }
+
+  avisar(txt, tipo) {
+    this.setState({ toast: { txt, tipo: tipo || 'ok' } });
+    clearTimeout(this._tt);
+    this._tt = setTimeout(() => this.setState({ toast: null }), 8000);
+  }
+  recusada(txt) { this.avisar('Ação recusada: ' + txt, 'erro'); return false; }
+
+  entrar(e) {
+    if (e && e.preventDefault) e.preventDefault();
+    const s = this.state; const lg = s.lgUsuario.trim().toLowerCase();
+    if (!lg || !s.lgSenha) return this.setState({ lgErro: 'Informe o usuário e a senha.' });
+    const u = s.db.usuarios.find((x) => x.login.toLowerCase() === lg);
+    if (!u || u.senha !== s.lgSenha) return this.setState({ lgErro: 'Usuário ou senha incorretos.' });
+    if (!u.ativo) return this.setState({ lgErro: 'Este cadastro está desativado. Fale com o gestor da sua unidade.' });
+    this.logar(u);
+  }
+  logar(u) {
+    const p = this.state.hoje.split('-').map(Number);
+    this.setState({ userId: u.id, tela: 'escala', ano: p[0], mes: p[1], diaSel: this.state.hoje, unidadeSel: u.unidadeId || 1,
+      lgErro: '', lgSenha: '', modal: null, folTab: 'pendentes', busca: '', filtroStatus: 'ATIVOS', filtroUnidade: 0, filtroPerfil: 'TODOS',
+      pfErro: '', pfData: '', cfErro: '', cfData: '', cfUsuario: null });
+  }
+  sair() { this.setState({ userId: null, lgUsuario: '', lgSenha: '', lgErro: '', modal: null, toast: null }); }
+
+  telasDe(u) {
+    const I = Component.L.I; const t = [{ id: 'escala', label: 'Escala', icon: I.cal }];
+    if (u.perfil !== 'ADMIN') t.push({ id: 'folgas', label: 'Folgas', icon: I.folga });
+    if (u.perfil === 'GESTOR') t.push({ id: 'equipe', label: 'Equipe', icon: I.equipe });
+    if (u.perfil === 'ADMIN') { t.push({ id: 'unidades', label: 'Unidades', icon: I.unidade }); t.push({ id: 'equipe', label: 'Pessoas', icon: I.equipe }); }
+    t.push({ id: 'meus', label: 'Meus dados', icon: I.user });
+    return t;
+  }
+  ir(tela) {
+    const u = this.eu(); if (!u) return;
+    if (!this.telasDe(u).some((t) => t.id === tela)) return this.recusada('você não tem acesso a esta tela.');
+    this.setState({ tela, busca: '' });
+  }
+
+  mudarMes(delta) {
+    const L = Component.L; let ano = this.state.ano; let mes = this.state.mes + delta;
+    if (mes < 1) { mes = 12; ano--; } if (mes > 12) { mes = 1; ano++; }
+    const h = this.state.hoje.split('-').map(Number);
+    this.setState({ ano, mes, diaSel: ano === h[0] && mes === h[1] ? this.state.hoje : L.dataStr(ano, mes, 1) });
+  }
+  irHoje() { const h = this.state.hoje.split('-').map(Number); this.setState({ ano: h[0], mes: h[1], diaSel: this.state.hoje }); }
+  escolherDia(d) {
+    this.setState({ diaSel: d });
+    if (typeof window !== 'undefined' && window.innerWidth < 760) {
+      setTimeout(() => { const el = document.getElementById('dia-titulo'); if (el && el.scrollIntoView) { el.scrollIntoView({ block: 'start' }); el.focus({ preventScroll: true }); } }, 30);
+    }
+  }
+
+  pedirGerar() {
+    const s = this.state; const u = this.eu(); const uid = this.unidadeEscala();
+    if (!Component.L.pode(u, 'GERAR_ESCALA', { unidadeId: uid })) return this.recusada('você não pode gerar a escala desta unidade.');
+    if (this.escalaDe(uid, s.ano, s.mes)) return this.abrirModal({ tipo: 'gerar' });
+    this.gerar(uid);
+  }
+  gerar(uidParam) {
+    const L = Component.L; const s = this.state; const u = this.eu();
+    const uid = uidParam != null ? uidParam : this.unidadeEscala();
+    if (!L.pode(u, 'GERAR_ESCALA', { unidadeId: uid })) return this.recusada('você não pode gerar a escala desta unidade.');
+    const res = L.gerarEscala({ ano: s.ano, mes: s.mes, funcionarios: this.ativosDe(uid), folgasAprovadas: this.folgasAprovadasDe(uid) });
+    let hora = '';
+    try { hora = new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit', timeZone: 'America/Sao_Paulo' }); } catch (e) { hora = ''; }
+    const escala = { unidadeId: uid, ano: s.ano, mes: s.mes, geradaEm: L.fmtBR(s.hoje) + (hora ? ' às ' + hora : ''), plantoes: res.plantoes };
+    const escalas = s.db.escalas.filter((e) => !(e.unidadeId === uid && e.ano === s.ano && e.mes === s.mes)).concat([escala]);
+    const livres = res.plantoes.filter((p) => p.status === 'LIVRE').length;
+    const ocup = res.plantoes.length - livres;
+    this.setState({ db: Object.assign({}, s.db, { escalas }), modal: null });
+    this.avisar('Escala de ' + L.MESES[s.mes - 1] + ' gerada: ' + ocup + ' plantões preenchidos' + (livres ? ' e ' + livres + (livres === 1 ? ' vaga livre.' : ' vagas livres.') : ', nenhuma vaga livre.'), livres ? 'aviso' : 'ok');
+  }
+
+  enviarPedido(e) {
+    if (e && e.preventDefault) e.preventDefault();
+    const L = Component.L; const s = this.state; const u = this.eu();
+    if (!L.pode(u, 'PEDIR_FOLGA', { usuarioId: u && u.id })) return this.recusada('só funcionários pedem folga.');
+    const d = s.pfData;
+    if (!d || !/^\d{4}-\d{2}-\d{2}$/.test(d)) return this.setState({ pfErro: 'Escolha o dia da folga.' });
+    if (!L.podePedirFolga(d, s.hoje)) return this.setState({ pfErro: 'A folga precisa ser pedida com 7 dias de antecedência.' });
+    const dup = s.db.folgas.find((f) => f.usuarioId === u.id && f.data === d && (f.status === 'PENDENTE' || f.status === 'APROVADA'));
+    if (dup) return this.setState({ pfErro: dup.status === 'APROVADA' ? 'Você já tem folga aprovada neste dia.' : 'Você já tem um pedido pendente para este dia.' });
+    const seq = s.db.seq + 1;
+    const folgas = s.db.folgas.concat([{ id: seq, usuarioId: u.id, data: d, origem: 'PEDIDA', status: 'PENDENTE', criadaEm: s.hoje }]);
+    this.setState({ db: Object.assign({}, s.db, { folgas, seq }), pfData: '', pfErro: '' });
+    this.avisar('Pedido enviado para ' + L.fmtLongo(d) + '. Ele fica pendente até o gestor decidir.');
+  }
+
+  aplicarFolga(db, usuarioId, data) {
+    const L = Component.L; const dono = db.usuarios.find((u) => u.id === usuarioId);
+    const p = data.split('-').map(Number);
+    const esc = this.escalaDe(dono.unidadeId, p[0], p[1], db);
+    if (!esc) return { db, msg: 'A escala desse mês ainda não foi gerada; a folga será respeitada na geração.' };
+    const r = L.ajustarDia(esc, data, usuarioId, { funcionarios: this.ativosDe(dono.unidadeId, db), folgasAprovadas: this.folgasAprovadasDe(dono.unidadeId, db) });
+    if (!r.mudou) return { db, msg: 'Não havia plantão para essa pessoa nesse dia, então a escala não mudou.' };
+    const nova = Object.assign({}, esc, { plantoes: r.plantoes });
+    const novoDb = Object.assign({}, db, { escalas: db.escalas.map((e) => (e === esc ? nova : e)) });
+    const sub = r.substitutos.length ? db.usuarios.find((u) => u.id === r.substitutos[0]) : null;
+    return { db: novoDb, msg: sub ? 'Dia ' + L.fmtCurto(data) + ' ajustado: ' + sub.nome + ' entra no lugar.' : 'Dia ' + L.fmtCurto(data) + ' ajustado: ninguém podia substituir, e a vaga ficou livre.' };
+  }
+  decidir(folgaId, aprovar) {
+    const L = Component.L; const s = this.state; const u = this.eu();
+    const f = s.db.folgas.find((x) => x.id === folgaId); if (!f) return;
+    const dono = this.usuario(f.usuarioId);
+    if (!L.pode(u, 'APROVAR_FOLGA', { unidadeId: dono.unidadeId })) return this.recusada('esse pedido não é da sua unidade.');
+    if (f.status !== 'PENDENTE') return this.recusada('esse pedido já foi decidido.');
+    let db = Object.assign({}, s.db, { folgas: s.db.folgas.map((x) => (x.id === folgaId ? Object.assign({}, x, { status: aprovar ? 'APROVADA' : 'RECUSADA' }) : x)) });
+    let msg;
+    if (aprovar) { const r = this.aplicarFolga(db, f.usuarioId, f.data); db = r.db; msg = 'Folga de ' + dono.nome + ' em ' + L.fmtCurto(f.data) + ' aprovada. ' + r.msg; }
+    else msg = 'Pedido de ' + dono.nome + ' para ' + L.fmtCurto(f.data) + ' recusado.';
+    this.setState({ db });
+    this.avisar(msg);
+  }
+  cadastrarFolga(e) {
+    if (e && e.preventDefault) e.preventDefault();
+    const L = Component.L; const s = this.state; const u = this.eu(); const alvo = this.usuario(s.cfUsuario);
+    if (!alvo) return this.setState({ cfErro: 'Escolha o funcionário.' });
+    if (alvo.perfil !== 'FUNCIONARIO' || !L.pode(u, 'CADASTRAR_FOLGA', { unidadeId: alvo.unidadeId })) return this.recusada('esse funcionário não é da sua unidade.');
+    if (!alvo.ativo) return this.setState({ cfErro: 'Esse cadastro está desativado.' });
+    const d = s.cfData;
+    if (!d || !/^\d{4}-\d{2}-\d{2}$/.test(d)) return this.setState({ cfErro: 'Escolha o dia da folga.' });
+    const ja = s.db.folgas.find((f) => f.usuarioId === alvo.id && f.data === d && (f.status === 'APROVADA' || f.status === 'PENDENTE'));
+    if (ja) return this.setState({ cfErro: ja.status === 'APROVADA' ? alvo.nome + ' já tem folga aprovada nesse dia.' : alvo.nome + ' já pediu folga para esse dia. Aprove o pedido na aba Pendentes.' });
+    const seq = s.db.seq + 1;
+    let db = Object.assign({}, s.db, { seq, folgas: s.db.folgas.concat([{ id: seq, usuarioId: alvo.id, data: d, origem: 'CADASTRADA_GESTOR', status: 'APROVADA', criadaEm: s.hoje }]) });
+    const r = this.aplicarFolga(db, alvo.id, d); db = r.db;
+    this.setState({ db, cfData: '', cfErro: '' });
+    this.avisar('Folga de ' + alvo.nome + ' em ' + L.fmtCurto(d) + ' cadastrada. ' + r.msg);
+  }
+
+  abrirModal(modal, extra) {
+    if (!this.state.modal && typeof document !== 'undefined') this._foco = document.activeElement;
+    this.setState(Object.assign({ modal }, extra || {}));
+    setTimeout(() => { const el = this._dlg; if (!el) return; const alvo = el.querySelector('input:not([type=radio]), input, button[type=submit], button'); if (alvo) alvo.focus(); }, 40);
+  }
+  fecharModal() {
+    this.setState({ modal: null, form: null, formErros: {}, uForm: null });
+    const f = this._foco; this._foco = null;
+    if (f && f.focus) setTimeout(() => { try { f.focus(); } catch (e) { /* elemento saiu da tela */ } }, 20);
+  }
+  modalKey(e) {
+    if (e.key === 'Escape') { e.stopPropagation(); this.fecharModal(); return; }
+    if (e.key === 'Tab' && this._dlg) {
+      const els = Array.from(this._dlg.querySelectorAll('button, input, a[href]')).filter((x) => !x.disabled);
+      if (!els.length) return;
+      const first = els[0]; const last = els[els.length - 1];
+      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+    }
+  }
+
+  podeEditarUsuario(u, alvo) {
+    const L = Component.L; if (!alvo) return false;
+    if (alvo.perfil === 'GESTOR') return L.pode(u, 'CADASTRAR_GESTOR');
+    if (alvo.perfil === 'FUNCIONARIO') return L.pode(u, 'CADASTRAR_FUNCIONARIO', { unidadeId: alvo.unidadeId });
+    return false;
+  }
+  abrirPessoa(id) {
+    const alvo = this.usuario(id);
+    if (!Component.L.pode(this.eu(), 'VER_DADOS_PESSOAIS', alvo)) return this.recusada('você não pode ver os dados dessa pessoa.');
+    this.abrirModal({ tipo: 'pessoa', id });
+  }
+  novoUsuario() {
+    const L = Component.L; const u = this.eu(); const adm = u.perfil === 'ADMIN';
+    if (adm ? !L.pode(u, 'CADASTRAR_GESTOR') : !L.pode(u, 'CADASTRAR_FUNCIONARIO', { unidadeId: u.unidadeId })) return this.recusada('você não pode cadastrar pessoas.');
+    this.abrirModal({ tipo: 'form' }, { form: { id: null, perfil: adm ? 'GESTOR' : 'FUNCIONARIO', unidadeId: adm ? null : u.unidadeId, nome: '', cpf: '', email: '', telefone: '', login: '', senha: '' }, formErros: {} });
+  }
+  editarUsuario(id) {
+    const L = Component.L; const alvo = this.usuario(id);
+    if (!this.podeEditarUsuario(this.eu(), alvo)) return this.recusada('você não pode editar esse cadastro.');
+    this.abrirModal({ tipo: 'form' }, { form: { id, perfil: alvo.perfil, unidadeId: alvo.unidadeId, nome: alvo.nome, cpf: L.mascaraCPF(alvo.cpf), email: alvo.email, telefone: L.mascaraTel(alvo.telefone), login: alvo.login, senha: '' }, formErros: {} });
+  }
+  campo(nome, valor) {
+    const L = Component.L; let v = valor;
+    if (nome === 'cpf') v = L.mascaraCPF(valor); else if (nome === 'telefone') v = L.mascaraTel(valor);
+    const fe = Object.assign({}, this.state.formErros); delete fe[nome];
+    this.setState({ form: Object.assign({}, this.state.form, { [nome]: v }), formErros: fe });
+  }
+  validar(f) {
+    const L = Component.L; const s = this.state; const u = this.eu(); const er = {};
+    const outros = s.db.usuarios.filter((x) => x.id !== f.id);
+    if (String(f.nome || '').trim().length < 3) er.nome = 'Informe o nome completo.';
+    const cpf = L.dig(f.cpf);
+    if (!L.cpfValido(cpf)) er.cpf = 'CPF inválido';
+    else {
+      const dup = outros.find((x) => x.cpf === cpf);
+      if (dup) er.cpf = (!dup.ativo && L.pode(u, 'VER_DADOS_PESSOAIS', dup)) ? 'Este CPF já está cadastrado (cadastro desativado de ' + dup.nome + '). Reative esse cadastro em vez de criar outro.' : 'Este CPF já está cadastrado.';
+    }
+    const email = String(f.email || '').trim().toLowerCase();
+    if (!L.emailValido(email)) er.email = 'Informe um e-mail válido, como nome@empresa.com.br.';
+    else if (outros.some((x) => x.email.toLowerCase() === email)) er.email = 'Este e-mail já está cadastrado.';
+    const tel = L.dig(f.telefone);
+    if (tel.length < 10 || tel.length > 11) er.telefone = 'Informe o telefone com DDD (10 ou 11 dígitos).';
+    const login = String(f.login || '').trim().toLowerCase();
+    if (!/^[a-z0-9._-]{3,}$/.test(login)) er.login = 'Use ao menos 3 letras ou números, sem espaços.';
+    else if (outros.some((x) => x.login.toLowerCase() === login)) er.login = 'Este usuário de acesso já existe.';
+    if (f.id == null && String(f.senha || '').length < 4) er.senha = 'A senha precisa ter pelo menos 4 caracteres.';
+    if (f.perfil === 'GESTOR' && !this.unidade(f.unidadeId)) er.unidade = 'Escolha a unidade do gestor.';
+    return er;
+  }
+  salvarUsuario(e) {
+    if (e && e.preventDefault) e.preventDefault();
+    const L = Component.L; const s = this.state; const u = this.eu(); const f = s.form; if (!f) return;
+    const ok = f.perfil === 'GESTOR' ? L.pode(u, 'CADASTRAR_GESTOR') : L.pode(u, 'CADASTRAR_FUNCIONARIO', { unidadeId: f.unidadeId });
+    if (!ok) return this.recusada('você não pode salvar esse cadastro.');
+    const er = this.validar(f);
+    if (Object.keys(er).length) return this.setState({ formErros: er });
+    const dados = { nome: f.nome.trim(), cpf: L.dig(f.cpf), email: f.email.trim().toLowerCase(), telefone: L.dig(f.telefone), login: f.login.trim().toLowerCase(), unidadeId: f.unidadeId };
+    let db;
+    if (f.id == null) {
+      const seq = s.db.seq + 1;
+      db = Object.assign({}, s.db, { seq, usuarios: s.db.usuarios.concat([Object.assign({ id: seq, perfil: f.perfil, senha: f.senha, ativo: true }, dados)]) });
+    } else {
+      db = Object.assign({}, s.db, { usuarios: s.db.usuarios.map((x) => (x.id === f.id ? Object.assign({}, x, dados) : x)) });
+    }
+    this.setState({ db });
+    this.fecharModal();
+    this.avisar(f.id == null ? 'Cadastro de ' + dados.nome + ' criado. O acesso é pelo usuário “' + dados.login + '”.' : 'Cadastro de ' + dados.nome + ' atualizado.');
+  }
+  alternarAtivo(id) {
+    const s = this.state; const u = this.eu(); const alvo = this.usuario(id);
+    if (!this.podeEditarUsuario(u, alvo)) return this.recusada('você não pode alterar esse cadastro.');
+    const ativo = !alvo.ativo;
+    this.setState({ db: Object.assign({}, s.db, { usuarios: s.db.usuarios.map((x) => (x.id === id ? Object.assign({}, x, { ativo }) : x)) }) });
+    this.avisar(ativo ? 'Cadastro de ' + alvo.nome + ' reativado. A pessoa entra nas próximas escalas geradas.' : 'Cadastro de ' + alvo.nome + ' desativado. As escalas já geradas não mudam; para tirar a pessoa de um mês já gerado, gere esse mês de novo.');
+  }
+
+  novaUnidade() {
+    if (!Component.L.pode(this.eu(), 'CADASTRAR_UNIDADE')) return this.recusada('só o administrador cadastra unidades.');
+    this.abrirModal({ tipo: 'unidade' }, { uForm: { id: null, nome: '', erro: '' } });
+  }
+  renomearUnidade(id) {
+    if (!Component.L.pode(this.eu(), 'CADASTRAR_UNIDADE')) return this.recusada('só o administrador edita unidades.');
+    const un = this.unidade(id); this.abrirModal({ tipo: 'unidade' }, { uForm: { id, nome: un.nome, erro: '' } });
+  }
+  salvarUnidade(e) {
+    if (e && e.preventDefault) e.preventDefault();
+    const s = this.state; const f = s.uForm; if (!f) return;
+    if (!Component.L.pode(this.eu(), 'CADASTRAR_UNIDADE')) return this.recusada('só o administrador cadastra unidades.');
+    const nome = String(f.nome || '').trim();
+    if (nome.length < 2) return this.setState({ uForm: Object.assign({}, f, { erro: 'Informe o nome da unidade.' }) });
+    if (s.db.unidades.some((x) => x.id !== f.id && x.nome.toLowerCase() === nome.toLowerCase())) return this.setState({ uForm: Object.assign({}, f, { erro: 'Já existe uma unidade com esse nome.' }) });
+    let db;
+    if (f.id == null) { const seq = s.db.seq + 1; db = Object.assign({}, s.db, { seq, unidades: s.db.unidades.concat([{ id: seq, nome }]) }); }
+    else db = Object.assign({}, s.db, { unidades: s.db.unidades.map((x) => (x.id === f.id ? Object.assign({}, x, { nome }) : x)) });
+    this.setState({ db });
+    this.fecharModal();
+    this.avisar(f.id == null ? 'Unidade ' + nome + ' criada. Agora cadastre o gestor dela em Pessoas.' : 'Unidade renomeada para ' + nome + '.');
+  }
+  bloqueioExclusao(id) {
+    const s = this.state;
+    const nU = s.db.usuarios.filter((x) => x.unidadeId === id).length;
+    const nE = s.db.escalas.filter((x) => x.unidadeId === id).length;
+    if (!nU && !nE) return '';
+    const partes = [];
+    if (nU) partes.push(nU + (nU === 1 ? ' usuário' : ' usuários'));
+    if (nE) partes.push(nE + (nE === 1 ? ' escala' : ' escalas'));
+    return 'Não é possível excluir ' + this.unidade(id).nome + ': ela tem ' + partes.join(' e ') + '. Só unidades sem usuários e sem escalas podem ser excluídas.';
+  }
+  pedirExcluirUnidade(id) {
+    if (!Component.L.pode(this.eu(), 'CADASTRAR_UNIDADE')) return this.recusada('só o administrador exclui unidades.');
+    const b = this.bloqueioExclusao(id);
+    if (b) return this.avisar(b, 'erro');
+    this.abrirModal({ tipo: 'excluir', id });
+  }
+  confirmarExcluir() {
+    const s = this.state; const id = s.modal && s.modal.id;
+    if (!Component.L.pode(this.eu(), 'CADASTRAR_UNIDADE')) return this.recusada('só o administrador exclui unidades.');
+    const b = this.bloqueioExclusao(id);
+    if (b) { this.fecharModal(); return this.avisar(b, 'erro'); }
+    const nome = this.unidade(id).nome;
+    const unidades = s.db.unidades.filter((x) => x.id !== id);
+    this.setState({ db: Object.assign({}, s.db, { unidades }), unidadeSel: s.unidadeSel === id ? (unidades[0] ? unidades[0].id : null) : s.unidadeSel, filtroUnidade: s.filtroUnidade === id ? 0 : s.filtroUnidade });
+    this.fecharModal();
+    this.avisar('Unidade ' + nome + ' excluída.');
+  }
+
+  renderVals() {
+    const L = Component.L; const s = this.state; const u = this.eu();
+    const acc0 = this.props.accent; const accent = /^#[0-9a-fA-F]{6}$/.test(acc0 || '') ? acc0 : '#C2185B';
+    const hc = s.contraste;
+    const c = {
+      text: hc ? '#000000' : '#1F1A1D', muted: hc ? '#2B2328' : '#655A61', border: hc ? '#5C5157' : '#EDE3E8', inputBorder: hc ? '#2B2328' : '#8C7F86',
+      accent, soft: accent + '12', softBorder: accent + '55', warnBg: '#FFF4E5', warnText: '#9A3412', warnBorder: hc ? '#9A3412' : '#F7C58B',
+      okText: '#166534', okBg: '#ECFDF3', erro: '#B42318', erroBg: '#FEF3F2'
+    };
+    const chip = (sel) => (sel ? 'background: ' + accent + '; color: #FFFFFF; border: 1.5px solid ' + accent : 'background: #FFFFFF; color: ' + c.text + '; border: 1.5px solid ' + c.inputBorder);
+    const radioBox = (sel) => (sel ? 'background: ' + c.soft + '; border: 1.5px solid ' + accent : 'background: #FFFFFF; border: 1.5px solid ' + c.border);
+    const PILL = {
+      PENDENTE: ['Pendente', 'background: #FEF3C7; color: #92400E'],
+      APROVADA: ['Aprovada', 'background: ' + c.okBg + '; color: ' + c.okText],
+      RECUSADA: ['Recusada', 'background: ' + c.erroBg + '; color: ' + c.erro]
+    };
+    const toastIcons = { ok: [L.I.ok, '#86EFAC'], aviso: [L.I.alerta, '#FDBA74'], erro: [L.I.alerta, '#FCA5A5'] };
+    const t = s.toast; const ti = t ? (toastIcons[t.tipo] || toastIcons.ok) : toastIcons.ok;
+    const out = {
+      c, fontePx: s.fonte + 'px', fonteMinDis: s.fonte <= 14, fonteMaxDis: s.fonte >= 22, contrasteStr: hc ? 'true' : 'false',
+      fonteMenos: () => this.setState({ fonte: Math.max(14, s.fonte - 2) }), fonteMais: () => this.setState({ fonte: Math.min(22, s.fonte + 2) }),
+      toggleContraste: () => this.setState({ contraste: !hc }),
+      isLogin: !u, isApp: !!u,
+      temToast: !!t, toastTxt: t ? t.txt : '', toastIcon: ti[0], toastCor: ti[1], fecharToast: () => { clearTimeout(this._tt); this.setState({ toast: null }); },
+      dialogRef: this.dialogRef, modalKey: (e) => this.modalKey(e), fecharModal: () => this.fecharModal()
+    };
+
+    if (!u) {
+      Object.assign(out, {
+        lgUsuario: s.lgUsuario, lgSenha: s.lgSenha, lgErro: s.lgErro, temLgErro: !!s.lgErro, lgInv: s.lgErro ? 'true' : 'false',
+        senhaTipo: s.verSenha ? 'text' : 'password', verSenhaStr: s.verSenha ? 'true' : 'false',
+        onLgUsuario: (e) => this.setState({ lgUsuario: e.target.value, lgErro: '' }), onLgSenha: (e) => this.setState({ lgSenha: e.target.value, lgErro: '' }),
+        toggleSenha: () => this.setState({ verSenha: !s.verSenha }), entrar: (e) => this.entrar(e),
+        demos: [['admin', 'Administrador', 'Renata · todas as unidades'], ['gestor', 'Gestor', 'Marcos · Central Paulista'], ['julia', 'Gestora', 'Júlia · Unidade Norte'], ['ana', 'Funcionária', 'Ana · Central Paulista']]
+          .map((d) => ({ label: d[1], sub: d[2], go: () => { const x = s.db.usuarios.find((y) => y.login === d[0]); if (x && x.ativo) this.logar(x); else this.setState({ lgErro: 'Esse acesso de demonstração está desativado.' }); } })),
+        modalAberto: false
+      });
+      return out;
+    }
+
+    const isAdm = u.perfil === 'ADMIN'; const isGes = u.perfil === 'GESTOR'; const isFun = u.perfil === 'FUNCIONARIO';
+    const perfilTxt = { ADMIN: 'Administrador', GESTOR: 'Gestor de unidade', FUNCIONARIO: 'Funcionário' };
+    const minhaUn = this.unidade(u.unidadeId);
+    const pendCount = isGes ? s.db.folgas.filter((f) => f.status === 'PENDENTE' && (this.usuario(f.usuarioId) || {}).unidadeId === u.unidadeId).length : 0;
+    Object.assign(out, {
+      meNome: u.nome, meIni: L.iniciais(u.nome), meAvatar: L.avatar(u.id), mePerfil: perfilTxt[u.perfil],
+      meContexto: perfilTxt[u.perfil] + (minhaUn ? ' · ' + minhaUn.nome : ' · todas as unidades'),
+      irMeus: () => this.ir('meus'), sair: () => this.sair(),
+      nav: this.telasDe(u).map((n) => {
+        const cur = s.tela === n.id; const badge = n.id === 'folgas' ? pendCount : 0;
+        return { label: n.label, icon: n.icon, go: () => this.ir(n.id), cur: cur ? 'page' : 'false', temBadge: badge > 0, badge: String(badge),
+          style: cur ? 'background: ' + c.soft + '; color: ' + accent : 'background: transparent; color: ' + c.text };
+      }),
+      telaEscala: s.tela === 'escala', telaFolgas: s.tela === 'folgas', telaEquipe: s.tela === 'equipe', telaUnidades: s.tela === 'unidades', telaMeus: s.tela === 'meus'
+    });
+
+    // ---------- Escala ----------
+    if (s.tela === 'escala') {
+      const uid = this.unidadeEscala(); const un = this.unidade(uid);
+      const escala = L.pode(u, 'CONSULTAR_ESCALA', { unidadeId: uid }) ? this.escalaDe(uid, s.ano, s.mes) : null;
+      const podeGerar = L.pode(u, 'GERAR_ESCALA', { unidadeId: uid }) && !!un;
+      const nAtivos = this.ativosDe(uid).length;
+      const dias = L.diasDoMes(s.ano, s.mes);
+      const nomeMes = L.MESES[s.mes - 1];
+      const porDia = {}; if (escala) escala.plantoes.forEach((p) => { (porDia[p.data] = porDia[p.data] || []).push(p); });
+      const celulas = [];
+      for (let i = 0; i < L.diaSemana(dias[0]); i++) celulas.push({ vazio: true, dia: false });
+      let diasOk = 0; let turnosInc = 0; let livresTot = 0; let meus = 0; let proximo = null;
+      dias.forEach((d) => {
+        const ps = porDia[d] || []; const livres = ps.filter((p) => p.status === 'LIVRE').length;
+        if (escala) { if (!livres) diasOk++; livresTot += livres; L.TURNOS.forEach((tn) => { if (ps.some((p) => p.turno === tn && p.status === 'LIVRE')) turnosInc++; }); }
+        const meuP = isFun && escala ? ps.find((p) => p.funcionarioId === u.id) : null;
+        if (meuP) { meus++; if (!proximo && d >= s.hoje) proximo = meuP; }
+        const sel = d === s.diaSel; const hoje = d === s.hoje; const inc = !!escala && livres > 0;
+        let aria = L.cap(L.fmtLongo(d)) + (hoje ? ', hoje' : '');
+        if (escala) aria += livres ? ', ' + livres + (livres === 1 ? ' vaga livre' : ' vagas livres') : ', todos os turnos completos';
+        if (isFun && escala) aria += meuP ? ', seu plantão: ' + L.TURNO_LABEL[meuP.turno] : ', você está de folga';
+        celulas.push({
+          vazio: false, dia: true, num: String(Number(d.slice(8))), aria, sel: sel ? 'true' : 'false',
+          pick: () => this.escolherDia(d), incompleto: inc, completo: !!escala && !livres, faltaTxt: livres + (livres === 1 ? ' vaga' : ' vagas'),
+          temMeu: isFun && !!escala, meu: meuP ? L.TURNO_LABEL[meuP.turno] : 'Folga', meuCurto: meuP ? L.TURNO_LABEL[meuP.turno].charAt(0) : 'F',
+          meuStyle: meuP ? 'background: ' + accent + '; color: #FFFFFF' : 'background: #F1ECEF; color: ' + c.muted,
+          style: sel ? 'border: 2px solid ' + accent + '; background: ' + c.soft : inc ? 'border: 1px solid ' + c.warnBorder + '; background: ' + c.warnBg : 'border: 1px solid ' + c.border + '; background: #FFFFFF',
+          numStyle: hoje ? 'background: ' + accent + '; color: #FFFFFF' : 'background: transparent; color: ' + c.text
+        });
+      });
+      let resumo;
+      if (isFun) {
+        resumo = [
+          { label: 'Seus plantões no mês', valor: String(meus), style: 'color: ' + c.text },
+          { label: 'Seus dias de folga', valor: String(dias.length - meus), style: 'color: ' + c.text },
+          { label: 'Próximo plantão', valor: proximo ? L.SEMANA_CURTA[L.diaSemana(proximo.data)] + ', ' + L.fmtCurto(proximo.data) + ' · ' + L.TURNO_LABEL[proximo.turno] : 'Nenhum neste mês', style: 'color: ' + accent }
+        ];
+      } else {
+        resumo = [
+          { label: 'Dias completos', valor: diasOk + ' de ' + dias.length, style: 'color: ' + (diasOk === dias.length ? c.okText : c.text) },
+          { label: 'Turnos incompletos', valor: String(turnosInc), style: 'color: ' + (turnosInc ? c.warnText : c.text) },
+          { label: 'Vagas livres', valor: String(livresTot), style: 'color: ' + (livresTot ? c.warnText : c.text) },
+          { label: 'Gerada em', valor: escala ? escala.geradaEm : '—', style: 'color: ' + c.text + '; font-size: 0.95em' }
+        ];
+      }
+      const sd = s.diaSel; const psd = porDia[sd] || [];
+      const trabMes = {}; if (escala) escala.plantoes.forEach((p) => { if (p.funcionarioId != null) (trabMes[p.funcionarioId] = trabMes[p.funcionarioId] || new Set()).add(p.data); });
+      const turnos = L.TURNOS.map((tn) => {
+        const ps = psd.filter((p) => p.turno === tn).sort((a, b) => a.vaga - b.vaga);
+        const oc = ps.filter((p) => p.status === 'OCUPADO'); const lv = ps.filter((p) => p.status === 'LIVRE'); const inc = lv.length > 0;
+        return {
+          label: L.TURNO_LABEL[tn], icon: L.I[tn === 'MANHA' ? 'manha' : tn === 'TARDE' ? 'tarde' : 'noite'],
+          pessoas: oc.map((p) => { const pu = this.usuario(p.funcionarioId); return { nome: pu ? pu.nome : 'Pessoa removida', ini: L.iniciais(pu ? pu.nome : '?'), avStyle: L.avatar(p.funcionarioId), voce: p.funcionarioId === u.id, inativo: !!pu && !pu.ativo }; }),
+          livres: lv.map((l, i) => ({ k: i })), incompleto: inc,
+          faltaTxt: inc ? 'Faltam ' + lv.length + (lv.length === 1 ? ' vaga' : ' vagas') + ': ' + L.MOTIVO[lv[0].motivo] : '',
+          status: inc ? oc.length + ' de 3' : 'Completo',
+          pillStyle: inc ? 'background: ' + c.warnBg + '; color: ' + c.warnText + '; border: 1px solid ' + c.warnBorder : 'background: ' + c.okBg + '; color: ' + c.okText,
+          borda: inc ? c.warnBorder : c.border, fundo: inc ? '#FFFBF5' : '#FFFFFF'
+        };
+      });
+      const noDia = new Set(psd.filter((p) => p.funcionarioId != null).map((p) => p.funcionarioId));
+      const aprovSet = new Set(this.folgasAprovadasDe(uid).map((f) => f.funcionarioId + '|' + f.data));
+      const fora = escala ? s.db.usuarios.filter((x) => x.unidadeId === uid && x.perfil === 'FUNCIONARIO' && x.ativo && !noDia.has(x.id)).map((x) => {
+        let tipo = 'folga semanal';
+        if (aprovSet.has(x.id + '|' + sd)) tipo = 'folga aprovada';
+        else { let n = 0; let d = L.addDias(sd, -1); while (trabMes[x.id] && trabMes[x.id].has(d)) { n++; d = L.addDias(d, -1); } if (n >= 6) tipo = 'descanso obrigatório'; }
+        return { nome: x.nome, tipo };
+      }) : [];
+      const livresDia = psd.filter((p) => p.status === 'LIVRE').length;
+      out.esc = {
+        unidadeNome: un ? un.nome : 'Nenhuma unidade', isAdmin: isAdm, isFunc: isFun,
+        unidades: s.db.unidades.map((x) => ({ nome: x.nome, sel: x.id === uid ? 'true' : 'false', style: chip(x.id === uid), pick: () => this.setState({ unidadeSel: x.id }) })),
+        mesTitulo: L.cap(nomeMes) + ' de ' + s.ano, prev: () => this.mudarMes(-1), next: () => this.mudarMes(1), irHoje: () => this.irHoje(),
+        mostraGerar: podeGerar, gerar: () => this.pedirGerar(), gerarLabel: escala ? 'Gerar de novo' : 'Gerar escala',
+        bannerInsuf: !isFun && !!un && nAtivos < 11,
+        bannerTxt: un ? un.nome + ' tem ' + nAtivos + (nAtivos === 1 ? ' funcionário ativo' : ' funcionários ativos') + '. Para cobrir os 9 plantões de cada dia são necessários pelo menos 11; os turnos sem gente aparecem como incompletos.' : '',
+        semEscala: !escala, temEscala: !!escala,
+        vazioTitulo: un ? 'A escala de ' + nomeMes + ' ainda não foi gerada' : 'Cadastre uma unidade para começar',
+        vazioTxt: !un ? 'Não há unidades cadastradas.' : podeGerar ? 'A escala usa os ' + nAtivos + ' funcionários ativos e as folgas aprovadas de ' + un.nome + '. Você pode gerar de novo quando quiser.' : 'O gestor da sua unidade ainda não gerou a escala deste mês. Volte mais tarde.',
+        resumo, semana: L.SEMANA_CURTA.map((w) => ({ t: w })), celulas
+      };
+      out.dia = {
+        titulo: L.cap(L.fmtLongo(sd)) + (sd === s.hoje ? ' · hoje' : ''),
+        resumo: !escala ? '' : livresDia ? livresDia + (livresDia === 1 ? ' vaga livre neste dia' : ' vagas livres neste dia') : 'Os três turnos estão completos',
+        turnos, temFora: fora.length > 0, fora
+      };
+    }
+
+    // ---------- Folgas ----------
+    if (s.tela === 'folgas') {
+      const nomeUn = minhaUn ? minhaUn.nome : '';
+      const fol = { unidadeNome: nomeUn, isFunc: isFun, isGestor: isGes };
+      const mmm = (d) => L.MESES[Number(d.slice(5, 7)) - 1].slice(0, 3);
+      if (isFun) {
+        const min = L.addDias(s.hoje, 7);
+        Object.assign(fol, {
+          min, data: s.pfData, onData: (e) => this.setState({ pfData: e.target.value, pfErro: '' }), enviar: (e) => this.enviarPedido(e),
+          dica: 'Peça com pelo menos 7 dias de antecedência: a partir de ' + L.fmtBR(min) + '. O pedido só vale depois que o gestor aprovar.',
+          temErro: !!s.pfErro, erro: s.pfErro, inv: s.pfErro ? 'true' : 'false', borda: s.pfErro ? c.erro : c.inputBorder,
+          meus: s.db.folgas.filter((f) => f.usuarioId === u.id).sort((a, b) => (a.data < b.data ? 1 : -1)).map((f) => ({
+            dd: f.data.slice(8), mmm: mmm(f.data), dataLonga: L.cap(L.fmtLongo(f.data)),
+            sub: f.origem === 'PEDIDA' ? 'Pedido em ' + L.fmtBR(f.criadaEm) : 'Cadastrada pelo gestor', status: PILL[f.status][0], pillStyle: PILL[f.status][1]
+          }))
+        });
+        fol.semMeus = fol.meus.length === 0;
+      }
+      if (isGes) {
+        const daUn = s.db.folgas.filter((f) => (this.usuario(f.usuarioId) || {}).unidadeId === u.unidadeId);
+        const pend = daUn.filter((f) => f.status === 'PENDENTE').sort((a, b) => (a.data > b.data ? 1 : -1));
+        const tabs = [['pendentes', 'Pendentes (' + pend.length + ')'], ['cadastrar', 'Cadastrar folga'], ['historico', 'Histórico']];
+        Object.assign(fol, {
+          tabs: tabs.map((tb) => ({ label: tb[1], sel: s.folTab === tb[0] ? 'true' : 'false', go: () => this.setState({ folTab: tb[0], cfErro: '' }),
+            style: s.folTab === tb[0] ? 'background: #FFFFFF; color: ' + accent + '; box-shadow: 0 1px 3px rgba(31,26,29,0.12)' : 'background: transparent; color: ' + c.text })),
+          tabPend: s.folTab === 'pendentes', tabCad: s.folTab === 'cadastrar', tabHist: s.folTab === 'historico', semPend: pend.length === 0,
+          pend: pend.map((f) => {
+            const pu = this.usuario(f.usuarioId); const pp = f.data.split('-').map(Number); const temEsc = !!this.escalaDe(u.unidadeId, pp[0], pp[1]);
+            return { nome: pu.nome, ini: L.iniciais(pu.nome), avStyle: L.avatar(pu.id), dataLonga: L.cap(L.fmtLongo(f.data)), dataCurta: L.fmtBR(f.data),
+              sub: 'Pedido em ' + L.fmtBR(f.criadaEm) + (temEsc ? ' · a escala desse mês já existe: aprovar ajusta só esse dia' : ''),
+              aprovar: () => this.decidir(f.id, true), recusar: () => this.decidir(f.id, false) };
+          }),
+          pessoas: s.db.usuarios.filter((x) => x.unidadeId === u.unidadeId && x.perfil === 'FUNCIONARIO' && x.ativo).map((x) => ({
+            nome: x.nome, sel: s.cfUsuario === x.id, style: radioBox(s.cfUsuario === x.id), pick: () => this.setState({ cfUsuario: x.id, cfErro: '' }) })),
+          cfData: s.cfData, onCfData: (e) => this.setState({ cfData: e.target.value, cfErro: '' }), cadastrar: (e) => this.cadastrarFolga(e),
+          temCfErro: !!s.cfErro, cfErro: s.cfErro,
+          hist: daUn.slice().sort((a, b) => (a.data < b.data ? 1 : -1)).map((f) => ({ nome: this.usuario(f.usuarioId).nome, dataLonga: L.fmtLongo(f.data),
+            sub: f.origem === 'PEDIDA' ? 'Pedida em ' + L.fmtBR(f.criadaEm) : 'Cadastrada pelo gestor em ' + L.fmtBR(f.criadaEm), status: PILL[f.status][0], pillStyle: PILL[f.status][1] }))
+        });
+        fol.semHist = fol.hist.length === 0;
+      }
+      out.fol = fol;
+    }
+
+    // ---------- Equipe / Pessoas ----------
+    if (s.tela === 'equipe') {
+      let base = isAdm ? s.db.usuarios.filter((x) => x.perfil !== 'ADMIN') : s.db.usuarios.filter((x) => x.unidadeId === u.unidadeId && x.perfil === 'FUNCIONARIO');
+      const nAtv = base.filter((x) => x.ativo).length; const nDes = base.length - nAtv;
+      let lista = base;
+      if (s.filtroStatus === 'ATIVOS') lista = lista.filter((x) => x.ativo); else if (s.filtroStatus === 'DESATIVADOS') lista = lista.filter((x) => !x.ativo);
+      if (isAdm && s.filtroUnidade) lista = lista.filter((x) => x.unidadeId === s.filtroUnidade);
+      if (isAdm && s.filtroPerfil !== 'TODOS') lista = lista.filter((x) => x.perfil === s.filtroPerfil);
+      const q = L.semAcento(s.busca.trim()); if (q) lista = lista.filter((x) => L.semAcento(x.nome).indexOf(q) >= 0);
+      lista = lista.slice().sort((a, b) => (a.perfil === b.perfil ? a.nome.localeCompare(b.nome, 'pt-BR') : a.perfil === 'GESTOR' ? -1 : 1));
+      const nAtivosUn = isGes ? this.ativosDe(u.unidadeId).length : 0;
+      out.eq = {
+        isAdmin: isAdm, titulo: isAdm ? 'Pessoas' : 'Equipe',
+        sub: isAdm ? 'Gestores e funcionários de todas as unidades. Você cadastra os gestores; cada gestor cadastra a própria equipe.' : (minhaUn ? minhaUn.nome + ' · ' : '') + nAtv + ' ativos · ' + nDes + (nDes === 1 ? ' desativado' : ' desativados'),
+        novoLabel: isAdm ? 'Novo gestor' : 'Novo funcionário', novo: () => this.novoUsuario(),
+        bannerInsuf: isGes && nAtivosUn < 11, bannerTxt: 'Sua unidade tem ' + nAtivosUn + ' funcionários ativos. Para cobrir os 9 plantões de cada dia são necessários pelo menos 11.',
+        busca: s.busca, onBusca: (e) => this.setState({ busca: e.target.value }),
+        status: [['ATIVOS', 'Ativos'], ['DESATIVADOS', 'Desativados'], ['TODOS', 'Todos']].map((x) => ({ label: x[1], sel: s.filtroStatus === x[0] ? 'true' : 'false', style: chip(s.filtroStatus === x[0]), pick: () => this.setState({ filtroStatus: x[0] }) })),
+        unidades: [{ id: 0, nome: 'Todas as unidades' }].concat(s.db.unidades).map((x) => ({ label: x.nome, sel: s.filtroUnidade === x.id ? 'true' : 'false', style: chip(s.filtroUnidade === x.id), pick: () => this.setState({ filtroUnidade: x.id }) })),
+        perfis: [['TODOS', 'Todos os perfis'], ['GESTOR', 'Gestores'], ['FUNCIONARIO', 'Funcionários']].map((x) => ({ label: x[1], sel: s.filtroPerfil === x[0] ? 'true' : 'false', style: chip(s.filtroPerfil === x[0]), pick: () => this.setState({ filtroPerfil: x[0] }) })),
+        contagem: lista.length + (lista.length === 1 ? ' pessoa encontrada' : ' pessoas encontradas'),
+        lista: lista.map((x) => {
+          const xu = this.unidade(x.unidadeId);
+          return { nome: x.nome, ini: L.iniciais(x.nome), avStyle: x.ativo ? L.avatar(x.id) : 'background: #EEE9EC; color: #4A4046',
+            sub: isAdm ? perfilTxt[x.perfil] + ' · ' + (xu ? xu.nome : 'sem unidade') : x.email + ' · ' + L.mascaraTel(x.telefone),
+            status: x.ativo ? 'Ativo' : 'Desativado', statusStyle: x.ativo ? 'background: ' + c.okBg + '; color: ' + c.okText : 'background: #EEE9EC; color: #4A4046',
+            abrir: () => this.abrirPessoa(x.id) };
+        }),
+        vazio: lista.length === 0
+      };
+    }
+
+    // ---------- Unidades ----------
+    if (s.tela === 'unidades') {
+      out.un = {
+        sub: s.db.unidades.length + (s.db.unidades.length === 1 ? ' unidade cadastrada' : ' unidades cadastradas') + '. Só é possível excluir uma unidade sem usuários e sem escalas.',
+        nova: () => this.novaUnidade(),
+        lista: s.db.unidades.map((x) => {
+          const us = s.db.usuarios.filter((y) => y.unidadeId === x.id);
+          const fa = us.filter((y) => y.perfil === 'FUNCIONARIO' && y.ativo).length;
+          const gs = us.filter((y) => y.perfil === 'GESTOR' && y.ativo).map((y) => y.nome);
+          const ne = s.db.escalas.filter((y) => y.unidadeId === x.id).length;
+          return { nome: x.nome,
+            linhas: [{ t: fa + (fa === 1 ? ' funcionário ativo' : ' funcionários ativos') }, { t: gs.length ? 'Gestão: ' + gs.join(', ') : 'Sem gestor cadastrado' }, { t: ne + (ne === 1 ? ' escala gerada' : ' escalas geradas') }],
+            ver: () => this.setState({ unidadeSel: x.id, tela: 'escala' }), renomear: () => this.renomearUnidade(x.id), excluir: () => this.pedirExcluirUnidade(x.id) };
+        })
+      };
+    }
+
+    // ---------- Meus dados ----------
+    if (s.tela === 'meus') {
+      out.md = [['Nome', u.nome], ['CPF', L.mascaraCPF(u.cpf)], ['E-mail', u.email], ['Telefone', L.mascaraTel(u.telefone)], ['Usuário de acesso', u.login], ['Unidade', minhaUn ? minhaUn.nome : 'Todas (administração)']].map((x) => ({ k: x[0], v: x[1] }));
+      out.mdNota = isAdm ? 'Seus dados são mantidos pela administração do sistema.' : isGes ? 'Para corrigir algum dado, fale com o administrador.' : 'Para corrigir algum dado, fale com o gestor da sua unidade. Seus colegas veem só o seu nome na escala.';
+    }
+
+    // ---------- Modais ----------
+    const m = s.modal;
+    Object.assign(out, { modalAberto: !!m, mGerar: !!m && m.tipo === 'gerar', mPessoa: !!m && m.tipo === 'pessoa', mForm: !!m && m.tipo === 'form' && !!s.form, mUnidade: !!m && m.tipo === 'unidade' && !!s.uForm, mExcluir: !!m && m.tipo === 'excluir' });
+    if (out.mGerar) {
+      const un = this.unidade(this.unidadeEscala());
+      out.mgTxt = 'A escala de ' + L.MESES[s.mes - 1] + ' de ' + s.ano + (un ? ' da ' + un.nome : '') + ' já existe e será substituída por uma nova, com os funcionários ativos e as folgas aprovadas de agora. As escalas de outros meses não mudam.';
+      out.confirmarGerar = () => this.gerar();
+    }
+    if (out.mPessoa) {
+      const p = this.usuario(m.id);
+      if (p && L.pode(u, 'VER_DADOS_PESSOAIS', p)) {
+        const pu = this.unidade(p.unidadeId); const podeEd = this.podeEditarUsuario(u, p) && p.id !== u.id;
+        out.mp = {
+          nome: p.nome, ini: L.iniciais(p.nome), avStyle: L.avatar(p.id), sub: perfilTxt[p.perfil] + (pu ? ' · ' + pu.nome : '') + (p.ativo ? '' : ' · desativado'), inativo: !p.ativo,
+          campos: [['CPF', L.mascaraCPF(p.cpf), ''], ['E-mail', p.email, 'mailto:' + p.email], ['Telefone', L.mascaraTel(p.telefone), 'tel:+55' + p.telefone], ['Usuário de acesso', p.login, ''], ['Unidade', pu ? pu.nome : '—', '']]
+            .map((x) => ({ k: x[0], v: x[1], href: x[2], temLink: !!x[2], semLink: !x[2] })),
+          podeEditar: podeEd, alternarLabel: p.ativo ? 'Desativar cadastro' : 'Reativar cadastro', alternar: () => this.alternarAtivo(p.id), editar: () => this.editarUsuario(p.id)
+        };
+      } else { out.mPessoa = false; out.modalAberto = false; }
+    }
+    if (out.mForm) {
+      const f = s.form; const fe = s.formErros || {};
+      const campos = ['nome', 'cpf', 'email', 'telefone', 'login', 'senha', 'unidade'];
+      const e = {}; const on = {};
+      campos.forEach((k) => { e[k] = { tem: !!fe[k], msg: fe[k] || '', inv: fe[k] ? 'true' : 'false', borda: fe[k] ? c.erro : c.inputBorder }; on[k] = (ev) => this.campo(k, ev.target.value); });
+      const nErr = Object.keys(fe).filter((k) => fe[k]).length;
+      out.fm = {
+        titulo: (f.id == null ? 'Novo ' : 'Editar ') + (f.perfil === 'GESTOR' ? 'gestor' : 'funcionário'), novo: f.id == null,
+        v: { nome: f.nome, cpf: f.cpf, email: f.email, telefone: f.telefone, login: f.login, senha: f.senha }, on, e,
+        temErros: nErr > 0, resumoErros: nErr === 1 ? 'Corrija o campo destacado para salvar.' : 'Corrija os ' + nErr + ' campos destacados para salvar.',
+        escolheUnidade: f.perfil === 'GESTOR' && isAdm,
+        unidades: s.db.unidades.map((x) => ({ nome: x.nome, sel: f.unidadeId === x.id, style: radioBox(f.unidadeId === x.id), pick: () => { const fe2 = Object.assign({}, this.state.formErros); delete fe2.unidade; this.setState({ form: Object.assign({}, this.state.form, { unidadeId: x.id }), formErros: fe2 }); } })),
+        salvarLabel: f.id == null ? 'Cadastrar' : 'Salvar alterações', salvar: (ev) => this.salvarUsuario(ev)
+      };
+    }
+    if (out.mUnidade) {
+      const f = s.uForm;
+      out.um = { titulo: f.id == null ? 'Nova unidade' : 'Renomear unidade', nome: f.nome, onNome: (e) => this.setState({ uForm: Object.assign({}, this.state.uForm, { nome: e.target.value, erro: '' }) }),
+        temErro: !!f.erro, erro: f.erro, inv: f.erro ? 'true' : 'false', borda: f.erro ? c.erro : c.inputBorder, salvar: (e) => this.salvarUnidade(e) };
+    }
+    if (out.mExcluir) { const un = this.unidade(m.id); out.mxNome = un ? un.nome : ''; out.confirmarExcluir = () => this.confirmarExcluir(); }
+    return out;
+  }
+}
+</script>
+</body>
+</html>

@@ -230,8 +230,10 @@ Então vejo o CPF, o e-mail e o telefone dele
 
 ## Interação e design
 
-Protótipo navegável: a ser produzido (Aula 04), cobrindo a geração da
-escala pelo gestor, a consulta de um dia e a tela de um turno incompleto.
+Protótipo navegável em `prototipo/` (abre no canvas de design do Claude),
+cobrindo os três perfis: login, geração da escala pelo gestor, consulta de um
+dia, turno incompleto, pedido e aprovação de folga, cadastros e "meus dados".
+O roteiro de QA do protótipo (`prototipo/qa/`) confere os critérios da spec.
 
 ## Perguntas em aberto
 
