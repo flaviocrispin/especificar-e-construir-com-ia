@@ -28,6 +28,8 @@ input:focus,select:focus,textarea:focus,.opt:focus-visible{outline:none;box-shad
 .opt{font:inherit;font-weight:800;font-size:15px;min-height:48px;padding:0 20px;border-radius:var(--radius-md);border:2px solid var(--line);cursor:pointer}
 .navb{display:inline-flex;align-items:center;gap:8px;background:none;border:0;font:inherit;font-weight:800;font-size:16px;color:var(--ink);cursor:pointer;padding:8px 0;text-decoration:none}
 .act{background:none;border:0;padding:0;font:inherit;font-weight:800;font-size:14px;text-decoration:underline;cursor:pointer;color:var(--ink)}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,min(264px,calc((100% - 72px) / 4)));gap:32px 24px;justify-content:start}.pgrid>div{min-width:0}.pgrid .cardbtn{width:100%;box-sizing:border-box}.pgrid x-import{display:block;width:100%}.pgrid .da-card{width:100%;box-sizing:border-box}
+html,body{overflow-x:hidden}
 </style>
 </helmet>
 <div style="min-height: 100vh; background: var(--surface); display: flex; flex-direction: column;">
@@ -180,7 +182,7 @@ input:focus,select:focus,textarea:focus,.opt:focus-visible{outline:none;box-shad
 <sc-if value="{{isHome}}" hint-placeholder-val="{{ false }}">
 <main style="flex-grow: 1; max-width: 1520px; margin: 0 auto; padding: 40px 32px 80px; width: 100%; box-sizing: border-box;">
 <h1 class="h1" style="margin: 0 0 24px; color: var(--orange);">Achados da semana</h1>
-<div style="display: grid; grid-template-columns: repeat(auto-fill, 264px); gap: 32px 24px; justify-content: start;">
+<div class="pgrid">
 <sc-for list="{{vitrine}}" as="p" hint-placeholder-count="4">
 <div style="position: relative;">
 <x-import component-from-global-scope="DesapegaAi.ListingCard" title="{{p.title}}" price="{{p.price}}" condition="{{p.cond}}" location="{{p.loc}}" tone="{{p.tone}}"></x-import>

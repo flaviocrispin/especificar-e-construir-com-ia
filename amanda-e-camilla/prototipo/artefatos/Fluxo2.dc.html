@@ -32,6 +32,9 @@ input:focus,select:focus,textarea:focus,.cardbtn:focus-visible,.navb:focus-visib
 .badge{position:absolute;top:-2px;left:16px;min-width:20px;height:20px;padding:0 5px;box-sizing:border-box;border-radius:var(--radius-pill);background:var(--orange-deep);color:var(--on-orange-deep);font-size:12px;font-weight:900;display:flex;align-items:center;justify-content:center}
 .fav{position:absolute;top:22px;right:22px;width:44px;height:44px;border-radius:var(--radius-pill);border:2px solid var(--line);display:flex;align-items:center;justify-content:center;cursor:pointer;z-index:2}
 .row{display:flex;gap:24px;overflow-x:auto;padding:24px 24px 20px;margin:0 -24px;scroll-snap-type:x mandatory;scroll-padding-left:24px;scrollbar-width:none}.row::-webkit-scrollbar{display:none}.row>div{flex:0 0 264px;scroll-snap-align:start}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,min(264px,calc((100% - 72px) / 4)));gap:32px 24px;justify-content:start}.pgrid>div{min-width:0}.pgrid .cardbtn{width:100%;box-sizing:border-box}.pgrid x-import{display:block;width:100%}.pgrid .da-card{width:100%;box-sizing:border-box}
+html,body{overflow-x:hidden}
+.wscroll{display:flex;align-items:center;gap:16px;margin:0 0 8px}.wbtn{all:unset;box-sizing:border-box;flex:0 0 auto;width:44px;height:44px;border-radius:var(--radius-pill);border:2px solid var(--line);background:var(--surface-raised);color:var(--ink);display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:var(--shadow-pop);transition:transform 160ms ease,opacity 160ms ease}.wbtn:hover{transform:translateY(-2px) rotate(-6deg)}.wbtn:active{transform:translateY(1px)}.wbtn:focus-visible{outline:none;box-shadow:0 0 0 2px var(--surface),0 0 0 5px var(--focus)}.wtrack{position:relative;flex:1 1 auto;height:28px;cursor:pointer}.wwave{position:absolute;inset:5px 0;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 18'%3E%3Cpath d='M-2 9Q12 2 24 9T50 9' fill='none' stroke='%23000' stroke-width='6' stroke-linecap='round'/%3E%3C/svg%3E") repeat-x 0 50% / 48px 18px;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 18'%3E%3Cpath d='M-2 9Q12 2 24 9T50 9' fill='none' stroke='%23000' stroke-width='6' stroke-linecap='round'/%3E%3C/svg%3E") repeat-x 0 50% / 48px 18px}.wwave::before{content:"";position:absolute;inset:0;background:var(--line);opacity:.18}.wfill{position:absolute;top:0;bottom:0;border-radius:var(--radius-pill);background:linear-gradient(90deg,var(--orange-deep),var(--orange) 55%,var(--pink));transition:left 120ms ease-out,width 120ms ease-out}.wknob{position:absolute;top:50%;width:28px;height:28px;margin:-14px 0 0 -14px;border-radius:var(--radius-pill);background:var(--pink);border:2px solid var(--line);box-shadow:var(--shadow-pop);display:flex;align-items:center;justify-content:center;color:var(--on-pink);transition:left 120ms ease-out;pointer-events:none}
 </style>
 </helmet>
 <div style="min-height: 100vh; background: var(--surface); display: flex; flex-direction: column;">
@@ -89,7 +92,7 @@ Carrinho
 </div>
 <button type="button" class="linkbtn" style="color: var(--on-sun);" onClick="{{goFavs}}">Ver todos os favoritos</button>
 </div>
-<div class="row" style="margin-top: 4px;" aria-label="Imperdíveis — role para o lado" tabIndex="0">
+<div class="row" style="margin-top: 4px;" aria-label="Imperdíveis — role para o lado" tabIndex="0" onScroll="{{dealScroll}}">
 <sc-for list="{{deals}}" as="p" hint-placeholder-count="5">
 <div style="position: relative;">
 <button type="button" class="cardbtn" onClick="{{p.open}}" aria-label="Ver {{p.title}}">
@@ -99,6 +102,14 @@ Carrinho
 <div style="position: absolute; left: -6px; top: -10px; z-index: 2;"><x-import component-from-global-scope="DesapegaAi.Sticker" tone="pink" size="sm" rotate="{{tilt}}">{{p.off}}</x-import></div>
 </div>
 </sc-for>
+</div>
+<div class="wscroll">
+<button type="button" class="wbtn" onClick="{{dealPrev}}" aria-label="Imperdíveis anteriores" style="opacity: {{dealPrevOp}};"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg></button>
+<div class="wtrack" onClick="{{dealJump}}" aria-hidden="true">
+<div class="wwave"><div class="wfill" style="left: {{dealL}}%; width: {{dealW}}%;"></div></div>
+<span class="wknob" style="left: {{dealKnob}}%;"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style="transform: rotate({{dealSpin}}deg);"><path d="M12 20s-7-4.4-9-9a5 5 0 0 1 9-3 5 5 0 0 1 9 3c-2 4.6-9 9-9 9z"></path></svg></span>
+</div>
+<button type="button" class="wbtn" onClick="{{dealNext}}" aria-label="Próximos imperdíveis" style="opacity: {{dealNextOp}};"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></button>
 </div>
 </div>
 </section>
@@ -131,7 +142,7 @@ Carrinho
 </sc-if>
 </div>
 <sc-if value="{{hasResults}}" hint-placeholder-val="{{ true }}">
-<div style="display: grid; grid-template-columns: repeat(auto-fill, 264px); gap: 32px 24px; justify-content: start;">
+<div class="pgrid">
 <sc-for list="{{list}}" as="p" hint-placeholder-count="10">
 <div style="position: relative;">
 <button type="button" class="cardbtn" onClick="{{p.open}}" aria-label="Ver {{p.title}}">
@@ -159,7 +170,7 @@ Carrinho
 <h1 class="h1" style="margin: 0 0 4px; color: var(--orange);">Meus favoritos</h1>
 <p class="body" style="margin: 0 0 28px; color: var(--ink-muted);">Avisamos aqui e nos Imperdíveis quando algum baixar de preço.</p>
 <sc-if value="{{hasFavs}}" hint-placeholder-val="{{ true }}">
-<div style="display: grid; grid-template-columns: repeat(auto-fill, 264px); gap: 32px 24px; justify-content: start;">
+<div class="pgrid">
 <sc-for list="{{favList}}" as="p" hint-placeholder-count="4">
 <div style="position: relative;">
 <button type="button" class="cardbtn" onClick="{{p.open}}" aria-label="Ver {{p.title}}">
@@ -346,20 +357,23 @@ Carrinho
 class Component extends DCLogic {
   constructor(p) {
     super(p);
-    this.state = { screen: (p && p.inicio) || 'login', email: '', pass: '', loginErr: '', q: '', cat: 'Tudo', cond: '', mod: '', sel: 0, askOpen: false, askText: '', askErr: '', asked: false, phone: '', phoneErr: '', favs: { 0: 1, 3: 1, 8: 1, 9: 1, 10: 1 }, cart: [], toast: '', coMode: 'cart', prev: 'home', done: 'cart' };
+    this.state = { screen: (p && p.inicio) || 'login', email: '', pass: '', loginErr: '', q: '', cat: 'Tudo', cond: '', mod: '', sel: 0, askOpen: false, askText: '', askErr: '', asked: false, phone: '', phoneErr: '', favs: { 0: 1, 2: 1, 3: 1, 4: 1, 6: 1, 8: 1, 9: 1, 10: 1 }, dealL: 0, dealW: 0, dealSpin: 0, cart: [], toast: '', coMode: 'cart', prev: 'home', done: 'cart' };
   }
-  go(s, extra) { this.setState(Object.assign({ screen: s, askOpen: false, toast: '' }, extra || {})); if (typeof window !== 'undefined') window.scrollTo(0, 0); }
+  go(s, extra) { this.setState(Object.assign({ screen: s, askOpen: false, toast: '', dealL: 0, dealSpin: 0 }, extra || {})); if (typeof window !== 'undefined') window.scrollTo(0, 0); }
+  dealRow() { return typeof document !== 'undefined' ? document.querySelector('.row') : null; }
+  syncDeals(el) { if (!el || !el.scrollWidth) return; this.setState({ dealL: el.scrollLeft / el.scrollWidth * 100, dealW: Math.min(100, el.clientWidth / el.scrollWidth * 100), dealSpin: el.scrollLeft }); }
+  moveDeals(dir) { var el = this.dealRow(); if (el) el.scrollBy({ left: dir * 576, behavior: 'smooth' }); }
   renderVals() {
     var s = this.state, self = this;
     var brl = function (n) { return 'R$ ' + n.toFixed(2).replace('.', ',').replace(',00', ''); };
     var items = [
       { title: 'Jaqueta jeans oversized, tam. M', price: 89, was: 120, frete: 18.9, mod: 'venda', cond: 'Seminovo', loc: 'Pinheiros, SP', tone: 'lilac', cat: 'Moda', seller: 'Marina', desc: 'Jaqueta jeans azul médio, modelagem oversized. Usei duas vezes, sem manchas nem rasgos. Cabe bem de P a M.' },
       { title: 'Berço de madeira com colchão', price: 0, mod: 'doacao', cond: 'Usado', loc: 'Tijuca, RJ', tone: 'lime', cat: 'Infantil', seller: 'Rafael', desc: 'Berço de madeira maciça com colchão. Tem marcas de uso nas grades, mas está firme. Retirar desmontado.' },
-      { title: 'Luminária de mesa retrô', price: 45, frete: 22.5, mod: 'venda', cond: 'Usado', loc: 'Centro, BH', tone: 'butter', cat: 'Casa', seller: 'Joana', desc: 'Luminária amarela de metal, braço articulado. Funcionando, lâmpada inclusa.' },
+      { title: 'Luminária de mesa retrô', price: 45, was: 65, frete: 22.5, mod: 'venda', cond: 'Usado', loc: 'Centro, BH', tone: 'butter', cat: 'Casa', seller: 'Joana', desc: 'Luminária amarela de metal, braço articulado. Funcionando, lâmpada inclusa.' },
       { title: 'Box Harry Potter, 7 livros', price: 95, was: 120, frete: 24, mod: 'venda', cond: 'Seminovo', loc: 'Savassi, BH', tone: 'pink', cat: 'Livros', seller: 'Pedro', desc: 'Coleção completa em português, capas sem dobras. Lidos uma vez.' },
-      { title: 'Vestido midi floral, tam. P', price: 60, frete: 15.9, mod: 'venda', cond: 'Novo com etiqueta', loc: 'Moema, SP', tone: 'butter', cat: 'Moda', seller: 'Bia', desc: 'Vestido de viscose, nunca usado, ainda com etiqueta. Não serviu.' },
+      { title: 'Vestido midi floral, tam. P', price: 60, was: 85, frete: 15.9, mod: 'venda', cond: 'Novo com etiqueta', loc: 'Moema, SP', tone: 'butter', cat: 'Moda', seller: 'Bia', desc: 'Vestido de viscose, nunca usado, ainda com etiqueta. Não serviu.' },
       { title: 'Cadeira de escritório', price: 0, mod: 'doacao', cond: 'Com detalhes', loc: 'Asa Norte, DF', tone: 'lilac', cat: 'Casa', seller: 'Lucas', desc: 'Cadeira giratória com regulagem de altura. O apoio de braço esquerdo está solto.' },
-      { title: 'Fone bluetooth com case', price: 150, frete: 19.9, mod: 'venda', cond: 'Seminovo', loc: 'Boa Viagem, PE', tone: 'lime', cat: 'Eletrônicos', seller: 'Ana', desc: 'Fone sem fio, bateria segurando 5 horas. Acompanha case e cabo.' },
+      { title: 'Fone bluetooth com case', price: 150, was: 199, frete: 19.9, mod: 'venda', cond: 'Seminovo', loc: 'Boa Viagem, PE', tone: 'lime', cat: 'Eletrônicos', seller: 'Ana', desc: 'Fone sem fio, bateria segurando 5 horas. Acompanha case e cabo.' },
       { title: 'Kit de livros infantis', price: 0, mod: 'doacao', cond: 'Usado', loc: 'Pinheiros, SP', tone: 'pink', cat: 'Infantil', seller: 'Marina', desc: '10 livros ilustrados para crianças de 3 a 6 anos. Alguns com cantos amassados.' },
       { title: 'Tênis de corrida, nº 38', price: 110, was: 180, frete: 21, mod: 'venda', cond: 'Seminovo', loc: 'Vila Mariana, SP', tone: 'lime', cat: 'Moda', seller: 'Carol', desc: 'Usado em poucas corridas, solado inteiro. Acompanha a caixa.' },
       { title: 'Cadeirinha de carro infantil', price: 140, was: 220, frete: 35, mod: 'venda', cond: 'Usado', loc: 'Barra, RJ', tone: 'lilac', cat: 'Infantil', seller: 'Rafael', desc: 'Para crianças de 9 a 18 kg. Capa lavada, sem avarias.' },
@@ -378,6 +392,7 @@ class Component extends DCLogic {
     };
     var all = items.map(decorate);
     var deals = all.filter(function (it) { return it.fav && it.was; });
+    var dealW = s.dealW || Math.min(100, 5 / Math.max(deals.length, 1) * 100), dealL = Math.min(s.dealL, 100 - dealW);
     var q = s.q.trim().toLowerCase();
     var order = [4, 8, 7, 0, 2, 6, 3, 1, 5, 9, 10];
     var list = order.map(function (i) { return all[i]; }).filter(function (it) {
@@ -401,6 +416,12 @@ class Component extends DCLogic {
       lineHome: tab('home'), lineFavs: tab('favs'), lineCart: tab('cart'), tilt: -8,
       favCount: favList.length || '', cartCount: s.cart.length || '',
       email: s.email, pass: s.pass, loginErr: s.loginErr,
+      dealL: dealL, dealW: dealW, dealKnob: dealL + dealW, dealSpin: Math.round(s.dealSpin / 3),
+      dealPrevOp: dealL > 0.5 ? 1 : 0.4, dealNextOp: dealL + dealW < 99.5 ? 1 : 0.4,
+      dealScroll: function (e) { self.syncDeals(e.currentTarget || e.target); },
+      dealPrev: function () { self.moveDeals(-1); },
+      dealNext: function () { self.moveDeals(1); },
+      dealJump: function (e) { var el = self.dealRow(); if (!el) return; var r = (e.currentTarget || e.target).getBoundingClientRect(); var f = Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)); el.scrollTo({ left: f * el.scrollWidth - el.clientWidth / 2, behavior: 'smooth' }); },
       onEmail: function (e) { self.setState({ email: e.target.value, loginErr: '' }); },
       onPass: function (e) { self.setState({ pass: e.target.value, loginErr: '' }); },
       submitLogin: function (e) { e.preventDefault(); if (!s.email.trim() || !s.pass) self.setState({ loginErr: 'Preencha e-mail e senha para entrar.' }); else self.go('home'); },
