@@ -4,6 +4,15 @@
 > Linguagem: **Python** (só biblioteca padrão), com testes em **pytest**. A interface é a linha de comando, decidida no `docs/design.md`.
 > Os critérios CA1 a CA14 mantêm a numeração do rascunho. Os critérios a partir do CA15 são novos.
 
+## Dados do projeto
+
+| | |
+|---|---|
+| Participantes | Maria Clara e Celso |
+| Situação | Versão 1 |
+| Entrega-alvo | 18/12/2026 |
+| Design técnico | `design.md` |
+
 ## Objetivos
 
 Uma miniaplicação em que a estudante registra as entregas da faculdade e vê, numa visão única, **o que está atrasado, o que vence hoje e o que vence nos próximos 7 dias**.

@@ -1,8 +1,17 @@
 # PRD: Organizador de Prazos da Faculdade
 
-> **Status:** versão 1 (10/12/2026), escrita a partir do rascunho em `docs/spec.md` e das decisões da dupla.
-> Linguagem: **Python** (só biblioteca padrão), com testes em **pytest**. A interface é a linha de comando, decidida no `docs/design.md`.
+> **Status:** versão 1 (10/12/2026), escrita a partir do rascunho em `projeto-final/docs/spec.md` e das decisões da dupla.
+> Linguagem: **Python** (só biblioteca padrão), com testes em **pytest**. A interface é a linha de comando, decidida no `projeto-final/docs/design.md`.
 > Os critérios CA1 a CA14 mantêm a numeração do rascunho. Os critérios a partir do CA15 são novos.
+
+## Dados do projeto
+
+| | |
+|---|---|
+| Participantes | Maria Clara e Celso |
+| Situação | Versão 1 |
+| Entrega-alvo | 18/12/2026 |
+| Design técnico | `design.md` |
 
 ## Objetivos
 
@@ -36,7 +45,7 @@ Quem usa: a dupla, mas a aplicação deve funcionar para **qualquer colega que b
 ## Premissas
 
 - **Python 3.10 ou mais novo** instalado no computador, como no resto do projeto. A aplicação usa só a biblioteca padrão, então não há nada a instalar com `pip` (o pytest é só para desenvolvimento).
-- **Uma usuária por arquivo.** Cada pessoa tem seu próprio JSON local, na pasta do projeto, sem login nem sincronização. O nome do arquivo fica para o `docs/design.md`.
+- **Uma usuária por arquivo.** Cada pessoa tem seu próprio JSON local, na pasta do projeto, sem login nem sincronização. O nome do arquivo fica para o `projeto-final/docs/design.md`.
 - **Horário da Bahia (UTC−3, sem horário de verão).** A lógica recebe o "agora" como parâmetro. A interface lê o relógio do sistema e converte para UTC−3, a menos que o "agora" seja fixado com `--agora` (H5). Assim, testes e demonstração são reproduzíveis.
 - **Lógica separada da interface.** O pytest testa a lógica. A interface só lê a entrada, chama a lógica e mostra o resultado.
 - **Mensagens para quem não é programadora.** Nenhum erro de entrada, de arquivo ou de uso do comando mostra traceback ou texto técnico em inglês, salvo com `--debug` (H5). Toda mensagem diz o que aconteceu e o que fazer.
@@ -163,7 +172,7 @@ Em todos os critérios, **agora = 08/12/2026 às 10:00** (horário da Bahia), sa
 
 ## Perguntas em aberto
 
-1. **Telas:** a interface é a linha de comando (decidida no `docs/design.md`). Falta decidir como mostrar o desenho dela: telas no Claude Design ou um desenho em ASCII da saída do terminal.
+1. **Telas:** a interface é a linha de comando (decidida no `projeto-final/docs/design.md`). Falta decidir como mostrar o desenho dela: telas no Claude Design ou um desenho em ASCII da saída do terminal.
 
 ## Fora do escopo
 
