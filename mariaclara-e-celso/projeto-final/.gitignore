@@ -1,0 +1,23 @@
+# Segredos: nunca vão para o Git
+.env
+.env.*
+!.env.example
+
+# Ambiente virtual: dá para gerar de novo com python -m venv .venv
+.venv/
+
+# Arquivos gerados pelo Python, pelo pytest e pelo ruff
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+
+# Dados locais da aplicação (as entregas de cada pessoa)
+prazos.json
+
+# Configurações pessoais do Claude Code (o settings.json da dupla vai para o Git)
+.claude/settings.local.json
+
+# Lixo do sistema operacional
+Thumbs.db
+.DS_Store
