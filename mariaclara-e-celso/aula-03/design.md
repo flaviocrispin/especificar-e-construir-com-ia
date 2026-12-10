@@ -1,6 +1,6 @@
 # Design: Organizador de Prazos da Faculdade
 
-> **Status:** versão 1 (10/12/2026). Os requisitos estão em `projeto-final/docs/prd.md`, e este documento só diz **como** construir.
+> **Status:** versão 1 (10/12/2026). Os requisitos estão em `docs/prd.md`, e este documento só diz **como** construir.
 
 ## Contexto e escopo
 
