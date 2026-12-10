@@ -49,10 +49,19 @@ class ResultadoTurno:
     rs_km_liquido: Decimal | None
     rs_hora_bruto: Decimal
     rs_hora_liquido: Decimal
+    veredito_km: str | None = None  # "atingiu", "abaixo" ou None (sem mínimo ou 0 km)
+    veredito_hora: str | None = None  # "atingiu", "abaixo" ou None (sem meta)
+
+
+def _veredito(valor: Decimal | None, alvo: Decimal | None) -> str | None:
+    """Compara o valor mostrado na tela com o alvo; igual conta como atingiu (CA4.2)."""
+    if valor is None or alvo is None:
+        return None
+    return "atingiu" if valor >= alvo else "abaixo"
 
 
 def fechar_turno(ganho, km_inicial, km_final, inicio, fim, perfil) -> ResultadoTurno:
-    """Calcula o resultado real do turno (CA3.1 a CA3.6 e CA3.8)."""
+    """Calcula o resultado real do turno (CA3.1 a CA3.6, CA3.8 e CA4.1 a CA4.4)."""
     if ganho < 0:
         raise ValueError("Ganho: não pode ser negativo")
     if km_final < km_inicial:
@@ -67,13 +76,19 @@ def fechar_turno(ganho, km_inicial, km_final, inicio, fim, perfil) -> ResultadoT
     # O líquido usa o combustível já arredondado: a conta mostrada na tela fecha.
     liquido = _reais(ganho - combustivel)
 
+    rs_km_liquido = _reais(liquido / km) if km else None
+    rs_hora_liquido = _reais(liquido / horas)
+
     return ResultadoTurno(
         km=km,
         duracao=tempo,
         combustivel=combustivel,
         liquido=liquido,
         rs_km_bruto=_reais(ganho / km) if km else None,
-        rs_km_liquido=_reais(liquido / km) if km else None,
+        rs_km_liquido=rs_km_liquido,
         rs_hora_bruto=_reais(ganho / horas),
-        rs_hora_liquido=_reais(liquido / horas),
+        rs_hora_liquido=rs_hora_liquido,
+        # Os vereditos usam os valores já arredondados, iguais aos da tela.
+        veredito_km=_veredito(rs_km_liquido, perfil.minimo_km),
+        veredito_hora=_veredito(rs_hora_liquido, perfil.meta_hora),
     )
