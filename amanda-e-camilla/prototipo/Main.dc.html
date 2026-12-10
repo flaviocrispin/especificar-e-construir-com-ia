@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Fluxo 1 — Landing, login e cadastro</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="ds/desapegaai/tokens.css">
+<link rel="stylesheet" href="ds/desapegaai/components/bundle.css">
+<script src="ds/desapegaai/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800;900&amp;family=Titan+One&amp;display=swap">
+<style>
+body{margin:0;background:var(--surface);color:var(--ink);font-family:var(--font-sans)}
+*{scrollbar-width:thin;scrollbar-color:var(--orange) transparent}
+::-webkit-scrollbar{width:8px;height:8px;background:transparent}::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--orange);border-radius:var(--radius-pill)}::-webkit-scrollbar-corner{background:transparent}
+a{color:var(--orange-deep);font-weight:800}a:hover{color:var(--ink)}
+.fld{display:flex;flex-direction:column;gap:6px}
+.fld label{font-weight:800;font-size:14px}
+.fld input{font:inherit;font-size:16px;height:48px;padding:0 16px;border:2px solid var(--line);border-radius:var(--radius-sm);background:var(--surface-raised);color:var(--ink)}
+.fld input:focus{outline:none;box-shadow:0 0 0 2px var(--surface),0 0 0 5px var(--focus)}
+.err{color:var(--danger);font-size:14px;font-weight:700}
+.navlink{color:var(--ink);text-decoration:none;font-weight:800;font-size:15px}
+.linkbtn{background:none;border:0;padding:0;font:inherit;font-weight:800;color:var(--orange-deep);text-decoration:underline;cursor:pointer}
+.btnlink{display:inline-flex;align-items:center;height:60px;padding:0 32px;border:2px solid var(--on-sun);border-radius:var(--radius-pill);background:var(--sun);color:var(--on-sun);font-weight:800;font-size:18px;text-decoration:none;box-shadow:var(--shadow-pop)}
+</style>
+</helmet>
+<div style="min-height: 100vh; background: var(--surface); display: flex; flex-direction: column;">
+
+<header style="border-bottom: 2px solid var(--line-soft);">
+<div style="max-width: 1520px; margin: 0 auto; padding: 16px 32px; display: flex; align-items: center; gap: 32px;">
+<button type="button" onClick="{{goLanding}}" aria-label="Desapega Aí — página inicial" style="all: unset; cursor: pointer; display: block; width: 236px; height: 40px; overflow: hidden;">
+<img src="/_blob/05eeac5748edb58ccf6fe61dd7849194" alt="Desapega Aí" style="height: 40px; margin-left: -24px; display: block;">
+</button>
+<nav style="display: flex; gap: 24px; flex-grow: 1;">
+<a class="navlink" href="#achados">Achados</a>
+<a class="navlink" href="#como">Como funciona</a>
+<a class="navlink" href="#doar">Doações</a>
+</nav>
+<sc-if value="{{isLanding}}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; gap: 12px;">
+<x-import component-from-global-scope="DesapegaAi.Button" variant="ghost" on-click="{{goLogin}}">Entrar</x-import>
+<x-import component-from-global-scope="DesapegaAi.Button" on-click="{{goCadastro}}">Criar conta</x-import>
+</div>
+</sc-if>
+</div>
+</header>
+
+<sc-if value="{{isLanding}}" hint-placeholder-val="{{ true }}">
+<main>
+<section style="max-width: 1520px; margin: 0 auto; padding: 64px 32px 72px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 48px; align-items: center;">
+<div style="display: flex; flex-direction: column; gap: 24px;">
+<span class="caption" style="color: var(--orange-deep);">Venda e doação de usados</span>
+<h1 class="display-xl" style="margin: 0; color: var(--orange);">Vende, doa, acha. Desapega aí!</h1>
+<p class="lead" style="margin: 0; max-width: 480px;">Anuncie o que parou de usar e encontre achados perto de você — por um preço camarada ou de graça.</p>
+<div style="display: flex; gap: 16px; align-items: center; margin-top: 8px;">
+<x-import component-from-global-scope="DesapegaAi.Button" size="lg" on-click="{{goCadastro}}">Começar a desapegar</x-import>
+<a href="#achados" class="body-strong" style="color: var(--ink);">Ver achados</a>
+</div>
+</div>
+<div style="position: relative; height: 440px;">
+<div style="position: absolute; inset: 20px 0 0 40px; background: var(--lilac); border-radius: var(--radius-xl);"></div>
+<div style="position: absolute; left: 0; top: 60px; width: 264px; transform: rotate(-4deg);">
+<x-import component-from-global-scope="DesapegaAi.ListingCard" title="Jaqueta jeans oversized, tam. M" price="R$ 89" was="R$ 120" condition="Seminovo" location="Pinheiros, SP" tone="butter"></x-import>
+</div>
+<div style="position: absolute; right: 24px; top: 0; width: 264px; transform: rotate(5deg);">
+<x-import component-from-global-scope="DesapegaAi.ListingCard" title="Berço de madeira com colchão" price="Doação" condition="Usado" location="Tijuca, RJ" tone="lime"></x-import>
+</div>
+<div style="position: absolute; left: 50%; margin-left: -64px; bottom: 0;">
+<x-import component-from-global-scope="DesapegaAi.Sticker" size="lg" rotate="{{tilt}}">Baixou!</x-import>
+</div>
+</div>
+</section>
+
+<x-import component-from-global-scope="DesapegaAi.WaveDivider" above="surface" below="sun"></x-import>
+<section id="como" style="background: var(--sun); color: var(--on-sun);">
+<div style="max-width: 1520px; margin: 0 auto; padding: 48px 32px 64px;">
+<h2 class="h1" style="margin: 0 0 32px;">Desapegar é fácil assim</h2>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px;">
+<div style="background: var(--surface-raised); border: 2px solid var(--line); border-radius: var(--radius-lg); padding: 24px; display: flex; flex-direction: column; gap: 8px;">
+<span class="h1" style="color: var(--orange-deep);">1</span>
+<h3 class="h3" style="margin: 0;">Crie sua conta</h3>
+<p class="body" style="margin: 0;">Só nome, e-mail e senha. Leva menos de um minuto.</p>
+</div>
+<div style="background: var(--surface-raised); border: 2px solid var(--line); border-radius: var(--radius-lg); padding: 24px; display: flex; flex-direction: column; gap: 8px;">
+<span class="h1" style="color: var(--orange-deep);">2</span>
+<h3 class="h3" style="margin: 0;">Anuncie com foto</h3>
+<p class="body" style="margin: 0;">Escolha venda ou doação, a categoria e a condição do item.</p>
+</div>
+<div style="background: var(--surface-raised); border: 2px solid var(--line); border-radius: var(--radius-lg); padding: 24px; display: flex; flex-direction: column; gap: 8px;">
+<span class="h1" style="color: var(--orange-deep);">3</span>
+<h3 class="h3" style="margin: 0;">Combine direto</h3>
+<p class="body" style="margin: 0;">Quem se interessar fala com você. A entrega vocês combinam.</p>
+</div>
+</div>
+</div>
+</section>
+<x-import component-from-global-scope="DesapegaAi.WaveDivider" above="sun" below="surface"></x-import>
+
+<section id="achados" style="max-width: 1520px; margin: 0 auto; padding: 48px 32px 64px; width: 100%; box-sizing: border-box;">
+<div style="display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; margin-bottom: 24px;">
+<h2 class="h1" style="margin: 0; color: var(--orange);">Achados da semana</h2>
+<a href="#achados" class="small">Ver todos</a>
+</div>
+<div style="display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 32px;">
+<sc-for list="{{chips}}" as="c" hint-placeholder-count="6">
+<x-import component-from-global-scope="DesapegaAi.Chip" selected="{{c.on}}" on-click="{{c.pick}}">{{c.label}}</x-import>
+</sc-for>
+</div>
+<div style="display: grid; grid-template-columns: repeat(auto-fill, 264px); gap: 32px 24px; justify-content: start;">
+<sc-for list="{{cards}}" as="p" hint-placeholder-count="4">
+<x-import component-from-global-scope="DesapegaAi.ListingCard" title="{{p.title}}" price="{{p.price}}" condition="{{p.cond}}" location="{{p.loc}}" tone="{{p.tone}}"></x-import>
+</sc-for>
+</div>
+</section>
+
+<x-import component-from-global-scope="DesapegaAi.WaveDivider" above="surface" below="lilac"></x-import>
+<section id="doar" style="background: var(--lilac);">
+<div style="max-width: 1520px; margin: 0 auto; padding: 56px 32px 72px; display: flex; align-items: center; justify-content: space-between; gap: 32px;">
+<div style="display: flex; flex-direction: column; gap: 12px;">
+<h2 class="display-l" style="margin: 0; color: var(--ink);">Tem coisa parada aí?</h2>
+<p class="lead" style="margin: 0;">O que não serve mais pra você pode ser o achado de alguém.</p>
+</div>
+<x-import component-from-global-scope="DesapegaAi.Button" variant="brand" size="lg" on-click="{{goCadastro}}">Anunciar agora</x-import>
+</div>
+</section>
+<footer style="max-width: 1520px; margin: 0 auto; padding: 24px 32px; display: flex; justify-content: space-between;" class="small">
+<span style="color: var(--ink-muted);">Desapega Aí — consumo consciente, de pessoa pra pessoa.</span>
+<span style="color: var(--ink-muted);">Termos · Privacidade · Ajuda</span>
+</footer>
+</main>
+</sc-if>
+
+<sc-if value="{{isLogin}}" hint-placeholder-val="{{ false }}">
+<main style="flex-grow: 1; background: var(--butter); display: flex; justify-content: center; align-items: flex-start; padding: 64px 32px;">
+<form onSubmit="{{submitLogin}}" style="width: 440px; background: var(--surface-raised); border: 2px solid var(--line); border-radius: var(--radius-lg); box-shadow: var(--shadow-pop); padding: 40px; display: flex; flex-direction: column; gap: 20px;">
+<h1 class="h1" style="margin: 0; color: var(--orange);">Bora entrar?</h1>
+<p class="body" style="margin: 0; color: var(--ink-muted);">Entre para anunciar e falar com quem anuncia.</p>
+<div class="fld"><label for="le">E-mail</label><input id="le" type="text" inputMode="email" placeholder="voce@email.com" value="{{loginEmail}}" onChange="{{onLoginEmail}}"></div>
+<div class="fld"><label for="lp">Senha</label><input id="lp" type="password" placeholder="Sua senha" value="{{loginPass}}" onChange="{{onLoginPass}}"></div>
+<sc-if value="{{loginErr}}" hint-placeholder-val="{{ false }}">
+<p class="err" role="alert" style="margin: 0; padding: 12px 16px; border: 2px solid var(--danger); border-radius: var(--radius-sm);">{{loginErr}}</p>
+</sc-if>
+<x-import component-from-global-scope="DesapegaAi.Button" type="submit" size="lg">Entrar</x-import>
+<p class="body" style="margin: 0; text-align: center;">Ainda não tem conta? <button type="button" class="linkbtn" onClick="{{goCadastro}}">Criar conta</button></p>
+</form>
+</main>
+</sc-if>
+
+<sc-if value="{{isCadastro}}" hint-placeholder-val="{{ false }}">
+<main style="flex-grow: 1; background: var(--lime); padding: 56px 32px;">
+<div style="max-width: 1040px; margin: 0 auto; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 56px; align-items: start;">
+<div style="display: flex; flex-direction: column; gap: 20px; padding-top: 24px;">
+<h1 class="display-l" style="margin: 0; color: var(--ink);">Crie sua conta e comece a desapegar</h1>
+<p class="lead" style="margin: 0;">Anuncie para venda ou doação, e fale direto com quem se interessar.</p>
+<x-import component-from-global-scope="DesapegaAi.Sticker" tone="pink" size="lg" rotate="{{tilt}}">É grátis!</x-import>
+</div>
+<form onSubmit="{{submitCadastro}}" style="background: var(--surface-raised); border: 2px solid var(--line); border-radius: var(--radius-lg); box-shadow: var(--shadow-pop); padding: 40px; display: flex; flex-direction: column; gap: 18px;">
+<h2 class="h2" style="margin: 0; color: var(--orange);">Cadastro</h2>
+<div class="fld"><label for="cn">Nome</label><input id="cn" placeholder="Como quer ser chamado(a)" value="{{f.nome}}" onChange="{{onNome}}" style="border-color: {{bNome}}">
+<sc-if value="{{e.nome}}" hint-placeholder-val="{{ false }}"><span class="err">{{e.nome}}</span></sc-if></div>
+<div class="fld"><label for="ce">E-mail</label><input id="ce" type="text" inputMode="email" placeholder="voce@email.com" value="{{f.email}}" onChange="{{onEmail}}" style="border-color: {{bEmail}}">
+<sc-if value="{{e.email}}" hint-placeholder-val="{{ false }}"><span class="err">{{e.email}}</span></sc-if></div>
+<div class="fld"><label for="cs">Senha</label><input id="cs" type="password" placeholder="Mínimo de 8 caracteres" value="{{f.senha}}" onChange="{{onSenha}}" style="border-color: {{bSenha}}">
+<sc-if value="{{e.senha}}" hint-placeholder-val="{{ false }}"><span class="err">{{e.senha}}</span></sc-if></div>
+<x-import component-from-global-scope="DesapegaAi.Button" type="submit" size="lg">Criar conta</x-import>
+<p class="small" style="margin: 0; color: var(--ink-muted);">Já tem conta? <button type="button" class="linkbtn" onClick="{{goLogin}}">Entrar</button></p>
+</form>
+</div>
+</main>
+</sc-if>
+
+<sc-if value="{{isSucesso}}" hint-placeholder-val="{{ false }}">
+<main style="flex-grow: 1; background: var(--sun); display: flex; justify-content: center; padding: 80px 32px;">
+<div style="max-width: 640px; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 24px; color: var(--on-sun);">
+<x-import component-from-global-scope="DesapegaAi.Sticker" tone="pink" size="lg" rotate="{{tilt}}">Pronto!</x-import>
+<h1 class="display-l" style="margin: 0;">Conta criada, {{firstName}}!</h1>
+<p class="lead" style="margin: 0;">Enviamos uma confirmação para {{f.email}}. Agora é só entrar e começar a desapegar.</p>
+<a class="btnlink" href="Fluxo2.dc.html">Entrar na minha conta</a>
+</div>
+</main>
+</sc-if>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1680,"height":1900}}'>
+class Component extends DCLogic {
+  constructor(p) {
+    super(p);
+    this.state = { screen: 'landing', cat: 'Tudo', loginEmail: '', loginPass: '', loginErr: '', f: { nome: '', email: '', senha: '' }, e: {} };
+  }
+  go(s) { this.setState({ screen: s, loginErr: '', e: {} }); if (typeof window !== 'undefined') window.scrollTo(0, 0); }
+  setF(k, v) { var f = Object.assign({}, this.state.f); f[k] = v; var e = Object.assign({}, this.state.e); e[k] = ''; this.setState({ f: f, e: e }); }
+  renderVals() {
+    var s = this.state, self = this;
+    var all = [
+      { title: 'Jaqueta jeans oversized, tam. M', price: 'R$ 89', cond: 'Seminovo', loc: 'Pinheiros, SP', tone: 'lilac', cat: 'Moda' },
+      { title: 'Luminária de mesa retrô', price: 'R$ 45', cond: 'Usado', loc: 'Centro, BH', tone: 'lime', cat: 'Casa' },
+      { title: 'Patinete infantil azul', price: 'Doação', cond: 'Com detalhes', loc: 'Boa Viagem, PE', tone: 'butter', cat: 'Infantil' },
+      { title: 'Box Harry Potter, 7 livros', price: 'R$ 120', cond: 'Seminovo', loc: 'Savassi, BH', tone: 'pink', cat: 'Livros' },
+      { title: 'Vestido midi floral, tam. P', price: 'R$ 60', cond: 'Novo com etiqueta', loc: 'Moema, SP', tone: 'butter', cat: 'Moda' },
+      { title: 'Cadeira de escritório', price: 'Doação', cond: 'Usado', loc: 'Asa Norte, DF', tone: 'lilac', cat: 'Casa' }
+    ];
+    var cards = s.cat === 'Tudo' ? all.slice(0, 5) : all.filter(function (c) { return c.cat === s.cat; });
+    var chips = ['Tudo', 'Moda', 'Casa', 'Infantil', 'Livros', 'Eletrônicos'].map(function (c) {
+      return { label: c, on: s.cat === c, pick: function () { self.setState({ cat: c }); } };
+    });
+    var red = 'var(--danger)', ok = 'var(--line)';
+    return {
+      isLanding: s.screen === 'landing', isLogin: s.screen === 'login', isCadastro: s.screen === 'cadastro', isSucesso: s.screen === 'sucesso',
+      tilt: -8, chips: chips, cards: cards,
+      goLanding: function () { self.go('landing'); }, goLogin: function () { self.go('login'); }, goCadastro: function () { self.go('cadastro'); },
+      loginEmail: s.loginEmail, loginPass: s.loginPass, loginErr: s.loginErr,
+      onLoginEmail: function (ev) { self.setState({ loginEmail: ev.target.value, loginErr: '' }); },
+      onLoginPass: function (ev) { self.setState({ loginPass: ev.target.value, loginErr: '' }); },
+      submitLogin: function (ev) {
+        ev.preventDefault();
+        if (!s.loginEmail || !s.loginPass) self.setState({ loginErr: 'Preencha e-mail e senha para entrar.' });
+        else self.setState({ loginErr: 'E-mail ou senha incorretos. Ainda não tem conta? Crie uma abaixo.' });
+      },
+      f: s.f, e: s.e,
+      bNome: s.e.nome ? red : ok, bEmail: s.e.email ? red : ok, bSenha: s.e.senha ? red : ok,
+      onNome: function (ev) { self.setF('nome', ev.target.value); },
+      onEmail: function (ev) { self.setF('email', ev.target.value); },
+      onSenha: function (ev) { self.setF('senha', ev.target.value); },
+      submitCadastro: function (ev) {
+        ev.preventDefault();
+        var f = s.f, e = {};
+        if (!f.nome.trim()) e.nome = 'Conta pra gente seu nome.';
+        if (!f.email.trim()) e.email = 'Informe seu e-mail.';
+        else if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(f.email)) e.email = 'Esse e-mail parece incompleto.';
+        else if (f.email.toLowerCase() === 'ana@email.com') e.email = 'Esse e-mail já tem conta. Quer entrar?';
+        if (!f.senha) e.senha = 'Crie uma senha.';
+        else if (f.senha.length < 8) e.senha = 'A senha precisa de pelo menos 8 caracteres.';
+        if (Object.keys(e).length) self.setState({ e: e }); else self.go('sucesso');
+      },
+      firstName: (s.f.nome || '').trim().split(' ')[0] || 'tudo certo'
+    };
+  }
+}
+</script>
+</body>
+</html>
