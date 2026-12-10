@@ -26,6 +26,8 @@ a{color:var(--orange-deep);font-weight:800}a:hover{color:var(--ink)}
 .navlink{color:var(--ink);text-decoration:none;font-weight:800;font-size:15px}
 .linkbtn{background:none;border:0;padding:0;font:inherit;font-weight:800;color:var(--orange-deep);text-decoration:underline;cursor:pointer}
 .btnlink{display:inline-flex;align-items:center;height:60px;padding:0 32px;border:2px solid var(--on-sun);border-radius:var(--radius-pill);background:var(--sun);color:var(--on-sun);font-weight:800;font-size:18px;text-decoration:none;box-shadow:var(--shadow-pop)}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,min(264px,calc((100% - 72px) / 4)));gap:32px 24px;justify-content:start}.pgrid>div{min-width:0}.pgrid .cardbtn{width:100%;box-sizing:border-box}.pgrid x-import{display:block;width:100%}.pgrid .da-card{width:100%;box-sizing:border-box}
+html,body{overflow-x:hidden}
 </style>
 </helmet>
 <div style="min-height: 100vh; background: var(--surface); display: flex; flex-direction: column;">
@@ -110,7 +112,7 @@ a{color:var(--orange-deep);font-weight:800}a:hover{color:var(--ink)}
 <x-import component-from-global-scope="DesapegaAi.Chip" selected="{{c.on}}" on-click="{{c.pick}}">{{c.label}}</x-import>
 </sc-for>
 </div>
-<div style="display: grid; grid-template-columns: repeat(auto-fill, 264px); gap: 32px 24px; justify-content: start;">
+<div class="pgrid">
 <sc-for list="{{cards}}" as="p" hint-placeholder-count="4">
 <x-import component-from-global-scope="DesapegaAi.ListingCard" title="{{p.title}}" price="{{p.price}}" condition="{{p.cond}}" location="{{p.loc}}" tone="{{p.tone}}"></x-import>
 </sc-for>
