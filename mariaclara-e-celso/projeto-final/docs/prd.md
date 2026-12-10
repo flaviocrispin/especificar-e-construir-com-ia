@@ -1,7 +1,7 @@
 # PRD: Organizador de Prazos da Faculdade
 
 > **Status:** versão 1 (10/12/2026), escrita a partir do rascunho em `docs/spec.md` e das decisões da dupla.
-> Linguagem: **Python** (só biblioteca padrão), com testes em **pytest**. A interface (linha de comando ou Tkinter) será decidida no `docs/design.md`.
+> Linguagem: **Python** (só biblioteca padrão), com testes em **pytest**. A interface é a linha de comando, decidida no `docs/design.md`.
 > Os critérios CA1 a CA14 mantêm a numeração do rascunho. Os critérios a partir do CA15 são novos.
 
 ## Objetivos
@@ -37,9 +37,9 @@ Quem usa: a dupla, mas a aplicação deve funcionar para **qualquer colega que b
 
 - **Python 3.10 ou mais novo** instalado no computador, como no resto do projeto. A aplicação usa só a biblioteca padrão, então não há nada a instalar com `pip` (o pytest é só para desenvolvimento).
 - **Uma usuária por arquivo.** Cada pessoa tem seu próprio JSON local, na pasta do projeto, sem login nem sincronização. O nome do arquivo fica para o `docs/design.md`.
-- **Horário da Bahia (UTC−3, sem horário de verão).** A lógica recebe o "agora" como parâmetro. A interface lê o relógio do sistema e converte para UTC−3. Assim, testes e demonstração são reproduzíveis.
+- **Horário da Bahia (UTC−3, sem horário de verão).** A lógica recebe o "agora" como parâmetro. A interface lê o relógio do sistema e converte para UTC−3, a menos que o "agora" seja fixado com `--agora` (H5). Assim, testes e demonstração são reproduzíveis.
 - **Lógica separada da interface.** O pytest testa a lógica. A interface só lê a entrada, chama a lógica e mostra o resultado.
-- **Mensagens para quem não é programadora.** Nenhum erro de entrada ou de arquivo mostra traceback. Toda mensagem diz o que aconteceu e o que fazer.
+- **Mensagens para quem não é programadora.** Nenhum erro de entrada, de arquivo ou de uso do comando mostra traceback ou texto técnico em inglês, salvo com `--debug` (H5). Toda mensagem diz o que aconteceu e o que fazer.
 - **README** com instruções para baixar, rodar e usar, em linguagem não técnica. Ele é verificado à mão: uma colega de fora da dupla segue o README sem ajuda.
 - **Janela fixa de 7 dias**, por decisão da dupla.
 
@@ -123,12 +123,12 @@ Em todos os critérios, **agora = 08/12/2026 às 10:00** (horário da Bahia), sa
 **Regras**
 
 - A estudante conclui informando o id que aparece na visão.
-- Concluir **não apaga**: a entrega continua no arquivo com `concluida: true` e sai de todos os grupos e do resumo.
+- Concluir **não apaga**: a entrega continua no arquivo com `done: true` e sai de todos os grupos e do resumo.
 - Concluir um id que não existe, ou uma entrega já concluída, mostra uma mensagem e não altera nada.
 
 | # | Dado | Quando | Então |
 |---|------|--------|-------|
-| CA29 | #3 [Cálculo II] Lista 3, pendente | a estudante conclui a #3 | mensagem "Entrega #3 concluída: [Cálculo II] Lista 3"; ela some da visão e continua no arquivo com `concluida: true` |
+| CA29 | #3 [Cálculo II] Lista 3, pendente | a estudante conclui a #3 | mensagem "Entrega #3 concluída: [Cálculo II] Lista 3"; ela some da visão e continua no arquivo com `done: true` |
 | CA30 | entregas #1 a #3 | a estudante conclui a #9 | mensagem "Entrega #9 não encontrada", nada é alterado |
 | CA31 | #3 já concluída | a estudante conclui a #3 de novo | mensagem "Entrega #3 já está concluída", nada é alterado |
 | CA32 | entregas #1, #2 e #3, com a #2 concluída | a estudante registra uma nova entrega | a nova recebe #4, e a #1 e a #3 mantêm seus números |
@@ -141,10 +141,29 @@ Em todos os critérios, **agora = 08/12/2026 às 10:00** (horário da Bahia), sa
 | # | Dado | Quando | Então |
 |---|------|--------|-------|
 | CA35 | o arquivo JSON existe mas está corrompido (não é JSON válido) | a estudante abre a visão ou registra uma entrega | mensagem que diz que o arquivo de entregas não pôde ser lido e informa o caminho dele; o arquivo não é sobrescrito, e não aparece traceback |
+| CA38 | — | a estudante digita um comando que não existe ou esquece um argumento obrigatório | mensagem em português que diz o que faltou e aponta o README; sem "usage:" nem "error:" |
+
+### H5. Demonstrar e diagnosticar
+
+> Como dupla, quero rodar a aplicação com um "agora" fixo e um arquivo de roteiro, para que a demonstração (O1) dê sempre o mesmo resultado. Como quem desenvolve, quero ver o erro técnico quando precisar investigar.
+
+**Regras**
+
+- `--agora "DD/MM/AAAA HH:MM"` substitui o relógio do sistema em qualquer comando.
+- `--arquivo CAMINHO` usa outro arquivo de entregas no lugar do padrão.
+- `--debug` mostra o traceback junto com a mensagem. Sem essa opção, o traceback nunca aparece.
+- As três opções ficam numa seção "Para a demonstração e para quem desenvolve" do README.
+
+| # | Dado | Quando | Então |
+|---|------|--------|-------|
+| CA39 | arquivo de roteiro com uma entrega em 08/12/2026 às 09:00 | a visão é aberta com `--agora "08/12/2026 10:00" --arquivo roteiro.json`, em qualquer data real | a entrega aparece em Atrasadas, com "venceu há 1 hora" |
+| CA40 | o arquivo padrão tem as entregas #1 e #2 | uma entrega é registrada com `--arquivo demo.json` | a entrega é guardada em `demo.json`, e o arquivo padrão não muda |
+| CA41 | — | um comando é rodado com `--agora "30/02/2026 10:00"` | mensagem que nomeia a opção `--agora` e diz que a data é inválida; nada é alterado |
+| CA42 | o arquivo de entregas está corrompido | a visão é aberta com `--debug` | aparece a mensagem do CA35 e, depois dela, o traceback |
 
 ## Perguntas em aberto
 
-1. **Interface:** linha de comando (`argparse`) ou janela com Tkinter? Será decidida no `docs/design.md`. Os critérios acima valem para as duas.
+1. **Telas:** a interface é a linha de comando (decidida no `docs/design.md`). Falta decidir como mostrar o desenho dela: telas no Claude Design ou um desenho em ASCII da saída do terminal.
 
 ## Fora do escopo
 
@@ -154,3 +173,4 @@ Em todos os critérios, **agora = 08/12/2026 às 10:00** (horário da Bahia), sa
 - Notificações, lembretes ou e-mail.
 - Vários usuários, login ou sincronização entre aparelhos.
 - Prioridade, peso da nota ou tags.
+- Preencher o tipo e o link (URL) da entrega. O modelo guarda esses campos, sempre vazios, para ser compatível com o ufba.app.
