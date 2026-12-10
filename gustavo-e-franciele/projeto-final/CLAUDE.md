@@ -13,10 +13,16 @@ Requisitos: `docs/prd.md`. Design: `docs/design.md`. Enunciado do professor: lab
 ## Contrato entre front-end e back-end (não mudar sem avisar a outra pessoa)
 
 - `validacao.para_decimal(texto, campo) -> Decimal`: aceita vírgula ou ponto; levanta `ValueError` com o nome do campo.
+- `validacao.validar_perfil(consumo, preco_combustivel, minimo_km, meta_hora) -> Perfil`: recebe os textos do formulário; mínimo e meta em branco viram `None`.
 - `calculos.Perfil(consumo, preco_combustivel, minimo_km, meta_hora)`: `minimo_km` e `meta_hora` podem ser `None`.
-- `calculos.fechar_turno(ganho, km_inicial, km_final, inicio, fim, perfil) -> ResultadoTurno`
-- `calculos.avaliar_corrida(valor, km, perfil) -> ResultadoCorrida`
-- `calculos.conferir_corridas(turno, corridas) -> list[str]` (textos de aviso)
+- `calculos.duracao(inicio, fim) -> timedelta`: `inicio` e `fim` são `datetime.time`.
+- `calculos.fechar_turno(ganho, km_inicial, km_final, inicio, fim, perfil) -> ResultadoTurno`: números já em `Decimal`.
+  - `ResultadoTurno`: `ganho`, `km`, `duracao`, `combustivel`, `liquido`, `rs_km_bruto`, `rs_km_liquido`, `rs_hora_bruto`, `rs_hora_liquido`, `veredito_km`, `veredito_hora`.
+  - `rs_km_*` é `None` com 0 km (a tela mostra "—"). Vereditos: `"atingiu"`, `"abaixo"` ou `None` (não mostrar).
+- `calculos.avaliar_corrida(valor, km, perfil) -> ResultadoCorrida` com `combustivel`, `liquido`, `rs_km_liquido`, `veredito_km`.
+- `calculos.conferir_corridas(turno, corridas) -> list[str]`: `turno` é o `ResultadoTurno`; `corridas` é uma lista de pares `(valor, km)`; devolve os textos de aviso prontos.
+- `calculos.formatar_reais(valor) -> str`: `R$ 1.234,56` ou `−R$ 4,50`. Use nas telas para todo valor em dinheiro.
+- Erros de regra (`ValueError`) já vêm com a mensagem pronta para mostrar na tela.
 - `contas.criar_conta(conn, email, senha) -> int` e `contas.autenticar(conn, email, senha) -> int | None`
 - `repositorio`: funções de perfil, turnos e corridas sempre recebem `usuario_id` e só devolvem dados desse usuário.
 - Se o front precisar de uma função do back que ainda não existe, use um dublê no teste com esse mesmo formato.
