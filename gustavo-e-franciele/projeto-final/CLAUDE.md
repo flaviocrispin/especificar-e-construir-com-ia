@@ -24,7 +24,14 @@ Requisitos: `docs/prd.md`. Design: `docs/design.md`. Enunciado do professor: lab
 - `calculos.formatar_reais(valor) -> str`: `R$ 1.234,56` ou `−R$ 4,50`. Use nas telas para todo valor em dinheiro.
 - Erros de regra (`ValueError`) já vêm com a mensagem pronta para mostrar na tela.
 - `contas.criar_conta(conn, email, senha) -> int` e `contas.autenticar(conn, email, senha) -> int | None`
-- `repositorio`: funções de perfil, turnos e corridas sempre recebem `usuario_id` e só devolvem dados desse usuário.
+- `repositorio.conectar(caminho="fechaturno.db")`: abre o SQLite e cria as tabelas; nos testes use a fixture `conn` de `tests/conftest.py` (banco em memória).
+- `repositorio.obter_perfil(conn, usuario_id) -> Perfil | None` (None: mandar para a tela de perfil, CA3.7) e `repositorio.salvar_perfil(conn, usuario_id, perfil)`.
+- `repositorio.salvar_turno(conn, usuario_id, data, ganho, km_inicial, km_final, inicio, fim, perfil) -> int`: valida antes de gravar; erro = nada salvo.
+- `repositorio.obter_turno(conn, usuario_id, turno_id) -> TurnoSalvo | None` (None: mostrar "Turno não encontrado", CA6.3).
+- `repositorio.listar_turnos(conn, usuario_id) -> list[TurnoSalvo]`: do mais recente ao mais antigo; lista vazia = "Nenhum turno fechado ainda".
+- `repositorio.adicionar_corrida(conn, usuario_id, turno_id, valor, km) -> int`.
+- `TurnoSalvo`: `id`, `data`, `inicio`, `fim`, `perfil`, `resultado` (ResultadoTurno), `corridas` (lista de `CorridaSalva` com `id`, `valor`, `km`, `resultado`) e `avisos` (lista de textos prontos).
+- Todas as funções de `repositorio` com `usuario_id` só enxergam dados desse usuário.
 - Se o front precisar de uma função do back que ainda não existe, use um dublê no teste com esse mesmo formato.
 
 ## Como trabalhar
