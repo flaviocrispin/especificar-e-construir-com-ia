@@ -6,7 +6,7 @@
 
 | | |
 |---|---|
-| Participantes | Rodrigo, Gyan e Grazielle, com apoio de IA |
+| Participantes | Rodrigo, Gyan Grazielle, com apoio de IA |
 | Situação | Em descoberta |
 | Entrega-alvo | Final do DiverseDev 2026 |
 | Design técnico | `design_validador_fornecedores.md` |
