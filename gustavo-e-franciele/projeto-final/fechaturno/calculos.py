@@ -41,6 +41,7 @@ def _reais(valor: Decimal) -> Decimal:
 class ResultadoTurno:
     """Números de um turno fechado. R$/km é None quando o km rodado é zero."""
 
+    ganho: Decimal
     km: Decimal
     duracao: timedelta
     combustivel: Decimal
@@ -51,6 +52,14 @@ class ResultadoTurno:
     rs_hora_liquido: Decimal
     veredito_km: str | None = None  # "atingiu", "abaixo" ou None (sem mínimo ou 0 km)
     veredito_hora: str | None = None  # "atingiu", "abaixo" ou None (sem meta)
+
+
+def formatar_reais(valor: Decimal) -> str:
+    """Escreve dinheiro no formato brasileiro: R$ 1.234,56 ou −R$ 4,50."""
+    numero = f"{_reais(abs(valor)):,.2f}"  # "1,234.56" no formato do Python
+    numero = numero.replace(",", "_").replace(".", ",").replace("_", ".")
+    sinal = "−" if valor < 0 else ""
+    return f"{sinal}R$ {numero}"
 
 
 def _combustivel(km: Decimal, perfil: Perfil) -> Decimal:
@@ -84,6 +93,7 @@ def fechar_turno(ganho, km_inicial, km_final, inicio, fim, perfil) -> ResultadoT
     rs_hora_liquido = _reais(liquido / horas)
 
     return ResultadoTurno(
+        ganho=ganho,
         km=km,
         duracao=tempo,
         combustivel=combustivel,
@@ -124,3 +134,25 @@ def avaliar_corrida(valor, km, perfil) -> ResultadoCorrida:
         rs_km_liquido=rs_km_liquido,
         veredito_km=_veredito(rs_km_liquido, perfil.minimo_km),
     )
+
+
+def conferir_corridas(turno: ResultadoTurno, corridas) -> list[str]:
+    """Avisos quando as corridas não batem com o turno (CA5.3, CA5.4 e CA5.6).
+
+    corridas é uma lista de pares (valor, km). Os avisos não impedem nada.
+    """
+    if not corridas:
+        return []
+    avisos = []
+    soma_valores = sum(valor for valor, _ in corridas)
+    soma_km = sum(km for _, km in corridas)
+    if soma_valores != turno.ganho:
+        diferenca = abs(soma_valores - turno.ganho)
+        avisos.append(
+            f"As corridas somam {formatar_reais(soma_valores)}; "
+            f"o turno tem {formatar_reais(turno.ganho)} "
+            f"(diferença {formatar_reais(diferenca)})"
+        )
+    if soma_km > turno.km:
+        avisos.append("As corridas somam mais km do que o turno")
+    return avisos
