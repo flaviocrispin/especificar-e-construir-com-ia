@@ -1,7 +1,7 @@
 # PRD: Organizador de Prazos da Faculdade
 
 > **Status:** versão 1 (10/12/2026), escrita a partir do rascunho em `docs/spec.md` e das decisões da dupla.
-> Linguagem: **Python** (só biblioteca padrão), com testes em **pytest**. A interface é a linha de comando, decidida no `docs/design.md`.
+> Linguagem: **TypeScript**, rodando no Node.js sem bibliotecas externas, com testes no executor do próprio Node (`node --test`). A interface é a linha de comando, decidida no `docs/design.md`.
 > Os critérios CA1 a CA14 mantêm a numeração do rascunho. Os critérios a partir do CA15 são novos.
 
 ## Dados do projeto
@@ -26,7 +26,7 @@ gabarito antes da implementação:
 | O1 | A visão responde "o que eu entrego agora?" corretamente | **100%** das entregas do roteiro no grupo e na ordem do gabarito | Comparar a visão com o gabarito escrito à mão |
 | O2 | Registrar é rápido o bastante para não ser adiado | **Menos de 30 segundos** por entrega | Cronometrar os registros do roteiro |
 | O3 | Qualquer pessoa consegue começar sozinha | **Menos de 5 minutos** do clone à primeira visão, seguindo só o README | Uma pessoa da dupla, num clone limpo, segue o README sem consultar o código e cronometra |
-| O4 | Erros nunca assustam quem usa | **0** tracebacks no roteiro de erros (data inválida, campo vazio, arquivo corrompido) | Rodar os casos de erro do roteiro e conferir as mensagens |
+| O4 | Erros nunca assustam quem usa | **0** stack traces no roteiro de erros (data inválida, campo vazio, arquivo corrompido) | Rodar os casos de erro do roteiro e conferir as mensagens |
 
 Ter teste passando para todos os critérios de aceite é uma regra do processo, e não um objetivo do produto. Por isso ela fica em "Histórias com critérios de aceite".
 
@@ -44,11 +44,11 @@ Quem usa: a dupla, mas a aplicação deve funcionar para **qualquer colega que b
 
 ## Premissas
 
-- **Python 3.10 ou mais novo** instalado no computador, como no resto do projeto. A aplicação usa só a biblioteca padrão, então não há nada a instalar com `pip` (o pytest é só para desenvolvimento).
+- **Node.js 24 ou mais novo** instalado no computador. Ele roda os arquivos TypeScript direto, e a aplicação usa só os módulos do próprio Node, então não há nada a instalar com `npm` para usar (o TypeScript e os tipos do Node são só para desenvolvimento).
 - **Uma usuária por arquivo.** Cada pessoa tem seu próprio JSON local, na pasta do projeto, sem login nem sincronização. O nome do arquivo fica para o `docs/design.md`.
 - **Horário da Bahia (UTC−3, sem horário de verão).** A lógica recebe o "agora" como parâmetro. A interface lê o relógio do sistema e converte para UTC−3, a menos que o "agora" seja fixado com `--agora` (H5). Assim, testes e demonstração são reproduzíveis.
-- **Lógica separada da interface.** O pytest testa a lógica. A interface só lê a entrada, chama a lógica e mostra o resultado.
-- **Mensagens para quem não é programadora.** Nenhum erro de entrada, de arquivo ou de uso do comando mostra traceback ou texto técnico em inglês, salvo com `--debug` (H5). Toda mensagem diz o que aconteceu e o que fazer.
+- **Lógica separada da interface.** Os testes automatizados cobrem a lógica. A interface só lê a entrada, chama a lógica e mostra o resultado.
+- **Mensagens para quem não é programadora.** Nenhum erro de entrada, de arquivo ou de uso do comando mostra stack trace ou texto técnico em inglês, salvo com `--debug` (H5). Toda mensagem diz o que aconteceu e o que fazer.
 - **README** com instruções para baixar, rodar e usar, em linguagem não técnica. Ele é verificado à mão: uma colega de fora da dupla segue o README sem ajuda.
 - **Janela fixa de 7 dias**, por decisão da dupla.
 
@@ -149,7 +149,7 @@ Em todos os critérios, **agora = 08/12/2026 às 10:00** (horário da Bahia), sa
 
 | # | Dado | Quando | Então |
 |---|------|--------|-------|
-| CA35 | o arquivo JSON existe mas está corrompido (não é JSON válido) | a estudante abre a visão ou registra uma entrega | mensagem que diz que o arquivo de entregas não pôde ser lido e informa o caminho dele; o arquivo não é sobrescrito, e não aparece traceback |
+| CA35 | o arquivo JSON existe mas está corrompido (não é JSON válido) | a estudante abre a visão ou registra uma entrega | mensagem que diz que o arquivo de entregas não pôde ser lido e informa o caminho dele; o arquivo não é sobrescrito, e não aparece stack trace |
 | CA38 | — | a estudante digita um comando que não existe ou esquece um argumento obrigatório | mensagem em português que diz o que faltou e aponta o README; sem "usage:" nem "error:" |
 
 ### H5. Demonstrar e diagnosticar
@@ -160,7 +160,7 @@ Em todos os critérios, **agora = 08/12/2026 às 10:00** (horário da Bahia), sa
 
 - `--agora "DD/MM/AAAA HH:MM"` substitui o relógio do sistema em qualquer comando.
 - `--arquivo CAMINHO` usa outro arquivo de entregas no lugar do padrão.
-- `--debug` mostra o traceback junto com a mensagem. Sem essa opção, o traceback nunca aparece.
+- `--debug` mostra o stack trace junto com a mensagem. Sem essa opção, o stack trace nunca aparece.
 - As três opções ficam numa seção "Para a demonstração e para quem desenvolve" do README.
 
 | # | Dado | Quando | Então |
@@ -168,7 +168,7 @@ Em todos os critérios, **agora = 08/12/2026 às 10:00** (horário da Bahia), sa
 | CA39 | arquivo de roteiro com uma entrega em 08/12/2026 às 09:00 | a visão é aberta com `--agora "08/12/2026 10:00" --arquivo roteiro.json`, em qualquer data real | a entrega aparece em Atrasadas, com "venceu há 1 hora" |
 | CA40 | o arquivo padrão tem as entregas #1 e #2 | uma entrega é registrada com `--arquivo demo.json` | a entrega é guardada em `demo.json`, e o arquivo padrão não muda |
 | CA41 | — | um comando é rodado com `--agora "30/02/2026 10:00"` | mensagem que nomeia a opção `--agora` e diz que a data é inválida; nada é alterado |
-| CA42 | o arquivo de entregas está corrompido | a visão é aberta com `--debug` | aparece a mensagem do CA35 e, depois dela, o traceback |
+| CA42 | o arquivo de entregas está corrompido | a visão é aberta com `--debug` | aparece a mensagem do CA35 e, depois dela, o stack trace |
 
 ## Perguntas em aberto
 

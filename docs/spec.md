@@ -1,11 +1,11 @@
 # Especificação: Organizador de Prazos da Faculdade
 
 > **Status:** rascunho da dupla (09/12/2026). Tema escolhido; detalhes ainda abertos.
-> Linguagem: **Python**, com testes em **pytest**. A interface (linha de comando ou janela com Tkinter) será decidida no `docs/design.md`.
+> Linguagem: **TypeScript** (Node.js), com testes em `node --test`. A interface (linha de comando ou página web local) será decidida no `docs/design.md`.
 
 ## O quê
 
-Uma miniaplicação em Python em que a estudante registra as entregas da faculdade (matéria, título, data e, se houver, horário) e vê, numa visão única, **o que está atrasado, o que vence hoje e o que vence nos próximos 7 dias**.
+Uma miniaplicação em TypeScript em que a estudante registra as entregas da faculdade (matéria, título, data e, se houver, horário) e vê, numa visão única, **o que está atrasado, o que vence hoje e o que vence nos próximos 7 dias**.
 
 **Funcionalidade principal:** mostrar as entregas agrupadas por urgência.
 O registro de entregas existe só para alimentar essa visão.
@@ -70,4 +70,4 @@ Cada critério tem pelo menos um teste em `tests/`. Em todos, agora = **08/12/20
 
 1. Sem "concluir", as entregas feitas continuam em Atrasadas para sempre. Entra no escopo principal?
 2. A janela de 7 dias é boa, ou deveria ser configurável?
-3. Linha de comando (`argparse`) ou janela com Tkinter? As duas são da biblioteca padrão do Python. Em qualquer caso, a lógica fica separada da interface e é ela que o pytest testa.
+3. Linha de comando ou página web local? As duas dão para fazer só com os módulos do Node. Em qualquer caso, a lógica fica separada da interface e é ela que os testes cobrem.
