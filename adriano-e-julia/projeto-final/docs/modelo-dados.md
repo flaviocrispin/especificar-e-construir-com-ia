@@ -14,5 +14,6 @@ Complemento do [`design.md`](design.md). As migrações em `supabase/migrations/
 | `proposta_itens` | `proposta_id`, `item_id`, `preco_unitario_centavos` (> 0) |
 | `alertas` | `id`, `regra`, `categoria_id`, `fornecedores[]`, `cotacoes[]`, `evidencias` (jsonb), `fingerprint` (único), `status` |
 | `alerta_historico` | `alerta_id`, `de`, `para`, `justificativa`, `autor_id`, `em` |
+| `avaliacoes` | `cotacao_id` (único), `fornecedor_id`, `categoria_id`, `nota` (1 a 5), `comprador_id`, `criada_em` |
 
 Valores monetários são `bigint` em centavos. Datas são `timestamptz` em UTC.

@@ -49,6 +49,8 @@ tests/servidor/       # Vitest das Server Actions e do domínio                 
 motor/                # Python puro: modelos, config, vencedor, regras/r1|r2|r3       [Adriano, backend]
 api/motor/            # adaptador HTTP fino do motor                                  [Adriano, backend]
 tests/motor/          # pytest                                                        [Adriano, backend]
+pyproject.toml        # configuração do pytest (Python ≥ 3.12)                       [Adriano, backend]
+requirements-dev.txt  # pytest; o motor não tem dependências de runtime               [Adriano, backend]
 tests/contrato/       # exemplo_v1.json: contrato do motor                            [compartilhado]
 docs/                 # PRD, design, contratos, trade-offs, plano, progresso          [compartilhado]
 ```
@@ -62,7 +64,7 @@ docs/                 # PRD, design, contratos, trade-offs, plano, progresso    
 ```bash
 npm run dev            # app local
 npm test               # Vitest
-pytest -q              # motor
+.venv/bin/python -m pytest   # motor (crie antes: python3 -m venv .venv && .venv/bin/pip install -r requirements-dev.txt)
 supabase start         # banco local
 supabase db reset      # aplica migrações e seed
 ```
@@ -82,7 +84,7 @@ Cópia resumida de `docs/prd.md` (Premissas) e `docs/tradeoffs.md`, mantida aqui
 
 - Dinheiro em **centavos inteiros** (`int` ou `bigint`). **Nunca `float`**. Percentual e CV usam `Decimal` no motor.
 - O total da proposta é **recalculado no servidor**: Σ(quantidade × preço unitário) + frete.
-- **Vencedor:** menor total; empate vai para a última alteração mais antiga. Calculado **só no motor**.
+- **Vencedor:** menor total → maior avaliação na categoria (sem avaliação fica atrás) → última alteração mais antiga → menor `fornecedor_id`. Calculado **só no motor**, e nunca recalculado para cotação que já tem `vencedor_id`.
 - **Limites fixos** em `motor/config.py`, idênticos aos do PRD. Não os torne configuráveis.
 - **CV** com `statistics.pstdev` (populacional). A R3 exige ≥ 3 propostas e CV **< 1%**, estritamente.
 - **R1:** a faixa de 5% a 20% **inclui os extremos**, com ≥ 5 participações, ≥ 80% delas na faixa e nunca ter vencido.
@@ -178,7 +180,7 @@ O arquivo `docs/progresso.md` mostra em que pé está o projeto e o que mudou em
 
 R4 (supressão), ML ou score de risco, limites configuráveis, multi-tenant, importação de JSON/CSV, integração com Mercado Eletrônico ou Sefaz, e-mail e notificações, leilão ou lances, compra dividida por item, prazo de entrega, múltiplas moedas, pedido, NF e pagamento, dashboards e gráficos, app móvel, bloqueio automático de fornecedor.
 
-Dependências pesadas sem necessidade (pandas, numpy, scikit-learn, ORMs) também ficam fora: o motor usa só a biblioteca padrão.
+O motor começa só com a biblioteca padrão. Uma dependência nova (numpy, pandas, etc.) só entra com uma medição que mostre ganho real de desempenho, registrada em `docs/tradeoffs.md`, porque cada pacote aumenta o tamanho da função na Vercel e o tempo de *cold start*.
 
 Quando você (agente) propuser algo dessa lista e a pessoa recusar, isso vira uma entrada de `docs/revisao.md`. Não insista.
 

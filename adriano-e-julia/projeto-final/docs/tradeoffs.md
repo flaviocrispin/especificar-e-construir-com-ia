@@ -82,3 +82,15 @@ Status possíveis: **Aceita**, **Substituída por TD-xx** ou **Em aberto**.
 - **Ganhos:** fluxo simples para dois agentes diferentes (Claude Code e Codex), sem branches esquecidos nem merges pendentes. O `git pull --rebase` antes de todo commit evita enviar trabalho desatualizado.
 - **Perdas:** não há revisão antes do código entrar no branch, e um erro de um lado aparece direto para o outro.
 - **Mitigação:** commit só com confirmação humana e testes passando, zonas de propriedade por pasta, `docs/progresso.md` editado por seções separadas e revisão cruzada dos commits no início de cada sessão.
+
+### TD-15. Avaliação do fornecedor como critério de desempate
+- **Status:** Aceita
+- **Ganhos:** em empate de total, vence quem entregou bem antes, e não só quem enviou primeiro.
+- **Perdas:** o comprador passa a influenciar vitórias futuras com as notas que dá. O vencedor depende de um dado que muda com o tempo.
+- **Mitigação:** a avaliação só decide empate exato de total. O vencedor de uma cotação é fixado quando ela é processada e nunca recalculado (`vencedor_id` no contrato do motor). Cada nota fica registrada com o comprador que a deu.
+
+### TD-16. Biblioteca padrão primeiro no motor
+- **Status:** Aceita
+- **Ganhos:** função pequena na Vercel, *cold start* rápido e nenhuma dependência para manter. Para o volume esperado (centenas de cotações por categoria), as regras rodam em milissegundos.
+- **Perdas:** algumas contas ficam mais verbosas do que com numpy ou pandas.
+- **Regra:** uma biblioteca externa só entra quando uma medição mostrar que a biblioteca padrão é lenta demais para o volume real. A medição é registrada aqui.

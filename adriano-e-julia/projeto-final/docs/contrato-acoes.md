@@ -31,7 +31,7 @@ type Resultado<T> =
 
 A proteção de rotas por papel é feita pelo `middleware.ts` (backend). O frontend só decide o que mostrar dentro de cada tela.
 
-## Comprador (H3, H4, H9)
+## Comprador (H3, H4, H9, H16)
 
 | Ação | Entrada | Dados em caso de sucesso |
 |---|---|---|
@@ -39,9 +39,12 @@ A proteção de rotas por papel é feita pelo `middleware.ts` (backend). O front
 | `listarFornecedores` | nenhuma | `[{ id, razaoSocial }]` |
 | `criarCotacao` | `titulo`, `categoriaId`, `prazo`, `itens: [{ descricao, quantidade }]`, `fornecedorIds` | `{ id }` |
 | `listarCotacoesComprador` | nenhuma | `[{ id, titulo, categoria, prazo, status, qtdPropostas }]` |
-| `obterCotacaoComprador` | `id` | aberta: `{ ..., itens, qtdPropostas }`; encerrada: `{ ..., itens, propostas: [{ fornecedor, totalCentavos, freteCentavos, precos }], vencedorId }` |
+| `obterCotacaoComprador` | `id` | aberta: `{ ..., itens, qtdPropostas }`; encerrada: `{ ..., itens, propostas: [{ fornecedor, totalCentavos, freteCentavos, precos }], vencedorId, avaliacao: number \| null }` |
+| `avaliarFornecedor` | `cotacaoId`, `nota` (inteiro de 1 a 5) | `{ nota }` |
 
 Erros de `criarCotacao`: `prazo` ("O prazo deve ser futuro"), `itens.<n>.quantidade`, `fornecedorIds` (mínimo de 2).
+
+Erros de `avaliarFornecedor`: `nota` ("A nota deve ser de 1 a 5"), `geral` ("Esta cotação não pode ser avaliada" para cotação aberta, sem vencedor ou já avaliada).
 
 `listarCotacoesComprador` e `obterCotacaoComprador` processam os encerramentos pendentes antes de responder (ver `design.md`). O frontend não chama isso por conta própria.
 

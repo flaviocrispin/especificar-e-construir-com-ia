@@ -43,7 +43,8 @@ O modelo completo está em [`modelo-dados.md`](modelo-dados.md). As tabelas abai
 |---|---|
 | `perfis` | Guarda o `papel`, que decide toda a autorização |
 | `cotacoes` | `status`, `prazo` e `analisada_em` controlam o encerramento idempotente |
-| `propostas` | `atualizada_em` decide o desempate; a RLS sela os valores até o prazo |
+| `propostas` | `atualizada_em` entra no desempate; a RLS sela os valores até o prazo |
+| `avaliacoes` | A média por categoria desempata total igual (TD-15) |
 | `alertas` | `fingerprint` único evita duplicar alertas no reprocessamento |
 
 **O papel fica na tabela `perfis`, nunca em `user_metadata`**, que o próprio usuário pode editar. O trigger de cadastro sempre grava `fornecedor`.
@@ -66,7 +67,7 @@ O sigilo do prazo não depende desse fluxo: a RLS de `propostas` já recusa escr
 
 ### Contrato do motor (v1)
 
-`POST /api/motor/detectar`, protegido pelo header `X-Motor-Secret`. A aplicação envia o histórico encerrado da categoria (totais em centavos e horário da última alteração de cada proposta). O motor devolve o vencedor de cada cotação e os alertas com evidências. Só o motor implementa o desempate. Formato completo e regras de versionamento em [`contrato-motor.md`](contrato-motor.md).
+`POST /api/motor/detectar`, protegido pelo header `X-Motor-Secret`. A aplicação envia o histórico encerrado da categoria (totais em centavos, horário da última alteração e avaliação do fornecedor em cada proposta, e o vencedor já fixado das cotações antigas). O motor devolve o vencedor de cada cotação e os alertas com evidências. Só o motor implementa o desempate. Formato completo e regras de versionamento em [`contrato-motor.md`](contrato-motor.md).
 
 ## Alternativas consideradas
 

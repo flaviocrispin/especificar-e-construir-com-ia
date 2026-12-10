@@ -35,7 +35,9 @@ O sistema gera alertas com as evidências numéricas que os justificam. Quem dec
 - Valores monetários em reais, armazenados como centavos inteiros.
 - Horários armazenados em UTC e exibidos em `America/Sao_Paulo`.
 - O encerramento ocorre quando o prazo passa. O processamento (vencedor e detecção) pode acontecer alguns instantes depois, quando o sistema é acessado (ver `docs/design.md`).
-- **Vencedor:** menor total. Em empate, vence a proposta cuja última alteração é a mais antiga.
+- **Vencedor:** menor total. Em empate de total, vence o fornecedor com a maior avaliação na categoria (quem não tem avaliação fica atrás de quem tem). Persistindo o empate, vence a proposta cuja última alteração é a mais antiga e, por fim, o menor identificador do fornecedor.
+- **Avaliação na categoria:** média das notas (1 a 5) que o fornecedor recebeu ao vencer cotações daquela categoria. Usada só para desempatar total igual.
+- **O vencedor não muda depois de definido**, mesmo que as avaliações mudem depois.
 - A detecção considera apenas cotações encerradas com vencedor, da mesma categoria.
 - "Participar" de uma cotação significa ter enviado proposta, não apenas ter sido convidado.
 - Limites das regras são fixos e versionados no código:
@@ -100,7 +102,10 @@ Diferença percentual na R1: `(total_proposta − total_vencedor) / total_venced
 
 **H9. Como comprador, quero que a cotação seja encerrada no prazo com o vencedor definido.**
 - Dado uma cotação cujo prazo passou, quando o sistema a processa, então o status passa a "encerrada" e o vencedor é a proposta de menor total.
-- Dado duas propostas com o mesmo total, quando o vencedor é definido, então vence a de última alteração mais antiga.
+- Dado duas propostas com o mesmo total e avaliações 4,50 e 3,00 na categoria, quando o vencedor é definido, então vence a de avaliação 4,50.
+- Dado duas propostas com o mesmo total, uma de fornecedor avaliado e outra de fornecedor sem avaliação, quando o vencedor é definido, então vence o fornecedor avaliado.
+- Dado duas propostas com o mesmo total e a mesma avaliação (ou ambas sem avaliação), quando o vencedor é definido, então vence a de última alteração mais antiga.
+- Dado uma cotação já encerrada com vencedor, quando as avaliações da categoria mudam e o processamento roda de novo, então o vencedor continua o mesmo.
 - Dado uma cotação encerrada sem propostas, quando é processada, então fica "encerrada sem vencedor" e não entra na detecção.
 - Dado uma cotação já processada, quando o processamento roda de novo, então nada muda (idempotência).
 
@@ -140,6 +145,15 @@ Diferença percentual na R1: `(total_proposta − total_vencedor) / total_venced
 - Dado qualquer mudança de status, quando é salva, então fica registrada no histórico com autor, data, status anterior, novo status e justificativa.
 - Dado um comprador ou fornecedor, quando ele tenta acessar alertas por URL ou API, então nenhum dado é retornado.
 
+### F7. Avaliação do fornecedor (comprador)
+
+**H16. Como comprador, quero avaliar o fornecedor vencedor para que o histórico de desempenho desempate cotações futuras.**
+- Dado uma cotação encerrada com vencedor e ainda sem avaliação, quando o comprador dono dá uma nota inteira de 1 a 5, então a avaliação é salva para aquele fornecedor naquela categoria.
+- Dado uma nota fora do intervalo de 1 a 5, quando o comprador envia, então a avaliação é recusada com a mensagem "A nota deve ser de 1 a 5".
+- Dado uma cotação aberta, sem vencedor ou já avaliada, quando o comprador tenta avaliar, então a avaliação é recusada.
+- Dado um fornecedor com notas 5, 4 e 3 na categoria, quando sua avaliação é calculada, então ela é 4,00.
+- Dado um fornecedor ou compliance, quando tenta avaliar, então a ação é recusada.
+
 ## Perguntas em aberto
 
 1. O instrutor aceita a stack mista (TypeScript e Python), com o `pytest` limitado ao motor de regras? A Vercel suporta funções Python no mesmo projeto Next.js, mas isso deve ser validado no primeiro deploy (*spike*).
@@ -162,6 +176,7 @@ Diferença percentual na R1: `(total_proposta − total_vencedor) / total_venced
 - Prazo de entrega, condições de pagamento, impostos e múltiplas moedas
 - Pedido de compra, nota fiscal e pagamento
 - Recuperação de senha customizada, além do fluxo padrão do Supabase
+- Comentário em texto na avaliação, edição de nota já dada e exibição da média para o próprio fornecedor
 - Dashboards, gráficos e relatórios exportáveis
 - Aplicativo móvel
 

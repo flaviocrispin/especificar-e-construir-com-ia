@@ -30,7 +30,7 @@ Commits esperados: `chore: inicializa projeto next e motor python`, `chore(deplo
 | # | Tarefa | História | Pronto quando |
 |---|---|---|---|
 | M1 | Modelos (`dataclasses`) e `config.py` com os limites | nenhuma (infra) | Os tipos existem e os limites batem com o PRD |
-| M2 | Vencedor com desempate | H9 | Testes de menor total, empate e cotação sem propostas passando |
+| M2 | Vencedor com desempate (total, avaliação, última alteração, id) | H9 | Testes de menor total, empate e cotação sem propostas passando |
 | M3 | R3, preços próximos | H10 | Testes do exemplo do PRD, CV = 0, 2 propostas e CV = 1% exato |
 | M4 | R1, cobertura | H11 | Testes de 5 e 4 participações, extremos de 5% e 20% e fornecedor que já venceu |
 | M5 | R2, rodízio (`groupby` com `frozenset`) | H12 | Testes de rodízio perfeito, repetição, troca de grupo, grupo de 2 e entrada fora de ordem |
@@ -47,6 +47,7 @@ Commits esperados: `chore: inicializa projeto next e motor python`, `chore(deplo
 | S4 | `salvarProposta` com `calcularTotal`, `listarConvites`, `obterCotacaoFornecedor` | H5 a H8 | Teste do exemplo do PRD (R$ 128,80) passando; edição após o prazo recusada pelo banco |
 | S5 | `processarPendentes()` integrado ao motor (depende de M7) | H9, H13 | Prazo vencido gera vencedor e alertas; rodar duas vezes não duplica nada |
 | S6 | `listarAlertas`, `obterAlerta`, `mudarStatusAlerta` com histórico | H14, H15 | Mudar o status sem justificativa é recusado e o histórico é gravado |
+| S7 | Tabela `avaliacoes` com RLS, `avaliarFornecedor` e média por categoria enviada ao motor | H9, H16 | Testes de nota fora de 1 a 5, cotação já avaliada e média 5, 4, 3 → 4,00 passando |
 
 Enquanto M7 não fica pronta, a S5 usa um stub que devolve `tests/contrato/exemplo_v1.json`.
 
@@ -74,6 +75,7 @@ Todas as telas chamam apenas as Server Actions do contrato. Até a ação real f
 | F5 | Fornecedor: lista de convites e formulário de proposta (editável até o prazo, bloqueado depois) | H5, H6, H7 | Teste de componente: formulário desabilitado com cotação encerrada; total exibido é o devolvido pela ação |
 | F6 | Fornecedor: resultado da cotação ("venceu" ou "não venceu"), sem dados de concorrentes | H8 | Tela verificada com o stub nos dois resultados |
 | F7 | Compliance: fila com filtros, detalhe do alerta com evidências e triagem com justificativa | H13, H14, H15 | Teste de componente: justificativa exigida para Descartado e Procedente; textos neutros |
+| F8 | Comprador: avaliação de 1 a 5 estrelas na cotação encerrada | H16 | Teste de componente: estrelas só aparecem em cotação encerrada, com vencedor e sem avaliação |
 
 Escopos de commit: `ui-auth`, `ui-comprador`, `ui-fornecedor`, `ui-compliance`.
 
