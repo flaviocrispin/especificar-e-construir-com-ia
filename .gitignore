@@ -21,3 +21,6 @@ __pycache__/
 Thumbs.db
 .vscode/
 .idea/
+
+# Dados locais da aplicação (as entregas de cada pessoa)
+prazos.json
