@@ -5,7 +5,7 @@
 - **Produto:** FechaTurno, miniaplicação web (Flask) para quem trabalha dirigindo por aplicativo.
 - **Funcionalidade principal:** fechar um turno de trabalho e ver o resultado real dele.
 - **Dupla:** Gustavo (Pessoa B) e Franciele (Pessoa A). Módulo 2, "Especificar e construir com IA", Ada / DiverseDev 2026.
-- **Divisão:** Pessoa A, cadastro, login e perfil do veículo (H1, H2). Pessoa B, fechamento do turno, corridas e histórico (H3 a H6).
+- **Divisão:** Franciele (Pessoa A) cuida do **front-end**: telas, formulários, rotas Flask e protótipo. Gustavo (Pessoa B) cuida do **back-end**: validação, cálculos, banco de dados e regras de conta. Cada história tem uma parte de cada um.
 
 ## Objetivos
 
@@ -32,7 +32,7 @@ A ideia nasceu da experiência de um integrante da dupla, que trabalha como entr
 
 ## Histórias e critérios de aceite
 
-### H1 — Criar conta e entrar (Pessoa A)
+### H1 — Criar conta e entrar
 
 **Como** trabalhador de app, **quero** ter uma conta **para** que meus turnos fiquem guardados só para mim.
 
@@ -42,7 +42,7 @@ A ideia nasceu da experiência de um integrante da dupla, que trabalha como entr
 - **CA1.4** — **Dado** e-mail ou senha errados, **quando** tento entrar, **então** vejo "E-mail ou senha inválidos", sem dizer qual dos dois está errado.
 - **CA1.5** — **Dado** que não estou logado, **quando** abro qualquer página que não seja entrar ou criar conta, **então** sou levado para a tela de entrar.
 
-### H2 — Configurar o perfil do veículo (Pessoa A)
+### H2 — Configurar o perfil do veículo
 
 **Como** trabalhador de app, **quero** informar o consumo do meu veículo, o preço do combustível e minhas metas **para** que o cálculo use os meus números.
 
@@ -51,7 +51,7 @@ A ideia nasceu da experiência de um integrante da dupla, que trabalha como entr
 - **CA2.3** — **Dado** que digito números com vírgula (ex.: "5,89") ou com ponto ("5.89"), **quando** salvo, **então** os dois formatos são aceitos como o mesmo valor.
 - **CA2.4** — **Dado** que deixo o mínimo de R$/km e a meta de R$/hora em branco, **quando** salvo, **então** o perfil é salvo, porque esses dois campos são opcionais.
 
-### H3 — Fechar um turno (Pessoa B)
+### H3 — Fechar um turno
 
 **Como** trabalhador de app, **quero** lançar o turno que terminei **para** ver quanto ganhei de verdade.
 
@@ -64,7 +64,7 @@ A ideia nasceu da experiência de um integrante da dupla, que trabalha como entr
 - **CA3.7** — **Dado** que ainda não configurei o perfil, **quando** tento fechar um turno, **então** sou levado para a tela de perfil com o aviso "Configure seu veículo antes de fechar um turno".
 - **CA3.8** — **Dado** ganho negativo ou que não é número, **quando** fecho o turno, **então** vejo qual campo está inválido e nada é salvo. Ganho igual a zero é aceito.
 
-### H4 — Veredito do turno (Pessoa B)
+### H4 — Veredito do turno
 
 **Como** trabalhador de app, **quero** saber se o turno atingiu meu mínimo por km e minha meta por hora **para** decidir se vale repetir aquele horário.
 
@@ -74,7 +74,7 @@ A ideia nasceu da experiência de um integrante da dupla, que trabalha como entr
 - **CA4.4** — **Dado** perfil sem mínimo por km (ou sem meta por hora), **quando** fecho o turno, **então** os números aparecem normalmente e aquele veredito não aparece.
 - **CA4.5** — **Dado** que o veredito sempre usa o valor **líquido**, **quando** vejo o resultado, **então** bruto e líquido aparecem lado a lado, e o veredito fica ao lado do líquido.
 
-### H5 — Lançar corridas do turno (opcional, Pessoa B)
+### H5 — Lançar corridas do turno (opcional)
 
 **Como** trabalhador de app, **quero** lançar valor e km de cada corrida **para** descobrir quais corridas não compensaram.
 
@@ -85,7 +85,7 @@ A ideia nasceu da experiência de um integrante da dupla, que trabalha como entr
 - **CA5.5** — **Dado** uma corrida com valor negativo, ou km igual a zero ou negativo, **quando** salvo, **então** vejo qual campo está inválido e ela não é salva.
 - **CA5.6** — **Dado** um turno sem corridas, **quando** vejo o turno, **então** ele funciona normalmente, sem avisos de corridas.
 
-### H6 — Histórico de turnos (Pessoa B)
+### H6 — Histórico de turnos
 
 **Como** trabalhador de app, **quero** ver meus turnos anteriores **para** comparar dias e horários.
 

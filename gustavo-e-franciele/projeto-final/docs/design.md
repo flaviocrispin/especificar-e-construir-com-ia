@@ -11,7 +11,7 @@ O FechaTurno é uma miniaplicação web nova, sem código anterior. O escopo des
 - Deixar **todo cálculo em funções puras** de Python, sem Flask, banco nem relógio, testáveis com pytest de forma rápida e direta.
 - Garantir **exatidão ao centavo** (CA3.1, CA4.2): igual ao mínimo tem que dar "atingiu", sem erro de arredondamento.
 - Manter as dependências no mínimo (Flask e pytest), para a dupla entender e explicar cada parte.
-- Permitir que as Pessoas A e B trabalhem em paralelo, com pouca sobreposição de arquivos.
+- Permitir que front-end e back-end sejam feitos em paralelo, cada um nos próprios arquivos, com as funções de `calculos`, `contas` e `repositorio` como contrato entre os dois.
 
 ## Não objetivos
 
@@ -26,12 +26,13 @@ O FechaTurno é uma miniaplicação web nova, sem código anterior. O escopo des
 
 ```
 fechaturno/
-├── calculos.py      # funções puras (Pessoa B), sem Flask nem banco
-├── validacao.py     # converte e valida números e horários do formulário (A e B)
-├── repositorio.py   # acesso ao SQLite (A: usuários e perfil; B: turnos e corridas)
-├── app.py           # rotas Flask, sessão e templates
-└── templates/       # entrar, criar conta, perfil, fechar turno, turno, histórico
-tests/               # test_calculos.py, test_validacao.py, test_repositorio.py, test_rotas.py
+├── calculos.py      # funções puras, sem Flask nem banco (back-end)
+├── validacao.py     # converte e valida números e horários do formulário (back-end)
+├── contas.py        # criar conta e autenticar com hash de senha (back-end)
+├── repositorio.py   # acesso ao SQLite: usuários, perfis, turnos e corridas (back-end)
+├── app.py           # rotas Flask e sessão (front-end)
+└── templates/       # entrar, criar conta, perfil, fechar turno, turno, histórico (front-end)
+tests/               # test_calculos, test_validacao, test_contas, test_repositorio (back) e test_rotas (front)
 ```
 
 As rotas só recebem o formulário, chamam `validacao` e `calculos`, gravam via `repositorio` e mostram o resultado. Nenhuma regra de negócio fica na rota.
