@@ -29,7 +29,7 @@ Status possíveis: `pendente`, `em andamento`, `validada`.
 | M2 Vencedor com desempate | validada | 2026-12-10 |
 | M3 R3, preços próximos | validada | 2026-12-10 |
 | M4 R1, cobertura | validada | 2026-12-10 |
-| M5 R2, rodízio | pendente | |
+| M5 R2, rodízio | validada | 2026-12-10 |
 | M6 Fingerprint e evidências | pendente | |
 | M7 Endpoint do motor | pendente | |
 | S1 Migrações e RLS | pendente | |
@@ -92,6 +92,14 @@ Status possíveis: `pendente`, `em andamento`, `validada`.
 - **Impacto na outra trilha:** nenhum
 
 ## Registro: backend (Adriano)
+
+### 2026-12-10 · M5 · Regra R2, rodízio de vencedores
+- **Quem:** Adriano com Claude Code
+- **Histórias:** H12
+- **O que mudou:** `detectar_rodizio` ordena as cotações por (encerramento, id), corta em trechos consecutivos com o mesmo grupo de participantes e gera alerta R2 quando o trecho tem 6 ou mais cotações, o grupo tem 3 ou mais fornecedores, nenhum vencedor se repete em sequência e todos venceram. As evidências trazem o tamanho do trecho, a sequência de vencedores e os limites usados.
+- **Arquivos principais:** `motor/regras/rodizio.py`, `tests/motor/test_r2_rodizio.py`
+- **Testes:** `.venv/bin/python -m pytest` → 38 passed in 0.05s
+- **Impacto na outra trilha:** nenhum
 
 ### 2026-12-10 · M4 · Regra R1, proposta de cobertura
 - **Quem:** Adriano com Claude Code
