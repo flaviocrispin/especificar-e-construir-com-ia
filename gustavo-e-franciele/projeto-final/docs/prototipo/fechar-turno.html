@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fechar turno</title>
+<link rel="stylesheet" href="../../fechaturno/static/estilo.css">
+</head>
+<body>
+<header class="topo">
+  <a class="marca" href="index.html">Fecha<span>Turno</span></a>
+  <nav><a href="fechar-turno.html" aria-current="page">Fechar turno</a><a href="historico.html">Histórico</a><a href="perfil.html">Perfil</a><a href="manutencao.html">Manutenção</a></nav>
+</header>
+<main>
+  <div>
+    <h1>Fechar turno</h1>
+    <p class="sub">Seis campos e pronto. O turno fica no dia em que começou.</p>
+  </div>
+
+  <form class="cartao" action="resultado.html" method="get">
+    <div class="campos">
+      <div class="campo inteiro"><label for="data">Data</label><input id="data" name="data" type="date" value="2026-12-11"></div>
+      <div class="campo"><label for="inicio">Início</label><input id="inicio" name="inicio" type="time" value="18:00"></div>
+      <div class="campo"><label for="fim">Fim</label><input id="fim" name="fim" type="time" value="23:00"><small>Passou da meia-noite? Pode pôr o horário mesmo.</small></div>
+      <div class="campo inteiro"><label for="ganho">Ganho bruto (R$)</label><input id="ganho" name="ganho" inputmode="decimal" value="180,00"><small>Como o app mostra, com gorjetas e bônus</small></div>
+      <div class="campo"><label for="km_inicial">Km inicial</label><input id="km_inicial" name="km_inicial" inputmode="decimal" value="12000"></div>
+      <div class="campo"><label for="km_final">Km final</label><input id="km_final" name="km_final" inputmode="decimal" value="12120"></div>
+    </div>
+    <p class="sub" style="margin-top:14px">Vai descontar combustível (40 km/l a R$ 6,00) e manutenção (R$ 0,15 por km). <a href="perfil.html">Mudar</a></p>
+    <div class="acoes" style="margin-top:16px">
+      <button class="botao" type="submit">Fechar turno</button>
+    </div>
+  </form>
+  <p class="sub">Valores de exemplo do PRD (CA3.1 e CA7.4).</p>
+</main>
+</body>
+</html>
