@@ -6,7 +6,9 @@ repositorio, e escolhem a tela. Nenhuma regra de negócio fica aqui.
 
 import os
 
-from flask import Flask, render_template
+from flask import Flask, redirect, render_template, request, session
+
+from fechaturno import contas
 
 
 def criar_app(conn, secret_key=None):
@@ -19,11 +21,37 @@ def criar_app(conn, secret_key=None):
     )
     app.config["CONN"] = conn
 
-    @app.get("/entrar")
+    @app.route("/criar-conta", methods=["GET", "POST"])
+    def criar_conta():
+        email = request.form.get("email", "")
+        if request.method == "POST":
+            try:
+                usuario_id = contas.criar_conta(conn, email, request.form.get("senha", ""))
+            except ValueError as erro:
+                return render_template("criar_conta.html", email=email, erro=str(erro))
+            _entrar_na_sessao(usuario_id)
+            return redirect("/perfil")
+        return render_template("criar_conta.html", email=email)
+
+    @app.route("/entrar", methods=["GET", "POST"])
     def entrar():
-        return render_template("entrar.html")
+        email = request.form.get("email", "")
+        if request.method == "POST":
+            usuario_id = contas.autenticar(conn, email, request.form.get("senha", ""))
+            if usuario_id is None:
+                # CA1.4: não diz se o erro foi no e-mail ou na senha.
+                return render_template("entrar.html", email=email, erro="E-mail ou senha inválidos")
+            _entrar_na_sessao(usuario_id)
+            return redirect("/turnos/novo")
+        return render_template("entrar.html", email=email)
 
     return app
+
+
+def _entrar_na_sessao(usuario_id):
+    """Guarda na sessão só o id do usuário (design, Login)."""
+    session.clear()
+    session["usuario_id"] = usuario_id
 
 
 if __name__ == "__main__":

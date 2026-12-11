@@ -3,5 +3,18 @@
 {% block conteudo %}
   <div>
     <h1>Entrar</h1>
+    <p class="sub">Feche seus turnos e veja quanto sobrou de verdade.</p>
   </div>
+
+  <form class="cartao" method="post" action="/entrar">
+    {% if erro %}<p class="erro" style="margin-bottom:14px">{{ erro }}</p>{% endif %}
+    <div class="campos">
+      <div class="campo inteiro"><label for="email">E-mail</label><input id="email" name="email" type="email" autocomplete="email" value="{{ email }}" required></div>
+      <div class="campo inteiro"><label for="senha">Senha</label><input id="senha" name="senha" type="password" autocomplete="current-password" required></div>
+    </div>
+    <div class="acoes" style="margin-top:16px">
+      <button class="botao" type="submit">Entrar</button>
+      <a class="botao secundario" href="/criar-conta">Criar conta</a>
+    </div>
+  </form>
 {% endblock %}

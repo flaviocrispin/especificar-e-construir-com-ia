@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block titulo %}Criar conta{% endblock %}
+{% block conteudo %}
+  <div>
+    <h1>Criar conta</h1>
+    <p class="sub">Seus turnos ficam guardados só para você.</p>
+  </div>
+
+  <form class="cartao" method="post" action="/criar-conta">
+    {% if erro %}<p class="erro" style="margin-bottom:14px">{{ erro }}</p>{% endif %}
+    <div class="campos">
+      <div class="campo inteiro"><label for="email">E-mail</label><input id="email" name="email" type="email" autocomplete="email" value="{{ email }}" required></div>
+      <div class="campo inteiro"><label for="senha">Senha</label><input id="senha" name="senha" type="password" autocomplete="new-password" minlength="8" required><small>Pelo menos 8 caracteres</small></div>
+    </div>
+    <div class="acoes" style="margin-top:16px">
+      <button class="botao" type="submit">Criar conta</button>
+      <a class="botao secundario" href="/entrar">Já tenho conta</a>
+    </div>
+  </form>
+{% endblock %}
