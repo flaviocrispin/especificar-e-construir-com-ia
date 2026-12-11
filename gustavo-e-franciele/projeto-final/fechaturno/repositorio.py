@@ -13,6 +13,7 @@ from fechaturno.calculos import (
     conferir_corridas,
     fechar_turno,
 )
+from fechaturno.manutencao import ItemManutencao, custo_por_km
 
 _TABELAS = """
 CREATE TABLE IF NOT EXISTS usuarios (
@@ -44,7 +45,8 @@ CREATE TABLE IF NOT EXISTS turnos (
     consumo TEXT NOT NULL,
     preco_combustivel TEXT NOT NULL,
     minimo_km TEXT,
-    meta_hora TEXT
+    meta_hora TEXT,
+    manutencao_km TEXT NOT NULL DEFAULT '0'
 );
 
 CREATE TABLE IF NOT EXISTS corridas (
@@ -52,6 +54,14 @@ CREATE TABLE IF NOT EXISTS corridas (
     turno_id INTEGER NOT NULL REFERENCES turnos (id),
     valor TEXT NOT NULL,
     km TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS manutencoes (
+    id INTEGER PRIMARY KEY,
+    usuario_id INTEGER NOT NULL REFERENCES usuarios (id),
+    nome TEXT NOT NULL,
+    custo TEXT NOT NULL,
+    km_intervalo TEXT NOT NULL
 );
 """
 
@@ -128,7 +138,33 @@ def obter_perfil(conn, usuario_id):
         preco_combustivel=_decimal(linha["preco_combustivel"]),
         minimo_km=_decimal(linha["minimo_km"]),
         meta_hora=_decimal(linha["meta_hora"]),
+        manutencao_km=custo_por_km(listar_itens_manutencao(conn, usuario_id)),
     )
+
+
+def salvar_itens_manutencao(conn, usuario_id, itens):
+    """Troca a lista de itens de manutenção do usuário pela lista nova (H7)."""
+    with conn:  # apagar e inserir na mesma transação: ou faz tudo, ou nada
+        conn.execute("DELETE FROM manutencoes WHERE usuario_id = ?", (usuario_id,))
+        conn.executemany(
+            "INSERT INTO manutencoes (usuario_id, nome, custo, km_intervalo) VALUES (?, ?, ?, ?)",
+            [
+                (usuario_id, item.nome, _texto(item.custo), _texto(item.km_intervalo))
+                for item in itens
+            ],
+        )
+
+
+def listar_itens_manutencao(conn, usuario_id):
+    """Itens de manutenção do usuário, na ordem em que foram cadastrados."""
+    linhas = conn.execute(
+        "SELECT nome, custo, km_intervalo FROM manutencoes WHERE usuario_id = ? ORDER BY id",
+        (usuario_id,),
+    ).fetchall()
+    return [
+        ItemManutencao(linha["nome"], _decimal(linha["custo"]), _decimal(linha["km_intervalo"]))
+        for linha in linhas
+    ]
 
 
 @dataclass(frozen=True)
@@ -163,8 +199,9 @@ def salvar_turno(conn, usuario_id, data, ganho, km_inicial, km_final, inicio, fi
         cursor = conn.execute(
             """
             INSERT INTO turnos (usuario_id, data, inicio, fim, ganho, km_inicial, km_final,
-                                consumo, preco_combustivel, minimo_km, meta_hora)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                                consumo, preco_combustivel, minimo_km, meta_hora,
+                                manutencao_km)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             """,
             (
                 usuario_id,
@@ -178,6 +215,7 @@ def salvar_turno(conn, usuario_id, data, ganho, km_inicial, km_final, inicio, fi
                 _texto(perfil.preco_combustivel),
                 _texto(perfil.minimo_km),
                 _texto(perfil.meta_hora),
+                _texto(perfil.manutencao_km),
             ),
         )
     return cursor.lastrowid
@@ -201,6 +239,7 @@ def _montar_turno(conn, linha):
         preco_combustivel=_decimal(linha["preco_combustivel"]),
         minimo_km=_decimal(linha["minimo_km"]),
         meta_hora=_decimal(linha["meta_hora"]),
+        manutencao_km=_decimal(linha["manutencao_km"]),
     )
     inicio = time.fromisoformat(linha["inicio"])
     fim = time.fromisoformat(linha["fim"])
