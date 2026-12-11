@@ -1,0 +1,296 @@
+"""Acesso ao banco SQLite. Toda consulta usa parâmetros (?), nunca texto montado."""
+
+import sqlite3
+from dataclasses import dataclass
+from datetime import date, time
+from decimal import Decimal
+
+from fechaturno.calculos import (
+    Perfil,
+    ResultadoCorrida,
+    ResultadoTurno,
+    avaliar_corrida,
+    conferir_corridas,
+    fechar_turno,
+)
+from fechaturno.manutencao import ItemManutencao, custo_por_km
+
+_TABELAS = """
+CREATE TABLE IF NOT EXISTS usuarios (
+    id INTEGER PRIMARY KEY,
+    email TEXT NOT NULL UNIQUE,
+    hash_senha TEXT NOT NULL
+);
+
+-- Um perfil por usuário. Dinheiro e medidas como texto ("5.89") para virar Decimal exato.
+CREATE TABLE IF NOT EXISTS perfis (
+    usuario_id INTEGER PRIMARY KEY REFERENCES usuarios (id),
+    consumo TEXT NOT NULL,
+    preco_combustivel TEXT NOT NULL,
+    minimo_km TEXT,
+    meta_hora TEXT
+);
+
+-- O turno guarda o que foi digitado e uma cópia do perfil usado (premissa 6).
+-- Os resultados são recalculados na leitura, a partir desses dados.
+CREATE TABLE IF NOT EXISTS turnos (
+    id INTEGER PRIMARY KEY,
+    usuario_id INTEGER NOT NULL REFERENCES usuarios (id),
+    data TEXT NOT NULL,
+    inicio TEXT NOT NULL,
+    fim TEXT NOT NULL,
+    ganho TEXT NOT NULL,
+    km_inicial TEXT NOT NULL,
+    km_final TEXT NOT NULL,
+    consumo TEXT NOT NULL,
+    preco_combustivel TEXT NOT NULL,
+    minimo_km TEXT,
+    meta_hora TEXT,
+    manutencao_km TEXT NOT NULL DEFAULT '0'
+);
+
+CREATE TABLE IF NOT EXISTS corridas (
+    id INTEGER PRIMARY KEY,
+    turno_id INTEGER NOT NULL REFERENCES turnos (id),
+    valor TEXT NOT NULL,
+    km TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS manutencoes (
+    id INTEGER PRIMARY KEY,
+    usuario_id INTEGER NOT NULL REFERENCES usuarios (id),
+    nome TEXT NOT NULL,
+    custo TEXT NOT NULL,
+    km_intervalo TEXT NOT NULL
+);
+"""
+
+
+def conectar(caminho="fechaturno.db"):
+    """Abre o banco (":memory:" nos testes) e garante que as tabelas existem."""
+    conn = sqlite3.connect(caminho)
+    conn.row_factory = sqlite3.Row  # linhas acessíveis por nome: linha["email"]
+    conn.execute("PRAGMA foreign_keys = ON")
+    conn.executescript(_TABELAS)
+    return conn
+
+
+def inserir_usuario(conn, email, hash_senha):
+    """Grava um usuário e devolve o id. E-mail repetido levanta sqlite3.IntegrityError."""
+    with conn:  # confirma a gravação (commit) ou desfaz se der erro
+        cursor = conn.execute(
+            "INSERT INTO usuarios (email, hash_senha) VALUES (?, ?)", (email, hash_senha)
+        )
+    return cursor.lastrowid
+
+
+def buscar_usuario_por_email(conn, email):
+    """Devolve a linha do usuário (id, email, hash_senha) ou None."""
+    return conn.execute(
+        "SELECT id, email, hash_senha FROM usuarios WHERE email = ?", (email,)
+    ).fetchone()
+
+
+def _texto(valor):
+    """Decimal -> texto para gravar; None continua None (NULL no banco)."""
+    return None if valor is None else str(valor)
+
+
+def _decimal(texto):
+    """Texto lido do banco -> Decimal; NULL vira None."""
+    return None if texto is None else Decimal(texto)
+
+
+def salvar_perfil(conn, usuario_id, perfil):
+    """Grava o perfil do usuário; se já existir, substitui (CA2.1)."""
+    with conn:
+        conn.execute(
+            """
+            INSERT INTO perfis (usuario_id, consumo, preco_combustivel, minimo_km, meta_hora)
+            VALUES (?, ?, ?, ?, ?)
+            ON CONFLICT (usuario_id) DO UPDATE SET
+                consumo = excluded.consumo,
+                preco_combustivel = excluded.preco_combustivel,
+                minimo_km = excluded.minimo_km,
+                meta_hora = excluded.meta_hora
+            """,
+            (
+                usuario_id,
+                _texto(perfil.consumo),
+                _texto(perfil.preco_combustivel),
+                _texto(perfil.minimo_km),
+                _texto(perfil.meta_hora),
+            ),
+        )
+
+
+def obter_perfil(conn, usuario_id):
+    """Devolve o Perfil do usuário, ou None se ele ainda não configurou (CA3.7)."""
+    linha = conn.execute(
+        "SELECT consumo, preco_combustivel, minimo_km, meta_hora FROM perfis "
+        "WHERE usuario_id = ?",
+        (usuario_id,),
+    ).fetchone()
+    if linha is None:
+        return None
+    return Perfil(
+        consumo=_decimal(linha["consumo"]),
+        preco_combustivel=_decimal(linha["preco_combustivel"]),
+        minimo_km=_decimal(linha["minimo_km"]),
+        meta_hora=_decimal(linha["meta_hora"]),
+        manutencao_km=custo_por_km(listar_itens_manutencao(conn, usuario_id)),
+    )
+
+
+def salvar_itens_manutencao(conn, usuario_id, itens):
+    """Troca a lista de itens de manutenção do usuário pela lista nova (H7)."""
+    with conn:  # apagar e inserir na mesma transação: ou faz tudo, ou nada
+        conn.execute("DELETE FROM manutencoes WHERE usuario_id = ?", (usuario_id,))
+        conn.executemany(
+            "INSERT INTO manutencoes (usuario_id, nome, custo, km_intervalo) VALUES (?, ?, ?, ?)",
+            [
+                (usuario_id, item.nome, _texto(item.custo), _texto(item.km_intervalo))
+                for item in itens
+            ],
+        )
+
+
+def listar_itens_manutencao(conn, usuario_id):
+    """Itens de manutenção do usuário, na ordem em que foram cadastrados."""
+    linhas = conn.execute(
+        "SELECT nome, custo, km_intervalo FROM manutencoes WHERE usuario_id = ? ORDER BY id",
+        (usuario_id,),
+    ).fetchall()
+    return [
+        ItemManutencao(linha["nome"], _decimal(linha["custo"]), _decimal(linha["km_intervalo"]))
+        for linha in linhas
+    ]
+
+
+@dataclass(frozen=True)
+class CorridaSalva:
+    id: int
+    valor: Decimal
+    km: Decimal
+    resultado: ResultadoCorrida
+
+
+@dataclass(frozen=True)
+class TurnoSalvo:
+    """Tudo o que a tela de um turno precisa mostrar."""
+
+    id: int
+    data: date
+    inicio: time
+    fim: time
+    perfil: Perfil  # cópia do perfil usado no fechamento (CA6.2)
+    resultado: ResultadoTurno
+    corridas: list  # lista de CorridaSalva, na ordem em que foram lançadas
+    avisos: list  # textos de conferir_corridas (CA5.3, CA5.4)
+
+
+def salvar_turno(conn, usuario_id, data, ganho, km_inicial, km_final, inicio, fim, perfil):
+    """Valida e grava o turno com a cópia do perfil; devolve o id.
+
+    Se o turno for inválido, fechar_turno levanta ValueError e nada é gravado.
+    """
+    fechar_turno(ganho, km_inicial, km_final, inicio, fim, perfil)
+    with conn:
+        cursor = conn.execute(
+            """
+            INSERT INTO turnos (usuario_id, data, inicio, fim, ganho, km_inicial, km_final,
+                                consumo, preco_combustivel, minimo_km, meta_hora,
+                                manutencao_km)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            """,
+            (
+                usuario_id,
+                data.isoformat(),
+                inicio.isoformat(timespec="minutes"),
+                fim.isoformat(timespec="minutes"),
+                _texto(ganho),
+                _texto(km_inicial),
+                _texto(km_final),
+                _texto(perfil.consumo),
+                _texto(perfil.preco_combustivel),
+                _texto(perfil.minimo_km),
+                _texto(perfil.meta_hora),
+                _texto(perfil.manutencao_km),
+            ),
+        )
+    return cursor.lastrowid
+
+
+def _corridas_do_turno(conn, turno_id, perfil):
+    linhas = conn.execute(
+        "SELECT id, valor, km FROM corridas WHERE turno_id = ? ORDER BY id", (turno_id,)
+    ).fetchall()
+    corridas = []
+    for linha in linhas:
+        valor, km = _decimal(linha["valor"]), _decimal(linha["km"])
+        corridas.append(CorridaSalva(linha["id"], valor, km, avaliar_corrida(valor, km, perfil)))
+    return corridas
+
+
+def _montar_turno(conn, linha):
+    """Transforma uma linha da tabela turnos em TurnoSalvo, recalculando os números."""
+    perfil = Perfil(
+        consumo=_decimal(linha["consumo"]),
+        preco_combustivel=_decimal(linha["preco_combustivel"]),
+        minimo_km=_decimal(linha["minimo_km"]),
+        meta_hora=_decimal(linha["meta_hora"]),
+        manutencao_km=_decimal(linha["manutencao_km"]),
+    )
+    inicio = time.fromisoformat(linha["inicio"])
+    fim = time.fromisoformat(linha["fim"])
+    resultado = fechar_turno(
+        _decimal(linha["ganho"]),
+        _decimal(linha["km_inicial"]),
+        _decimal(linha["km_final"]),
+        inicio,
+        fim,
+        perfil,
+    )
+    corridas = _corridas_do_turno(conn, linha["id"], perfil)
+    avisos = conferir_corridas(resultado, [(c.valor, c.km) for c in corridas])
+    return TurnoSalvo(
+        id=linha["id"],
+        data=date.fromisoformat(linha["data"]),
+        inicio=inicio,
+        fim=fim,
+        perfil=perfil,
+        resultado=resultado,
+        corridas=corridas,
+        avisos=avisos,
+    )
+
+
+def obter_turno(conn, usuario_id, turno_id):
+    """Devolve o turno, ou None se não existe ou é de outro usuário (CA6.3)."""
+    linha = conn.execute(
+        "SELECT * FROM turnos WHERE id = ? AND usuario_id = ?", (turno_id, usuario_id)
+    ).fetchone()
+    return None if linha is None else _montar_turno(conn, linha)
+
+
+def listar_turnos(conn, usuario_id):
+    """Turnos do usuário, do mais recente para o mais antigo (CA6.1, CA6.4)."""
+    linhas = conn.execute(
+        "SELECT * FROM turnos WHERE usuario_id = ? ORDER BY data DESC, inicio DESC, id DESC",
+        (usuario_id,),
+    ).fetchall()
+    return [_montar_turno(conn, linha) for linha in linhas]
+
+
+def adicionar_corrida(conn, usuario_id, turno_id, valor, km):
+    """Valida e grava uma corrida num turno do próprio usuário; devolve o id."""
+    turno = obter_turno(conn, usuario_id, turno_id)
+    if turno is None:
+        raise ValueError("Turno não encontrado")
+    avaliar_corrida(valor, km, turno.perfil)  # levanta ValueError se for inválida
+    with conn:
+        cursor = conn.execute(
+            "INSERT INTO corridas (turno_id, valor, km) VALUES (?, ?, ?)",
+            (turno_id, _texto(valor), _texto(km)),
+        )
+    return cursor.lastrowid
