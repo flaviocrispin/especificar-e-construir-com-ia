@@ -4,6 +4,7 @@ import re
 from decimal import Decimal
 
 from fechaturno.calculos import Perfil
+from fechaturno.manutencao import ItemManutencao
 
 # Só dígitos, com sinal de menos opcional e no máximo um separador decimal
 # (vírgula ou ponto). Recusa "1.234,56", "NaN", "Infinity" e texto vazio.
@@ -43,4 +44,24 @@ def validar_perfil(consumo, preco_combustivel, minimo_km, meta_hora):
         preco_combustivel=_positivo(preco_combustivel, "Preço do combustível"),
         minimo_km=_positivo_opcional(minimo_km, "Mínimo por km"),
         meta_hora=_positivo_opcional(meta_hora, "Meta por hora"),
+    )
+
+
+def _nao_negativo(texto, campo):
+    """Converte e exige um número maior ou igual a zero."""
+    valor = para_decimal(texto, campo)
+    if valor < 0:
+        raise ValueError(f"{campo}: não pode ser negativo")
+    return valor
+
+
+def validar_item(nome, custo, km_intervalo):
+    """Valida o formulário de um item de manutenção (CA7.3)."""
+    nome = (nome or "").strip()
+    if not nome:
+        raise ValueError("Nome do item: informe o que é trocado, como Óleo e filtro")
+    return ItemManutencao(
+        nome=nome,
+        custo=_nao_negativo(custo, "Custo da troca"),
+        km_intervalo=_positivo(km_intervalo, "Km entre trocas"),
     )
