@@ -22,6 +22,7 @@ Requisitos: `docs/prd.md`. Design: `docs/design.md`. Enunciado do professor: lab
 - `calculos.avaliar_corrida(valor, km, perfil) -> ResultadoCorrida` com `combustivel`, `manutencao`, `liquido`, `rs_km_liquido`, `veredito_km`.
 - `validacao.validar_item(nome, custo, km_intervalo) -> ItemManutencao`: recebe os textos do formulário de um item de manutenção.
 - `manutencao.ItemManutencao(nome, custo, km_intervalo)`, `manutencao.custo_do_item(item)` (R$ por km de um item, para mostrar ao lado dele) e `manutencao.custo_por_km(itens)` (soma).
+- `manutencao.itens_exemplo(tipo) -> list[ItemManutencao]`: lista pronta para `"moto"` ou `"carro"` (CA7.2); mostrar quando `listar_itens_manutencao` vier vazio, com o aviso "exemplo: confira no manual e na sua oficina".
 - `calculos.conferir_corridas(turno, corridas) -> list[str]`: `turno` é o `ResultadoTurno`; `corridas` é uma lista de pares `(valor, km)`; devolve os textos de aviso prontos.
 - `calculos.formatar_reais(valor) -> str`: `R$ 1.234,56` ou `−R$ 4,50`. Use nas telas para todo valor em dinheiro.
 - Erros de regra (`ValueError`) já vêm com a mensagem pronta para mostrar na tela.
