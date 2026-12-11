@@ -19,6 +19,9 @@
   {% endif %}
 </header>
 <main>
+{% for mensagem in get_flashed_messages() %}
+  <p class="aviso">{{ mensagem }}</p>
+{% endfor %}
 {% block conteudo %}{% endblock %}
 </main>
 </body>

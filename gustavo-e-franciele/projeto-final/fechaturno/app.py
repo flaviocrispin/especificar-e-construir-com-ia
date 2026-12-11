@@ -6,12 +6,13 @@ repositorio, e escolhem a tela. Nenhuma regra de negócio fica aqui.
 
 import os
 
-from flask import Flask, redirect, render_template, request, session
+from flask import Flask, flash, redirect, render_template, request, session
 
 from fechaturno import contas, repositorio, validacao
 
 PAGINAS_PUBLICAS = {"entrar", "criar_conta", "static"}
 CAMPOS_PERFIL = ("consumo", "preco_combustivel", "minimo_km", "meta_hora")
+CAMPOS_TURNO = ("data", "inicio", "fim", "ganho", "km_inicial", "km_final")
 
 
 def criar_app(conn, secret_key=None):
@@ -75,6 +76,32 @@ def criar_app(conn, secret_key=None):
         salvo = repositorio.obter_perfil(conn, usuario_id)
         valores = {campo: numero_br(getattr(salvo, campo, None)) for campo in CAMPOS_PERFIL}
         return render_template("perfil.html", valores=valores)
+
+    @app.route("/turnos/novo", methods=["GET", "POST"])
+    def fechar_turno():
+        usuario_id = session["usuario_id"]
+        perfil_atual = repositorio.obter_perfil(conn, usuario_id)
+        if perfil_atual is None:
+            flash("Configure seu veículo antes de fechar um turno")  # CA3.7
+            return redirect("/perfil")
+        valores = {campo: request.form.get(campo, "") for campo in CAMPOS_TURNO}
+        if request.method == "POST":
+            try:
+                turno_id = repositorio.salvar_turno(
+                    conn,
+                    usuario_id,
+                    validacao.para_data(valores["data"], "Data"),
+                    validacao.para_decimal(valores["ganho"], "Ganho"),
+                    validacao.para_decimal(valores["km_inicial"], "Km inicial"),
+                    validacao.para_decimal(valores["km_final"], "Km final"),
+                    validacao.para_horario(valores["inicio"], "Início"),
+                    validacao.para_horario(valores["fim"], "Fim"),
+                    perfil_atual,
+                )
+            except ValueError as erro:
+                return render_template("fechar_turno.html", valores=valores, erro=str(erro))
+            return redirect(f"/turnos/{turno_id}")
+        return render_template("fechar_turno.html", valores=valores)
 
     @app.post("/sair")
     def sair():
