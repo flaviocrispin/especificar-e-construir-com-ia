@@ -10,11 +10,11 @@ Status possíveis: `pendente`, `em andamento`, `validada`.
 
 | Tarefa | Status | Responsável | Data |
 |---|---|---|---|
-| 0.1 Esqueleto Next.js + `motor/` + testes | em andamento (parte Python pronta) | Os dois | 2026-12-10 |
+| 0.1 Esqueleto Next.js + `motor/` + testes | validada | Os dois | 2026-12-10 |
 | 0.2 Spike de deploy da Python Function | pendente | Os dois | |
 | 0.3 Supabase na nuvem (plano Free) | pendente | Os dois | |
 | 0.4 Congelar contratos | em andamento (exemplo do motor pronto) | Os dois | |
-| 0.5 Stubs das Server Actions | pendente | Adriano | |
+| 0.5 Stubs das Server Actions | validada | Adriano | 2026-12-10 |
 | X1 Cenário de demonstração e usuários fictícios | pendente | Adriano | |
 | X2 Teste ponta a ponta manual | pendente | Julia | |
 | X3 Revisão cruzada e `revisao.md` | pendente | Os dois | |
@@ -33,7 +33,7 @@ Status possíveis: `pendente`, `em andamento`, `validada`.
 | M6 Fingerprint e evidências | validada | 2026-12-10 |
 | M7 Endpoint do motor | validada | 2026-12-10 |
 | S1 Migrações e RLS | pendente | |
-| S2 Sessão, cadastro e `middleware.ts` | pendente | |
+| S2 Sessão, cadastro e `proxy.ts` | pendente | |
 | S3 Ações do comprador | pendente | |
 | S4 Ações do fornecedor e `calcularTotal` | pendente | |
 | S5 `processarPendentes()` | pendente | |
@@ -92,6 +92,21 @@ Status possíveis: `pendente`, `em andamento`, `validada`.
 - **Impacto na outra trilha:** nenhum
 
 ## Registro: backend (Adriano)
+
+### 2026-12-10 · 0.1 e 0.5 · Esqueleto Next.js e stubs das Server Actions
+- **Quem:** Adriano com Claude Code
+- **Histórias:** H1 a H17 (só os stubs; as ações reais vêm nas S2 a S7)
+- **O que mudou:**
+  - Projeto Next.js 16.5 (App Router, TypeScript, ESLint, sem Tailwind) com Vitest 5 e Testing Library. `npm install` uma vez; depois `npm run dev`, `npm test`, `npm run lint` e `npm run build`. Nesta versão, `middleware.ts` virou `proxy.ts` (documentos atualizados), e o `next dev` escreve sozinho um aviso no fim do AGENTS.md.
+  - As 17 Server Actions do contrato existem como stubs em `lib/servidor/acoes/`, com tipos em `tipos.ts` e um cenário fictício (comprador Rafael Lima, compliance Marina Souza, fornecedores Alfa, Beta, Gama e Delta, alertas R1, R2 e R3).
+- **Arquivos principais:** `package.json`, `vitest.config.mts`, `app/layout.tsx`, `app/page.tsx`, `lib/servidor/acoes/`, `tests/servidor/stubs.test.ts`, `docs/contrato-acoes.md`
+- **Testes:** `npm test` → 45 passed; `.venv/bin/python -m pytest` → 146 passed; `npm run lint`, `npx tsc --noEmit` e `npm run build` sem erros.
+- **Impacto na outra trilha:**
+  - Julia: faça `git pull` e `npm install` antes de começar. A partir daqui, `app/` é seu (o layout e a página são placeholders).
+  - Importe as ações de `lib/servidor/acoes/<grupo>.ts` e os tipos de `lib/servidor/acoes/tipos.ts`. Quando uma ação real ficar pronta, ela substitui o stub no mesmo arquivo, e a tela não muda.
+  - No stub: entre com qualquer e-mail do cenário e qualquer senha (`errada` simula senha incorreta), ou pelos botões de demonstração. O CNPJ `11.111.111/1111-11` dá "CNPJ inválido". Para ver uma cotação encerrada, crie uma com prazo de poucos minutos.
+  - O `contrato-acoes.md` ganhou os valores de status, o formato das listas e as mensagens extras de preenchimento. Precisa da sua aprovação.
+  - Os stubs são só para uso local: não publique na Vercel.
 
 ### 2026-12-10 · Decisões da dupla: Claude Code, nuvem e demonstração
 - **Quem:** Adriano com Claude Code

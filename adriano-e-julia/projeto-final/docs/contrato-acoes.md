@@ -19,6 +19,11 @@ type Resultado<T> =
 ```
 
 - Quando o papel do usuário não pode usar a ação, ela retorna `{ ok: false, erros: {}, mensagem: "Acesso negado" }` e nenhum dado.
+- Os tipos completos de entrada e saída estão em `lib/servidor/acoes/tipos.ts`, que é a versão em código deste contrato. Valores fixos: papel `comprador | fornecedor | compliance`; status da cotação `aberta | encerrada`; status do alerta `novo | em_analise | descartado | procedente`; regra `R1 | R2 | R3`. Nas listas, `fornecedor` e `fornecedores` vêm como `{ id, razaoSocial }`, e `cotacoes` do alerta como `{ id, titulo }`.
+- Ações com um único parâmetro recebem o valor direto (`obterAlerta(id)`); as demais recebem um objeto com os campos da tabela.
+- Entrada com formato errado (campo ausente ou de tipo errado) devolve `{ ok: false, erros: {}, mensagem: "Entrada inválida" }`. Item que não existe ou não pertence ao usuário (cotação de outro comprador, cotação para a qual o fornecedor não foi convidado) devolve "Acesso negado", sem revelar se existe.
+- Além dos erros listados nas tabelas, as ações podem devolver erros de preenchimento por campo: `email`, `senha` (mínimo de 8 caracteres) e `razaoSocial` no cadastro; `titulo`, `categoriaId`, `itens` (lista vazia) e `itens.<n>.descricao` na cotação; `para` ("O alerta já está neste status") na triagem. O frontend exibe `erros[campo]` junto ao campo, qualquer que seja o texto.
+- Dinheiro e quantidades são inteiros até 2^53 − 1; valores com casas decimais são recusados no campo correspondente.
 
 ## Sessão e cadastro (H1, H2)
 
@@ -38,7 +43,7 @@ type Resultado<T> =
 
 O frontend só recebe `id`, `rotulo` (por exemplo, "Compliance: Marina Souza") e `papel`. E-mail e senha dos usuários de demonstração ficam no servidor: a senha vem da variável de ambiente `DEMO_SENHA`, e a demonstração só fica habilitada com `DEMO_HABILITADO=true`.
 
-A proteção de rotas por papel é feita pelo `middleware.ts` (backend). O frontend só decide o que mostrar dentro de cada tela.
+A proteção de rotas por papel é feita pelo `proxy.ts` (backend). O frontend só decide o que mostrar dentro de cada tela.
 
 ## Comprador (H3, H4, H9, H16)
 
@@ -62,7 +67,7 @@ Erros de `avaliarFornecedor`: `nota` ("A nota deve ser de 1 a 5"), `geral` ("Est
 | Ação | Entrada | Dados em caso de sucesso |
 |---|---|---|
 | `listarConvites` | nenhuma | `[{ cotacaoId, titulo, prazo, status, propostaEnviada }]` |
-| `obterCotacaoFornecedor` | `id` | `{ titulo, prazo, status, itens, minhaProposta \| null, resultado: "venceu" \| "nao_venceu" \| null }` |
+| `obterCotacaoFornecedor` | `id` | `{ titulo, prazo, status, itens, minhaProposta \| null, resultado: "venceu" \| "nao_venceu" \| null }`; `resultado` só vem preenchido em cotação encerrada para quem enviou proposta |
 | `salvarProposta` | `cotacaoId`, `precos: [{ itemId, precoUnitarioCentavos }]`, `freteCentavos` | `{ totalCentavos, atualizadaEm }` |
 
 Erros de `salvarProposta`: `precos.<itemId>` (faltando ou ≤ 0), `freteCentavos` (< 0), `geral` ("O prazo desta cotação já passou"). O total é sempre calculado no servidor.
@@ -80,3 +85,10 @@ Erros de `mudarStatusAlerta`: `justificativa` ("Obrigatória para Descartado e P
 ## Stubs para o frontend começar
 
 Na Fase 0, o backend cria todas as ações com estas assinaturas, devolvendo dados fixos de exemplo. Assim o frontend trabalha em paralelo, e cada ação real substitui o stub quando a tarefa dela fica pronta.
+
+Os stubs estão em `lib/servidor/acoes/` (cenário fictício em `stub/dados.ts`) e se comportam assim:
+- **Sessão:** `entrar` aceita qualquer e-mail do cenário com qualquer senha, exceto `errada`, que simula senha incorreta. Os botões de `listarAcessosDemo` também funcionam. A sessão fica num cookie `stub_usuario`.
+- **Erros para testar telas:** o CNPJ `11.111.111/1111-11` dá "CNPJ inválido"; o CNPJ de um fornecedor do cenário dá "CNPJ já cadastrado"; prazo no passado, item com quantidade 0, menos de 2 convidados, preço 0, frete negativo, nota 6 e Descartado sem justificativa dão os erros por campo da tabela.
+- **Estado em memória:** o que se cria ou altera vale até o servidor de desenvolvimento reiniciar.
+- **Encerramento:** uma cotação cujo prazo passou é encerrada na próxima leitura, com vencedor pelo menor total (no stub, sem a avaliação nem o motor). Para testar a tela de cotação encerrada, crie uma cotação com prazo de poucos minutos.
+- **Só para uso local:** a sessão do stub não é assinada e qualquer um pode se passar por outro usuário. Não publique os stubs na Vercel.
