@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FechaTurno componentes</title>
+<link rel="stylesheet" href="../../fechaturno/static/estilo.css">
+</head>
+<body>
+<header class="topo">
+  <a class="marca" href="#">Fecha<span>Turno</span></a>
+  <nav><a href="#" aria-current="page">Fechar turno</a><a href="#">Histórico</a><a href="#">Perfil</a><a href="#">Sair</a></nav>
+</header>
+<main>
+  <div>
+    <h1>Componentes</h1>
+    <p class="sub">Vitrine do estilo.css. Valores de exemplo do PRD (CA3.1 e CA7.4).</p>
+  </div>
+
+  <section class="cartao">
+    <h2>Campos e botões</h2>
+    <div class="campos">
+      <div class="campo"><label for="km_inicial">Km inicial</label><input id="km_inicial" inputmode="decimal" value="12.120"></div>
+      <div class="campo invalido"><label for="km_final">Km final</label><input id="km_final" inputmode="decimal" value="12.000"><small>Menor que o inicial</small></div>
+      <div class="campo inteiro"><label for="ganho">Ganho bruto (R$)</label><input id="ganho" inputmode="decimal" value="180,00"><small>Como o app mostra, com gorjetas e bônus</small></div>
+    </div>
+    <div class="acoes" style="margin-top:16px">
+      <button class="botao">Fechar turno</button>
+      <a class="botao secundario" href="#">Cancelar</a>
+    </div>
+  </section>
+
+  <p class="erro">O km final não pode ser menor que o inicial</p>
+  <p class="aviso">As corridas somam R$ 170,00; o turno tem R$ 180,00 (diferença R$ 10,00)</p>
+
+  <section class="cartao">
+    <div class="destaque">
+      <span class="rotulo">Sobrou de verdade</span>
+      <span class="valor">R$ 144,00</span>
+      <span class="conta">R$ 180,00 − R$ 18,00 combustível − R$ 18,00 manutenção</span>
+    </div>
+    <dl class="resumo">
+      <div><dt>Rodados</dt><dd>120 km</dd></div>
+      <div><dt>Duração</dt><dd>5h</dd></div>
+      <div><dt>Combustível</dt><dd>R$ 18,00</dd></div>
+      <div><dt>Manutenção</dt><dd>R$ 18,00</dd></div>
+    </dl>
+  </section>
+
+  <section class="cartao">
+    <h2>Bruto × líquido</h2>
+    <p class="sub">Exemplo com mínimo de R$ 1,30/km e meta de R$ 25,00/h.</p>
+    <table class="numeros">
+      <thead><tr><th></th><th>Bruto</th><th>Líquido</th></tr></thead>
+      <tbody>
+        <tr><th>R$/km</th><td>R$ 1,50</td><td class="liquido">R$ 1,20 <span class="veredito abaixo">abaixo</span></td></tr>
+        <tr><th>R$/hora</th><td>R$ 36,00</td><td class="liquido">R$ 28,80 <span class="veredito atingiu">atingiu</span></td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section class="cartao vazio">
+    <p>Nenhum turno fechado ainda</p>
+    <a class="botao" href="#">Fechar o primeiro turno</a>
+  </section>
+</main>
+</body>
+</html>
