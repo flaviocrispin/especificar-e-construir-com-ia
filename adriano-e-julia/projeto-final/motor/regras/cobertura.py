@@ -43,7 +43,7 @@ def detectar_cobertura(cotacoes: list[Cotacao], vencedores: dict[str, str | None
             evidencias={
                 "participacoes": len(lista),
                 "na_faixa": len(na_faixa),
-                "diferenca_media": str(media.quantize(_QUATRO_CASAS)),
+                "diferenca_media_na_faixa": str(media.quantize(_QUATRO_CASAS)),
                 "min_participacoes": config.R1_MIN_PARTICIPACOES,
                 "proporcao_minima": str(config.R1_PROPORCAO_MINIMA),
                 "faixa_min": str(config.R1_FAIXA_MIN),

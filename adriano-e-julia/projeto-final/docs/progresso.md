@@ -30,7 +30,7 @@ Status possíveis: `pendente`, `em andamento`, `validada`.
 | M3 R3, preços próximos | validada | 2026-12-10 |
 | M4 R1, cobertura | validada | 2026-12-10 |
 | M5 R2, rodízio | validada | 2026-12-10 |
-| M6 Fingerprint e evidências | pendente | |
+| M6 Fingerprint e evidências | validada | 2026-12-10 |
 | M7 Endpoint do motor | pendente | |
 | S1 Migrações e RLS | pendente | |
 | S2 Sessão, cadastro e `middleware.ts` | pendente | |
@@ -92,6 +92,14 @@ Status possíveis: `pendente`, `em andamento`, `validada`.
 - **Impacto na outra trilha:** nenhum
 
 ## Registro: backend (Adriano)
+
+### 2026-12-10 · M6 · Fingerprint, análise e validação de entrada
+- **Quem:** Adriano com Claude Code
+- **Histórias:** H9, H12, H13
+- **O que mudou:** `analisar(cotacoes)` define os vencedores, roda R1, R2 e R3 e devolve cada alerta com `fingerprint` (sha256). Depois da revisão independente: a R2 também corta o trecho onde um vencedor se repete; o fingerprint da R1 usa só regra e fornecedor (um alerta por fornecedor, atualizado a cada análise); o motor devolve o fingerprint no contrato; os modelos recusam entrada inválida com `ValueError`; a evidência da R1 virou `diferenca_media_na_faixa`. PRD, contrato do motor, design, trade-offs (TD-10) e AGENTS.md foram atualizados.
+- **Arquivos principais:** `motor/analise.py`, `motor/fingerprint.py`, `motor/modelos.py`, `motor/regras/rodizio.py`, `tests/motor/test_analise.py`, `tests/motor/test_modelos.py`
+- **Testes:** `.venv/bin/python -m pytest` → 67 passed in 0.08s. Ainda não rodado em Python 3.12 (fica para o spike de deploy).
+- **Impacto na outra trilha:** nenhum nas telas. Os documentos compartilhados mudaram (PRD H12 e H13, contrato do motor); a Julia deve aprovar.
 
 ### 2026-12-10 · M5 · Regra R2, rodízio de vencedores
 - **Quem:** Adriano com Claude Code
