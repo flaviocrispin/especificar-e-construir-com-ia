@@ -143,3 +143,55 @@ def test_entrar_errado_mostra_mensagem_generica(cliente, conn, email, senha):
     assert senha not in pagina
     with cliente.session_transaction() as sessao:
         assert "usuario_id" not in sessao
+
+
+# F3: páginas protegidas e sair (CA1.5)
+
+
+@pytest.fixture
+def logado(cliente, conn):
+    """Ana com conta criada e já dentro do app; devolve o id dela."""
+    usuario_id = contas.criar_conta(conn, "ana@exemplo.com", "senha1234")
+    with cliente.session_transaction() as sessao:
+        sessao["usuario_id"] = usuario_id
+    return usuario_id
+
+
+@pytest.mark.parametrize(
+    "caminho",
+    ["/", "/perfil", "/manutencao", "/turnos/novo", "/turnos", "/turnos/1"],
+)
+def test_paginas_sem_login_vao_para_entrar(cliente, caminho):
+    resposta = cliente.get(caminho)
+
+    assert resposta.status_code == 302
+    assert resposta.headers["Location"] == "/entrar"
+
+
+def test_post_sem_login_tambem_vai_para_entrar(cliente):
+    resposta = cliente.post("/turnos/novo", data={"ganho": "180"})
+
+    assert resposta.status_code == 302
+    assert resposta.headers["Location"] == "/entrar"
+
+
+@pytest.mark.parametrize("caminho", ["/entrar", "/criar-conta"])
+def test_entrar_e_criar_conta_abrem_sem_login(cliente, caminho):
+    assert cliente.get(caminho).status_code == 200
+
+
+def test_inicio_logado_vai_para_fechar_turno(cliente, logado):
+    resposta = cliente.get("/")
+
+    assert resposta.status_code == 302
+    assert resposta.headers["Location"] == "/turnos/novo"
+
+
+def test_sair_limpa_a_sessao_e_vai_para_entrar(cliente, logado):
+    resposta = cliente.post("/sair")
+
+    assert resposta.status_code == 302
+    assert resposta.headers["Location"] == "/entrar"
+    with cliente.session_transaction() as sessao:
+        assert "usuario_id" not in sessao
+    assert cliente.get("/perfil").headers["Location"] == "/entrar"
