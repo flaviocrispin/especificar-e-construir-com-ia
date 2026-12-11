@@ -5,10 +5,16 @@ Requisitos: `docs/prd.md`. Design: `docs/design.md`. Enunciado do professor: lab
 
 ## Quem faz o quê
 
-- **Franciele (Pessoa A), front-end**, branch `pessoa-a`: `fechaturno/app.py` (rotas e sessão), `fechaturno/templates/`, CSS, `tests/test_rotas.py` e o protótipo em `docs/prototipo/`.
-- **Gustavo (Pessoa B), back-end**, branch `pessoa-b`: `fechaturno/validacao.py`, `fechaturno/calculos.py`, `fechaturno/manutencao.py`, `fechaturno/contas.py`, `fechaturno/repositorio.py` e os testes de cada um.
+- **Franciele (Pessoa A), front-end**: `fechaturno/app.py` (rotas e sessão), `fechaturno/templates/`, CSS, `tests/test_rotas.py` e o protótipo em `docs/prototipo/`.
+- **Gustavo (Pessoa B), back-end**: `fechaturno/validacao.py`, `fechaturno/calculos.py`, `fechaturno/manutencao.py`, `fechaturno/contas.py`, `fechaturno/repositorio.py` e os testes de cada um.
 - Pergunte para quem você está trabalhando antes de começar, e mexa só nos arquivos dessa pessoa.
-- Nunca faça commit nem merge no `main`. Tudo chega ao `main` por pull request aprovado pela outra pessoa da dupla.
+## Onde fica o projeto (Git)
+
+- Repositório do professor (`flaviocrispin/especificar-e-construir-com-ia`), branch **`aluno/gustavo-e-franciele`**, pasta **`gustavo-e-franciele/projeto-final/`**. Os dois commitam nesse mesmo branch.
+- Nunca faça commit no `main` do professor nem em arquivos fora de `gustavo-e-franciele/`.
+- Antes de começar a trabalhar: `git pull`. Depois de cada commit: `git push`. Assim um não sobrescreve o trabalho do outro.
+- Rode os comandos (pytest, git add) a partir de `gustavo-e-franciele/projeto-final/`.
+- O repositório antigo da dupla (`francielleneves/projeto-ada-m2-g5`) é só arquivo: não commitar mais nele.
 
 ## Contrato entre front-end e back-end (não mudar sem avisar a outra pessoa)
 
