@@ -5,8 +5,9 @@ Requisitos: `docs/prd.md`. Design: `docs/design.md`. Enunciado do professor: lab
 
 ## Quem faz o quê
 
-- **Franciele (Pessoa A), front-end**, branch `pessoa-a`: `fechaturno/app.py` (rotas e sessão), `fechaturno/templates/`, CSS, `tests/test_rotas.py` e o protótipo em `docs/prototipo/`.
-- **Gustavo (Pessoa B), back-end**, branch `pessoa-b`: `fechaturno/validacao.py`, `fechaturno/calculos.py`, `fechaturno/manutencao.py`, `fechaturno/contas.py`, `fechaturno/repositorio.py` e os testes de cada um.
+- **Franciele (Pessoa A), front-end**: `fechaturno/app.py` (rotas e sessão), `fechaturno/templates/`, CSS, `tests/test_rotas.py` e o protótipo em `docs/prototipo/`.
+- **Gustavo (Pessoa B), back-end**: `fechaturno/validacao.py`, `fechaturno/calculos.py`, `fechaturno/manutencao.py`, `fechaturno/contas.py`, `fechaturno/repositorio.py` e os testes de cada um.
+- A dupla trabalha no mesmo branch, `aluno/gustavo-e-franciele` (criado a partir do `main`). Cada pessoa continua mexendo só nos próprios arquivos.
 - Pergunte para quem você está trabalhando antes de começar, e mexa só nos arquivos dessa pessoa.
 - Nunca faça commit nem merge no `main`. Tudo chega ao `main` por pull request aprovado pela outra pessoa da dupla.
 
