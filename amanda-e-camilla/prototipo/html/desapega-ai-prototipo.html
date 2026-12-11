@@ -88,7 +88,53 @@ function load(name) {
   frames[name] = f;
   var d = f.contentDocument;
   d.open(); d.write(PAGES[name].split('__DA_LOGO__').join(LOGO)); d.close();
+  addMotion(d);
   return f;
+}
+/* Animações dos cards (Seminovo, Usado…): injetadas em cada fluxo */
+var MOTION_CSS = [
+  '@keyframes da-card-in{from{opacity:0;transform:translateY(24px) scale(.96)}to{opacity:1;transform:none}}',
+  '@keyframes da-cond-pop{0%{opacity:0;transform:scale(.3) rotate(-14deg)}60%{opacity:1;transform:scale(1.15) rotate(4deg)}80%{transform:scale(.95) rotate(-2deg)}100%{transform:none}}',
+  '@keyframes da-cond-shine{0%,72%{left:-60%}100%{left:130%}}',
+  '@keyframes da-cond-wiggle{0%,100%{transform:rotate(0)}25%{transform:rotate(-7deg) scale(1.08)}75%{transform:rotate(6deg) scale(1.08)}}',
+  '@keyframes da-dot{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.6);opacity:.55}}',
+  '@keyframes da-float{0%,100%{translate:0 0}50%{translate:0 -10px}}',
+  '.da-card{animation:da-card-in .55s cubic-bezier(.2,.9,.3,1.25) both;animation-delay:var(--da-delay,0ms);transition:transform .25s cubic-bezier(.2,.9,.3,1.3),box-shadow .25s ease}',
+  '.da-card.da-float{animation:da-card-in .55s cubic-bezier(.2,.9,.3,1.25) both,da-float 4.5s ease-in-out 1s infinite;animation-delay:var(--da-delay,0ms),var(--da-float-delay,1s)}',
+  '.da-card:hover,.cardbtn:hover .da-card,.cardbtn:focus-visible .da-card{transform:translateY(-6px) rotate(-1.2deg);box-shadow:0 10px 0 var(--line-soft)}',
+  '.da-card-media img{transition:transform .45s ease}',
+  '.da-card:hover .da-card-media img,.cardbtn:hover .da-card-media img{transform:scale(1.07)}',
+  '.da-card-cond{overflow:hidden;display:inline-flex;align-items:center;gap:6px;animation:da-cond-pop .6s cubic-bezier(.2,.9,.3,1.4) both;animation-delay:calc(var(--da-delay,0ms) + 300ms)}',
+  '.da-card-cond::after{content:"";position:absolute;top:0;bottom:0;left:-60%;width:40%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.75),transparent);transform:skewX(-20deg);animation:da-cond-shine 3.8s ease-in-out infinite;animation-delay:calc(var(--da-delay,0ms) + 1.2s);pointer-events:none}',
+  '.da-card-cond::before{content:"";width:8px;height:8px;border-radius:50%;flex:0 0 auto;background:var(--da-cond-color,var(--orange));animation:da-dot 1.6s ease-in-out infinite}',
+  '.da-card-cond[data-cond="seminovo"]{--da-cond-color:#2e9b4f}',
+  '.da-card-cond[data-cond="usado"]{--da-cond-color:var(--orange)}',
+  '.da-card-cond[data-cond="novo com etiqueta"]{--da-cond-color:#7b3fc4}',
+  '.da-card-cond[data-cond="com marcas de uso"]{--da-cond-color:#c62828}',
+  '.da-card:hover .da-card-cond,.cardbtn:hover .da-card-cond{animation:da-cond-wiggle .5s ease-in-out}',
+  '@media (prefers-reduced-motion:reduce){.da-card,.da-card.da-float,.da-card-cond,.da-card-cond::before,.da-card-cond::after{animation:none!important}.da-card,.da-card-media img{transition:none!important}}'
+].join('\n');
+function addMotion(d) {
+  if (!d.head) return;
+  var st = d.createElement('style');
+  st.textContent = MOTION_CSS;
+  d.head.appendChild(st);
+  var seen = new WeakSet();
+  function tag() {
+    var cards = d.querySelectorAll('.da-card'), n = 0;
+    for (var i = 0; i < cards.length; i++) {
+      var c = cards[i];
+      if (seen.has(c)) continue;
+      seen.add(c);
+      c.style.setProperty('--da-delay', Math.min(n++, 8) * 70 + 'ms');
+      var rot = c.closest('[style*="rotate"]');
+      if (rot && rot !== c) { c.classList.add('da-float'); c.style.setProperty('--da-float-delay', (1 + i * 0.7).toFixed(1) + 's'); }
+      var b = c.querySelector('.da-card-cond');
+      if (b) b.setAttribute('data-cond', b.textContent.trim().toLowerCase());
+    }
+  }
+  tag();
+  new MutationObserver(tag).observe(d.documentElement, { childList: true, subtree: true });
 }
 window.dcOpen = function (name, fresh) {
   if (!PAGES[name]) return;
