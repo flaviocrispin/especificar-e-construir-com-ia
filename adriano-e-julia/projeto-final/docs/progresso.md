@@ -28,7 +28,7 @@ Status possíveis: `pendente`, `em andamento`, `validada`.
 | M1 Modelos e `config.py` | validada | 2026-12-10 |
 | M2 Vencedor com desempate | validada | 2026-12-10 |
 | M3 R3, preços próximos | validada | 2026-12-10 |
-| M4 R1, cobertura | pendente | |
+| M4 R1, cobertura | validada | 2026-12-10 |
 | M5 R2, rodízio | pendente | |
 | M6 Fingerprint e evidências | pendente | |
 | M7 Endpoint do motor | pendente | |
@@ -92,6 +92,14 @@ Status possíveis: `pendente`, `em andamento`, `validada`.
 - **Impacto na outra trilha:** nenhum
 
 ## Registro: backend (Adriano)
+
+### 2026-12-10 · M4 · Regra R1, proposta de cobertura
+- **Quem:** Adriano com Claude Code
+- **Histórias:** H11
+- **O que mudou:** `detectar_cobertura` gera alerta R1 para o fornecedor que participou de 5 ou mais cotações, nunca venceu e ficou entre 5% e 20% acima do vencedor (extremos inclusos) em pelo menos 80% delas. As evidências trazem participações, quantas ficaram na faixa, a diferença média na faixa e os limites usados.
+- **Arquivos principais:** `motor/regras/cobertura.py`, `tests/motor/test_r1_cobertura.py`
+- **Testes:** `.venv/bin/python -m pytest` → 28 passed in 0.04s
+- **Impacto na outra trilha:** nenhum
 
 ### 2026-12-10 · M3 · Regra R3, preços próximos demais
 - **Quem:** Adriano com Claude Code
