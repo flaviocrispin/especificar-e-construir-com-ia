@@ -25,16 +25,18 @@ def custo_por_km(itens) -> Decimal:
 
 # Listas prontas do CA7.2: valores de EXEMPLO para uso pesado (entrega e app),
 # a serem conferidos pelo usuário no manual e na oficina.
-# Moto: preços de peças informados pela dupla (Yamaha Crosser 150, SP, 2026).
+# Valores = peça + mão de obra.
+# Moto: peças informadas pela dupla (Yamaha Crosser 150, SP, 2026) + mão de obra
+# estimada (relação: R$ 65 em concessionária Honda; demais itens estimados).
 # Carro: médias de peça + mão de obra em oficina independente (Sudeste, 2026).
 _EXEMPLOS = {
     "moto": [
         ("Óleo e filtro", "120.00", "1000"),
-        ("Pneu traseiro", "420.29", "8000"),
-        ("Pneu dianteiro", "312.30", "16000"),
-        ("Pastilhas de freio", "158.95", "5000"),
-        ("Relação (coroa, pinhão e corrente)", "206.98", "15000"),
-        ("Fluido de freio", "71.99", "20000"),
+        ("Pneu traseiro", "470.29", "8000"),
+        ("Pneu dianteiro", "362.30", "16000"),
+        ("Pastilhas de freio", "218.95", "5000"),
+        ("Relação (coroa, pinhão e corrente)", "271.98", "15000"),
+        ("Fluido de freio", "151.99", "20000"),
     ],
     "carro": [
         ("Óleo e filtro", "350.00", "5000"),
