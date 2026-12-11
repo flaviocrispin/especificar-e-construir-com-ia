@@ -10,6 +10,8 @@ from flask import Flask, redirect, render_template, request, session
 
 from fechaturno import contas
 
+PAGINAS_PUBLICAS = {"entrar", "criar_conta", "static"}
+
 
 def criar_app(conn, secret_key=None):
     """Cria o app usando a conexão SQLite recebida (nos testes, banco em memória)."""
@@ -20,6 +22,18 @@ def criar_app(conn, secret_key=None):
         SESSION_COOKIE_SAMESITE="Lax",
     )
     app.config["CONN"] = conn
+
+    @app.before_request
+    def login_obrigatorio():
+        # CA1.5: fora de entrar, criar conta e o CSS, só com login. Vale também
+        # para endereços que não existem, para não revelar quais existem.
+        if request.endpoint in PAGINAS_PUBLICAS or "usuario_id" in session:
+            return None
+        return redirect("/entrar")
+
+    @app.get("/")
+    def inicio():
+        return redirect("/turnos/novo")
 
     @app.route("/criar-conta", methods=["GET", "POST"])
     def criar_conta():
@@ -44,6 +58,11 @@ def criar_app(conn, secret_key=None):
             _entrar_na_sessao(usuario_id)
             return redirect("/turnos/novo")
         return render_template("entrar.html", email=email)
+
+    @app.post("/sair")
+    def sair():
+        session.clear()
+        return redirect("/entrar")
 
     return app
 
