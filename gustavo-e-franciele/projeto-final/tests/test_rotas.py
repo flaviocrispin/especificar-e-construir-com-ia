@@ -5,10 +5,13 @@ conferidos no HTML da resposta. O back-end real só prepara os dados
 (contas, perfis, turnos), nunca calcula o valor esperado.
 """
 
+from decimal import Decimal
+
 import pytest
 
-from fechaturno import contas
+from fechaturno import contas, repositorio
 from fechaturno.app import criar_app
+from fechaturno.calculos import Perfil
 
 
 @pytest.fixture
@@ -195,3 +198,56 @@ def test_sair_limpa_a_sessao_e_vai_para_entrar(cliente, logado):
     with cliente.session_transaction() as sessao:
         assert "usuario_id" not in sessao
     assert cliente.get("/perfil").headers["Location"] == "/entrar"
+
+
+# F4: perfil do veículo (CA2.1, CA2.2)
+
+
+def test_perfil_vazio_mostra_os_quatro_campos_e_sair(cliente, logado):
+    pagina = html(cliente.get("/perfil"))
+
+    for campo in ("consumo", "preco_combustivel", "minimo_km", "meta_hora"):
+        assert f'name="{campo}" inputmode="decimal" value=""' in pagina
+    assert 'action="/sair"' in pagina
+
+
+def test_salvar_perfil_e_ver_preenchido(cliente, conn, logado):
+    resposta = cliente.post(
+        "/perfil",
+        data={"consumo": "40", "preco_combustivel": "6,00", "minimo_km": "1.30", "meta_hora": ""},
+    )
+
+    assert resposta.status_code == 302
+    assert resposta.headers["Location"] == "/perfil"
+    assert repositorio.obter_perfil(conn, logado) == Perfil(
+        Decimal("40"), Decimal("6.00"), Decimal("1.30"), None
+    )
+    pagina = html(cliente.get("/perfil"))
+    assert 'name="consumo" inputmode="decimal" value="40"' in pagina
+    assert 'name="preco_combustivel" inputmode="decimal" value="6,00"' in pagina
+    assert 'name="minimo_km" inputmode="decimal" value="1,30"' in pagina
+    assert 'name="meta_hora" inputmode="decimal" value=""' in pagina
+
+
+@pytest.mark.parametrize(
+    "consumo, preco, mensagem",
+    [
+        ("0", "6,00", "Consumo (km/l): precisa ser maior que zero"),
+        ("-40", "6,00", "Consumo (km/l): precisa ser maior que zero"),
+        ("40", "abc", "Preço do combustível: informe um número, como 12,50"),
+    ],
+)
+def test_perfil_invalido_mostra_erro_e_nao_salva(cliente, conn, logado, consumo, preco, mensagem):
+    resposta = cliente.post(
+        "/perfil",
+        data={"consumo": consumo, "preco_combustivel": preco, "minimo_km": "", "meta_hora": "30"},
+    )
+
+    pagina = html(resposta)
+    assert resposta.status_code == 200
+    assert '<p class="erro"' in pagina
+    assert mensagem in pagina
+    assert f'name="consumo" inputmode="decimal" value="{consumo}"' in pagina
+    assert f'name="preco_combustivel" inputmode="decimal" value="{preco}"' in pagina
+    assert 'name="meta_hora" inputmode="decimal" value="30"' in pagina
+    assert repositorio.obter_perfil(conn, logado) is None
