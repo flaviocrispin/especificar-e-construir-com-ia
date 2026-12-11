@@ -1,5 +1,6 @@
 """Acesso ao banco SQLite. Toda consulta usa parâmetros (?), nunca texto montado."""
 
+import logging
 import sqlite3
 from dataclasses import dataclass
 from datetime import date, time
@@ -14,6 +15,8 @@ from fechaturno.calculos import (
     fechar_turno,
 )
 from fechaturno.manutencao import ItemManutencao, custo_por_km
+
+log = logging.getLogger(__name__)
 
 _TABELAS = """
 CREATE TABLE IF NOT EXISTS usuarios (
@@ -218,6 +221,7 @@ def salvar_turno(conn, usuario_id, data, ganho, km_inicial, km_final, inicio, fi
                 _texto(perfil.manutencao_km),
             ),
         )
+    log.info("Turno fechado: turno %s, usuário %s", cursor.lastrowid, usuario_id)
     return cursor.lastrowid
 
 

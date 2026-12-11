@@ -1,5 +1,6 @@
 """Regras de conta: criar e autenticar, com senha guardada só como hash."""
 
+import logging
 import sqlite3
 
 from werkzeug.security import check_password_hash, generate_password_hash
@@ -8,10 +9,18 @@ from fechaturno import repositorio
 
 TAMANHO_MINIMO_SENHA = 8
 
+log = logging.getLogger(__name__)
+
 
 def _normalizar_email(email):
     """Minúsculas e sem espaços nas pontas: " Gu@Email.com " vira "gu@email.com"."""
     return (email or "").strip().lower()
+
+
+def _mascarar_email(email):
+    """Esconde parte do e-mail para o log: "gustavo@email.com" vira "gu***@email.com"."""
+    usuario, _, dominio = email.partition("@")
+    return f"{usuario[:2]}***@{dominio}"
 
 
 def _email_valido(email):
@@ -28,14 +37,18 @@ def criar_conta(conn, email, senha):
     if len(senha) < TAMANHO_MINIMO_SENHA:
         raise ValueError("A senha precisa ter pelo menos 8 caracteres")
     try:
-        return repositorio.inserir_usuario(conn, email, generate_password_hash(senha))
+        usuario_id = repositorio.inserir_usuario(conn, email, generate_password_hash(senha))
     except sqlite3.IntegrityError:
         raise ValueError("E-mail já cadastrado") from None
+    log.info("Conta criada: usuário %s", usuario_id)
+    return usuario_id
 
 
 def autenticar(conn, email, senha):
     """Devolve o id do usuário, ou None se o e-mail ou a senha estiverem errados (CA1.4)."""
-    usuario = repositorio.buscar_usuario_por_email(conn, _normalizar_email(email))
+    email = _normalizar_email(email)
+    usuario = repositorio.buscar_usuario_por_email(conn, email)
     if usuario is None or not check_password_hash(usuario["hash_senha"], senha):
+        log.warning("Login com falha: %s", _mascarar_email(email))
         return None
     return usuario["id"]
