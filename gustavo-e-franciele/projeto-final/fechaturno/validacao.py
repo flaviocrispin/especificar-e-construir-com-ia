@@ -1,6 +1,7 @@
 """Conversão e validação dos valores digitados nos formulários."""
 
 import re
+from datetime import time
 from decimal import Decimal
 
 from fechaturno.calculos import Perfil
@@ -9,6 +10,9 @@ from fechaturno.manutencao import ItemManutencao
 # Só dígitos, com sinal de menos opcional e no máximo um separador decimal
 # (vírgula ou ponto). Recusa "1.234,56", "NaN", "Infinity" e texto vazio.
 _NUMERO = re.compile(r"-?\d+(?:[.,]\d+)?")
+
+# Horário no formato do campo do navegador: "18:30" (aceita "8:05").
+_HORARIO = re.compile(r"(\d{1,2}):(\d{2})")
 
 
 def para_decimal(texto, campo):
@@ -20,6 +24,16 @@ def para_decimal(texto, campo):
     if texto is None or not _NUMERO.fullmatch(texto.strip()):
         raise ValueError(f"{campo}: informe um número, como 12,50")
     return Decimal(texto.strip().replace(",", "."))
+
+
+def para_horario(texto, campo):
+    """Converte "18:30" em time(18, 30); levanta ValueError citando o campo."""
+    encontrado = _HORARIO.fullmatch((texto or "").strip())
+    if encontrado:
+        hora, minuto = int(encontrado[1]), int(encontrado[2])
+        if hora < 24 and minuto < 60:
+            return time(hora, minuto)
+    raise ValueError(f"{campo}: informe o horário como 18:30")
 
 
 def _positivo(texto, campo):
