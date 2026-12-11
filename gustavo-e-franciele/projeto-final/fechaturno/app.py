@@ -8,9 +8,10 @@ import os
 
 from flask import Flask, redirect, render_template, request, session
 
-from fechaturno import contas
+from fechaturno import contas, repositorio, validacao
 
 PAGINAS_PUBLICAS = {"entrar", "criar_conta", "static"}
+CAMPOS_PERFIL = ("consumo", "preco_combustivel", "minimo_km", "meta_hora")
 
 
 def criar_app(conn, secret_key=None):
@@ -22,6 +23,7 @@ def criar_app(conn, secret_key=None):
         SESSION_COOKIE_SAMESITE="Lax",
     )
     app.config["CONN"] = conn
+    app.add_template_filter(numero_br)
 
     @app.before_request
     def login_obrigatorio():
@@ -59,12 +61,34 @@ def criar_app(conn, secret_key=None):
             return redirect("/turnos/novo")
         return render_template("entrar.html", email=email)
 
+    @app.route("/perfil", methods=["GET", "POST"])
+    def perfil():
+        usuario_id = session["usuario_id"]
+        if request.method == "POST":
+            valores = {campo: request.form.get(campo, "") for campo in CAMPOS_PERFIL}
+            try:
+                novo = validacao.validar_perfil(**valores)
+            except ValueError as erro:
+                return render_template("perfil.html", valores=valores, erro=str(erro))
+            repositorio.salvar_perfil(conn, usuario_id, novo)
+            return redirect("/perfil")
+        salvo = repositorio.obter_perfil(conn, usuario_id)
+        valores = {campo: numero_br(getattr(salvo, campo, None)) for campo in CAMPOS_PERFIL}
+        return render_template("perfil.html", valores=valores)
+
     @app.post("/sair")
     def sair():
         session.clear()
         return redirect("/entrar")
 
     return app
+
+
+def numero_br(valor):
+    """Número para um campo de formulário, com vírgula: Decimal("6.00") vira "6,00"."""
+    if valor is None:
+        return ""
+    return format(valor, "f").replace(".", ",")
 
 
 def _entrar_na_sessao(usuario_id):

@@ -9,7 +9,14 @@
 <body>
 <header class="topo">
   <a class="marca" href="/">Fecha<span>Turno</span></a>
-  {% block navegacao %}{% endblock %}
+  {% if session.usuario_id %}
+  <nav>
+    <a href="/turnos/novo"{% if pagina == "fechar" %} aria-current="page"{% endif %}>Fechar turno</a>
+    <a href="/turnos"{% if pagina == "historico" %} aria-current="page"{% endif %}>Histórico</a>
+    <a href="/perfil"{% if pagina == "perfil" %} aria-current="page"{% endif %}>Perfil</a>
+    <form method="post" action="/sair"><button type="submit">Sair</button></form>
+  </nav>
+  {% endif %}
 </header>
 <main>
 {% block conteudo %}{% endblock %}
