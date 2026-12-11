@@ -425,7 +425,7 @@ class Component extends DCLogic {
       onEmail: function (e) { self.setState({ email: e.target.value, loginErr: '' }); },
       onPass: function (e) { self.setState({ pass: e.target.value, loginErr: '' }); },
       submitLogin: function (e) { e.preventDefault(); if (!s.email.trim() || !s.pass) self.setState({ loginErr: 'Preencha e-mail e senha para entrar.' }); else self.go('home'); },
-      goHome: function () { if (s.screen !== 'login') self.go('home'); },
+      goHome: function () { if (s.screen !== 'login') return self.go('home'); if (window.parent !== window && window.parent.dcOpen) window.parent.dcOpen('Main', true); else location.href = 'Main.dc.html'; },
       goFavs: function () { self.go('favs'); }, goCart: function () { self.go('cart'); },
       deals: deals, q: s.q, onQ: function (e) { self.setState({ q: e.target.value }); }, noSubmit: function (e) { e.preventDefault(); },
       chips: ['Tudo', 'Moda', 'Casa', 'Infantil', 'Livros', 'Eletrônicos'].map(function (x) { return { label: x, on: s.cat === x, pick: function () { self.setState({ cat: x }); } }; }),
