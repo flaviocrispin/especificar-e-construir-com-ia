@@ -47,7 +47,7 @@ dupla decidiu:
 
 ### Fase 2 — Regra de negócio (`src/dominio/`, sem banco e sem tela)
 
-**Tarefa 1. Datas do mês**
+**Tarefa 1. Datas do mês** ✅ feita
 - `diasDoMes(ano, mes)` em `datas.js` devolve as datas `AAAA-MM-DD` do mês.
 - Testes: janeiro de 2026 tem 31 dias, fevereiro de 2026 tem 28, fevereiro de
   2028 tem 29, e a primeira data de março de 2026 é `2026-03-01`.
