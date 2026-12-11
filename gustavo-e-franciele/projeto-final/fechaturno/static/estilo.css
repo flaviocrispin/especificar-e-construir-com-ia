@@ -88,8 +88,6 @@ h2 { font-size: 18px; margin: 0 0 8px; }
   width: 100%;
 }
 .campo input:focus-visible { outline: 3px solid var(--sinal); outline-offset: 1px; border-color: var(--sinal); }
-.campo.invalido input { border-color: var(--abaixo); }
-.campo.invalido small { color: var(--abaixo); font-weight: 600; }
 
 /* Botões */
 .botao {
