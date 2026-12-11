@@ -13,7 +13,7 @@ Status possíveis: `pendente`, `em andamento`, `validada`.
 | 0.1 Esqueleto Next.js + `motor/` + testes | em andamento (parte Python pronta) | Os dois | 2026-12-10 |
 | 0.2 Spike de deploy da Python Function | pendente | Os dois | |
 | 0.3 Supabase local | pendente | Os dois | |
-| 0.4 Congelar contratos | pendente | Os dois | |
+| 0.4 Congelar contratos | em andamento (exemplo do motor pronto) | Os dois | |
 | 0.5 Stubs das Server Actions | pendente | Adriano | |
 | X1 Seed de demonstração | pendente | Adriano | |
 | X2 Teste ponta a ponta manual | pendente | Julia | |
@@ -31,7 +31,7 @@ Status possíveis: `pendente`, `em andamento`, `validada`.
 | M4 R1, cobertura | validada | 2026-12-10 |
 | M5 R2, rodízio | validada | 2026-12-10 |
 | M6 Fingerprint e evidências | validada | 2026-12-10 |
-| M7 Endpoint do motor | pendente | |
+| M7 Endpoint do motor | validada | 2026-12-10 |
 | S1 Migrações e RLS | pendente | |
 | S2 Sessão, cadastro e `middleware.ts` | pendente | |
 | S3 Ações do comprador | pendente | |
@@ -92,6 +92,14 @@ Status possíveis: `pendente`, `em andamento`, `validada`.
 - **Impacto na outra trilha:** nenhum
 
 ## Registro: backend (Adriano)
+
+### 2026-12-10 · M7 · Endpoint do motor
+- **Quem:** Adriano com Claude Code
+- **Histórias:** nenhuma diretamente (infraestrutura para H9 a H13)
+- **O que mudou:** `POST /api/motor/detectar` como Vercel Python Function, só com a biblioteca padrão. Segredo checado antes de tudo, em tempo constante e com falha fechada; limite de 1 MiB conferido antes de ler o corpo; timeout de leitura de 10 s; respostas 500, 401, 405, 411, 400, 413 e 422 conforme o contrato; log JSON por requisição com `correlation_id`, sem preços. `motor/contrato.py` converte o JSON do contrato v1 e recusa o que o contrato não prevê (datas fora de UTC, avaliação ausente ou que não seja string decimal, total acima do `bigint`). Uma revisão independente com entradas hostis encontrou quatro bugs, corrigidos com testes.
+- **Arquivos principais:** `api/motor/detectar.py`, `motor/contrato.py`, `tests/motor/test_endpoint.py`, `tests/motor/test_contrato.py`, `tests/contrato/exemplo_v1.json`, `docs/contrato-motor.md`
+- **Testes:** `.venv/bin/python -m pytest` → 146 passed in 0.18s. Ainda não testado no deploy real da Vercel nem em Python 3.12 (spike da tarefa 0.2).
+- **Impacto na outra trilha:** nenhum nas telas. `tests/contrato/exemplo_v1.json` é zona compartilhada, mas o contrato do motor só é usado pelo backend; a Julia deve aprovar.
 
 ### 2026-12-10 · M6 · Fingerprint, análise e validação de entrada
 - **Quem:** Adriano com Claude Code

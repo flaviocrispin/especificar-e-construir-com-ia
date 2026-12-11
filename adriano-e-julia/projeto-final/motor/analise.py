@@ -11,9 +11,11 @@ from .vencedor import definir_vencedor
 
 def analisar(cotacoes: list[Cotacao]) -> Resultado:
     """Define o vencedor de cada cotação e roda R1, R2 e R3 sobre as que têm vencedor."""
-    ids = [c.id for c in cotacoes]
-    if len(ids) != len(set(ids)):
-        raise ValueError("id de cotação repetido no histórico")
+    vistos = set()
+    for c in cotacoes:
+        if c.id in vistos:
+            raise ValueError(f"id de cotação repetido: {c.id}")
+        vistos.add(c.id)
     vencedores = {c.id: definir_vencedor(c) for c in cotacoes}
     com_vencedor = [c for c in cotacoes if vencedores[c.id] is not None]
 
