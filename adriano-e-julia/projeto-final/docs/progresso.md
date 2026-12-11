@@ -27,7 +27,7 @@ Status possíveis: `pendente`, `em andamento`, `validada`.
 |---|---|---|
 | M1 Modelos e `config.py` | validada | 2026-12-10 |
 | M2 Vencedor com desempate | validada | 2026-12-10 |
-| M3 R3, preços próximos | pendente | |
+| M3 R3, preços próximos | validada | 2026-12-10 |
 | M4 R1, cobertura | pendente | |
 | M5 R2, rodízio | pendente | |
 | M6 Fingerprint e evidências | pendente | |
@@ -92,6 +92,14 @@ Status possíveis: `pendente`, `em andamento`, `validada`.
 - **Impacto na outra trilha:** nenhum
 
 ## Registro: backend (Adriano)
+
+### 2026-12-10 · M3 · Regra R3, preços próximos demais
+- **Quem:** Adriano com Claude Code
+- **Histórias:** H10
+- **O que mudou:** `detectar_precos_proximos` gera alerta R3 em cotações com 3 ou mais propostas e coeficiente de variação estritamente menor que 1% (desvio padrão populacional, em `Decimal`). As evidências trazem o CV com 6 casas, o número de propostas e os limites usados.
+- **Arquivos principais:** `motor/regras/precos_proximos.py`, `tests/motor/test_r3_precos_proximos.py`
+- **Testes:** `.venv/bin/python -m pytest` → 19 passed in 0.03s
+- **Impacto na outra trilha:** nenhum
 
 ### 2026-12-10 · M1 + M2 · Modelos, limites e escolha do vencedor
 - **Quem:** Adriano com Claude Code
