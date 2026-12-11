@@ -33,7 +33,7 @@ Se o código e os documentos divergirem, **os documentos vencem**. Se os documen
 
 - **App:** Next.js (App Router) com TypeScript, na Vercel. Testes com **Vitest** (e Testing Library no frontend).
 - **Motor:** Python 3, pacote `motor/`, exposto como Vercel Python Function em `/api/motor/*`. Testes com **pytest**.
-- **Dados e auth:** Supabase (Postgres, Auth com e-mail e senha, RLS). Migrações em `supabase/migrations/`.
+- **Dados e auth:** Supabase em nuvem, plano Free, um único projeto compartilhado pela dupla (TD-17). Postgres, Auth com e-mail e senha, RLS. Migrações em `supabase/migrations/`.
 
 ## Estrutura planejada
 
@@ -57,6 +57,11 @@ docs/                 # PRD, design, contratos, trade-offs, plano, progresso    
 
 **Zonas de propriedade:** o **Adriano** cuida do **backend** e a **Julia** do **frontend**. Um agente trabalhando para um não edita as pastas do outro. `docs/` e `tests/contrato/` só mudam com a aprovação dos dois. Isso evita conflitos entre funcionalidades desenvolvidas em paralelo.
 
+**Supabase é da conta do Adriano, e só ele mexe nele.** Toda configuração e mudança no projeto do Supabase é tarefa do backend: painel, migrações, RLS, configurações de Auth, chaves, usuários, `supabase link`, `supabase db push` e `npm run demo:restaurar`. O trabalho da Julia nunca depende de acesso à conta:
+- O frontend só fala com o backend pelas Server Actions de `docs/contrato-acoes.md`. Se uma tela precisa de um dado que nenhuma ação entrega, isso vira uma mudança no contrato e uma tarefa do backend, nunca uma configuração feita pela Julia no Supabase.
+- O Adriano entrega uma única vez, por canal privado e fora do Git, os valores do `.env.local` que a Julia precisa para rodar o app localmente, e reenvia se alguma chave mudar.
+- Um agente trabalhando para a Julia **nunca** roda comandos `supabase`, `npm run demo:restaurar` nem scripts que escrevem no banco, e nunca pede acesso à conta. Se a tarefa parecer exigir isso, pare e explique por que é uma tarefa do backend.
+
 **Fronteira entre frontend e backend:** as Server Actions descritas em `docs/contrato-acoes.md`. O frontend não importa nada de `lib/servidor/` além dessas ações, não acessa o Supabase diretamente e não chama o motor. Em especial, o frontend nunca calcula o total oficial da proposta, nunca decide o papel do usuário e nunca esconde um dado como forma de controle de acesso.
 
 ## Comandos (a criar na Fase 0)
@@ -65,8 +70,9 @@ docs/                 # PRD, design, contratos, trade-offs, plano, progresso    
 npm run dev            # app local
 npm test               # Vitest
 .venv/bin/python -m pytest   # motor (crie antes: python3 -m venv .venv && .venv/bin/pip install -r requirements-dev.txt)
-supabase start         # banco local
-supabase db reset      # aplica migrações e seed
+supabase link --project-ref <ref>   # só o Adriano, uma vez
+supabase db push                    # só o Adriano: aplica no projeto da nuvem as migrações novas
+npm run demo:restaurar              # só o Adriano: recria usuários e cenário fictícios
 ```
 
 ## Fluxo obrigatório por tarefa (TDD + SDD)
@@ -90,6 +96,7 @@ Cópia resumida de `docs/prd.md` (Premissas) e `docs/tradeoffs.md`, mantida aqui
 - **R1:** a faixa de 5% a 20% **inclui os extremos**, com ≥ 5 participações, ≥ 80% delas na faixa e nunca ter vencido.
 - **R2:** ordenar por `encerrada_em` (desempate por `id`); trechos consecutivos com o mesmo `frozenset` de participantes, cortados também onde um vencedor se repete em sequência; ≥ 6 cotações; grupo com ≥ 3 fornecedores; todos venceram no trecho.
 - "Participar" é **ter enviado proposta**. Cotações sem vencedor ficam fora da detecção.
+- O acesso de demonstração (`listarAcessosDemo`, `entrarComoDemo`) só funciona com `DEMO_HABILITADO=true` e usa o mesmo login do Supabase de um usuário normal: as permissões vêm de `perfis` e da RLS, nunca do botão clicado.
 - Alertas são deduplicados pelo `fingerprint` calculado no motor (na R1, só regra + fornecedor) e o reprocessamento **nunca** altera o status de triagem.
 - O motor recusa entrada inválida (data sem fuso, total não positivo, fornecedor repetido, `vencedor_id` fora das propostas, avaliação fora de 1 a 5, id repetido) com `ValueError` que diz o campo.
 - Textos de alerta são **neutros** ("indício", "padrão compatível com"). Nunca "cartel", "fraude" ou "culpado".
@@ -99,6 +106,10 @@ Cópia resumida de `docs/prd.md` (Premissas) e `docs/tradeoffs.md`, mantida aqui
 - O papel vem da tabela `perfis`, **nunca** de `user_metadata` nem do cliente. O cadastro público só cria `fornecedor`.
 - Toda tabela nova nasce com RLS habilitada e política explícita.
 - A `SUPABASE_SERVICE_ROLE_KEY` só é usada em `processarPendentes()`, no servidor.
+- O banco é **compartilhado e está na internet**. Nunca rode `supabase db reset` nem apague dados no projeto da nuvem; só aplique migrações novas com `supabase db push`. Não crie migração que apague tabela com dados sem combinar com a outra pessoa.
+- Nenhuma senha vai para o repositório, que é público. Os usuários fictícios de demonstração (H17) são criados pelo script `npm run demo:restaurar` com a senha da variável `DEMO_SENHA`; o botão de demonstração entra pelo servidor, e a senha nunca chega ao navegador.
+- O app publicado só tem dados fictícios. O acesso de demonstração fica aberto a quem tiver a URL enquanto `DEMO_HABILITADO=true`.
+- Chaves ficam no `.env.local` de cada pessoa (nunca commitado) e nas variáveis de ambiente da Vercel. Quem gera e distribui as chaves é o Adriano.
 - O motor exige o header `X-Motor-Secret`. Nenhum segredo em `NEXT_PUBLIC_*`, em logs ou no repositório.
 - Os logs não contêm preços, CNPJ nem e-mail, apenas IDs e o `correlation_id`.
 
@@ -107,9 +118,9 @@ Cópia resumida de `docs/prd.md` (Premissas) e `docs/tradeoffs.md`, mantida aqui
 - **Motor ↔ backend:** `docs/contrato-motor.md`, versão 1. Os dois lados são do Adriano. Mudança exige subir `versao` e atualizar o documento, o `tests/contrato/exemplo_v1.json` (ou criar o `_v2`) e os dois lados no mesmo commit.
 - **Backend ↔ frontend:** `docs/contrato-acoes.md`, versão 1. Mudança de assinatura, campo ou mensagem de erro exige atualizar o documento no mesmo commit, com aprovação do Adriano e da Julia combinada antes do push.
 
-## Git e GitHub (obrigatório para Claude Code e Codex)
+## Git e GitHub (obrigatório para todo agente)
 
-O Adriano usa o **Claude Code** e a Julia usa o **Codex**. Os dois agentes seguem exatamente estas regras.
+O Adriano e a Julia usam o **Claude Code**, cada um na própria máquina e no mesmo branch. As duas sessões seguem exatamente estas regras.
 
 ### Branch único da dupla
 

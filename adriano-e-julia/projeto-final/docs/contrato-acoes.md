@@ -29,6 +29,15 @@ type Resultado<T> =
 | `sair` | nenhuma | `{}` | nenhum |
 | `obterSessao` | nenhuma | `{ id, papel, nome } \| null` | nenhum |
 
+### Acesso de demonstração (H17)
+
+| Ação | Entrada | Dados em caso de sucesso | Erros |
+|---|---|---|---|
+| `listarAcessosDemo` | nenhuma | `[{ id, rotulo, papel }]`, ou `[]` quando a demonstração está desabilitada | nenhum |
+| `entrarComoDemo` | `id` (um dos devolvidos por `listarAcessosDemo`) | `{ papel }` | `geral`: "Acesso de demonstração indisponível" |
+
+O frontend só recebe `id`, `rotulo` (por exemplo, "Compliance: Marina Souza") e `papel`. E-mail e senha dos usuários de demonstração ficam no servidor: a senha vem da variável de ambiente `DEMO_SENHA`, e a demonstração só fica habilitada com `DEMO_HABILITADO=true`.
+
 A proteção de rotas por papel é feita pelo `middleware.ts` (backend). O frontend só decide o que mostrar dentro de cada tela.
 
 ## Comprador (H3, H4, H9, H16)

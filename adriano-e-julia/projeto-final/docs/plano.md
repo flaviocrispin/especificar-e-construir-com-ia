@@ -17,7 +17,7 @@ A dupla se divide entre **backend**, com o **Adriano**, e **frontend**, com a **
 |---|---|---|
 | 0.1 | Criar o esqueleto Next.js em `adriano-e-julia/projeto-final/`, com a pasta `motor/`, `pytest` e Vitest configurados | `npm run dev` sobe; `pytest` e `npm test` rodam (0 testes) |
 | 0.2 | **Spike de deploy:** uma Python Function `/api/motor/saude` respondendo na Vercel ao lado do Next, com o *Root Directory* da Vercel apontando para `adriano-e-julia/projeto-final` | URL pública responde `{"ok": true}`. Se falhar, reabrir a TD-01. |
-| 0.3 | Criar o projeto no Supabase e configurar a CLI local | `supabase start` sobe localmente |
+| 0.3 | Adriano cria o projeto no Supabase (plano Free) na conta dele, faz `supabase link` e envia à Julia, por canal privado, os valores do `.env.local` (TD-17) | `supabase db push` roda sem erro e o app local dos dois conecta no projeto da nuvem, sem a Julia acessar a conta |
 | 0.4 | Congelar os dois contratos (`contrato-motor.md` e `contrato-acoes.md`) e criar `tests/contrato/exemplo_v1.json` | Os dois leram e aprovaram |
 | 0.5 | Adriano cria os **stubs** de todas as Server Actions, com as assinaturas do contrato e dados fixos de exemplo | A Julia consegue montar qualquer tela sem banco |
 
@@ -41,8 +41,8 @@ Commits esperados: `chore: inicializa projeto next e motor python`, `chore(deplo
 
 | # | Tarefa | História | Pronto quando |
 |---|---|---|---|
-| S1 | Migrações: tabelas, constraints e **RLS**, com seed de comprador e compliance | H2, H5, H8, H15 | `supabase db reset` aplica tudo e o roteiro manual de RLS (abaixo) passa |
-| S2 | `cadastrarFornecedor`, `entrar`, `sair`, `obterSessao`, validador de CNPJ e `middleware.ts` por papel | H1, H2 | Testes do CNPJ e das ações passando; rota de outro papel é bloqueada |
+| S1 | Migrações: tabelas, constraints e **RLS**, com seed que define o papel de comprador e compliance (sem senhas) | H2, H5, H8, H15 | `supabase db push` aplica tudo no projeto da nuvem e o roteiro manual de RLS (abaixo) passa |
+| S2 | `cadastrarFornecedor`, `entrar`, `sair`, `obterSessao`, `listarAcessosDemo`, `entrarComoDemo`, validador de CNPJ e `middleware.ts` por papel | H1, H2, H17 | Testes do CNPJ e das ações passando; rota de outro papel é bloqueada; com `DEMO_HABILITADO` desligado, `listarAcessosDemo` devolve `[]` e `entrarComoDemo` é recusada |
 | S3 | `criarCotacao`, `listarCategorias`, `listarFornecedores` e as consultas do comprador | H3, H4 | Testes de validação (prazo, quantidade, mínimo de convidados) passando |
 | S4 | `salvarProposta` com `calcularTotal`, `listarConvites`, `obterCotacaoFornecedor` | H5 a H8 | Teste do exemplo do PRD (R$ 128,80) passando; edição após o prazo recusada pelo banco |
 | S5 | `processarPendentes()` integrado ao motor (depende de M7) | H9, H13 | Prazo vencido gera vencedor e alertas; rodar duas vezes não duplica nada |
@@ -69,7 +69,7 @@ Todas as telas chamam apenas as Server Actions do contrato. Até a ação real f
 | # | Tarefa | História | Pronto quando |
 |---|---|---|---|
 | F1 | Layout base, navegação por papel e `lib/ui/formatar.ts` (centavos ↔ `R$`, datas em `America/Sao_Paulo`) | H2 | Testes de formatação passando (incluindo `12880` → `R$ 128,80` e `"128,80"` → `12880`) |
-| F2 | Telas de login e de cadastro do fornecedor, com erro exibido junto ao campo | H1, H2 | Teste de componente: "CNPJ inválido" aparece sob o campo quando a ação devolve esse erro |
+| F2 | Telas de login e de cadastro do fornecedor, com erro exibido junto ao campo, e a seção "Acesso de demonstração" no login | H1, H2, H17 | Teste de componente: "CNPJ inválido" aparece sob o campo quando a ação devolve esse erro; a seção de demonstração some quando `listarAcessosDemo` devolve `[]` |
 | F3 | Comprador: formulário de nova cotação (itens dinâmicos, seleção de convidados) | H3 | Teste de componente: adicionar e remover itens; erros do contrato exibidos por campo |
 | F4 | Comprador: lista de cotações e detalhe (aberta mostra só a contagem; encerrada mostra propostas e vencedor) | H4, H9 | Os dois estados renderizados a partir dos dados do stub |
 | F5 | Fornecedor: lista de convites e formulário de proposta (editável até o prazo, bloqueado depois) | H5, H6, H7 | Teste de componente: formulário desabilitado com cotação encerrada; total exibido é o devolvido pela ação |
@@ -85,7 +85,7 @@ O frontend nunca calcula o total oficial, nunca decide o papel do usuário e nun
 
 | # | Tarefa | Responsável | Pronto quando |
 |---|---|---|---|
-| X1 | Seed de demonstração que dispara exatamente R1, R2 e R3 | Adriano | Ao rodar o processamento, surgem os 3 alertas esperados |
+| X1 | Cenário de demonstração: script `npm run demo:restaurar` que cria os usuários fictícios (comprador, compliance e fornecedores, com a senha de `DEMO_SENHA`) pela API de administração do Supabase e recria o histórico fictício que dispara exatamente R1, R2 e R3 | Adriano | Rodar o script duas vezes deixa o mesmo estado; ao processar, surgem os 3 alertas esperados; nenhum dado real nem senha no repositório |
 | X2 | Teste ponta a ponta manual do fluxo completo com o seed, nos três perfis | Julia | Roteiro executado sem erro, com capturas de tela |
 | X3 | Revisão cruzada final e `docs/revisao.md` (pelo menos 3 decisões contra o agente) | Os dois | Relatório com a saída do `pytest` e do Vitest colada |
 | X4 | README no formato Diátaxis | Julia | Uma pessoa de fora roda o projeto em menos de 5 minutos |
@@ -94,7 +94,7 @@ O frontend nunca calcula o total oficial, nunca decide o papel do usuário e nun
 ## Fluxo de trabalho da dupla
 
 - O branch base da dupla é `aluno/adriano-e-julia` (padrão do repositório do curso). A `main` do curso nunca recebe commits.
-- Os dois trabalham direto nesse branch, sem branches de tarefa nem PR. O Adriano usa o Claude Code e a Julia usa o Codex, e os dois agentes seguem a seção "Git e GitHub" do `AGENTS.md`.
+- Os dois trabalham direto nesse branch, sem branches de tarefa nem PR. Os dois usam o Claude Code e seguem a seção "Git e GitHub" do `AGENTS.md`.
 - Nenhum commit sem confirmação da pessoa. Depois da confirmação, a ordem é sempre: `git pull --rebase --autostash origin aluno/adriano-e-julia`, atualizar `docs/progresso.md`, `git add`, `git commit`, `git push`.
 - Revisão cruzada: no início de cada sessão, cada pessoa lê no GitHub os commits que a outra enviou desde a última vez e registra o que discordar em `docs/revisao.md`.
 - Cada pessoa edita só as pastas da sua coluna na tabela do início. Se uma tarefa exigir mudar a pasta da outra pessoa ou um contrato, combine com ela antes de commitar.

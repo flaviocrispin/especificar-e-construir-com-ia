@@ -31,6 +31,7 @@ O sistema gera alertas com as evidências numéricas que os justificam. Quem dec
 - Existe uma única empresa compradora. Não há multi-tenant.
 - Perfis: comprador, compliance e fornecedor. Cada usuário tem exatamente um perfil.
 - O fornecedor faz auto-cadastro. Comprador e compliance são criados por seed ou convite, sem cadastro público.
+- **O app publicado é uma demonstração com dados fictícios.** Empresas, pessoas, CNPJs e preços do cenário de demonstração são inventados. Nenhum dado real deve ser cadastrado nele, porque o acesso de demonstração (H17) fica aberto a quem tiver a URL.
 - Fornecedores só participam de cotações para as quais foram convidados.
 - Valores monetários em reais, armazenados como centavos inteiros.
 - Horários armazenados em UTC e exibidos em `America/Sao_Paulo`.
@@ -155,6 +156,15 @@ Diferença percentual na R1: `(total_proposta − total_vencedor) / total_venced
 - Dado uma cotação aberta, sem vencedor ou já avaliada, quando o comprador tenta avaliar, então a avaliação é recusada.
 - Dado um fornecedor com notas 5, 4 e 3 na categoria, quando sua avaliação é calculada, então ela é 4,00.
 - Dado um fornecedor ou compliance, quando tenta avaliar, então a ação é recusada.
+
+### F8. Demonstração
+
+**H17. Como apresentador, quero entrar com um clique como um dos usuários fictícios do cenário, para demonstrar os três perfis sem digitar senhas.**
+- Dado o acesso de demonstração habilitado, quando alguém abre a tela de login, então vê a seção "Acesso de demonstração" com um botão para o comprador, um para o compliance e um para cada fornecedor do cenário, cada um com nome e perfil.
+- Dado um clique em um desses botões, quando a ação termina, então a pessoa está autenticada como aquele usuário e é levada ao painel do perfil dele, com as mesmas permissões de um login normal.
+- Dado o acesso de demonstração desabilitado, quando alguém abre a tela de login, então a seção não aparece e a ação de entrar como demonstração é recusada.
+- Dado o cenário restaurado, quando o compliance abre a fila, então encontra exatamente um alerta R1, um R2 e um R3, todos com status Novo.
+- Dado qualquer usuário de demonstração, quando a página é inspecionada, então nenhuma senha aparece no navegador nem no repositório.
 
 ## Perguntas em aberto
 

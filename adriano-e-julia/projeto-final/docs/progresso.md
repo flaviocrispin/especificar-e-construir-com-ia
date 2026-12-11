@@ -1,6 +1,6 @@
 # Progresso do projeto
 
-Mostra o que já foi entregue e o que mudou em cada entrega. É atualizado pelo agente (Claude Code ou Codex) **em toda implementação validada**: testes passando e confirmação da pessoa para commitar. Regras completas na seção "Git e GitHub" do [`AGENTS.md`](../AGENTS.md).
+Mostra o que já foi entregue e o que mudou em cada entrega. É atualizado pelo Claude Code **em toda implementação validada**: testes passando e confirmação da pessoa para commitar. Regras completas na seção "Git e GitHub" do [`AGENTS.md`](../AGENTS.md).
 
 Para evitar conflito entre os dois agentes, cada trilha edita só a própria tabela e a própria seção de registro. Entradas novas entram no **topo** da seção.
 
@@ -12,10 +12,10 @@ Status possíveis: `pendente`, `em andamento`, `validada`.
 |---|---|---|---|
 | 0.1 Esqueleto Next.js + `motor/` + testes | em andamento (parte Python pronta) | Os dois | 2026-12-10 |
 | 0.2 Spike de deploy da Python Function | pendente | Os dois | |
-| 0.3 Supabase local | pendente | Os dois | |
+| 0.3 Supabase na nuvem (plano Free) | pendente | Os dois | |
 | 0.4 Congelar contratos | em andamento (exemplo do motor pronto) | Os dois | |
 | 0.5 Stubs das Server Actions | pendente | Adriano | |
-| X1 Seed de demonstração | pendente | Adriano | |
+| X1 Cenário de demonstração e usuários fictícios | pendente | Adriano | |
 | X2 Teste ponta a ponta manual | pendente | Julia | |
 | X3 Revisão cruzada e `revisao.md` | pendente | Os dois | |
 | X4 README Diátaxis | pendente | Julia | |
@@ -40,7 +40,7 @@ Status possíveis: `pendente`, `em andamento`, `validada`.
 | S6 Ações do compliance | pendente | |
 | S7 Avaliação do fornecedor | pendente | |
 
-## Status: frontend (Julia, Codex)
+## Status: frontend (Julia, Claude Code)
 
 | Tarefa | Status | Data |
 |---|---|---|
@@ -57,7 +57,7 @@ Status possíveis: `pendente`, `em andamento`, `validada`.
 
 ```markdown
 ### AAAA-MM-DD · <ID da tarefa> · <título curto>
-- **Quem:** <Adriano ou Julia> com <Claude Code ou Codex>
+- **Quem:** <Adriano ou Julia> com Claude Code
 - **Histórias:** H<n>, H<n>
 - **O que mudou:** <1 a 3 linhas: comportamento novo ou alterado, do ponto de vista de quem usa ou integra>
 - **Arquivos principais:** <caminhos>
@@ -92,6 +92,17 @@ Status possíveis: `pendente`, `em andamento`, `validada`.
 - **Impacto na outra trilha:** nenhum
 
 ## Registro: backend (Adriano)
+
+### 2026-12-10 · Decisões da dupla: Claude Code, nuvem e demonstração
+- **Quem:** Adriano com Claude Code
+- **Histórias:** H17 (nova)
+- **O que mudou:**
+  - A Julia passa a usar o Claude Code, como o Adriano. As regras de git não mudam; abram a sessão dentro de `adriano-e-julia/projeto-final/`.
+  - Supabase e Vercel em nuvem, no plano gratuito, em vez de banco local (TD-17). O projeto do Supabase fica na conta do Adriano, e só ele o configura; a Julia trabalha pelas Server Actions e recebe as chaves do `.env.local` uma vez, por canal privado.
+  - Acesso de demonstração (H17): usuários fictícios criados pelo script `demo:restaurar` e botões de um clique na tela de login, com a senha só no servidor. O app publicado só tem dados fictícios.
+- **Arquivos principais:** `AGENTS.md`, `CLAUDE.md`, `docs/prd.md`, `docs/contrato-acoes.md`, `docs/plano.md`, `docs/tradeoffs.md`, `docs/design.md`, `README.md`
+- **Testes:** só documentação; nenhum teste afetado.
+- **Impacto na outra trilha:** a F2 (tela de login) ganhou a seção "Acesso de demonstração", que usa as ações novas `listarAcessosDemo` e `entrarComoDemo` do contrato das ações. A Julia precisa aprovar essa mudança no contrato.
 
 ### 2026-12-10 · M7 · Endpoint do motor
 - **Quem:** Adriano com Claude Code

@@ -31,4 +31,4 @@ Uma aplicação web de cotações B2B em que compradores convidam fornecedores, 
 
 ## Como trabalhar com os agentes
 
-O Adriano usa o Claude Code e a Julia usa o Codex. Abram o agente **dentro de `adriano-e-julia/projeto-final/`**, para que ele carregue o `AGENTS.md` (o Codex lê esse arquivo e o Claude Code lê o `CLAUDE.md`, que importa o `AGENTS.md`). As regras de git estão na seção "Git e GitHub" do `AGENTS.md`.
+Os dois usam o Claude Code. Abram a sessão **dentro de `adriano-e-julia/projeto-final/`**, para que ele carregue o `CLAUDE.md`, que importa o `AGENTS.md`. As regras de git estão na seção "Git e GitHub" do `AGENTS.md`.

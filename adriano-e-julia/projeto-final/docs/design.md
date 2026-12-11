@@ -95,7 +95,8 @@ O sigilo do prazo não depende desse fluxo: a RLS de `propostas` já recusa escr
 
 ### Segurança
 - RLS habilitada em todas as tabelas, com política explícita por papel. Uma tabela sem política fica negada.
-- A `SUPABASE_SERVICE_ROLE_KEY` e o `MOTOR_SECRET` existem apenas no servidor. Nenhuma variável `NEXT_PUBLIC_` carrega segredo.
+- A `SUPABASE_SERVICE_ROLE_KEY` e o `MOTOR_SECRET` existem apenas no servidor (variáveis da Vercel e `.env.local`). Nenhuma variável `NEXT_PUBLIC_` carrega segredo.
+- O Supabase é um projeto em nuvem no plano Free, compartilhado pela dupla (TD-17). Como o repositório é público, nenhuma senha vai para o seed: os usuários fictícios de demonstração (H17) recebem a senha da variável `DEMO_SENHA`, e o login de demonstração acontece no servidor.
 - O endpoint do motor recusa requisições sem o segredo, com payload acima de um limite de tamanho ou com `versao` desconhecida.
 
 ### Privacidade

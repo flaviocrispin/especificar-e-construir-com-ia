@@ -79,7 +79,7 @@ Status possíveis: **Aceita**, **Substituída por TD-xx** ou **Em aberto**.
 
 ### TD-14. Commits direto no branch da dupla, sem branches de tarefa nem PR
 - **Status:** Aceita
-- **Ganhos:** fluxo simples para dois agentes diferentes (Claude Code e Codex), sem branches esquecidos nem merges pendentes. O `git pull --rebase` antes de todo commit evita enviar trabalho desatualizado.
+- **Ganhos:** fluxo simples para duas sessões do Claude Code em máquinas diferentes, sem branches esquecidos nem merges pendentes. O `git pull --rebase` antes de todo commit evita enviar trabalho desatualizado.
 - **Perdas:** não há revisão antes do código entrar no branch, e um erro de um lado aparece direto para o outro.
 - **Mitigação:** commit só com confirmação humana e testes passando, zonas de propriedade por pasta, `docs/progresso.md` editado por seções separadas e revisão cruzada dos commits no início de cada sessão.
 
@@ -94,3 +94,21 @@ Status possíveis: **Aceita**, **Substituída por TD-xx** ou **Em aberto**.
 - **Ganhos:** função pequena na Vercel, *cold start* rápido e nenhuma dependência para manter. Para o volume esperado (centenas de cotações por categoria), as regras rodam em milissegundos.
 - **Perdas:** algumas contas ficam mais verbosas do que com numpy ou pandas.
 - **Regra:** uma biblioteca externa só entra quando uma medição mostrar que a biblioteca padrão é lenta demais para o volume real. A medição é registrada aqui.
+
+### TD-17. Supabase e Vercel em nuvem, no plano gratuito, em vez de banco local
+- **Status:** Aceita (2026-12-10)
+- **Contexto:** MVP de trabalho final de módulo, sem orçamento. A dupla quer o app funcionando com o mínimo de instalação, e a Julia não precisa de Docker para trabalhar.
+- **Ganhos:** ninguém instala Docker nem Supabase CLI local; os dois veem o mesmo banco; cada push pode gerar um deploy de preview na Vercel (plano Hobby), e o mesmo deploy valida a Python Function (tarefa 0.2).
+- **Perdas:**
+  - O projeto Free pausa depois de uma semana sem acesso ao banco. Reativar é um clique no painel, sem perda de dados.
+  - Limites do plano Free: 2 projetos ativos por conta e 500 MB de banco por projeto. Sobra para o protótipo.
+  - Os dados de teste dos dois se misturam, e um erro numa migração afeta os dois ao mesmo tempo.
+  - O banco fica na internet, e o repositório é público: senhas de seed exporiam o comprador e o compliance.
+  - O acesso de demonstração com um clique (H17) deixa qualquer pessoa com a URL entrar como comprador, compliance ou fornecedor e alterar os dados do cenário.
+- **Mitigação:**
+  - Nunca rodar `supabase db reset` no projeto da nuvem; só `supabase db push` de migrações novas, aplicadas pelo Adriano.
+  - Nenhuma senha no repositório: os usuários de demonstração são criados pelo script `demo:restaurar` com a senha da variável `DEMO_SENHA`, e o botão entra pelo servidor.
+  - Só dados fictícios no app publicado. Antes da apresentação, `npm run demo:restaurar` recria o cenário do zero, e depois dela `DEMO_HABILITADO=false` desliga o acesso de demonstração.
+  - Chaves no `.env.local` de cada pessoa e nas variáveis da Vercel; a `service_role` só no servidor.
+  - O projeto fica na conta do Adriano, e só ele o configura. A Julia trabalha só pelas Server Actions e recebe as chaves uma vez, por canal privado, sem precisar acessar a conta nem pedir mudanças no painel.
+  - Acessar o app na semana da apresentação, para que o projeto não esteja pausado.
