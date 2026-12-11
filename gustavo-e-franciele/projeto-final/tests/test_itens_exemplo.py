@@ -26,9 +26,15 @@ def test_oleo_da_moto_custa_120_a_cada_1000_km():
     assert oleo == ItemManutencao("Óleo e filtro", Decimal("120.00"), Decimal("1000"))
 
 
-def test_moto_custa_cerca_de_24_centavos_por_km():
-    # 0,120 + 0,0525 + 0,0195 + 0,0318 + 0,0138 + 0,0036 = 0,2412
-    assert centavos(custo_por_km(itens_exemplo("moto"))) == Decimal("0.24")
+def test_itens_da_moto_somam_peca_e_mao_de_obra():
+    itens = {item.nome: item.custo for item in itens_exemplo("moto")}
+    assert itens["Pneu traseiro"] == Decimal("470.29")  # 420,29 + 50 de montagem
+    assert itens["Relação (coroa, pinhão e corrente)"] == Decimal("271.98")  # 206,98 + 65
+
+
+def test_moto_custa_cerca_de_27_centavos_por_km():
+    # 0,120 + 0,0588 + 0,0226 + 0,0438 + 0,0181 + 0,0076 = 0,2710
+    assert centavos(custo_por_km(itens_exemplo("moto"))) == Decimal("0.27")
 
 
 # CA7.2: lista pronta de carro
