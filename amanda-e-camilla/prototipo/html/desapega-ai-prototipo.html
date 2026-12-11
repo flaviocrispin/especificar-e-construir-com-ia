@@ -112,6 +112,12 @@ var MOTION_CSS = [
   '.da-card-cond[data-cond="novo com etiqueta"]{--da-cond-color:#7b3fc4}',
   '.da-card-cond[data-cond="com marcas de uso"]{--da-cond-color:#c62828}',
   '.da-card:hover .da-card-cond,.cardbtn:hover .da-card-cond{animation:da-cond-wiggle .5s ease-in-out}',
+  '.da-card-media .da-photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0}',
+  '.da-card-media:has(.da-photo) .da-card-noimg{display:none}',
+  '.da-card-cond,.da-card-soldmark{z-index:2}',
+  '.da-slot-photo{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}',
+  '[data-picture-slot]{position:relative;overflow:hidden}',
+  '[data-picture-slot]:has(.da-slot-photo)>.caption{display:none}',
   '@media (prefers-reduced-motion:reduce){.da-card,.da-card.da-float,.da-card-cond,.da-card-cond::before,.da-card-cond::after{animation:none!important}.da-card,.da-card-media img{transition:none!important}}'
 ].join('\n');
 function addMotion(d) {
@@ -129,13 +135,111 @@ function addMotion(d) {
       c.style.setProperty('--da-delay', Math.min(n++, 8) * 70 + 'ms');
       var rot = c.closest('[style*="rotate"]');
       if (rot && rot !== c) { c.classList.add('da-float'); c.style.setProperty('--da-float-delay', (1 + i * 0.7).toFixed(1) + 's'); }
-      var b = c.querySelector('.da-card-cond');
-      if (b) b.setAttribute('data-cond', b.textContent.trim().toLowerCase());
+    }
+    /* Foto do produto: escolhida pelo título; atualiza se o card mudar de produto */
+    for (var j = 0; j < cards.length; j++) {
+      var card = cards[j], media = card.querySelector('.da-card-media'), t = card.querySelector('.da-card-title');
+      if (media && t) setPhoto(media, 'da-photo', t.textContent.trim());
+    }
+    var slots = d.querySelectorAll('[data-picture-slot]');
+    for (var k = 0; k < slots.length; k++) {
+      var area = slots[k].closest('[style*="repeat(12"]'), h = area && area.querySelector('h1');
+      if (h) setPhoto(slots[k], 'da-slot-photo', h.textContent.trim());
+    }
+    var badges = d.querySelectorAll('.da-card-cond');
+    for (var m = 0; m < badges.length; m++) {
+      var v = badges[m].textContent.trim().toLowerCase();
+      if (badges[m].getAttribute('data-cond') !== v) badges[m].setAttribute('data-cond', v);
     }
   }
+  function setPhoto(box, cls, title) {
+    var src = PHOTOS[title], img = box.querySelector('img.' + cls);
+    if (!src) { if (img) img.remove(); return; }
+    if (!img) { img = d.createElement('img'); img.className = cls; img.alt = title; box.appendChild(img); }
+    if (img.getAttribute('src') !== src) { img.src = src; img.alt = title; }
+  }
   tag();
-  new MutationObserver(tag).observe(d.documentElement, { childList: true, subtree: true });
+  new MutationObserver(tag).observe(d.documentElement, { childList: true, subtree: true, characterData: true });
 }
+/* Ilustrações dos produtos (SVG embutido, funciona offline) */
+var PHOTOS = (function () {
+  function svg(body) {
+    return 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300">' +
+      '<ellipse cx="200" cy="268" rx="140" ry="13" fill="#3a1a0b" opacity=".13"/>' +
+      '<g stroke="#3a1a0b" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">' + body + '</g></svg>');
+  }
+  return {
+    'Jaqueta jeans oversized, tam. M': svg(
+      '<path d="M145 62 L178 48 L200 70 L222 48 L255 62 L322 122 L298 156 L268 130 L268 258 L132 258 L132 130 L102 156 L78 122 Z" fill="#4a7bb8"/>' +
+      '<path d="M178 48 L200 104 L222 48" fill="#3a64a0"/><path d="M200 104 V258 M132 232 H268" fill="none"/>' +
+      '<rect x="146" y="138" width="40" height="32" rx="5" fill="#3a64a0"/><rect x="214" y="138" width="40" height="32" rx="5" fill="#3a64a0"/>' +
+      '<g fill="#f0c75e" stroke-width="3"><circle cx="200" cy="130" r="6"/><circle cx="200" cy="168" r="6"/><circle cx="200" cy="206" r="6"/><circle cx="200" cy="244" r="6"/></g>'),
+    'Luminária de mesa retrô': svg(
+      '<ellipse cx="185" cy="252" rx="72" ry="15" fill="#f2c230"/>' +
+      '<path d="M185 248 L160 160 L232 104" fill="none" stroke-width="15"/><path d="M185 248 L160 160 L232 104" fill="none" stroke="#f2c230" stroke-width="6"/>' +
+      '<circle cx="160" cy="160" r="9" fill="#f2c230"/>' +
+      '<path d="M214 78 L306 118 L258 170 Z" fill="#f2c230"/><circle cx="276" cy="150" r="14" fill="#fff6b0"/>' +
+      '<path d="M296 178 L318 200 M270 186 L276 214 M316 158 L344 166" fill="none" stroke="#e4561b"/>'),
+    'Patinete infantil azul': svg(
+      '<path d="M272 228 L288 78" fill="none" stroke-width="16"/><path d="M272 228 L288 78" fill="none" stroke="#3d8fe0" stroke-width="7"/>' +
+      '<path d="M252 78 H324" fill="none" stroke-width="12"/><rect x="246" y="70" width="22" height="16" rx="8" fill="#ff9fbf"/><rect x="308" y="70" width="22" height="16" rx="8" fill="#ff9fbf"/>' +
+      '<rect x="100" y="218" width="186" height="22" rx="11" fill="#3d8fe0"/>' +
+      '<circle cx="124" cy="252" r="21" fill="#fffbe6"/><circle cx="124" cy="252" r="7" fill="#3d8fe0"/>' +
+      '<circle cx="274" cy="252" r="21" fill="#fffbe6"/><circle cx="274" cy="252" r="7" fill="#3d8fe0"/>'),
+    'Box Harry Potter, 7 livros': svg(
+      '<rect x="92" y="84" width="216" height="178" rx="10" fill="#7a3b1f"/>' +
+      ['#c0392b', '#2e7d32', '#3d5fa8', '#e0a526', '#6d3fa0', '#1f7a7a', '#b53a0c'].map(function (c, i) {
+        var x = 106 + i * 28, y = 100 + (i % 3) * 6;
+        return '<rect x="' + x + '" y="' + y + '" width="24" height="' + (152 - (i % 3) * 6) + '" rx="3" fill="' + c + '"/>' +
+          '<path d="M' + (x + 4) + ' ' + (y + 18) + ' H' + (x + 20) + ' M' + (x + 4) + ' ' + (y + 118) + ' H' + (x + 20) + '" stroke="#f0c75e" stroke-width="4"/>';
+      }).join('')),
+    'Vestido midi floral, tam. P': svg(
+      '<path d="M172 42 L176 92 M228 42 L224 92" fill="none"/>' +
+      '<path d="M176 92 Q200 104 224 92 Q240 120 232 142 L284 262 Q200 282 116 262 L168 142 Q160 120 176 92 Z" fill="#ff9fbf"/>' +
+      '<path d="M168 142 Q200 152 232 142" fill="none"/>' +
+      [[150, 200], [200, 182], [245, 214], [180, 238], [225, 252], [196, 124], [140, 248]].map(function (p) {
+        return '<g stroke-width="3"><circle cx="' + p[0] + '" cy="' + p[1] + '" r="10" fill="#fffbe6"/><circle cx="' + p[0] + '" cy="' + p[1] + '" r="4" fill="#ffd60a"/></g>';
+      }).join('')),
+    'Cadeira de escritório': svg(
+      '<rect x="150" y="40" width="100" height="120" rx="26" fill="#4a5262"/><rect x="194" y="158" width="12" height="18" fill="#4a5262"/>' +
+      '<path d="M128 166 V198 M272 166 V198" fill="none" stroke-width="8"/>' +
+      '<rect x="132" y="176" width="136" height="30" rx="14" fill="#4a5262"/>' +
+      '<rect x="193" y="206" width="14" height="36" fill="#9aa3b2"/>' +
+      '<path d="M200 244 L128 256 M200 244 L272 256 M200 244 L200 262" fill="none" stroke-width="9"/>' +
+      '<g fill="#3a1a0b" stroke="none"><circle cx="126" cy="262" r="9"/><circle cx="274" cy="262" r="9"/><circle cx="200" cy="266" r="9"/></g>'),
+    'Berço de madeira com colchão': svg(
+      '<rect x="96" y="70" width="20" height="196" rx="6" fill="#c98a4b"/><rect x="284" y="70" width="20" height="196" rx="6" fill="#c98a4b"/>' +
+      '<rect x="116" y="196" width="168" height="24" rx="6" fill="#e8f1fb"/>' +
+      [132, 152, 172, 192, 212, 232, 252, 268].map(function (x) { return '<rect x="' + x + '" y="98" width="8" height="98" fill="#d9a066" stroke-width="3"/>'; }).join('') +
+      '<rect x="110" y="88" width="180" height="16" rx="6" fill="#c98a4b"/><rect x="110" y="218" width="180" height="16" rx="6" fill="#c98a4b"/>'),
+    'Fone bluetooth com case': svg(
+      '<rect x="118" y="150" width="164" height="104" rx="46" fill="#f7f4ea"/><path d="M122 190 H278" fill="none"/>' +
+      '<circle cx="200" cy="222" r="5" fill="#2e9b4f" stroke-width="2"/>' +
+      '<rect x="146" y="96" width="16" height="60" rx="8" fill="#f7f4ea"/><circle cx="162" cy="88" r="24" fill="#f7f4ea"/><circle cx="168" cy="84" r="8" fill="#4a5262" stroke-width="3"/>' +
+      '<rect x="238" y="96" width="16" height="60" rx="8" fill="#f7f4ea"/><circle cx="238" cy="88" r="24" fill="#f7f4ea"/><circle cx="232" cy="84" r="8" fill="#4a5262" stroke-width="3"/>'),
+    'Kit de livros infantis': svg(
+      '<rect x="108" y="226" width="190" height="30" rx="5" fill="#3d8fe0"/><rect x="120" y="196" width="170" height="30" rx="5" fill="#ffd60a"/>' +
+      '<rect x="100" y="166" width="180" height="30" rx="5" fill="#2e9b4f"/><rect x="124" y="136" width="160" height="30" rx="5" fill="#ff9fbf"/>' +
+      '<path d="M130 136 Q170 96 204 118 Q238 96 278 136 Z" fill="#fffbe6"/><path d="M204 118 V136" fill="none"/>' +
+      '<path d="M250 60 L258 78 L278 80 L263 93 L268 112 L250 102 L232 112 L237 93 L222 80 L242 78 Z" fill="#ffd60a" stroke-width="4"/>'),
+    'Tênis de corrida, nº 38': svg(
+      '<path d="M92 226 Q92 186 128 176 L186 148 Q202 166 228 160 L254 176 Q304 186 318 214 Q322 230 306 234 L108 240 Q92 240 92 226 Z" fill="#ff6a2b"/>' +
+      '<path d="M92 232 L320 226 Q322 250 300 254 L110 258 Q92 258 92 232 Z" fill="#fffbe6"/>' +
+      '<path d="M190 162 L206 184 M206 156 L222 178 M222 160 L236 180" fill="none" stroke-width="4"/>' +
+      '<path d="M120 214 L150 198 L180 214 L210 198 L240 214 L270 200" fill="none" stroke="#fffbe6" stroke-width="7"/>'),
+    'Cadeirinha de carro infantil': svg(
+      '<path d="M140 56 Q200 26 260 56 L272 190 Q294 202 288 240 L112 240 Q106 202 128 190 Z" fill="#4b3b6b"/>' +
+      '<path d="M160 78 Q200 60 240 78 L246 204 L154 204 Z" fill="#e9d3f7"/>' +
+      '<path d="M182 104 L194 190 M218 104 L206 190" fill="none" stroke="#3a1a0b" stroke-width="9"/>' +
+      '<rect x="188" y="178" width="24" height="20" rx="4" fill="#e4561b" stroke-width="4"/>' +
+      '<rect x="104" y="238" width="192" height="22" rx="10" fill="#2a2140"/>'),
+    'Bolsa de couro caramelo': svg(
+      '<path d="M138 132 Q200 24 262 132" fill="none" stroke-width="12"/><path d="M138 132 Q200 24 262 132" fill="none" stroke="#c77a35" stroke-width="5"/>' +
+      '<rect x="114" y="128" width="172" height="128" rx="22" fill="#c77a35"/>' +
+      '<path d="M114 150 Q114 128 136 128 H264 Q286 128 286 150 L286 160 Q200 222 114 160 Z" fill="#a05a22"/>' +
+      '<circle cx="200" cy="190" r="10" fill="#f0c75e" stroke-width="4"/>')
+  };
+})();
 window.dcOpen = function (name, fresh) {
   if (!PAGES[name]) return;
   if (!frames[name] || fresh) load(name);
