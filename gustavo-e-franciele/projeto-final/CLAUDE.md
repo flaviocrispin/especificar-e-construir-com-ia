@@ -32,6 +32,8 @@ Requisitos: `docs/prd.md`. Design: `docs/design.md`. Enunciado do professor: lab
 - `calculos.conferir_corridas(turno, corridas) -> list[str]`: `turno` é o `ResultadoTurno`; `corridas` é uma lista de pares `(valor, km)`; devolve os textos de aviso prontos.
 - `calculos.formatar_reais(valor) -> str`: `R$ 1.234,56` ou `−R$ 4,50`. Use nas telas para todo valor em dinheiro.
 - Erros de regra (`ValueError`) já vêm com a mensagem pronta para mostrar na tela.
+- `validacao.para_horario(texto, campo) -> time`: converte o "18:30" do campo de horário.
+- Log: `contas` e `repositorio` já registram conta criada, login com falha (e-mail mascarado) e turno fechado. O `app.py` deve ligar o log (`logging.basicConfig(level=logging.INFO)`) e registrar erros inesperados com stack trace (`log.exception`), como pede o design.
 - `contas.criar_conta(conn, email, senha) -> int` e `contas.autenticar(conn, email, senha) -> int | None`
 - `repositorio.conectar(caminho="fechaturno.db")`: abre o SQLite e cria as tabelas; nos testes use a fixture `conn` de `tests/conftest.py` (banco em memória).
 - `repositorio.obter_perfil(conn, usuario_id) -> Perfil | None` (None: mandar para a tela de perfil, CA3.7) e `repositorio.salvar_perfil(conn, usuario_id, perfil)`.
