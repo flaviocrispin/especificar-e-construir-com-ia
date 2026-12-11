@@ -1,9 +1,23 @@
 # Complementa o .gitignore da raiz do repositório do curso
+# (a raiz já ignora node_modules/, .venv/, __pycache__/ e .env*)
+
+# next.js
 .next/
-.vercel/
 out/
+build/
+next-env.d.ts
+*.tsbuildinfo
+
+# vercel
+.vercel/
+
+# testes
 coverage/
 .pytest_cache/
+
+# supabase CLI
 supabase/.temp/
 supabase/.branches/
+
+# logs
 *.log

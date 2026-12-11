@@ -4,8 +4,8 @@ A dupla se divide entre **backend**, com o **Adriano**, e **frontend**, com a **
 
 | | Adriano (backend) | Julia (frontend) |
 |---|---|---|
-| Responsável por | Motor Python, Supabase (tabelas, RLS, seed), Server Actions, `middleware.ts` | Telas, componentes, formulários, navegação por perfil, formatação de valores e datas |
-| Pastas | `motor/`, `api/motor/`, `tests/motor/`, `supabase/`, `lib/servidor/`, `middleware.ts`, `tests/servidor/` | `app/`, `components/`, `lib/ui/`, `tests/ui/` |
+| Responsável por | Motor Python, Supabase (tabelas, RLS, seed), Server Actions, `proxy.ts` | Telas, componentes, formulários, navegação por perfil, formatação de valores e datas |
+| Pastas | `motor/`, `api/motor/`, `tests/motor/`, `supabase/`, `lib/servidor/`, `proxy.ts`, `tests/servidor/` | `app/`, `components/`, `lib/ui/`, `tests/ui/` |
 | Testes | `pytest` (motor) e Vitest (Server Actions e domínio) | Vitest com Testing Library (componentes e formatação) |
 | Fronteiras que mantém | [`contrato-motor.md`](contrato-motor.md) e [`contrato-acoes.md`](contrato-acoes.md) | Consome [`contrato-acoes.md`](contrato-acoes.md) |
 
@@ -42,7 +42,7 @@ Commits esperados: `chore: inicializa projeto next e motor python`, `chore(deplo
 | # | Tarefa | História | Pronto quando |
 |---|---|---|---|
 | S1 | Migrações: tabelas, constraints e **RLS**, com seed que define o papel de comprador e compliance (sem senhas) | H2, H5, H8, H15 | `supabase db push` aplica tudo no projeto da nuvem e o roteiro manual de RLS (abaixo) passa |
-| S2 | `cadastrarFornecedor`, `entrar`, `sair`, `obterSessao`, `listarAcessosDemo`, `entrarComoDemo`, validador de CNPJ e `middleware.ts` por papel | H1, H2, H17 | Testes do CNPJ e das ações passando; rota de outro papel é bloqueada; com `DEMO_HABILITADO` desligado, `listarAcessosDemo` devolve `[]` e `entrarComoDemo` é recusada |
+| S2 | `cadastrarFornecedor`, `entrar`, `sair`, `obterSessao`, `listarAcessosDemo`, `entrarComoDemo`, validador de CNPJ e `proxy.ts` por papel | H1, H2, H17 | Testes do CNPJ e das ações passando; rota de outro papel é bloqueada; com `DEMO_HABILITADO` desligado, `listarAcessosDemo` devolve `[]` e `entrarComoDemo` é recusada |
 | S3 | `criarCotacao`, `listarCategorias`, `listarFornecedores` e as consultas do comprador | H3, H4 | Testes de validação (prazo, quantidade, mínimo de convidados) passando |
 | S4 | `salvarProposta` com `calcularTotal`, `listarConvites`, `obterCotacaoFornecedor` | H5 a H8 | Teste do exemplo do PRD (R$ 128,80) passando; edição após o prazo recusada pelo banco |
 | S5 | `processarPendentes()` integrado ao motor (depende de M7) | H9, H13 | Prazo vencido gera vencedor e alertas; rodar duas vezes não duplica nada |

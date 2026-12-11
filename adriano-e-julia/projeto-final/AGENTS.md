@@ -8,7 +8,7 @@ Este projeto fica dentro do repositório do curso (`flaviocrispin/especificar-e-
 
 ## Estado atual
 
-**Fase de planejamento. Ainda não existe código.** Não crie código, dependências ou arquivos de configuração até que uma tarefa de `docs/plano.md` seja atribuída explicitamente.
+**Fase 0 e trilhas em andamento.** O motor Python (M1 a M7) e o esqueleto Next.js existem; veja `docs/progresso.md` para o que já foi entregue. Não crie código, dependências ou arquivos de configuração fora de uma tarefa de `docs/plano.md` atribuída explicitamente.
 
 ## O que é o projeto
 
@@ -43,7 +43,7 @@ components/           # componentes de interface                                
 lib/ui/               # formatação de dinheiro e datas, utilitários de tela           [Julia, frontend]
 tests/ui/             # Vitest + Testing Library                                      [Julia, frontend]
 lib/servidor/         # Server Actions, domínio (dinheiro, cnpj), processarPendentes  [Adriano, backend]
-middleware.ts         # proteção de rotas por papel                                   [Adriano, backend]
+proxy.ts              # proteção de rotas por papel (o antigo middleware.ts)          [Adriano, backend]
 supabase/             # migrations/ e seed.sql                                        [Adriano, backend]
 tests/servidor/       # Vitest das Server Actions e do domínio                        [Adriano, backend]
 motor/                # Python puro: modelos, config, vencedor, regras/r1|r2|r3       [Adriano, backend]
@@ -62,13 +62,18 @@ docs/                 # PRD, design, contratos, trade-offs, plano, progresso    
 - O Adriano entrega uma única vez, por canal privado e fora do Git, os valores do `.env.local` que a Julia precisa para rodar o app localmente, e reenvia se alguma chave mudar.
 - Um agente trabalhando para a Julia **nunca** roda comandos `supabase`, `npm run demo:restaurar` nem scripts que escrevem no banco, e nunca pede acesso à conta. Se a tarefa parecer exigir isso, pare e explique por que é uma tarefa do backend.
 
-**Fronteira entre frontend e backend:** as Server Actions descritas em `docs/contrato-acoes.md`. O frontend não importa nada de `lib/servidor/` além dessas ações, não acessa o Supabase diretamente e não chama o motor. Em especial, o frontend nunca calcula o total oficial da proposta, nunca decide o papel do usuário e nunca esconde um dado como forma de controle de acesso.
+**Fronteira entre frontend e backend:** as Server Actions descritas em `docs/contrato-acoes.md`, implementadas em `lib/servidor/acoes/` (por enquanto como stubs, tarefa 0.5). O frontend importa as funções de lá e os tipos de `lib/servidor/acoes/tipos.ts`. O frontend não importa nada de `lib/servidor/` além dessas ações, não acessa o Supabase diretamente e não chama o motor. Em especial, o frontend nunca calcula o total oficial da proposta, nunca decide o papel do usuário e nunca esconde um dado como forma de controle de acesso.
 
-## Comandos (a criar na Fase 0)
+## Comandos
+
+Next.js 16.5, React 19 e Vitest 5, com versões exatas no `package.json`. Antes de escrever código Next.js, leia o guia correspondente em `node_modules/next/dist/docs/`: esta versão é mais nova do que a maioria dos agentes conhece (por exemplo, `middleware.ts` virou `proxy.ts`, e `cookies()` é assíncrono).
 
 ```bash
-npm run dev            # app local
-npm test               # Vitest
+npm install            # uma vez, e sempre que o package.json mudar
+npm run dev            # app local em localhost:3000
+npm test               # Vitest: tests/servidor (node) e tests/ui (jsdom)
+npm run lint           # ESLint
+npm run build          # build de produção, que também confere os tipos
 .venv/bin/python -m pytest   # motor (crie antes: python3 -m venv .venv && .venv/bin/pip install -r requirements-dev.txt)
 supabase link --project-ref <ref>   # só o Adriano, uma vez
 supabase db push                    # só o Adriano: aplica no projeto da nuvem as migrações novas
@@ -215,3 +220,21 @@ Quando você (agente) propuser algo dessa lista e a pessoa recusar, isso vira um
 | Grupo | Conjunto de fornecedores que enviaram proposta numa cotação |
 | Alerta | Indício gerado por uma regra, com evidências numéricas |
 | Triagem | Status do alerta: Novo, Em análise, Descartado ou Procedente |
+
+<!-- BEGIN:nextjs-agent-rules -->
+
+## This is NOT the Next.js you know
+
+This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
+
+This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
+
+<!-- END:nextjs-agent-rules -->
+
+<!-- BEGIN:nextjs-agent-upgrade -->
+
+## Next.js upgrade reminders
+
+Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
+
+<!-- END:nextjs-agent-upgrade -->
