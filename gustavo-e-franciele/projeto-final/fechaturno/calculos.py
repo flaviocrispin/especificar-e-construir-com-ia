@@ -1,0 +1,158 @@
+"""Regras de cálculo do FechaTurno: funções puras, sem Flask nem banco."""
+
+from dataclasses import dataclass
+from datetime import date, datetime, time, timedelta
+from decimal import ROUND_HALF_UP, Decimal
+
+
+@dataclass(frozen=True)
+class Perfil:
+    """Dados do veículo e metas do usuário, já validados."""
+
+    consumo: Decimal  # km por litro
+    preco_combustivel: Decimal  # reais por litro
+    minimo_km: Decimal | None = None  # R$/km líquido mínimo; None = sem mínimo
+    meta_hora: Decimal | None = None  # R$/hora líquido desejado; None = sem meta
+
+
+def duracao(inicio: time, fim: time) -> timedelta:
+    """Tempo entre início e fim do turno (CA3.2, CA3.3).
+
+    Se o fim é antes do início, o turno passou da meia-noite (premissa 4).
+    """
+    if inicio == fim:
+        raise ValueError("O fim precisa ser diferente do início")
+    # time não aceita subtração; juntamos os dois horários a uma mesma data.
+    diferenca = datetime.combine(date.min, fim) - datetime.combine(date.min, inicio)
+    if diferenca < timedelta(0):
+        diferenca += timedelta(days=1)
+    return diferenca
+
+
+_CENTAVO = Decimal("0.01")
+
+
+def _reais(valor: Decimal) -> Decimal:
+    """Arredonda para centavos; meio centavo sobe (premissa 5)."""
+    return valor.quantize(_CENTAVO, rounding=ROUND_HALF_UP)
+
+
+@dataclass(frozen=True)
+class ResultadoTurno:
+    """Números de um turno fechado. R$/km é None quando o km rodado é zero."""
+
+    ganho: Decimal
+    km: Decimal
+    duracao: timedelta
+    combustivel: Decimal
+    liquido: Decimal
+    rs_km_bruto: Decimal | None
+    rs_km_liquido: Decimal | None
+    rs_hora_bruto: Decimal
+    rs_hora_liquido: Decimal
+    veredito_km: str | None = None  # "atingiu", "abaixo" ou None (sem mínimo ou 0 km)
+    veredito_hora: str | None = None  # "atingiu", "abaixo" ou None (sem meta)
+
+
+def formatar_reais(valor: Decimal) -> str:
+    """Escreve dinheiro no formato brasileiro: R$ 1.234,56 ou −R$ 4,50."""
+    numero = f"{_reais(abs(valor)):,.2f}"  # "1,234.56" no formato do Python
+    numero = numero.replace(",", "_").replace(".", ",").replace("_", ".")
+    sinal = "−" if valor < 0 else ""
+    return f"{sinal}R$ {numero}"
+
+
+def _combustivel(km: Decimal, perfil: Perfil) -> Decimal:
+    """Gasto com combustível: litros = km / consumo; custo = litros x preço (premissa 3)."""
+    return _reais(km / perfil.consumo * perfil.preco_combustivel)
+
+
+def _veredito(valor: Decimal | None, alvo: Decimal | None) -> str | None:
+    """Compara o valor mostrado na tela com o alvo; igual conta como atingiu (CA4.2)."""
+    if valor is None or alvo is None:
+        return None
+    return "atingiu" if valor >= alvo else "abaixo"
+
+
+def fechar_turno(ganho, km_inicial, km_final, inicio, fim, perfil) -> ResultadoTurno:
+    """Calcula o resultado real do turno (CA3.1 a CA3.6, CA3.8 e CA4.1 a CA4.4)."""
+    if ganho < 0:
+        raise ValueError("Ganho: não pode ser negativo")
+    if km_final < km_inicial:
+        raise ValueError("O km final não pode ser menor que o inicial")
+
+    tempo = duracao(inicio, fim)
+    horas = Decimal(int(tempo.total_seconds())) / Decimal(3600)
+    km = km_final - km_inicial
+
+    combustivel = _combustivel(km, perfil)
+    # O líquido usa o combustível já arredondado: a conta mostrada na tela fecha.
+    liquido = _reais(ganho - combustivel)
+
+    rs_km_liquido = _reais(liquido / km) if km else None
+    rs_hora_liquido = _reais(liquido / horas)
+
+    return ResultadoTurno(
+        ganho=ganho,
+        km=km,
+        duracao=tempo,
+        combustivel=combustivel,
+        liquido=liquido,
+        rs_km_bruto=_reais(ganho / km) if km else None,
+        rs_km_liquido=rs_km_liquido,
+        rs_hora_bruto=_reais(ganho / horas),
+        rs_hora_liquido=rs_hora_liquido,
+        # Os vereditos usam os valores já arredondados, iguais aos da tela.
+        veredito_km=_veredito(rs_km_liquido, perfil.minimo_km),
+        veredito_hora=_veredito(rs_hora_liquido, perfil.meta_hora),
+    )
+
+
+@dataclass(frozen=True)
+class ResultadoCorrida:
+    """Números de uma corrida lançada no turno."""
+
+    combustivel: Decimal
+    liquido: Decimal
+    rs_km_liquido: Decimal
+    veredito_km: str | None  # "atingiu", "abaixo" ou None (sem mínimo no perfil)
+
+
+def avaliar_corrida(valor, km, perfil) -> ResultadoCorrida:
+    """Calcula o resultado de uma corrida (CA5.1, CA5.2 e CA5.5)."""
+    if valor < 0:
+        raise ValueError("Valor da corrida: não pode ser negativo")
+    if km <= 0:
+        raise ValueError("Km da corrida: precisa ser maior que zero")
+
+    combustivel = _combustivel(km, perfil)
+    liquido = _reais(valor - combustivel)
+    rs_km_liquido = _reais(liquido / km)
+    return ResultadoCorrida(
+        combustivel=combustivel,
+        liquido=liquido,
+        rs_km_liquido=rs_km_liquido,
+        veredito_km=_veredito(rs_km_liquido, perfil.minimo_km),
+    )
+
+
+def conferir_corridas(turno: ResultadoTurno, corridas) -> list[str]:
+    """Avisos quando as corridas não batem com o turno (CA5.3, CA5.4 e CA5.6).
+
+    corridas é uma lista de pares (valor, km). Os avisos não impedem nada.
+    """
+    if not corridas:
+        return []
+    avisos = []
+    soma_valores = sum(valor for valor, _ in corridas)
+    soma_km = sum(km for _, km in corridas)
+    if soma_valores != turno.ganho:
+        diferenca = abs(soma_valores - turno.ganho)
+        avisos.append(
+            f"As corridas somam {formatar_reais(soma_valores)}; "
+            f"o turno tem {formatar_reais(turno.ganho)} "
+            f"(diferença {formatar_reais(diferenca)})"
+        )
+    if soma_km > turno.km:
+        avisos.append("As corridas somam mais km do que o turno")
+    return avisos
