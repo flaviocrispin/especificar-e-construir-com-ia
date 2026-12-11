@@ -5,11 +5,12 @@ conferidos no HTML da resposta. O back-end real só prepara os dados
 (contas, perfis, turnos), nunca calcula o valor esperado.
 """
 
+from datetime import date, time
 from decimal import Decimal
 
 import pytest
 
-from fechaturno import contas, repositorio
+from fechaturno import contas, repositorio, validacao
 from fechaturno.app import criar_app
 from fechaturno.calculos import Perfil
 
@@ -251,3 +252,118 @@ def test_perfil_invalido_mostra_erro_e_nao_salva(cliente, conn, logado, consumo,
     assert f'name="preco_combustivel" inputmode="decimal" value="{preco}"' in pagina
     assert 'name="meta_hora" inputmode="decimal" value="30"' in pagina
     assert repositorio.obter_perfil(conn, logado) is None
+
+
+# F5: fechar turno (CA3.3, CA3.4, CA3.7, CA3.8)
+
+
+@pytest.fixture(autouse=True)
+def dubles_de_data_e_horario(monkeypatch):
+    """Dublê de validacao.para_horario e validacao.para_data (spec P2).
+
+    O Gustavo ainda vai criar as duas funções; o dublê tem o formato combinado:
+    recebe o texto do formulário e o nome do campo e levanta ValueError citando
+    o campo. Sai daqui quando as funções reais chegarem ao branch.
+    """
+
+    def para_horario(texto, campo):
+        try:
+            return time.fromisoformat(texto)
+        except (TypeError, ValueError):
+            raise ValueError(f"{campo}: informe um horário, como 18:00") from None
+
+    def para_data(texto, campo):
+        try:
+            return date.fromisoformat(texto)
+        except (TypeError, ValueError):
+            raise ValueError(f"{campo}: informe uma data, como 11/12/2026") from None
+
+    monkeypatch.setattr(validacao, "para_horario", para_horario, raising=False)
+    monkeypatch.setattr(validacao, "para_data", para_data, raising=False)
+
+
+@pytest.fixture
+def com_perfil(conn, logado):
+    """Perfil do CA3.1: 40 km/l, R$ 6,00, mínimo R$ 1,30/km e meta R$ 30,00/h."""
+    perfil = Perfil(Decimal("40"), Decimal("6.00"), Decimal("1.30"), Decimal("30.00"))
+    repositorio.salvar_perfil(conn, logado, perfil)
+    return logado
+
+
+# Turno do CA3.1, como vem do formulário.
+TURNO_PRD = {
+    "data": "2026-12-11",
+    "inicio": "18:00",
+    "fim": "23:00",
+    "ganho": "180,00",
+    "km_inicial": "12000",
+    "km_final": "12120",
+}
+
+
+def test_fechar_turno_tem_os_seis_campos(cliente, com_perfil):
+    pagina = html(cliente.get("/turnos/novo"))
+
+    assert 'name="data" type="date"' in pagina
+    assert 'name="inicio" type="time"' in pagina
+    assert 'name="fim" type="time"' in pagina
+    for campo in ("ganho", "km_inicial", "km_final"):
+        assert f'name="{campo}" inputmode="decimal"' in pagina
+    assert 'aria-current="page">Fechar turno' in pagina
+
+
+@pytest.mark.parametrize("metodo", ["get", "post"])
+def test_fechar_turno_sem_perfil_vai_para_o_perfil_com_aviso(cliente, conn, logado, metodo):
+    resposta = getattr(cliente, metodo)("/turnos/novo", data=TURNO_PRD)
+
+    assert resposta.status_code == 302
+    assert resposta.headers["Location"] == "/perfil"
+    pagina = html(cliente.get("/perfil"))
+    assert '<p class="aviso"' in pagina
+    assert "Configure seu veículo antes de fechar um turno" in pagina
+    assert repositorio.listar_turnos(conn, logado) == []
+
+
+def test_fechar_turno_valido_salva_e_vai_para_o_turno(cliente, conn, com_perfil):
+    resposta = cliente.post("/turnos/novo", data=TURNO_PRD)
+
+    turnos = repositorio.listar_turnos(conn, com_perfil)
+    assert len(turnos) == 1
+    assert turnos[0].data == date(2026, 12, 11)
+    assert turnos[0].inicio == time(18, 0)
+    assert turnos[0].fim == time(23, 0)
+    assert turnos[0].resultado.ganho == Decimal("180.00")
+    assert turnos[0].resultado.km == Decimal("120")
+    assert resposta.status_code == 302
+    assert resposta.headers["Location"] == f"/turnos/{turnos[0].id}"
+
+
+def test_ganho_zero_e_aceito(cliente, conn, com_perfil):
+    resposta = cliente.post("/turnos/novo", data={**TURNO_PRD, "ganho": "0"})
+
+    assert resposta.status_code == 302
+    assert len(repositorio.listar_turnos(conn, com_perfil)) == 1
+
+
+@pytest.mark.parametrize(
+    "mudanca, mensagem",
+    [
+        ({"inicio": "18:00", "fim": "18:00"}, "O fim precisa ser diferente do início"),  # CA3.3
+        ({"km_inicial": "12120", "km_final": "12000"}, "O km final não pode ser menor que o inicial"),  # CA3.4
+        ({"ganho": "-10,00"}, "Ganho: não pode ser negativo"),  # CA3.8
+        ({"ganho": "abc"}, "Ganho: informe um número, como 12,50"),  # CA3.8
+    ],
+)
+def test_turno_invalido_mostra_erro_e_nao_salva(cliente, conn, com_perfil, mudanca, mensagem):
+    enviado = {**TURNO_PRD, **mudanca}
+
+    resposta = cliente.post("/turnos/novo", data=enviado)
+
+    pagina = html(resposta)
+    assert resposta.status_code == 200
+    assert '<p class="erro"' in pagina
+    assert mensagem in pagina
+    assert repositorio.listar_turnos(conn, com_perfil) == []
+    for campo, valor in enviado.items():
+        assert f'name="{campo}"' in pagina
+        assert f'value="{valor}"' in pagina
