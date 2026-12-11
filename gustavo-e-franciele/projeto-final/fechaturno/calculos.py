@@ -13,6 +13,7 @@ class Perfil:
     preco_combustivel: Decimal  # reais por litro
     minimo_km: Decimal | None = None  # R$/km líquido mínimo; None = sem mínimo
     meta_hora: Decimal | None = None  # R$/hora líquido desejado; None = sem meta
+    manutencao_km: Decimal = Decimal("0")  # custo de manutenção por km (H7)
 
 
 def duracao(inicio: time, fim: time) -> timedelta:
@@ -45,6 +46,7 @@ class ResultadoTurno:
     km: Decimal
     duracao: timedelta
     combustivel: Decimal
+    manutencao: Decimal
     liquido: Decimal
     rs_km_bruto: Decimal | None
     rs_km_liquido: Decimal | None
@@ -67,6 +69,11 @@ def _combustivel(km: Decimal, perfil: Perfil) -> Decimal:
     return _reais(km / perfil.consumo * perfil.preco_combustivel)
 
 
+def _manutencao(km: Decimal, perfil: Perfil) -> Decimal:
+    """Desgaste do veículo no trecho: km x custo de manutenção por km (CA7.4)."""
+    return _reais(km * perfil.manutencao_km)
+
+
 def _veredito(valor: Decimal | None, alvo: Decimal | None) -> str | None:
     """Compara o valor mostrado na tela com o alvo; igual conta como atingiu (CA4.2)."""
     if valor is None or alvo is None:
@@ -75,7 +82,7 @@ def _veredito(valor: Decimal | None, alvo: Decimal | None) -> str | None:
 
 
 def fechar_turno(ganho, km_inicial, km_final, inicio, fim, perfil) -> ResultadoTurno:
-    """Calcula o resultado real do turno (CA3.1 a CA3.6, CA3.8 e CA4.1 a CA4.4)."""
+    """Calcula o resultado real do turno (CA3.1 a CA3.6, CA3.8, CA4.1 a CA4.4, CA7.4 e CA7.5)."""
     if ganho < 0:
         raise ValueError("Ganho: não pode ser negativo")
     if km_final < km_inicial:
@@ -86,8 +93,9 @@ def fechar_turno(ganho, km_inicial, km_final, inicio, fim, perfil) -> ResultadoT
     km = km_final - km_inicial
 
     combustivel = _combustivel(km, perfil)
-    # O líquido usa o combustível já arredondado: a conta mostrada na tela fecha.
-    liquido = _reais(ganho - combustivel)
+    manutencao = _manutencao(km, perfil)
+    # O líquido usa os custos já arredondados: a conta mostrada na tela fecha.
+    liquido = _reais(ganho - combustivel - manutencao)
 
     rs_km_liquido = _reais(liquido / km) if km else None
     rs_hora_liquido = _reais(liquido / horas)
@@ -97,6 +105,7 @@ def fechar_turno(ganho, km_inicial, km_final, inicio, fim, perfil) -> ResultadoT
         km=km,
         duracao=tempo,
         combustivel=combustivel,
+        manutencao=manutencao,
         liquido=liquido,
         rs_km_bruto=_reais(ganho / km) if km else None,
         rs_km_liquido=rs_km_liquido,
@@ -113,23 +122,26 @@ class ResultadoCorrida:
     """Números de uma corrida lançada no turno."""
 
     combustivel: Decimal
+    manutencao: Decimal
     liquido: Decimal
     rs_km_liquido: Decimal
     veredito_km: str | None  # "atingiu", "abaixo" ou None (sem mínimo no perfil)
 
 
 def avaliar_corrida(valor, km, perfil) -> ResultadoCorrida:
-    """Calcula o resultado de uma corrida (CA5.1, CA5.2 e CA5.5)."""
+    """Calcula o resultado de uma corrida (CA5.1, CA5.2, CA5.5 e CA7.7)."""
     if valor < 0:
         raise ValueError("Valor da corrida: não pode ser negativo")
     if km <= 0:
         raise ValueError("Km da corrida: precisa ser maior que zero")
 
     combustivel = _combustivel(km, perfil)
-    liquido = _reais(valor - combustivel)
+    manutencao = _manutencao(km, perfil)
+    liquido = _reais(valor - combustivel - manutencao)
     rs_km_liquido = _reais(liquido / km)
     return ResultadoCorrida(
         combustivel=combustivel,
+        manutencao=manutencao,
         liquido=liquido,
         rs_km_liquido=rs_km_liquido,
         veredito_km=_veredito(rs_km_liquido, perfil.minimo_km),

@@ -27,6 +27,7 @@ O FechaTurno é uma miniaplicação web nova, sem código anterior. O escopo des
 ```
 fechaturno/
 ├── calculos.py      # funções puras, sem Flask nem banco (back-end)
+├── manutencao.py    # custo por km dos itens e lista pronta de exemplo (back-end)
 ├── validacao.py     # converte e valida números e horários do formulário (back-end)
 ├── contas.py        # criar conta e autenticar com hash de senha (back-end)
 ├── repositorio.py   # acesso ao SQLite: usuários, perfis, turnos e corridas (back-end)
@@ -54,9 +55,15 @@ def conferir_corridas(turno, corridas) -> list[str]     # avisos de CA5.3 e CA5.
 
 `ResultadoTurno` é um `dataclass(frozen=True)` com km, horas, combustível, líquido, R$/km e R$/hora (bruto e líquido) e os vereditos (`"atingiu"`, `"abaixo"` ou `None` quando não há meta ou o km é zero; CA3.5, CA4.4).
 
+### Manutenção (H7)
+
+- `manutencao.custo_por_km(itens)` soma "custo ÷ km entre trocas" de cada item, com precisão total (CA7.1). `manutencao.ITENS_EXEMPLO` é a lista pronta do CA7.2: a tela mostra esses itens enquanto o usuário não salvou os dele.
+- O `Perfil` ganha `manutencao_km` (padrão zero). `repositorio.obter_perfil` preenche esse campo com a soma dos itens do usuário, então `fechar_turno` e `avaliar_corrida` só fazem `km × perfil.manutencao_km` (CA7.4, CA7.7). Sem itens, o resultado é o de antes (CA7.5), e os testes existentes continuam valendo.
+- O custo de manutenção do turno e da corrida é arredondado a centavos como o combustível, e o líquido desconta os dois já arredondados.
+
 ### Persistência
 
-SQLite pelo módulo `sqlite3` da biblioteca padrão, em um arquivo `fechaturno.db` (fora do Git). Tabelas: `usuarios` (id, email único, hash_senha), `perfis` (usuario_id, consumo, preco_combustivel, minimo_km, meta_hora), `turnos` (id, usuario_id, data, ganho, km_inicial, km_final, inicio, fim **e a cópia do perfil usado**, premissa 6 e CA6.2) e `corridas` (id, turno_id, valor, km). Valores em dinheiro são gravados como texto (`"5.89"`) e lidos de volta como `Decimal`. Toda consulta de turno filtra por `usuario_id` da sessão (CA6.3). Os testes usam um banco em memória (`:memory:`).
+SQLite pelo módulo `sqlite3` da biblioteca padrão, em um arquivo `fechaturno.db` (fora do Git). Tabelas: `usuarios` (id, email único, hash_senha), `perfis` (usuario_id, consumo, preco_combustivel, minimo_km, meta_hora), `turnos` (id, usuario_id, data, ganho, km_inicial, km_final, inicio, fim **e a cópia do perfil usado, com o custo de manutenção por km**, premissa 6, CA6.2 e CA7.6), `corridas` (id, turno_id, valor, km) e `manutencoes` (id, usuario_id, nome, custo, km_intervalo). Valores em dinheiro são gravados como texto (`"5.89"`) e lidos de volta como `Decimal`. Toda consulta de turno filtra por `usuario_id` da sessão (CA6.3). Os testes usam um banco em memória (`:memory:`).
 
 ### Login
 
@@ -80,7 +87,11 @@ O login fez o JSON perder: com várias contas, o banco resolve de graça a unici
 | Prós | Exato; mostra direto em reais; arredondamento explícito | Nativo e mais simples de escrever | Exato e rápido |
 | Contras | Exige converter o que vem do formulário e do banco | `0.1 + 0.2 != 0.3`: o caso "igual ao mínimo" (CA4.2) pode falhar | Divisões (R$/km, litros) geram frações de centavo; converte o tempo todo |
 
-### 3. Onde calcular: servidor (Python) × navegador (JavaScript)
+### 3. Manutenção por km × por semana
+
+Cobrar a manutenção como valor fixo por semana é o jeito que a pessoa pensa ("gasto R$ 120 por semana em óleo"), mas distorce o resultado: numa semana fraca o turno pagaria o mesmo desgaste de uma semana cheia. Por km, o custo acompanha o uso, e a conta vira uma multiplicação testável. O preço é pedir o intervalo em km, e o guia da tela ajuda a converter.
+
+### 4. Onde calcular: servidor (Python) × navegador (JavaScript)
 
 Calcular no navegador mostraria o resultado sem recarregar a página, mas duplicaria a regra em duas linguagens e tiraria o cálculo do alcance do pytest. Fica no servidor.
 
