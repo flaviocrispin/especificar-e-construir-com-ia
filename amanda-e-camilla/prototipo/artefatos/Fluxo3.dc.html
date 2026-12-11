@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<title>Fluxo 3 — Minha loja e novo anúncio</title>
+<title>Fluxo 3 — Meus anúncios e novo anúncio</title>
 <script src="./support.js"></script>
 <link rel="stylesheet" href="ds/desapegaai/tokens.css">
 <link rel="stylesheet" href="ds/desapegaai/components/bundle.css">
@@ -43,7 +43,7 @@ html,body{overflow-x:hidden}
 <a class="navb" href="Achados.dc.html">Achados</a>
 <a class="navb" href="Achados.dc.html" aria-label="Favoritos (5)"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7-4.4-9-9a5 5 0 0 1 9-3 5 5 0 0 1 9 3c-2 4.6-9 9-9 9z"></path></svg>Favoritos</a>
 <a class="navb" href="Achados.dc.html" aria-label="Carrinho"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1.2 11.2a2 2 0 0 1-2 1.8H8.2a2 2 0 0 1-2-1.8z"></path><path d="M9 8V6a3 3 0 0 1 6 0v2"></path></svg>Carrinho</a>
-<button type="button" class="navb" onClick="{{goLoja}}" style="border-bottom: 3px solid {{lojaLine}};">Minha loja</button>
+<button type="button" class="navb" onClick="{{goLoja}}" style="border-bottom: 3px solid {{lojaLine}};">Meus anúncios</button>
 <a href="Fluxo4.dc.html" aria-label="Meu perfil" style="width: 44px; height: 44px; border-radius: var(--radius-pill); background: var(--lilac); border: 2px solid var(--line); display: flex; align-items: center; justify-content: center; font-family: var(--font-display); font-size: 20px; color: var(--ink); text-decoration: none;">C</a>
 </nav>
 </div>
@@ -55,10 +55,10 @@ html,body{overflow-x:hidden}
 <div style="max-width: 1520px; margin: 0 auto; padding: 40px 32px 32px; display: flex; align-items: flex-end; justify-content: space-between; gap: 24px;">
 <div style="display: flex; flex-direction: column; gap: 8px;">
 <span class="caption">Área do anunciante</span>
-<h1 class="h1" style="margin: 0;">Minha loja</h1>
+<h1 class="h1" style="margin: 0;">Meus anúncios</h1>
 <p class="body" style="margin: 0;">{{lojaResumo}}</p>
 </div>
-<x-import component-from-global-scope="DesapegaAi.Button" size="lg" on-click="{{goForm}}">Adicionar produto</x-import>
+<x-import component-from-global-scope="DesapegaAi.Button" size="lg" on-click="{{goForm}}">Anunciar produto</x-import>
 </div>
 </section>
 <x-import component-from-global-scope="DesapegaAi.WaveDivider" above="lime" below="surface"></x-import>
@@ -130,11 +130,11 @@ html,body{overflow-x:hidden}
 <select id="ct" value="{{f.cat}}" onChange="{{onCat}}" style="border-color: {{bCat}}"><option value="">Escolha uma categoria</option><option>Moda</option><option>Casa</option><option>Infantil</option><option>Livros</option><option>Eletrônicos</option><option>Esporte e lazer</option></select>
 <sc-if value="{{e.cat}}" hint-placeholder-val="{{ false }}"><span class="err">{{e.cat}}</span></sc-if></div>
 <div class="fld"><label for="cd">Condição *</label>
-<select id="cd" value="{{f.cond}}" onChange="{{onCond}}" style="border-color: {{bCond}}"><option value="">Escolha a condição</option><option>Novo com etiqueta</option><option>Seminovo</option><option>Usado</option><option>Com detalhes</option></select>
+<select id="cd" value="{{f.cond}}" onChange="{{onCond}}" style="border-color: {{bCond}}"><option value="">Escolha a condição</option><option>Novo com etiqueta</option><option>Seminovo</option><option>Usado</option><option>Com marcas de uso</option></select>
 <sc-if value="{{e.cond}}" hint-placeholder-val="{{ false }}"><span class="err">{{e.cond}}</span></sc-if></div>
 </div>
 <fieldset style="border: 0; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 8px;">
-<legend class="lbl" style="margin-bottom: 8px;">Modalidade *</legend>
+<legend class="lbl" style="margin-bottom: 8px;">Venda ou doação *</legend>
 <div style="display: flex; gap: 12px;">
 <button type="button" class="opt" aria-pressed="{{modVenda}}" onClick="{{pickVenda}}" style="background: {{vendaBg}}; color: {{vendaFg}}; border-color: {{bMod}};">Quero vender</button>
 <button type="button" class="opt" aria-pressed="{{modDoacao}}" onClick="{{pickDoacao}}" style="background: {{doacaoBg}}; color: {{doacaoFg}}; border-color: {{bMod}};">Quero doar</button>
@@ -168,7 +168,7 @@ html,body{overflow-x:hidden}
 <div style="display: flex; flex-direction: column; gap: 20px;">
 <x-import component-from-global-scope="DesapegaAi.Sticker" tone="pink" size="lg" rotate="{{tilt}}">No ar!</x-import>
 <h1 class="display-l" style="margin: 0;">Produto publicado!</h1>
-<p class="lead" style="margin: 0;">“{{f.nome}}” já aparece na página inicial e em Minha loja. Quando alguém se interessar, você recebe o contato.</p>
+<p class="lead" style="margin: 0;">“{{f.nome}}” já aparece na página inicial e em Meus anúncios. Quando alguém se interessar, você recebe o contato.</p>
 <div style="display: flex; gap: 12px; flex-wrap: wrap;">
 <x-import component-from-global-scope="DesapegaAi.Button" variant="brand" size="lg" on-click="{{goHome}}">Ver na página inicial</x-import>
 <x-import component-from-global-scope="DesapegaAi.Button" variant="ghost" size="lg" on-click="{{goLoja}}">Ver meus anúncios</x-import>
@@ -217,7 +217,7 @@ html,body{overflow-x:hidden}
 <div style="position: fixed; inset: 0; background: rgba(58, 26, 11, 0.55); display: flex; align-items: center; justify-content: center; padding: 32px; z-index: 10;">
 <div role="alertdialog" aria-modal="true" aria-labelledby="dlt" class="panel" style="width: 480px; padding: 32px; display: flex; flex-direction: column; gap: 16px; box-shadow: var(--shadow-pop);">
 <h2 id="dlt" class="h2" style="margin: 0;">Excluir este anúncio?</h2>
-<p class="body" style="margin: 0;">Ele sai da página inicial e de Minha loja. Não dá para desfazer.</p>
+<p class="body" style="margin: 0;">Ele sai da página inicial e de Meus anúncios. Não dá para desfazer.</p>
 <div style="display: flex; gap: 12px; justify-content: flex-end;">
 <x-import component-from-global-scope="DesapegaAi.Button" variant="ghost" on-click="{{cancelDelete}}">Manter anúncio</x-import>
 <x-import component-from-global-scope="DesapegaAi.Button" variant="brand" on-click="{{doDelete}}">Excluir</x-import>

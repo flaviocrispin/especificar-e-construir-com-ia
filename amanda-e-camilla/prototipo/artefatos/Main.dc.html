@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<title>Fluxo 1 — Landing, login e cadastro</title>
+<title>Fluxo 1 — Início, entrar e criar conta</title>
 <script src="./support.js"></script>
 <link rel="stylesheet" href="ds/desapegaai/tokens.css">
 <link rel="stylesheet" href="ds/desapegaai/components/bundle.css">
@@ -59,7 +59,7 @@ html,body{overflow-x:hidden}
 <h1 class="display-xl" style="margin: 0; color: var(--orange);">Vende, doa, acha. Desapega aí!</h1>
 <p class="lead" style="margin: 0; max-width: 480px;">Anuncie o que parou de usar e encontre achados perto de você — por um preço camarada ou de graça.</p>
 <div style="display: flex; gap: 16px; align-items: center; margin-top: 8px;">
-<x-import component-from-global-scope="DesapegaAi.Button" size="lg" on-click="{{goCadastro}}">Começar a desapegar</x-import>
+<x-import component-from-global-scope="DesapegaAi.Button" size="lg" on-click="{{goCadastro}}">Criar conta grátis</x-import>
 <a href="#achados" class="body-strong" style="color: var(--ink);">Ver achados</a>
 </div>
 </div>
@@ -161,7 +161,7 @@ html,body{overflow-x:hidden}
 <x-import component-from-global-scope="DesapegaAi.Sticker" tone="pink" size="lg" rotate="{{tilt}}">É grátis!</x-import>
 </div>
 <form onSubmit="{{submitCadastro}}" style="background: var(--surface-raised); border: 2px solid var(--line); border-radius: var(--radius-lg); box-shadow: var(--shadow-pop); padding: 40px; display: flex; flex-direction: column; gap: 18px;">
-<h2 class="h2" style="margin: 0; color: var(--orange);">Cadastro</h2>
+<h2 class="h2" style="margin: 0; color: var(--orange);">Criar conta</h2>
 <div class="fld"><label for="cn">Nome</label><input id="cn" placeholder="Como quer ser chamado(a)" value="{{f.nome}}" onChange="{{onNome}}" style="border-color: {{bNome}}">
 <sc-if value="{{e.nome}}" hint-placeholder-val="{{ false }}"><span class="err">{{e.nome}}</span></sc-if></div>
 <div class="fld"><label for="ce">E-mail</label><input id="ce" type="text" inputMode="email" placeholder="voce@email.com" value="{{f.email}}" onChange="{{onEmail}}" style="border-color: {{bEmail}}">
@@ -201,7 +201,7 @@ class Component extends DCLogic {
     var all = [
       { title: 'Jaqueta jeans oversized, tam. M', price: 'R$ 89', cond: 'Seminovo', loc: 'Pinheiros, SP', tone: 'lilac', cat: 'Moda' },
       { title: 'Luminária de mesa retrô', price: 'R$ 45', cond: 'Usado', loc: 'Centro, BH', tone: 'lime', cat: 'Casa' },
-      { title: 'Patinete infantil azul', price: 'Doação', cond: 'Com detalhes', loc: 'Boa Viagem, PE', tone: 'butter', cat: 'Infantil' },
+      { title: 'Patinete infantil azul', price: 'Doação', cond: 'Com marcas de uso', loc: 'Boa Viagem, PE', tone: 'butter', cat: 'Infantil' },
       { title: 'Box Harry Potter, 7 livros', price: 'R$ 120', cond: 'Seminovo', loc: 'Savassi, BH', tone: 'pink', cat: 'Livros' },
       { title: 'Vestido midi floral, tam. P', price: 'R$ 60', cond: 'Novo com etiqueta', loc: 'Moema, SP', tone: 'butter', cat: 'Moda' },
       { title: 'Cadeira de escritório', price: 'Doação', cond: 'Usado', loc: 'Asa Norte, DF', tone: 'lilac', cat: 'Casa' }
