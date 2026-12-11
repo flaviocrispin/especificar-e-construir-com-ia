@@ -106,6 +106,6 @@ def test_r1_continua_com_o_mesmo_fingerprint_quando_o_fornecedor_perde_de_novo()
 
 
 def test_ids_de_cotacao_repetidos_sao_recusados():
-    with pytest.raises(ValueError, match="repetido"):
+    with pytest.raises(ValueError, match="repetido: c1"):
         analisar([cotacao("c1", 1, [proposta("A", 1)]), cotacao("c1", 2, [proposta("B", 1)])])
 

@@ -1,0 +1,98 @@
+{
+  "_descricao": "Exemplo executável do contrato do motor v1 (docs/contrato-motor.md). cot-1: preços próximos, gera R3 (CV 0,001630). cot-2: vencedor já fixado em forn-b, mantido mesmo com forn-a mais barato. cot-3: empate de total, forn-b vence pela avaliação porque forn-a não tem nenhuma.",
+  "requisicao": {
+    "versao": 1,
+    "cotacoes": [
+      {
+        "id": "cot-1",
+        "encerrada_em": "2026-03-02T15:00:00Z",
+        "vencedor_id": null,
+        "propostas": [
+          {
+            "fornecedor_id": "forn-a",
+            "total_centavos": 100000,
+            "atualizada_em": "2026-03-01T10:00:00Z",
+            "avaliacao": "4.50"
+          },
+          {
+            "fornecedor_id": "forn-b",
+            "total_centavos": 100200,
+            "atualizada_em": "2026-03-01T11:00:00Z",
+            "avaliacao": "3.00"
+          },
+          {
+            "fornecedor_id": "forn-c",
+            "total_centavos": 100400,
+            "atualizada_em": "2026-03-01T12:00:00Z",
+            "avaliacao": null
+          }
+        ]
+      },
+      {
+        "id": "cot-2",
+        "encerrada_em": "2026-03-05T15:00:00Z",
+        "vencedor_id": "forn-b",
+        "propostas": [
+          {
+            "fornecedor_id": "forn-a",
+            "total_centavos": 50000,
+            "atualizada_em": "2026-03-04T10:00:00Z",
+            "avaliacao": "4.50"
+          },
+          {
+            "fornecedor_id": "forn-b",
+            "total_centavos": 52000,
+            "atualizada_em": "2026-03-04T11:00:00Z",
+            "avaliacao": "3.00"
+          }
+        ]
+      },
+      {
+        "id": "cot-3",
+        "encerrada_em": "2026-03-09T15:00:00+00:00",
+        "propostas": [
+          {
+            "fornecedor_id": "forn-a",
+            "total_centavos": 70000,
+            "atualizada_em": "2026-03-08T10:00:00Z",
+            "avaliacao": null
+          },
+          {
+            "fornecedor_id": "forn-b",
+            "total_centavos": 70000,
+            "atualizada_em": "2026-03-08T11:00:00Z",
+            "avaliacao": "4.00"
+          }
+        ]
+      }
+    ]
+  },
+  "resposta": {
+    "versao": 1,
+    "vencedores": {
+      "cot-1": "forn-a",
+      "cot-2": "forn-b",
+      "cot-3": "forn-b"
+    },
+    "alertas": [
+      {
+        "regra": "R3",
+        "fingerprint": "f96776e4280a865314c6d5cb158c92a771077df3df6970b04d2850ed2f8bd1ab",
+        "fornecedores": [
+          "forn-a",
+          "forn-b",
+          "forn-c"
+        ],
+        "cotacoes": [
+          "cot-1"
+        ],
+        "evidencias": {
+          "cv": "0.001630",
+          "n_propostas": 3,
+          "limite_cv": "0.01",
+          "min_propostas": 3
+        }
+      }
+    ]
+  }
+}
