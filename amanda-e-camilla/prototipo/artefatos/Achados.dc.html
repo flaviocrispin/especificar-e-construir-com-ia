@@ -57,7 +57,7 @@ Favoritos
 Carrinho
 <sc-if value="{{cartCount}}" hint-placeholder-val="{{ false }}"><span class="badge">{{cartCount}}</span></sc-if>
 </button>
-<a class="navb" href="Fluxo3.dc.html">Minha loja</a>
+<a class="navb" href="Fluxo3.dc.html">Meus anúncios</a>
 <a href="Fluxo4.dc.html" aria-label="Meu perfil" style="width: 44px; height: 44px; border-radius: var(--radius-pill); background: var(--lilac); border: 2px solid var(--line); display: flex; align-items: center; justify-content: center; font-family: var(--font-display); font-size: 20px; color: var(--ink); text-decoration: none;">C</a>
 </nav>
 </sc-if>
@@ -75,7 +75,7 @@ Carrinho
 <p class="err" role="alert" style="margin: 0; padding: 12px 16px; border: 2px solid var(--danger); border-radius: var(--radius-sm);">{{loginErr}}</p>
 </sc-if>
 <x-import component-from-global-scope="DesapegaAi.Button" type="submit" size="lg">Entrar</x-import>
-<p class="small" style="margin: 0; text-align: center; color: var(--ink-muted);">Esqueceu a senha? <button type="button" class="linkbtn">Recuperar acesso</button></p>
+<p class="small" style="margin: 0; text-align: center; color: var(--ink-muted);"><button type="button" class="linkbtn">Esqueci minha senha</button></p>
 </form>
 </main>
 </sc-if>
@@ -133,8 +133,8 @@ Carrinho
 </div>
 <div style="display: flex; gap: 16px; align-items: flex-end; flex-wrap: wrap;">
 <div class="fld" style="width: 220px;"><label for="fc">Condição</label>
-<select id="fc" value="{{cond}}" onChange="{{onCond}}"><option value="">Todas</option><option>Novo com etiqueta</option><option>Seminovo</option><option>Usado</option><option>Com detalhes</option></select></div>
-<div class="fld" style="width: 200px;"><label for="fm">Modalidade</label>
+<select id="fc" value="{{cond}}" onChange="{{onCond}}"><option value="">Todas</option><option>Novo com etiqueta</option><option>Seminovo</option><option>Usado</option><option>Com marcas de uso</option></select></div>
+<div class="fld" style="width: 200px;"><label for="fm">Venda ou doação</label>
 <select id="fm" value="{{mod}}" onChange="{{onMod}}"><option value="">Venda e doação</option><option value="venda">Só venda</option><option value="doacao">Só doação</option></select></div>
 <span class="small" style="flex-grow: 1; color: var(--ink-muted); padding-bottom: 14px;">{{countLabel}}</span>
 <sc-if value="{{hasFilters}}" hint-placeholder-val="{{ false }}">
@@ -232,7 +232,7 @@ Carrinho
 <x-import component-from-global-scope="DesapegaAi.Button" size="lg" on-click="{{goDonation}}">Quero a doação</x-import>
 </sc-if>
 </div>
-<button type="button" class="linkbtn" style="align-self: flex-start;" onClick="{{openAsk}}">Perguntar ao vendedor</button>
+<button type="button" class="linkbtn" style="align-self: flex-start;" onClick="{{openAsk}}">Fazer uma pergunta</button>
 <sc-if value="{{asked}}" hint-placeholder-val="{{ false }}">
 <p class="small" role="status" style="margin: 0; padding: 12px 16px; border: 2px solid var(--success); border-radius: var(--radius-sm); color: var(--success);">Pergunta enviada! {{cur.seller}} vai responder no seu e-mail.</p>
 </sc-if>
@@ -266,7 +266,7 @@ Carrinho
 <div class="body" style="display: flex; justify-content: space-between;"><span>Produtos ({{cartCount}})</span><span>{{sumItems}}</span></div>
 <div class="body" style="display: flex; justify-content: space-between;"><span>Fretes ({{cartCount}} envios)</span><span>{{sumFrete}}</span></div>
 <div style="display: flex; justify-content: space-between; align-items: center; border-top: 2px solid var(--line-soft); padding-top: 12px;"><span class="body-strong">Total</span><x-import component-from-global-scope="DesapegaAi.PriceTag">{{sumTotal}}</x-import></div>
-<x-import component-from-global-scope="DesapegaAi.Button" size="lg" on-click="{{goCheckout}}">Finalizar compra</x-import>
+<x-import component-from-global-scope="DesapegaAi.Button" size="lg" on-click="{{goCheckout}}">Enviar pedido</x-import>
 <button type="button" class="linkbtn" onClick="{{goHome}}">Continuar procurando</button>
 </aside>
 </div>
@@ -318,7 +318,7 @@ Carrinho
 <p class="lead" style="margin: 0;">{{doneText}} Os anúncios ficam reservados enquanto vocês conversam.</p>
 <div style="display: flex; gap: 12px;">
 <x-import component-from-global-scope="DesapegaAi.Button" variant="brand" size="lg" on-click="{{goHome}}">Ver mais achados</x-import>
-<a class="btnlink" href="Fluxo3.dc.html">Ir para minha loja</a>
+<a class="btnlink" href="Fluxo3.dc.html">Ir para meus anúncios</a>
 </div>
 </div>
 </main>
@@ -372,7 +372,7 @@ class Component extends DCLogic {
       { title: 'Luminária de mesa retrô', price: 45, was: 65, frete: 22.5, mod: 'venda', cond: 'Usado', loc: 'Centro, BH', tone: 'butter', cat: 'Casa', seller: 'Joana', desc: 'Luminária amarela de metal, braço articulado. Funcionando, lâmpada inclusa.' },
       { title: 'Box Harry Potter, 7 livros', price: 95, was: 120, frete: 24, mod: 'venda', cond: 'Seminovo', loc: 'Savassi, BH', tone: 'pink', cat: 'Livros', seller: 'Pedro', desc: 'Coleção completa em português, capas sem dobras. Lidos uma vez.' },
       { title: 'Vestido midi floral, tam. P', price: 60, was: 85, frete: 15.9, mod: 'venda', cond: 'Novo com etiqueta', loc: 'Moema, SP', tone: 'butter', cat: 'Moda', seller: 'Bia', desc: 'Vestido de viscose, nunca usado, ainda com etiqueta. Não serviu.' },
-      { title: 'Cadeira de escritório', price: 0, mod: 'doacao', cond: 'Com detalhes', loc: 'Asa Norte, DF', tone: 'lilac', cat: 'Casa', seller: 'Lucas', desc: 'Cadeira giratória com regulagem de altura. O apoio de braço esquerdo está solto.' },
+      { title: 'Cadeira de escritório', price: 0, mod: 'doacao', cond: 'Com marcas de uso', loc: 'Asa Norte, DF', tone: 'lilac', cat: 'Casa', seller: 'Lucas', desc: 'Cadeira giratória com regulagem de altura. O apoio de braço esquerdo está solto.' },
       { title: 'Fone bluetooth com case', price: 150, was: 199, frete: 19.9, mod: 'venda', cond: 'Seminovo', loc: 'Boa Viagem, PE', tone: 'lime', cat: 'Eletrônicos', seller: 'Ana', desc: 'Fone sem fio, bateria segurando 5 horas. Acompanha case e cabo.' },
       { title: 'Kit de livros infantis', price: 0, mod: 'doacao', cond: 'Usado', loc: 'Pinheiros, SP', tone: 'pink', cat: 'Infantil', seller: 'Marina', desc: '10 livros ilustrados para crianças de 3 a 6 anos. Alguns com cantos amassados.' },
       { title: 'Tênis de corrida, nº 38', price: 110, was: 180, frete: 21, mod: 'venda', cond: 'Seminovo', loc: 'Vila Mariana, SP', tone: 'lime', cat: 'Moda', seller: 'Carol', desc: 'Usado em poucas corridas, solado inteiro. Acompanha a caixa.' },
@@ -449,9 +449,9 @@ class Component extends DCLogic {
       sendAsk: function (e) { e.preventDefault(); if (!s.askText.trim()) self.setState({ askErr: 'Escreva sua pergunta antes de enviar.' }); else self.setState({ askOpen: false, asked: true, askText: '' }); },
       cartItems: cartItems, hasCart: s.cart.length > 0, noCart: s.cart.length === 0,
       sumItems: brl(sumI), sumFrete: brl(sumF), sumTotal: brl(sumI + sumF),
-      coTitle: coDon ? 'Pedir esta doação' : 'Finalizar compra',
+      coTitle: coDon ? 'Pedir esta doação' : 'Enviar pedido',
       coIntro: coDon ? 'Avisaremos ' + c.seller + ' do seu pedido.' : 'Avisaremos cada pessoa que anuncia para combinar pagamento e envio com você.',
-      coCta: coDon ? 'Confirmar pedido de doação' : 'Confirmar compra', coItems: coItems, coTotal: coDon ? 'Grátis' : brl(sumI + sumF),
+      coCta: coDon ? 'Confirmar pedido de doação' : 'Confirmar pedido', coItems: coItems, coTotal: coDon ? 'Grátis' : brl(sumI + sumF),
       toast: s.toast,
       phone: s.phone, phoneErr: s.phoneErr, phoneBorder: s.phoneErr ? red : 'var(--line)',
       onPhone: function (e) { self.setState({ phone: e.target.value, phoneErr: '' }); },
@@ -460,7 +460,7 @@ class Component extends DCLogic {
         if (s.phone.replace(/\D/g, '').length < 10) self.setState({ phoneErr: 'Informe um WhatsApp com DDD, por exemplo (11) 91234-5678.' });
         else self.go('done', coDon ? { done: 'doacao' } : { done: 'cart', cart: [] });
       },
-      doneTitle: s.done === 'doacao' ? 'Pedido de doação enviado!' : 'Compra confirmada!',
+      doneTitle: s.done === 'doacao' ? 'Pedido de doação enviado!' : 'Pedido enviado!',
       doneText: s.done === 'doacao' ? 'Avisamos ' + c.seller + ', que vai chamar você no WhatsApp ' + s.phone + '.' : 'Avisamos cada pessoa que anuncia. Elas vão chamar você no WhatsApp ' + s.phone + ' para combinar pagamento e envio.'
     };
   }
