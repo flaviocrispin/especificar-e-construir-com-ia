@@ -6,10 +6,11 @@
 
 | | |
 |---|---|
-| Participantes | Rodrigo, Gyan Grazielle, com apoio de IA |
-| Situação | Em descoberta |
+| Participantes | Rodrigo, Gyan e Grazielle, com apoio de IA |
+| Situação | Em desenvolvimento |
 | Entrega-alvo | Final do DiverseDev 2026 |
-| Design técnico | `design_validador_fornecedores.md` |
+| Design técnico | `design.md` |
+| Protótipo | `docs/prototipo/` (ME.Valida - Protótipo) |
 
 ## Objetivos
 
@@ -34,11 +35,13 @@ libera a equipe para os casos que exigem análise humana.
 
 ## Premissas
 
-- A equipe valida um fornecedor por vez, rodando um comando no terminal e lendo o resultado na tela.
+- A equipe valida um fornecedor por vez, abrindo a página da ferramenta no navegador, digitando o CNPJ, escolhendo o tipo de compra numa lista e lendo o resultado na tela.
+- A ferramenta roda no computador da analista e só é acessada por ela (endereço local), sem publicação na internet.
+- A página é responsiva: tem um layout para desktop e outro para telas estreitas, do tamanho de um celular.
 - A BrasilAPI, pública, gratuita e sem chave, fornece situação cadastral, data de abertura e CNAEs principal e secundários.
 - A consulta tem tempo limite de 10 segundos, sem nova tentativa automática.
 - "Atuar no ramo da compra" significa ter o CNAE principal ou pelo menos um CNAE secundário na lista de CNAEs aceitos para o tipo de compra.
-- Os tipos de compra formam uma lista fechada (ex.: `material_escritorio`, `informatica`, `limpeza`), mantida num arquivo de configuração junto com seus CNAEs.
+- Os tipos de compra formam uma lista fechada (ex.: `material_escritorio`, `informatica`, `limpeza`), mantida num arquivo de configuração junto com seu nome de exibição (ex.: "Material de escritório", "Informática", "Limpeza") e seus CNAEs. A tela e os textos de resultado usam o nome de exibição.
 - Só a situação cadastral ATIVA é aceita. SUSPENSA, INAPTA, BAIXADA e NULA reprovam.
 - O tempo de abertura é contado em dias corridos até a data da consulta, no fuso de Brasília. 180 dias ou mais é aceito.
 - Um CNPJ que a API informa não existir (404 com essa confirmação no corpo da resposta) é uma resposta definitiva e reprova o fornecedor. Qualquer outro erro, indisponibilidade, demora ou limite de consultas não são: resultam em NÃO VERIFICADO.
@@ -51,24 +54,30 @@ Como analista de homologação, quero informar um CNPJ e um tipo de compra,
 para saber se posso homologar o fornecedor.
 
 **Critério 1.1**
-Dado um CNPJ válido de uma empresa ATIVA, aberta há mais de 180 dias e com CNAE principal na lista do tipo `material_escritorio`
-Quando valido esse CNPJ com o tipo `material_escritorio`
-Então vejo o resultado APTO, com a razão social, o CNPJ formatado e o tipo de compra
+Dado um CNPJ válido de uma empresa ATIVA, aberta há mais de 180 dias e com CNAE principal na lista do tipo `informatica`
+Quando informo esse CNPJ, escolho o tipo Informática e clico em Validar
+Então vejo o resultado APTO, com a razão social, o CNPJ formatado, o tipo de compra e "Ramo atendido por: CNAE principal <código>"
 
 **Critério 1.2**
 Dado uma empresa ATIVA, aberta há mais de 180 dias, cujo CNAE principal não está na lista do tipo, mas um CNAE secundário está
-Quando valido o fornecedor para esse tipo
-Então vejo APTO e a informação de qual CNAE atendeu ao ramo
+Quando informo esse CNPJ, escolho o tipo e clico em Validar
+Então vejo APTO e "Ramo atendido por: CNAE secundário <código>"
 
 **Critério 1.3**
 Dado uma empresa ATIVA, com CNAE compatível, aberta há exatamente 180 dias
-Quando valido o fornecedor
+Quando informo esse CNPJ, escolho o tipo e clico em Validar
 Então vejo APTO
 
 **Critério 1.4**
-Dado o mesmo CNPJ válido escrito como `12.345.678/0001-90` e como `12345678000190`
+Dado o mesmo CNPJ válido digitado no campo como `12.345.678/0001-95` e como `12345678000195`
 Quando valido cada formato
 Então os dois produzem o mesmo resultado
+
+**Critério 1.5**
+Dado que cliquei em Validar com um CNPJ válido
+Quando a consulta à API está em andamento
+Então vejo a mensagem "Consultando a Receita Federal..."
+E o botão Validar fica desativado até o resultado aparecer
 
 ### História 2: Entender por que o fornecedor foi reprovado
 
@@ -87,13 +96,14 @@ Então vejo INAPTO com o motivo "Empresa aberta há 179 dias (mínimo: 180 dias)
 
 **Critério 2.3**
 Dado uma empresa em que nem o CNAE principal nem os secundários estão na lista do tipo `informatica`
-Quando valido o fornecedor com o tipo `informatica`
-Então vejo INAPTO com o motivo de que nenhum CNAE da empresa é compatível com o tipo de compra
+Quando valido o fornecedor com o tipo Informática
+Então vejo INAPTO com o motivo "Nenhum CNAE da empresa atende ao tipo de compra Informática"
 
 **Critério 2.4**
 Dado uma empresa BAIXADA, aberta há 90 dias e sem CNAE compatível
 Quando valido o fornecedor
-Então vejo INAPTO com os três motivos listados
+Então vejo INAPTO com os três motivos listados e numerados
+E o resumo "3 motivos — informe todos ao fornecedor."
 
 **Critério 2.5**
 Dado um CNPJ com dígitos verificadores válidos que não existe na Receita
@@ -103,7 +113,7 @@ Então vejo INAPTO com o motivo "CNPJ não encontrado na Receita Federal"
 ### História 3: Corrigir uma entrada errada
 
 Como analista de homologação, quero ser avisado na hora quando digito algo
-errado, para corrigir o comando sem esperar uma consulta.
+errado, para corrigir a entrada sem esperar uma consulta.
 
 **Critério 3.1**
 Dado um CNPJ com dígitos verificadores incorretos
@@ -118,11 +128,17 @@ Então vejo INAPTO com o motivo "CNPJ inválido"
 E nenhuma consulta é feita à API
 
 **Critério 3.3**
-Dado um tipo de compra que não está no arquivo de configuração, como `moveis`
-Quando valido o fornecedor
-Então vejo uma mensagem de erro com a lista dos tipos aceitos
+Dado o arquivo de configuração com os tipos `material_escritorio`, `informatica` e `limpeza`
+Quando abro a página da ferramenta
+Então a lista de tipos de compra mostra exatamente esses três tipos, pelo nome de exibição (Material de escritório, Informática, Limpeza)
+E se a página receber um tipo que não está no arquivo, vejo a mensagem "Tipo de compra inválido" abaixo do campo e nenhuma consulta é feita à API
+
+**Critério 3.4**
+Dado o campo CNPJ vazio ou nenhum tipo de compra escolhido
+Quando clico em Validar
+Então vejo, abaixo do campo, "Informe o CNPJ" ou "Escolha o tipo de compra"
+E o resultado anterior some, dando lugar ao aviso "Nenhuma consulta foi feita. Corrija os campos acima."
 E nenhuma consulta é feita à API
-E não é exibido APTO, INAPTO nem NÃO VERIFICADO
 
 ### História 4: Falha na consulta
 
@@ -133,17 +149,17 @@ uma irregular por falha técnica.
 **Critério 4.1**
 Dado que a API está fora do ar, retorna erro ou não responde dentro do tempo limite
 Quando valido um CNPJ válido
-Então vejo NÃO VERIFICADO com uma descrição curta do erro e a sugestão de tentar mais tarde
+Então vejo NÃO VERIFICADO com uma descrição curta do erro e o botão Tentar novamente, que repete a mesma consulta
 
 **Critério 4.2**
 Dado que a API recusa a consulta por excesso de requisições (429)
 Quando valido um CNPJ válido
-Então vejo NÃO VERIFICADO com o motivo "Limite de consultas da API atingido"
+Então vejo NÃO VERIFICADO com a causa "Limite de consultas da API atingido. Aguarde alguns minutos."
 
 **Critério 4.3**
 Dado que a API responde sem a situação cadastral, a data de abertura, os CNAEs ou a razão social
 Quando valido o fornecedor
-Então vejo NÃO VERIFICADO indicando qual informação faltou
+Então vejo NÃO VERIFICADO indicando qual informação faltou, como "A resposta da API veio sem a data de abertura."
 
 **Critério 4.4**
 Dado que a API retorna uma data de abertura posterior à data da consulta
@@ -153,8 +169,8 @@ Então vejo NÃO VERIFICADO informando que a data de abertura é inconsistente
 **Critério 4.5**
 Dado que a API não responde em até 10 segundos
 Quando valido um CNPJ válido
-Então vejo NÃO VERIFICADO informando que o tempo limite foi atingido
-E a ferramenta não tenta consultar de novo
+Então vejo NÃO VERIFICADO com a causa "Tempo limite atingido: a Receita Federal não respondeu em 10 segundos."
+E a ferramenta não tenta consultar de novo sozinha
 
 ### História 5: Manter os tipos de compra
 
@@ -162,8 +178,8 @@ Como responsável pela ferramenta, quero cadastrar tipos de compra e seus
 CNAEs num arquivo, para ajustar as regras sem mexer no código.
 
 **Critério 5.1**
-Dado que adicionei ao arquivo de configuração o tipo `limpeza` com seus CNAEs
-Quando valido um fornecedor com o tipo `limpeza`
+Dado que adicionei ao arquivo de configuração o tipo `limpeza` com seu nome de exibição e seus CNAEs
+Quando valido um fornecedor com o tipo Limpeza
 Então a ferramenta aceita o tipo e usa esses CNAEs na regra de ramo
 
 **Critério 5.2**
@@ -173,56 +189,44 @@ Então a comparação considera só os dígitos
 
 **Critério 5.3**
 Dado que o arquivo de configuração está ausente ou mal formatado
-Quando executo a ferramenta
-Então vejo uma mensagem de erro indicando o problema no arquivo
+Quando abro a página da ferramenta
+Então vejo o aviso "Não foi possível ler o arquivo de configuração" com o detalhe do problema no arquivo
+E o formulário aparece desativado
 E nenhuma consulta é feita à API
-
-### História 6: Usar o resultado em scripts
-
-Como responsável pela ferramenta, quero que cada resultado tenha um código
-de saída próprio, para que um script saiba o resultado sem ler o texto.
-
-**Critério 6.1**
-Dado qualquer validação concluída
-Quando a ferramenta termina
-Então o código de saída é 0 para APTO, 1 para INAPTO e 3 para NÃO VERIFICADO
-
-**Critério 6.2**
-Dado um tipo de compra desconhecido, argumentos faltando ou um arquivo de configuração inválido
-Quando a ferramenta termina
-Então o código de saída é 2
 
 ## Interação e design
 
-Ferramenta de linha de comando. Exemplo de uso e saída esperados:
+Aplicação web local chamada ME.Valida, aberta no navegador em
+`http://127.0.0.1:5000`. A página tem o título "Validar fornecedor", o campo
+CNPJ, a lista de tipos de compra e o botão Validar. O resultado aparece na
+mesma página, abaixo do formulário, num cartão com o status em destaque (APTO,
+INAPTO ou NÃO VERIFICADO), um resumo curto, os dados do fornecedor (razão
+social quando conhecida, CNPJ e tipo de compra) e o ramo atendido, os motivos
+ou a causa. Antes da primeira validação, esse espaço mostra "O resultado
+aparece aqui: APTO, INAPTO ou NÃO VERIFICADO, com os motivos."
 
-```
-$ validar-fornecedor 12.345.678/0001-90 material_escritorio
-
-Fornecedor: EMPRESA EXEMPLO LTDA (12.345.678/0001-90)
-Tipo de compra: material_escritorio
-Resultado: INAPTO
-Motivos:
-  - Situação cadastral: BAIXADA (exigido: ATIVA)
-  - Empresa aberta há 92 dias (mínimo: 180 dias)
-```
-
-O formato da saída nos demais casos (resultado APTO, sem razão social, NÃO VERIFICADO e erros de uso) está detalhado no design técnico.
+A mesma página funciona no desktop e em telas de celular: no celular, os
+campos e os dados do resultado ficam em uma coluna. O layout de cada estado,
+nos dois formatos, está no protótipo em `docs/prototipo/`, e os detalhes
+estão no design técnico.
 
 ## Perguntas em aberto
 
-- Quais tipos de compra entram no MVP e quais CNAEs cada um aceita? Sugestão a validar com a área de compras: `material_escritorio` (4761-0/03, 4647-8/01), `informatica` (4751-2/01, 4651-6/01), `limpeza` (4649-4/08, 8121-4/00).
+- Quais tipos de compra entram no MVP e quais CNAEs cada um aceita? Sugestão a validar com a área de compras: `material_escritorio` (4761-0/03, 4647-8/01), `informatica` (4751-2/01, 4651-6/01), `limpeza` (4649-4/08, 8121-4/00). Na tela, a lista de tipos mostra só o nome (alternativa A) ou o nome com os CNAEs aceitos (alternativa B)? As duas estão no protótipo.
 - A BrasilAPI é estável o bastante e devolve sempre os campos necessários? Confirmar com consultas reais antes da entrega, inclusive o formato exato da resposta 404 para um CNPJ inexistente. Se não for, a substituta é a ReceitaWS (limite de 3 consultas por minuto).
 
 Decididas no design técnico: API (BrasilAPI), tempo limite (10 s, sem nova
-tentativa), códigos de saída (História 6), data de abertura no futuro
+tentativa), tecnologia da interface (Flask), data de abertura no futuro
 (Critério 4.4), formato da configuração (TOML), local do arquivo de configuração
-e formato da saída.
+e layout do resultado.
 
 ## Fora do escopo
 
 - Validação em lote (arquivo com vários CNPJs).
-- Interface web, API própria ou interface gráfica.
+- Aplicativo de celular nativo ou API pública para outros sistemas (a versão para celular é a mesma página, responsiva).
+- Login, cadastro de usuários ou controle de acesso.
+- Publicação na internet ou em servidor compartilhado.
+- Linha de comando (substituída pela interface web).
 - Saída em formato para outros programas, como JSON.
 - Histórico ou banco de dados das consultas.
 - Outras certidões e checagens: CND federal, FGTS, débitos trabalhistas, Simples Nacional, sanções (CEIS/CNEP) e protestos.
