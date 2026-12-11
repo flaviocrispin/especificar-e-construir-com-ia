@@ -169,4 +169,10 @@ Status possíveis: `pendente`, `em andamento`, `validada`.
 
 ## Registro: frontend (Julia)
 
-Nenhuma entrega ainda.
+### 2026-12-11 · Protótipo · Protótipo navegável das telas
+- **Quem:** Julia com Claude Code
+- **Histórias:** H1, H2, H3, H4, H5 a H8, H9, H14, H15, H16, H17
+- **O que mudou:** protótipo funcional em HTML único com os três perfis (comprador, fornecedor e compliance), acesso de demonstração com um clique e sem senha, avaliação de 1 a 5 estrelas na cotação encerrada e texto do desempate atualizado. Mensagens de erro iguais às do `contrato-acoes.md`, e a tabela de propostas só mostra campos que o contrato envia. É referência visual, não código do app.
+- **Arquivos principais:** `docs/prototipo/index.html`
+- **Testes:** sem suíte automatizada (não é código do app); fluxo conferido no navegador: demonstração, nova cotação, proposta, encerramento, estrelas e triagem com as mensagens do contrato, sem erros no console.
+- **Impacto na outra trilha:** nenhum. Os dados fictícios do protótipo (Carla Mendes, Renata Lima, Fixa Brasil etc.) diferem dos stubs (`stub/dados.ts`); as telas reais vão usar os dos stubs.
