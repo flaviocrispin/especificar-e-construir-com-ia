@@ -33,7 +33,7 @@ def test_cinco_participacoes_com_oitenta_por_cento_na_faixa_gera_alerta():
     assert a.cotacoes == ("c1", "c2", "c3", "c4", "c5")
     assert a.evidencias["participacoes"] == 5
     assert a.evidencias["na_faixa"] == 4
-    assert a.evidencias["diferenca_media"] == "0.1000"
+    assert a.evidencias["diferenca_media_na_faixa"] == "0.1000"
 
 
 def test_quatro_participacoes_nao_gera_alerta():
@@ -68,10 +68,13 @@ def test_fornecedor_que_venceu_uma_vez_nao_gera_alerta():
 
 
 def test_so_conta_cotacoes_em_que_enviou_proposta():
-    # X está em 4 cotações; nas outras 3 só W e Y participam
-    cotacoes = _historico([11000] * 4)
+    # X envia proposta em 5 cotações (todas a +10%) e fica de fora de outras 3.
+    # Contando só as propostas: 5 de 5 → alerta. Se contasse as 8 da categoria: 5 de 8 (62%) → nada.
+    cotacoes = _historico([11000] * 5)
     cotacoes += [cotacao(f"d{i}", 10 + i, [proposta("W", 10000), proposta("Y", 20000)]) for i in range(3)]
-    assert _detectar(cotacoes) == []
+    alertas = [a for a in _detectar(cotacoes) if a.fornecedores == ("X",)]
+    assert len(alertas) == 1
+    assert alertas[0].evidencias["participacoes"] == 5
 
 
 def test_evidencias_registram_os_limites_usados():
