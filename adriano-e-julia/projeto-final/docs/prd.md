@@ -45,7 +45,7 @@ O sistema gera alertas com as evidências numéricas que os justificam. Quem dec
 | Regra | Limites |
 |---|---|
 | R1 Cobertura | ≥ 5 participações; nunca venceu; em ≥ 80% delas ficou entre 5% e 20% acima do vencedor, **extremos inclusos** |
-| R2 Rodízio | ≥ 6 cotações consecutivas com o mesmo grupo de participantes; grupo com ≥ 3 fornecedores; nenhum vencedor repetido em sequência; todos do grupo venceram ao menos uma vez |
+| R2 Rodízio | ≥ 6 cotações consecutivas com o mesmo grupo de participantes e sem vencedor repetido em sequência (uma troca de grupo ou um vencedor repetido começam um trecho novo); grupo com ≥ 3 fornecedores; todos do grupo venceram ao menos uma vez no trecho |
 | R3 Preços próximos | ≥ 3 propostas na cotação; coeficiente de variação populacional **estritamente menor** que 1% |
 
 Diferença percentual na R1: `(total_proposta − total_vencedor) / total_vencedor`.
@@ -118,7 +118,7 @@ Diferença percentual na R1: `(total_proposta − total_vencedor) / total_venced
 - Dado CV exatamente igual a 1%, quando a detecção roda, então nenhum alerta R3 é gerado.
 
 **H11. R1: proposta de cobertura.**
-- Dado um fornecedor com 5 participações, nenhuma vitória e 4 delas (80%) entre 5% e 20% acima do vencedor, quando a detecção roda, então um alerta R1 é gerado com as cotações e a diferença média.
+- Dado um fornecedor com 5 participações, nenhuma vitória e 4 delas (80%) entre 5% e 20% acima do vencedor, quando a detecção roda, então um alerta R1 é gerado com as cotações e a diferença média das participações na faixa.
 - Dado o mesmo cenário com apenas 4 participações, quando a detecção roda, então nenhum alerta R1 é gerado.
 - Dado uma diferença de exatamente 5,00% ou 20,00%, quando a detecção roda, então ela conta dentro da faixa.
 - Dado um fornecedor que venceu ao menos uma vez, quando a detecção roda, então nenhum alerta R1 é gerado para ele.
@@ -128,9 +128,11 @@ Diferença percentual na R1: `(total_proposta − total_vencedor) / total_venced
 - Dado o mesmo cenário com um vencedor repetido em sequência, quando a detecção roda, então nenhum alerta R2 é gerado.
 - Dado uma cotação com grupo diferente no meio da sequência, quando a detecção roda, então a sequência é interrompida e analisada em trechos separados.
 - Dado um grupo de apenas 2 fornecedores alternando, quando a detecção roda, então nenhum alerta R2 é gerado.
+- Dado vencedores A, A, B, C, A, B, C, A, B, C com o mesmo grupo, quando a detecção roda, então um alerta R2 é gerado para as 9 cotações a partir do segundo A, porque a repetição inicial só começa um trecho novo.
 
 **H13. Alertas confiáveis e neutros.**
 - Dado um alerta já existente, quando a detecção roda de novo sobre o mesmo histórico, então o alerta não é duplicado e seu status de triagem é preservado.
+- Dado um alerta R1 para um fornecedor, quando ele perde mais uma cotação e a detecção roda de novo, então o mesmo alerta é atualizado com as cotações e as evidências novas, sem criar outro na fila.
 - Dado qualquer alerta, quando é exibido, então o texto descreve o padrão e os números como indício, sem afirmar que houve cartel.
 
 ### F6. Triagem (compliance)
