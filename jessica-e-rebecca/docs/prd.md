@@ -15,7 +15,7 @@ _Ferramenta de utilitários financeiros. Todas as chaves usadas em exemplos e te
 ## Objetivos
 
 - Conferir uma planilha de 10 mil chaves PIX em menos de 5 segundos, antes da importação em outro sistema.
-- Acertar 100% dos casos do conjunto de testes de referência.
+- Atender a todos os casos definidos nos critérios de aceite deste PRD.
 - Dar o mesmo resultado na CLI e na Web para a mesma entrada.
 
 ## Contexto e alinhamento estratégico
@@ -24,7 +24,7 @@ Pessoas desenvolvedoras, analistas de dados e equipes operacionais recebem plani
 
 O Classificador e Formatador de Chaves PIX recebe um texto qualquer e identifica o tipo de chave PIX: CPF, CNPJ, e-mail, telefone ou chave aleatória (EVP). Em seguida, valida o formato e os dígitos verificadores e devolve a chave em duas versões: a normalizada, que remove os separadores de máscara e preserva os caracteres que fazem parte da chave, e a formatada para exibição. Quando a chave é inválida, informa o motivo. A ferramenta funciona com uma chave por vez ou com uma planilha inteira. A CLI atende automações e pipelines; a Web atende conferências manuais. As duas usam o mesmo núcleo de regras.
 
-Já existe um protótipo da CLI que valida uma chave por vez. Ele aceita formatos que esta versão rejeita: CNPJ alfanumérico, telefone estrangeiro, telefone sem `+55` e EVP sem hífens. Esse comportamento precisa ser ajustado.
+A [CLI desta pasta](../src/cli.js) já valida CPF, CNPJ numérico e EVP em entradas avulsas. Os demais critérios descrevem a entrega prevista, incluindo e-mail, telefone, lote CSV e interface Web.
 
 ## Premissas
 
@@ -143,12 +143,11 @@ A prancheta de 10.000 chaves mostra o tempo medido no navegador. Ela indica a or
 
 - CPF e CNPJ numérico são normalizados para somente dígitos. O telefone preserva o `+` e o código do país, como em `+5561912345678`.
 - O e-mail é normalizado para minúsculas e preserva os caracteres do endereço, como `.`, `+` e `@`. A EVP é normalizada para minúsculas com os hífens do UUID.
-- O [`data/seed.json` do repositório `validador-documentos`](https://github.com/jessisaway/validador-documentos/blob/main/data/seed.json) contém os 15 casos iniciais de referência. O caso 6 cobre o telefone fixo com `+55` e o caso 9 cobre os 11 dígitos sem `+55`, tratados como CPF inválido.
+- Os exemplos dos critérios de aceite deste PRD são a referência do projeto. Os critérios 1.7 e 1.9 cobrem o telefone fixo com `+55` e a entrada de 11 dígitos sem `+55`, tratada como CPF inválido.
 
 ## Perguntas em aberto
 
 - Qual é o ambiente de referência da meta de 5 segundos?
-- A chave aleatória deve ser só UUID versão 4, ou qualquer UUID no formato canônico serve?
 - Nas duplicadas, todas as ocorrências são marcadas, ou a primeira fica sem marca?
 - O e-mail precisa ter ponto no domínio, rejeitando algo como `fulano@localhost`?
 - Quais variações de espaços, parênteses e hífen são aceitas em telefones com `+55`?
@@ -157,6 +156,8 @@ A prancheta de 10.000 chaves mostra o tempo medido no navegador. Ela indica a or
 - Quais separadores indicam várias chaves na mesma célula?
 
 ## Perguntas respondidas
+
+- **Qual formato de EVP é aceito?** O validador aceita o formato hexadecimal canônico `8-4-4-4-12`, com hífens, independentemente da versão do UUID. A normalização mantém os hífens e converte as letras para minúsculas.
 
 - **Qual é o padrão de mascaramento de cada tipo de chave? A Web também deve oferecer mascaramento?** Sim, a Web oferece mascaramento como opção, desligada por padrão (alternativa B do protótipo, 14/12/2026). O padrão mantém visível só uma parte de cada chave:
 

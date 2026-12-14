@@ -4,12 +4,12 @@
 
 ## Contexto e escopo
 
-Implementar a classificação, a validação e a formatação de chaves PIX, avulsas e em lote (CSV), com uma CLI em Node.js e uma página Web estática (ver PRD). Reaproveita os validadores de CPF e CNPJ do protótipo atual e reorganiza o restante.
+Implementar a classificação, a validação e a formatação de chaves PIX, avulsas e em lote (CSV), com uma CLI em Node.js e uma página Web estática (ver PRD). A implementação nesta branch começa pelo núcleo local e pelo comando `validar` para CPF, CNPJ numérico e EVP.
 
 ## Objetivos
 
 - Um único núcleo de regras, executado sem alterações no Node e no navegador.
-- Núcleo puro (sem E/S nem rede), testado contra o `seed.json`.
+- Núcleo puro (sem E/S nem rede), com regras baseadas nos critérios de aceite do [PRD](./prd.md).
 - Nenhuma dependência de execução.
 
 ## Não objetivos
@@ -21,13 +21,13 @@ Implementar a classificação, a validação e a formatação de chaves PIX, avu
 ## Design
 
 - `src/core`: `classificarChave(texto)` devolve `{ tipo, valida, normalizada, formatada, motivo }`.
-- Um módulo por tipo, com `reconhece`, `valida` e `formata`. Os detectores rodam em ordem fixa (e-mail, EVP, telefone, CNPJ, CPF), e o primeiro que reconhece a forma fica com a entrada, mesmo que a validação falhe (caso 9 do seed).
-- `motivo` é um código estável (`DV_INVALIDO`, `DDD_INEXISTENTE`…), com as mensagens em pt-BR numa tabela à parte.
-- A lista de DDDs da Anatel fica em `src/core/dados/ddds.js`, um módulo JavaScript versionado que exporta os DDDs válidos. O Node e o navegador o carregam por `import`, sem `fetch()`, o que mantém a Web compatível com `connect-src 'none'`.
-- `src/lote`: parser CSV próprio (RFC 4180, detecção de `,`/`;`, BOM). Funciona em duas passadas em memória: a primeira classifica e conta as normalizadas, a segunda marca a coluna `duplicada` e serializa. O mascaramento é aplicado só na serialização.
-- `src/cli.js`: comandos `validar <chave>` e `lote <arquivo> [-o] [--json] [--strict] [--mascarar]`. A saída é gravada em arquivo temporário e renomeada no final. O resumo e os erros vão para stderr.
-- `web/`: página estática que importa os mesmos módulos. O lote roda num Web Worker, e o download sai de um `Blob` local.
-- Testes: `data/seed.json` é usado diretamente como base de referência, sem cópia, para haver uma única fonte. A matriz de testes fica para a implementação.
+- O núcleo tem um classificador por tipo. CPF e CNPJ compartilham o módulo `documentos.js` e EVP fica em `evp.js`. A ordem prevista com os cinco tipos é e-mail, EVP, telefone, CNPJ e CPF. O primeiro que reconhece a forma determina o resultado, mesmo quando a validação falha (critério 1.9 do PRD).
+- `motivo` é um código estável, como `DV_INVALIDO`. A CLI usa a tabela em `src/core/mensagens.js` para mostrar a descrição em português. A Web usará a mesma tabela.
+- Para a validação de telefone, a lista de DDDs da Anatel ficará em `src/core/dados/ddds.js`, um módulo JavaScript versionado que exporta os DDDs válidos. O Node e o navegador o carregam por `import`, sem `fetch()`, o que mantém a Web compatível com `connect-src 'none'`.
+- Lote previsto em `src/lote`: parser CSV próprio (RFC 4180, detecção de `,`/`;`, BOM). Funciona em duas passadas em memória: a primeira classifica e conta as normalizadas, a segunda marca a coluna `duplicada` e serializa. O mascaramento é aplicado só na serialização.
+- CLI: `src/cli.js` oferece `validar <chave>`. O comando de lote previsto é `lote <arquivo> [-o] [--json] [--strict] [--mascarar]`. Com `-o`, a saída será gravada em arquivo temporário e renomeada no final. Os diagnósticos do lote vão para stderr.
+- Web prevista em `web/`: página estática que importa os mesmos módulos. O lote rodará num Web Worker e o download sairá de um `Blob` local. A versão disponível para navegação é o protótipo em `docs/prototipo/`.
+- Verificação: os critérios numerados do PRD orientam a conferência dos exemplos sintéticos. A matriz de testes automatizados fica para a etapa de testes.
 
 ## Alternativas consideradas
 
@@ -37,6 +37,6 @@ Implementar a classificação, a validação e a formatação de chaves PIX, avu
 
 ## Preocupações transversais
 
-- Segurança: a normalização mantém o `+55` dos telefones sem alterações. A proteção contra fórmulas (prefixo `'`) é aplicada só na exportação para planilhas, porque altera o conteúdo das células. Ela vale para campos vindos do CSV de entrada que comecem com `=`, `+`, `-` ou `@`. O modo padrão de exportação, com ou sem essa proteção, ainda está em aberto. Cada chave é limitada a 256 caracteres, e as regexes não têm risco de ReDoS.
-- Privacidade: a Web usa CSP com `connect-src 'none'`, então o arquivo não sai do navegador. Valores de chave não aparecem em logs nem em mensagens de erro, que indicam só a linha e a coluna.
-- Observabilidade: o resumo na CLI mostra contagens por tipo e por motivo e o tempo total, e `--verbose` acrescenta o tempo por fase. Os códigos de saída servem de sinal para pipelines. A Web não tem telemetria.
+- Segurança: a normalização mantém o `+55` dos telefones sem alterações. A proteção contra fórmulas (prefixo `'`) é aplicada só na exportação para planilhas, porque altera o conteúdo das células. Ela vale para campos vindos do CSV de entrada que comecem com `=`, `+`, `-` ou `@`. A proteção está prevista para o CSV destinado a planilhas. A saída JSON preservará os valores normalizados. O núcleo limita cada chave a 256 caracteres.
+- Privacidade planejada: a Web usará CSP com `connect-src 'none'`, e processará o arquivo no navegador. Os erros do lote indicarão a linha e a coluna quando possível. Os valores das chaves ficarão fora dos logs.
+- Observabilidade planejada: o resumo do lote na CLI mostra contagens por tipo e os códigos de saída indicam o resultado do processamento. A Web não terá telemetria.

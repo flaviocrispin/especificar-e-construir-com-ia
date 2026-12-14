@@ -1,8 +1,8 @@
 # Classificador de chaves Pix
 
-Especificação e protótipo de uma ferramenta que classifica, valida e formata chaves Pix (CPF, CNPJ, e-mail, telefone e chave aleatória), uma por vez ou em lote, a partir de uma planilha CSV. Dupla: Jéssica e Rebecca.
+Projeto de uma ferramenta para classificar, validar e formatar chaves Pix. O escopo do PRD abrange CPF, CNPJ, e-mail, telefone e chave aleatória, com validação avulsa e em lote por CSV. Dupla: Jéssica e Rebecca.
 
-> **Estado atual:** esta pasta contém só documentação e o protótipo da tela Web. Ainda não há código da CLI nem da Web neste repositório.
+> **Estado atual:** a CLI valida chaves avulsas dos tipos CPF, CNPJ numérico e EVP. E-mail, telefone, a interface Web e o processamento de CSV estão previstos no projeto.
 
 ## O que há aqui
 
@@ -28,6 +28,15 @@ Todas as chaves do protótipo são sintéticas.
 
 ## Código
 
-A implementação ainda não começou neste repositório. O [PRD](docs/prd.md) e o [mini design doc](docs/design.md) descrevem o que será construído: uma CLI em Node.js e uma página Web estática que compartilham o mesmo núcleo de regras.
+### Rodar a CLI
 
-O ponto de partida é o protótipo de CLI do repositório [jessisaway/validador-documentos](https://github.com/jessisaway/validador-documentos), que valida uma chave por vez. Os casos de referência estão no [`data/seed.json`](https://github.com/jessisaway/validador-documentos/blob/main/data/seed.json) desse repositório. Esse protótipo aceita formatos que a nova versão vai rejeitar, como CNPJ alfanumérico, telefone sem `+55` e EVP sem hífens. Por isso, ele não é a ferramenta descrita no PRD.
+Com o Node.js disponível, entre na pasta `jessica-e-rebecca` e execute os exemplos abaixo. A CLI funciona sem instalar dependências.
+
+```sh
+node src/cli.js validar "529.982.247-25"
+node src/cli.js validar "529.982.247-26"
+```
+
+O primeiro comando mostra o CPF normalizado como `52998224725` e formatado como `529.982.247-25`. O segundo mostra que o CPF é inválido por causa do dígito verificador.
+
+O comando `validar` usa o [núcleo de validação desta branch](src/core/index.js). O [PRD](docs/prd.md) reúne os critérios de aceite e o [mini design doc](docs/design.md) descreve a integração planejada com a Web e o lote CSV.
