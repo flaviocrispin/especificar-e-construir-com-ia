@@ -206,7 +206,9 @@ h2 { font-size: var(--t-h2); line-height: 1.25; margin: 0; }
 .lista .detalhe { color: var(--suave); font-size: var(--t-legenda); font-variant-numeric: tabular-nums; }
 
 /* Escolha entre opções (moto ou carro) */
-.escolha { display: flex; gap: var(--e2); border: 0; padding: 0; margin: 0; }
+.escolha { display: flex; flex-wrap: wrap; gap: var(--e2); border: 0; padding: 0; margin: 0; }
+.campos > .escolha { grid-column: 1 / -1; }
+.escolha legend { width: 100%; }
 .escolha legend { font-weight: 600; font-size: var(--t-legenda); margin-bottom: var(--e1); padding: 0; }
 .escolha label { flex: 1; display: flex; align-items: center; justify-content: center; gap: var(--e2); min-height: 48px; border: 1.5px solid var(--linha); border-radius: var(--raio-campo); font-weight: 600; cursor: pointer; }
 .escolha label:has(input:checked) { border-color: var(--sinal); box-shadow: inset 0 0 0 1px var(--sinal); }
@@ -224,7 +226,8 @@ details.guia .sub { margin-bottom: var(--e3); }
 .item { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--e3); padding-bottom: var(--e4); border-bottom: 1px solid var(--linha); }
 .item .campo:first-child { grid-column: 1 / -1; }
 .item .rodape { grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: center; gap: var(--e3); font-variant-numeric: tabular-nums; }
-.item .rodape button { background: none; border: 0; color: var(--abaixo); font: inherit; font-size: var(--t-legenda); min-height: 44px; cursor: pointer; padding: 0; }
+.item .remover { display: inline-flex; align-items: center; gap: var(--e2); min-height: 44px; color: var(--abaixo); font-size: var(--t-legenda); font-weight: 600; cursor: pointer; }
+.item .remover input { accent-color: var(--abaixo); width: 18px; height: 18px; margin: 0; }
 .total { display: flex; justify-content: space-between; align-items: baseline; font-weight: 700; font-variant-numeric: tabular-nums; }
 
 /* Estado vazio */

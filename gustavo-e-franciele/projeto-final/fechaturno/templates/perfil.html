@@ -10,7 +10,7 @@
   <form class="cartao" method="post" action="/perfil">
     {% if erro %}<p class="erro">{{ erro }}</p>{% endif %}
     <div class="campos">
-      <fieldset class="campo inteiro">
+      <fieldset class="escolha">
         <legend>Tipo de veículo</legend>
         {% for tipo, rotulo in (("moto", "Moto"), ("carro", "Carro")) %}
         <label><input type="radio" name="tipo_veiculo" value="{{ tipo }}"{% if veiculo.tipo_veiculo == tipo %} checked{% endif %} required> {{ rotulo }}</label>
