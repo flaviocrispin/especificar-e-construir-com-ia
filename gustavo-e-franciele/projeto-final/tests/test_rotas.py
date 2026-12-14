@@ -544,3 +544,13 @@ def test_sem_meta_nao_mostra_veredito_de_hora(cliente, conn, logado):
     assert "R$ 32,40" in hora
     assert "veredito" not in hora
     assert '<span class="veredito atingiu">atingiu</span>' in linha(pagina, "R$/km")
+
+
+def test_veredito_fica_ao_lado_do_liquido(cliente, com_perfil):
+    pagina = abrir_turno_fechado(cliente, TURNO_PRD)
+
+    # CA4.5: bruto e líquido lado a lado; o selo fica na célula do líquido (1,35 ≥ 1,30).
+    assert (
+        '<td>R$ 1,50</td><td class="liquido">R$ 1,35 <span class="veredito atingiu">atingiu</span></td>'
+        in linha(pagina, "R$/km")
+    )
