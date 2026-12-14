@@ -5,7 +5,7 @@
 | Campo | Valor |
 |---|---|
 | Nome | Bid Shield: detector de conluio em cotações |
-| Versão | 0.1 (planejamento) |
+| Versão | 0.2 (backend entregue, telas em andamento) |
 | Equipe | Adriano (backend: motor de regras, Supabase e Server Actions) e Julia (frontend: telas e componentes) |
 | Público-alvo | Empresa compradora (compradores e área de compliance) e seus fornecedores |
 | Responsável | Preencher |
@@ -166,12 +166,26 @@ Diferença percentual na R1: `(total_proposta − total_vencedor) / total_venced
 - Dado o cenário restaurado, quando o compliance abre a fila, então encontra exatamente um alerta R1, um R2 e um R3, todos com status Novo.
 - Dado qualquer usuário de demonstração, quando a página é inspecionada, então nenhuma senha aparece no navegador nem no repositório.
 
+## Protótipo e decisões de interação
+
+O protótipo navegável das telas está em [`docs/prototipo/index.html`](prototipo/index.html). Abra o arquivo no navegador; ele não precisa de servidor. As telas reais (F1 a F8 do plano) seguem esse protótipo.
+
+Decisões que o protótipo tomou:
+
+- **Sigilo visível:** a marca do app diz "Cotação fechada. Proposta lacrada até o prazo.", e a cotação aberta mostra ao comprador só quantas propostas chegaram (H4).
+- **Resultado para o fornecedor:** o protótipo tem duas alternativas, a Versão A ("venceu / não venceu") e a Versão B (posição no ranking). A decisão proposta é a **Versão A**, porque a posição revelaria quantas empresas participaram e onde cada uma ficou, o que ajuda um acordo entre fornecedores a conferir se foi cumprido (H8). Ver a pergunta em aberto 4.
+- **Triagem:** mudar o status do alerta registra autor, data e justificativa no histórico. A justificativa é opcional para "Em análise" e obrigatória para "Descartado" e "Procedente" (H14, H15).
+- **Avaliação:** de 1 a 5 estrelas, só na cotação encerrada com vencedor (H16).
+- **Demonstração:** a tela de login tem a seção "Acesso de demonstração", com um botão por perfil fictício (H17).
+- **Acesso negado:** tela própria com a mensagem "Acesso negado", sem revelar se o item existe.
+- **Estado de carregamento:** a fazer, ao enviar a proposta e ao abrir a lista de alertas logo depois do encerramento (feedback da aula 04).
+
 ## Perguntas em aberto
 
-1. O instrutor aceita a stack mista (TypeScript e Python), com o `pytest` limitado ao motor de regras? A Vercel suporta funções Python no mesmo projeto Next.js, mas isso deve ser validado no primeiro deploy (*spike*).
+1. O instrutor aceita a stack mista (TypeScript e Python), com o `pytest` limitado ao motor de regras? **Parte técnica respondida em 13/12/2026:** o *spike* (tarefa 0.2) confirmou que a função Python roda na Vercel no mesmo projeto Next.js (`/api/motor/saude` e `/api/motor/detectar` publicados). Falta só o aceite do instrutor.
 2. O mínimo de convidados por cotação deve ser 2 ou 3? Com 2 convidados, a R3 nunca se aplica.
 3. O atraso entre o prazo e o processamento (encerramento "sob leitura") é aceitável para a demonstração?
-4. O fornecedor deve ver a posição no ranking (por exemplo, "2º de 4") ou só "venceu / não venceu"? A decisão atual é só "venceu / não venceu".
+4. O fornecedor deve ver a posição no ranking (por exemplo, "2º de 4") ou só "venceu / não venceu"? A decisão atual é só "venceu / não venceu" (Versão A do protótipo, com o motivo na seção "Protótipo e decisões de interação"). Falta validar com o instrutor e com o Mercado Eletrônico. Se mudar para o ranking, o contrato das ações muda.
 5. Por quanto tempo manter alertas descartados?
 
 ## Fora do escopo

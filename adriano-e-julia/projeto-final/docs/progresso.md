@@ -93,6 +93,12 @@ Status possíveis: `pendente`, `em andamento`, `validada`.
 
 ## Registro: backend (Adriano)
 
+### 2026-12-14 · Feedback da aula 04 · PRD aponta para o protótipo
+- **Quem:** Adriano com Claude Code, aprovado pela Julia
+- **O que mudou:** o `docs/prd.md` ganhou a seção "Protótipo e decisões de interação", com o link para `docs/prototipo/index.html` e as decisões do protótipo. As perguntas em aberto 1 (o spike confirmou o Python na Vercel; falta o aceite do instrutor) e 4 (Versão A, "venceu / não venceu") foram atualizadas, e a versão do PRD passou a 0.2. O README da dupla já tinha o status atualizado.
+- **Arquivos principais:** `docs/prd.md`
+- **Ficou em aberto (Julia):** as duas alternativas lado a lado e o estado de carregamento no protótipo (itens 1 e 2 do feedback).
+
 ### 2026-12-14 · Guia para o agente da Julia · Integração e deploy sem quebrar a operação
 - **Quem:** Adriano com Claude Code (conferido por um revisor independente contra o código)
 - **O que mudou:** o `AGENTS.md` ganhou a seção "Guia para o agente da Julia (frontend)", que cobre:
