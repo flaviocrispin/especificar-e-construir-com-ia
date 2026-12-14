@@ -29,12 +29,3 @@ export async function exigirPapel(papel: Papel): Promise<UsuarioStub | null> {
   const usuario = await usuarioAtual();
   return usuario?.papel === papel ? usuario : null;
 }
-
-/** Objetos novos a cada chamada, para nenhuma alteração vazar entre requisições. */
-export const acessoNegado = () => ({ ok: false as const, erros: {}, mensagem: "Acesso negado" });
-export const entradaInvalida = () => ({ ok: false as const, erros: {}, mensagem: "Entrada inválida" });
-
-export const ehObjeto = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
-export const ehTexto = (v: unknown): v is string => typeof v === "string";
-/** Dinheiro e quantidades: inteiros dentro do intervalo exato do JavaScript (até 2^53 − 1). */
-export const ehInteiroSeguro = (v: unknown): v is number => Number.isSafeInteger(v);
