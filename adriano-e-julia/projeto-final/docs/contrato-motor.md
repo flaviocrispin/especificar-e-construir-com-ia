@@ -24,7 +24,7 @@ O motor define vencedores e alertas: há uma única implementação do desempate
 
 - `vencedor_id` preenchido: a cotação já foi decidida antes. O motor devolve esse valor sem recalcular, para que uma avaliação nova não troque vencedores antigos.
 - `vencedor_id` ausente ou nulo: o motor calcula o vencedor.
-- `fingerprint`: calculado só pelo motor. É `sha256("regra|fornecedores ordenados|cotações ordenadas")`, com os ids de cada lista separados por vírgula (os ids são UUIDs, que não têm `|` nem `,`), exceto na R1, em que as cotações ficam vazias (`"R1|<fornecedor>|"`): existe um único alerta R1 por fornecedor, atualizado a cada análise. O backend faz o *upsert* por esse campo e não recalcula.
+- `fingerprint`: calculado só pelo motor. É `sha256("regra|fornecedores ordenados|cotações ordenadas")`, com os ids de cada lista separados por vírgula (os ids são UUIDs, que não têm `|` nem `,`), exceto na R1, em que as cotações ficam vazias (`"R1|<fornecedor>|"`): existe um único alerta R1 por fornecedor em cada categoria, atualizado a cada análise. O backend faz o *upsert* por categoria e fingerprint e não recalcula.
 - Entrada inválida é recusada inteira, com mensagem que diz o campo: data sem fuso horário, total que não seja inteiro positivo, fornecedor repetido numa cotação, `vencedor_id` que não está entre as propostas, `avaliacao` fora de 1 a 5 e id de cotação repetido. No endpoint, isso vira resposta 422.
 - `avaliacao`: média das notas do fornecedor na categoria no momento do envio, como string decimal, ou `null` se ele nunca foi avaliado.
 

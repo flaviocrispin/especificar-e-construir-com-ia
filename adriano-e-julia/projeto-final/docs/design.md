@@ -45,7 +45,7 @@ O modelo completo está em [`modelo-dados.md`](modelo-dados.md). As tabelas abai
 | `cotacoes` | `status`, `prazo` e `analisada_em` controlam o encerramento idempotente |
 | `propostas` | `atualizada_em` entra no desempate; a RLS sela os valores até o prazo |
 | `avaliacoes` | A média por categoria desempata total igual (TD-15) |
-| `alertas` | `fingerprint` único evita duplicar alertas no reprocessamento |
+| `alertas` | `fingerprint` único por categoria evita duplicar alertas no reprocessamento |
 
 **O papel fica na tabela `perfis`, nunca em `user_metadata`**, que o próprio usuário pode editar. O trigger de cadastro sempre grava `fornecedor`.
 
@@ -60,7 +60,7 @@ O modelo completo está em [`modelo-dados.md`](modelo-dados.md). As tabelas abai
 1. Ao carregar o painel do comprador ou do compliance, o servidor chama `processarPendentes()`.
 2. Reivindica atomicamente: `update cotacoes set status='encerrada', encerrada_em=now() where status='aberta' and prazo <= now() returning id`. Quem não recebe a linha não processa.
 3. Para cada categoria com cotações `encerrada` e `analisada_em is null`, monta o histórico completo da categoria e chama o motor.
-4. Persiste o `vencedor_id` das cotações novas e faz *upsert* dos alertas pelo `fingerprint` devolvido pelo motor, atualizando cotações e evidências sem tocar no status de triagem existente.
+4. Persiste o `vencedor_id` das cotações novas e faz *upsert* dos alertas pela categoria e pelo `fingerprint` devolvido pelo motor, atualizando cotações e evidências sem tocar no status de triagem existente.
 5. Marca `analisada_em`. Se o motor falhar, `analisada_em` continua nulo e a próxima leitura tenta de novo.
 
 O sigilo do prazo não depende desse fluxo: a RLS de `propostas` já recusa escritas depois do prazo, mesmo antes do processamento.

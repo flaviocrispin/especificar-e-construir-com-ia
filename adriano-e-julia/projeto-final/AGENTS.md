@@ -113,7 +113,7 @@ Cópia resumida de `docs/prd.md` (Premissas) e `docs/tradeoffs.md`, mantida aqui
 - **R2:** ordenar por `encerrada_em` (desempate por `id`); trechos consecutivos com o mesmo `frozenset` de participantes, cortados também onde um vencedor se repete em sequência; ≥ 6 cotações; grupo com ≥ 3 fornecedores; todos venceram no trecho.
 - "Participar" é **ter enviado proposta**. Cotações sem vencedor ficam fora da detecção.
 - O acesso de demonstração (`listarAcessosDemo`, `entrarComoDemo`) só funciona com `DEMO_HABILITADO=true` e usa o mesmo login do Supabase de um usuário normal: as permissões vêm de `perfis` e da RLS, nunca do botão clicado.
-- Alertas são deduplicados pelo `fingerprint` calculado no motor (na R1, só regra + fornecedor) e o reprocessamento **nunca** altera o status de triagem.
+- Alertas são deduplicados pelo `fingerprint` calculado no motor, dentro da mesma categoria (na R1, só regra + fornecedor: um alerta R1 por fornecedor em cada categoria) e o reprocessamento **nunca** altera o status de triagem.
 - O motor recusa entrada inválida (data sem fuso, total não positivo, fornecedor repetido, `vencedor_id` fora das propostas, avaliação fora de 1 a 5, id repetido) com `ValueError` que diz o campo.
 - Textos de alerta são **neutros** ("indício", "padrão compatível com"). Nunca "cartel", "fraude" ou "culpado".
 

@@ -12,7 +12,7 @@ Complemento do [`design.md`](design.md). As migrações em `supabase/migrations/
 | `convites` | (`cotacao_id`, `fornecedor_id`) |
 | `propostas` | `id`, `cotacao_id`, `fornecedor_id`, `frete_centavos`, `total_centavos`, `atualizada_em`; único (`cotacao_id`, `fornecedor_id`) |
 | `proposta_itens` | `proposta_id`, `item_id`, `preco_unitario_centavos` (> 0) |
-| `alertas` | `id`, `regra`, `categoria_id`, `fornecedores[]`, `cotacoes[]`, `evidencias` (jsonb), `fingerprint` (único), `status`, `criado_em`, `atualizado_em` |
+| `alertas` | `id`, `regra`, `categoria_id`, `fornecedores[]`, `cotacoes[]`, `evidencias` (jsonb), `fingerprint` (único por categoria), `status`, `criado_em`, `atualizado_em` |
 | `alerta_historico` | `alerta_id`, `de`, `para`, `justificativa`, `autor_id`, `em` |
 | `avaliacoes` | `cotacao_id` (único), `fornecedor_id`, `categoria_id`, `nota` (1 a 5), `comprador_id`, `criada_em` |
 

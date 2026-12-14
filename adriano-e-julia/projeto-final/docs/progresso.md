@@ -93,6 +93,14 @@ Status possíveis: `pendente`, `em andamento`, `validada`.
 
 ## Registro: backend (Adriano)
 
+### 2026-12-14 · R1 por categoria · Deduplicação de alertas por categoria
+- **Quem:** Adriano com Claude Code (decisão aprovada pelo Adriano e pela Julia)
+- **Histórias:** H9, H13
+- **O que mudou:** a tabela `alertas` passa a ter `(categoria_id, fingerprint)` único, e não mais o fingerprint no banco inteiro. Antes, o mesmo fornecedor de cobertura em duas categorias virava um único alerta R1, sobrescrito a cada análise. O motor e o contrato v1 não mudam.
+- **Arquivos principais:** `supabase/migrations/20261214015220_r1_por_categoria.sql`, `tests/integracao/varredura.test.ts`, `docs/contrato-motor.md`, `docs/modelo-dados.md`, `docs/design.md`, `docs/tradeoffs.md` (TD-10), `AGENTS.md`
+- **Testes:** `npm run test:integracao` → 96 passed; `npm test` → 71 passed; `.venv/bin/python -m pytest` → 152 passed.
+- **Impacto na outra trilha:** nenhum na interface. O painel do compliance pode mostrar dois alertas R1 do mesmo fornecedor, um por categoria.
+
 ### 2026-12-14 · Varredura de bugs · Correções no motor, no banco e nas ações
 - **Quem:** Adriano com Claude Code (três revisores independentes: banco e RLS, servidor TypeScript, motor e deploy)
 - **Histórias:** H2, H6, H9, H13, H14, H17
@@ -108,7 +116,7 @@ Status possíveis: `pendente`, `em andamento`, `validada`.
 - **Testes:** `.venv/bin/python -m pytest` → 152 passed; `npm test` → 71 passed; `npm run test:integracao` → 95 passed; `npm run lint`, `npx tsc --noEmit`, `npm run build` e `supabase db advisors` sem erros.
 - **Ficou em aberto:** alerta R1 por categoria e `encerrada_em` igual ao prazo (decisões que mudam o contrato do motor e o design).
 - **Impacto na outra trilha:**
-  - Julia: o `contrato-acoes.md` ganhou uma linha (precisa da sua aprovação): falha inesperada devolve `erros.geral` "Não foi possível concluir. Tente de novo.", nunca uma exceção. Exiba `erros.geral` e deixe tentar de novo.
+  - Julia: o `contrato-acoes.md` ganhou uma linha, aprovada pela Julia em 14/12/2026: falha inesperada devolve `erros.geral` "Não foi possível concluir. Tente de novo.", nunca uma exceção. Exiba `erros.geral` e deixe tentar de novo.
   - No stub, `listarAlertas` com filtro fora do contrato agora devolve "Entrada inválida", e as propostas de cotação encerrada vêm do menor para o maior total.
 
 ### 2026-12-13 · 0.2 e 0.3 · Supabase e Vercel na nuvem

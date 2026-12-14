@@ -58,11 +58,11 @@ Status possíveis: **Aceita**, **Substituída por TD-xx** ou **Em aberto**.
 - **Ganhos:** todo alerta é explicável e testável, com menor risco jurídico.
 - **Perdas:** só detecta os padrões codificados.
 
-### TD-10. Deduplicação de alertas por `fingerprint`
+### TD-10. Deduplicação de alertas por categoria e `fingerprint`
 - **Status:** Aceita
 - **Ganhos:** reprocessar não duplica alertas e preserva a triagem.
 - **Perdas:** se um rodízio "cresce" (de 6 para 9 cotações), nasce outro alerta R2 com fingerprint diferente.
-- **Mitigação:** na R1, o fingerprint usa só regra e fornecedor, porque o fornecedor de cobertura continua participando e geraria um alerta novo a cada cotação perdida. Na R2, aceito no laboratório: a tela mostra os alertas que compartilham fornecedores. O fingerprint é calculado só no motor e devolvido no contrato.
+- **Mitigação:** na R1, o fingerprint usa só regra e fornecedor, porque o fornecedor de cobertura continua participando e geraria um alerta novo a cada cotação perdida. Na R2, aceito no laboratório: a tela mostra os alertas que compartilham fornecedores. O fingerprint é calculado só no motor e devolvido no contrato. A deduplicação no banco é por categoria e fingerprint (decisão de 14/12/2026): como o motor analisa uma categoria por vez, o mesmo fornecedor de cobertura em duas categorias tem um alerta R1 em cada uma, cada um com a sua triagem.
 
 ### TD-11. Desempate pela última alteração mais antiga
 - **Status:** Aceita
