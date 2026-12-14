@@ -519,3 +519,16 @@ def test_turno_com_zero_km_mostra_traco_sem_veredito_de_km(cliente, com_perfil):
     assert "veredito" not in km
     # A linha de R$/hora continua com veredito: R$ 30,00 ÷ 3h = R$ 10,00, abaixo de R$ 30,00.
     assert '<span class="veredito abaixo">abaixo</span>' in linha(pagina, "R$/hora")
+
+
+def test_liquido_negativo_aparece_com_sinal(cliente, com_perfil):
+    pagina = abrir_turno_fechado(
+        cliente,
+        {**TURNO_PRD, "ganho": "10,50", "km_final": "12100", "inicio": "08:00", "fim": "11:00"},
+    )
+
+    # CA3.6: 100 km ÷ 40 km/l = 2,5 l × R$ 6,00 = R$ 15,00; 10,50 − 15,00 = −4,50.
+    assert "<dt>Combustível</dt><dd>R$ 15,00</dd>" in pagina
+    assert '<span class="valor negativo">−R$ 4,50</span>' in pagina  # em vermelho (spec 3.6)
+    assert '<span class="veredito abaixo">abaixo</span>' in linha(pagina, "R$/km")
+    assert '<span class="veredito abaixo">abaixo</span>' in linha(pagina, "R$/hora")
