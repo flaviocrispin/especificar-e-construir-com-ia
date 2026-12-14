@@ -568,3 +568,30 @@ def test_resultado_mostra_linha_de_manutencao(cliente, conn, com_perfil):
     assert "<dt>Manutenção</dt><dd>R$ 18,00</dd>" in pagina
     assert '<span class="valor">R$ 144,00</span>' in pagina
     assert "R$ 180,00 − R$ 18,00 combustível − R$ 18,00 manutenção" in pagina
+
+
+# E: corridas do turno (CA5.1 a CA5.6)
+
+
+def salvar_turno_prd(conn, usuario_id):
+    """Grava direto no banco o turno do CA3.1 (R$ 180,00, 120 km, 18:00 → 23:00)."""
+    return repositorio.salvar_turno(
+        conn, usuario_id, date(2026, 12, 11), Decimal("180.00"), Decimal("12000"),
+        Decimal("12120"), time(18, 0), time(23, 0), repositorio.obter_perfil(conn, usuario_id),
+    )
+
+
+def test_lancar_corrida_aparece_na_lista_com_veredito(cliente, conn, logado):
+    repositorio.salvar_perfil(conn, logado, Perfil(Decimal("40"), Decimal("6.00"), Decimal("1.40"), None))
+    turno_id = salvar_turno_prd(conn, logado)
+
+    resposta = cliente.post(f"/turnos/{turno_id}/corridas", data={"valor": "12,00", "km": "8"})
+
+    assert resposta.status_code == 302
+    assert resposta.headers["Location"] == f"/turnos/{turno_id}"
+    pagina = html(cliente.get(f"/turnos/{turno_id}"))
+    # CA5.1: 8 km ÷ 40 km/l = 0,2 l × R$ 6,00 = R$ 1,20; 12,00 − 1,20 = 10,80; 10,80 ÷ 8 = 1,35.
+    # CA5.2: R$ 1,35 < mínimo de R$ 1,40 (o mínimo de 1,30 do CA5.1 daria "atingiu").
+    assert "R$ 12,00 · 8 km" in pagina
+    assert "líquido R$ 10,80 · R$ 1,35/km" in pagina
+    assert '<span class="veredito abaixo">abaixo do mínimo</span>' in pagina
