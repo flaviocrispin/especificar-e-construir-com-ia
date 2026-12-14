@@ -35,6 +35,16 @@ def criar_app(conn, secret_key=None):
             return None
         return redirect("/entrar")
 
+    @app.context_processor
+    def dados_do_topo():
+        # CA1.8: com login, toda página mostra "Olá", o primeiro nome e o veículo.
+        if "usuario_id" not in session:
+            return {}
+        usuario_id = session["usuario_id"]
+        usuario = repositorio.obter_usuario(conn, usuario_id)
+        nome = usuario["nome"] if usuario else ""
+        return {"ola": saudacao(nome, repositorio.obter_veiculo(conn, usuario_id))}
+
     @app.get("/")
     def inicio():
         return redirect("/turnos/novo")
@@ -132,6 +142,20 @@ def numero_br(valor):
     if valor is None:
         return ""
     return format(valor, "f").replace(".", ",")
+
+
+def saudacao(nome, veiculo):
+    """Texto do topo (CA1.8): "Olá, Gustavo · Moto · Crosser 150".
+
+    Sem nome (conta antiga), fica "Olá!"; sem veículo, só a saudação.
+    """
+    partes = (nome or "").split()
+    textos = [f"Olá, {partes[0]}" if partes else "Olá!"]
+    if veiculo is not None:
+        textos.append(veiculo.tipo.capitalize())
+        if veiculo.apelido:
+            textos.append(veiculo.apelido)
+    return " · ".join(textos)
 
 
 def _entrar_na_sessao(usuario_id):
