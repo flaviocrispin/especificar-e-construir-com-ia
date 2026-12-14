@@ -14,7 +14,8 @@ from fechaturno.calculos import (
     conferir_corridas,
     fechar_turno,
 )
-from fechaturno.manutencao import ItemManutencao, custo_por_km
+from fechaturno.manutencao import ItemManutencao, custo_por_km, itens_exemplo
+from fechaturno.validacao import Veiculo
 
 log = logging.getLogger(__name__)
 
@@ -33,7 +34,9 @@ CREATE TABLE IF NOT EXISTS perfis (
     consumo TEXT NOT NULL,
     preco_combustivel TEXT NOT NULL,
     minimo_km TEXT,
-    meta_hora TEXT
+    meta_hora TEXT,
+    tipo_veiculo TEXT NOT NULL DEFAULT '',
+    apelido TEXT NOT NULL DEFAULT ''
 );
 
 -- O turno guarda o que foi digitado e uma cópia do perfil usado (premissa 6).
@@ -84,6 +87,7 @@ def conectar(caminho="fechaturno.db"):
 # Colunas que entraram depois da primeira versão do banco (CA1.6 e CA1.7).
 _COLUNAS_NOVAS = {
     "usuarios": {"nome": "TEXT NOT NULL DEFAULT ''", "telefone": "TEXT NOT NULL DEFAULT ''"},
+    "perfis": {"tipo_veiculo": "TEXT NOT NULL DEFAULT ''", "apelido": "TEXT NOT NULL DEFAULT ''"},
 }
 
 
@@ -132,8 +136,11 @@ def _decimal(texto):
     return None if texto is None else Decimal(texto)
 
 
-def salvar_perfil(conn, usuario_id, perfil):
-    """Grava o perfil do usuário; se já existir, substitui (CA2.1)."""
+def salvar_perfil(conn, usuario_id, perfil, veiculo=None):
+    """Grava o perfil do usuário; se já existir, substitui (CA2.1).
+
+    Com veiculo, grava também tipo e apelido (CA2.6); sem veiculo, mantém os que já tinha.
+    """
     with conn:
         conn.execute(
             """
@@ -153,6 +160,21 @@ def salvar_perfil(conn, usuario_id, perfil):
                 _texto(perfil.meta_hora),
             ),
         )
+        if veiculo is not None:  # mesma transação: perfil e veículo juntos, ou nada
+            conn.execute(
+                "UPDATE perfis SET tipo_veiculo = ?, apelido = ? WHERE usuario_id = ?",
+                (veiculo.tipo, veiculo.apelido, usuario_id),
+            )
+
+
+def obter_veiculo(conn, usuario_id):
+    """Devolve o Veiculo do usuário, ou None se ainda não escolheu o tipo (CA2.6)."""
+    linha = conn.execute(
+        "SELECT tipo_veiculo, apelido FROM perfis WHERE usuario_id = ?", (usuario_id,)
+    ).fetchone()
+    if linha is None or not linha["tipo_veiculo"]:
+        return None
+    return Veiculo(tipo=linha["tipo_veiculo"], apelido=linha["apelido"])
 
 
 def obter_perfil(conn, usuario_id):
@@ -196,6 +218,18 @@ def listar_itens_manutencao(conn, usuario_id):
         ItemManutencao(linha["nome"], _decimal(linha["custo"]), _decimal(linha["km_intervalo"]))
         for linha in linhas
     ]
+
+
+def itens_para_editar(conn, usuario_id):
+    """Itens da tela de manutenção e se são a lista pronta (CA2.7, CA7.2).
+
+    Sem itens salvos, devolve a lista pronta do tipo do veículo (moto, se ainda não escolheu).
+    """
+    salvos = listar_itens_manutencao(conn, usuario_id)
+    if salvos:
+        return salvos, False
+    veiculo = obter_veiculo(conn, usuario_id)
+    return itens_exemplo(veiculo.tipo if veiculo else "moto"), True
 
 
 @dataclass(frozen=True)

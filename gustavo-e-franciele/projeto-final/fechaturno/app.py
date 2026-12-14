@@ -12,6 +12,7 @@ from fechaturno import contas, repositorio, validacao
 
 PAGINAS_PUBLICAS = {"entrar", "criar_conta", "static"}
 CAMPOS_PERFIL = ("consumo", "preco_combustivel", "minimo_km", "meta_hora")
+CAMPOS_VEICULO = ("tipo_veiculo", "apelido")
 CAMPOS_TURNO = ("data", "inicio", "fim", "ganho", "km_inicial", "km_final")
 
 
@@ -74,15 +75,23 @@ def criar_app(conn, secret_key=None):
         usuario_id = session["usuario_id"]
         if request.method == "POST":
             valores = {campo: request.form.get(campo, "") for campo in CAMPOS_PERFIL}
+            veiculo = {campo: request.form.get(campo, "") for campo in CAMPOS_VEICULO}
             try:
+                # Valida tudo antes de gravar: com qualquer erro, nada é salvo (CA2.2, CA2.6).
+                novo_veiculo = validacao.validar_veiculo(veiculo["tipo_veiculo"], veiculo["apelido"])
                 novo = validacao.validar_perfil(**valores)
             except ValueError as erro:
-                return render_template("perfil.html", valores=valores, erro=str(erro))
-            repositorio.salvar_perfil(conn, usuario_id, novo)
+                return render_template("perfil.html", valores=valores, veiculo=veiculo, erro=str(erro))
+            repositorio.salvar_perfil(conn, usuario_id, novo, novo_veiculo)
             return redirect("/perfil")
         salvo = repositorio.obter_perfil(conn, usuario_id)
         valores = {campo: numero_br(getattr(salvo, campo, None)) for campo in CAMPOS_PERFIL}
-        return render_template("perfil.html", valores=valores)
+        salvo_veiculo = repositorio.obter_veiculo(conn, usuario_id)
+        veiculo = {
+            "tipo_veiculo": salvo_veiculo.tipo if salvo_veiculo else "",
+            "apelido": salvo_veiculo.apelido if salvo_veiculo else "",
+        }
+        return render_template("perfil.html", valores=valores, veiculo=veiculo)
 
     @app.route("/turnos/novo", methods=["GET", "POST"])
     def fechar_turno():

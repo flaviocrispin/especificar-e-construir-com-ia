@@ -1,6 +1,7 @@
 """Conversão e validação dos valores digitados nos formulários."""
 
 import re
+from dataclasses import dataclass
 from datetime import date, time
 from decimal import Decimal
 
@@ -89,6 +90,29 @@ def _positivo_opcional(texto, campo):
     if texto is None or texto.strip() == "":
         return None
     return _positivo(texto, campo)
+
+
+TIPOS_DE_VEICULO = ("moto", "carro")
+TAMANHO_MAXIMO_APELIDO = 40
+
+
+@dataclass(frozen=True)
+class Veiculo:
+    """Tipo e apelido do veículo (CA2.6). Não entra nos cálculos, só na tela."""
+
+    tipo: str  # "moto" ou "carro"
+    apelido: str = ""  # ex.: "Crosser 150"; vazio = sem apelido
+
+
+def validar_veiculo(tipo, apelido):
+    """Tipo obrigatório (moto ou carro); apelido opcional, até 40 caracteres (CA2.6)."""
+    tipo = (tipo or "").strip().lower()
+    if tipo not in TIPOS_DE_VEICULO:
+        raise ValueError("Tipo de veículo: escolha moto ou carro")
+    apelido = (apelido or "").strip()
+    if len(apelido) > TAMANHO_MAXIMO_APELIDO:
+        raise ValueError("Apelido: use até 40 caracteres")
+    return Veiculo(tipo=tipo, apelido=apelido)
 
 
 def validar_perfil(consumo, preco_combustivel, minimo_km, meta_hora):
