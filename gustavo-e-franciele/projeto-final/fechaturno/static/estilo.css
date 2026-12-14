@@ -49,26 +49,41 @@ body {
   overflow-x: clip;
 }
 
-/* Faixa do topo: nome do app e navegação */
+/* Faixa do topo: marca e "Olá" na primeira linha; menu embaixo, em grade */
 .topo {
   background: var(--asfalto);
   color: #fff;
   padding: var(--e3) max(var(--e4), env(safe-area-inset-left, 0px));
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: auto 1fr;
   align-items: center;
-  justify-content: space-between;
   gap: var(--e2) var(--e4);
 }
 .topo .marca { font-weight: 800; font-size: var(--t-h2); letter-spacing: -0.02em; color: #fff; text-decoration: none; }
 .topo .marca span { color: var(--sinal); }
-.topo .ola { margin: 0; color: #d6dbe1; font-size: var(--t-legenda); }
-.topo nav { display: flex; flex-wrap: wrap; gap: var(--e1) var(--e4); }
-.topo nav a { color: #d6dbe1; text-decoration: none; font-size: var(--t-legenda); padding: var(--e3) 0; }
-.topo nav form { margin: 0; }
-.topo nav button { background: none; border: 0; color: #d6dbe1; font: inherit; font-size: var(--t-legenda); padding: var(--e3) 0; cursor: pointer; }
-.topo nav button:hover { color: #fff; }
+.topo .ola { margin: 0; color: #d6dbe1; font-size: var(--t-legenda); text-align: right; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.topo nav { justify-self: end; }
+.topo nav a { color: #d6dbe1; text-decoration: none; font-size: var(--t-legenda); display: inline-flex; align-items: center; min-height: 44px; }
+.topo nav a:hover, .topo nav button:hover { color: #fff; }
 .topo nav a[aria-current=page] { color: #fff; box-shadow: inset 0 -2px var(--sinal); }
+
+/* Menu com login: 6 opções em 3 colunas no celular, uma linha só a partir de 600 px */
+.topo .menu { grid-column: 1 / -1; justify-self: stretch; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--e1); }
+.topo .menu form { margin: 0; display: grid; }
+.topo .menu a, .topo .menu button {
+  justify-content: center;
+  min-height: 44px;
+  padding: 0 var(--e2);
+  border: 0;
+  border-radius: var(--raio-campo);
+  background: rgb(255 255 255 / 0.06);
+  color: #d6dbe1;
+  font: inherit;
+  font-size: var(--t-legenda);
+  white-space: nowrap;
+  cursor: pointer;
+}
+.topo .menu a[aria-current=page] { background: rgb(255 255 255 / 0.14); }
 
 main {
   max-width: 560px;
@@ -217,6 +232,7 @@ details.guia .sub { margin-bottom: var(--e3); }
 .vazio p { color: var(--suave); margin: 0; }
 
 @media (min-width: 600px) {
+  .topo .menu { grid-template-columns: repeat(6, auto); justify-content: start; }
   .botao { width: auto; }
   .acoes { display: flex; flex-wrap: wrap; }
   .resumo { grid-template-columns: repeat(4, minmax(0, 1fr)); }

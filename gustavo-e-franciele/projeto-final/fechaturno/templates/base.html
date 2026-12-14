@@ -11,7 +11,7 @@
   <a class="marca" href="/">Fecha<span>Turno</span></a>
   {% if session.usuario_id %}
   <p class="ola">{{ ola }}</p>
-  <nav>
+  <nav class="menu">
     <a href="/turnos/novo"{% if pagina == "fechar" %} aria-current="page"{% endif %}>Fechar turno</a>
     <a href="/turnos"{% if pagina == "historico" %} aria-current="page"{% endif %}>Histórico</a>
     <a href="/manutencao"{% if pagina == "manutencao" %} aria-current="page"{% endif %}>Manutenção</a>
