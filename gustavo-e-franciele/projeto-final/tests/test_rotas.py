@@ -13,6 +13,7 @@ import pytest
 from fechaturno import contas, repositorio, validacao
 from fechaturno.app import criar_app
 from fechaturno.calculos import Perfil
+from fechaturno.manutencao import ItemManutencao
 
 
 @pytest.fixture
@@ -554,3 +555,16 @@ def test_veredito_fica_ao_lado_do_liquido(cliente, com_perfil):
         '<td>R$ 1,50</td><td class="liquido">R$ 1,35 <span class="veredito atingiu">atingiu</span></td>'
         in linha(pagina, "R$/km")
     )
+
+
+def test_resultado_mostra_linha_de_manutencao(cliente, conn, com_perfil):
+    repositorio.salvar_itens_manutencao(
+        conn, com_perfil, [ItemManutencao("Óleo e filtro", Decimal("150.00"), Decimal("1000"))]
+    )
+
+    pagina = abrir_turno_fechado(cliente, TURNO_PRD)
+
+    # CA7.4: R$ 150,00 ÷ 1.000 km = R$ 0,15/km × 120 km = R$ 18,00; 180 − 18 − 18 = 144.
+    assert "<dt>Manutenção</dt><dd>R$ 18,00</dd>" in pagina
+    assert '<span class="valor">R$ 144,00</span>' in pagina
+    assert "R$ 180,00 − R$ 18,00 combustível − R$ 18,00 manutenção" in pagina
