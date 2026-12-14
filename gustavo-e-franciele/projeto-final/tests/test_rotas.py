@@ -802,3 +802,33 @@ def test_item_invalido_mostra_erro_e_nao_salva_nenhum(cliente, conn, logado, cus
     for custo, km in zip(custos, kms):  # a lista volta como foi digitada
         assert f'name="custo" inputmode="decimal" value="{custo}"' in pagina
         assert f'name="km_intervalo" inputmode="decimal" value="{km}"' in pagina
+
+
+DOIS_ITENS = {"nome": ["Óleo e filtro", "Pneu traseiro"], "custo": ["120,00", "420"],
+              "km_intervalo": ["1000", "8000"]}
+
+
+def test_adicionar_item_nao_salva_e_mostra_linha_vazia(cliente, conn, logado):
+    salvar_veiculo(conn, logado, "moto")
+
+    resposta = cliente.post("/manutencao", data={"acao": "adicionar", **DOIS_ITENS})
+
+    pagina = html(resposta)
+    assert resposta.status_code == 200
+    assert repositorio.listar_itens_manutencao(conn, logado) == []  # spec P4: não salva
+    assert pagina.count('name="nome"') == 3
+    assert 'name="nome" value="Pneu traseiro"' in pagina  # o que foi digitado continua
+    assert 'id="nome3" name="nome" value=""' in pagina  # linha nova em branco
+
+
+def test_remover_item_ao_salvar(cliente, conn, logado):
+    salvar_veiculo(conn, logado, "moto")
+
+    resposta = cliente.post("/manutencao", data={"acao": "salvar", "remover": ["1"], **DOIS_ITENS})
+
+    assert resposta.status_code == 302
+    assert repositorio.listar_itens_manutencao(conn, logado) == [
+        ItemManutencao("Pneu traseiro", Decimal("420"), Decimal("8000")),
+    ]
+    pagina = html(cliente.get("/manutencao"))
+    assert 'name="remover" value="1"' in pagina
