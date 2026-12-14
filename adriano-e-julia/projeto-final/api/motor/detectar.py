@@ -1,7 +1,8 @@
 """POST /api/motor/detectar: adaptador HTTP fino do motor (Vercel Python Function).
 
-A lógica fica em `processar`, testável sem rede. O `handler` só lê o corpo, chama
-`processar`, escreve a resposta e imprime uma linha de log em JSON.
+A lógica fica em `processar`, testável sem rede. O `handler` chama `processar` passando uma função que lê
+o corpo, escreve a resposta e imprime uma linha de log em JSON. O corpo só é lido depois de conferidos o
+segredo, o método e o Content-Length: quem não tem o segredo não faz a função ler nada.
 Códigos de resposta e ordem das checagens: docs/contrato-motor.md.
 """
 import hmac
@@ -40,7 +41,8 @@ def _tamanho(cabecalhos: dict) -> int | None:
     return int(valor)
 
 
-def processar(metodo: str, cabecalhos: dict, corpo: bytes, segredo_servidor: str | None) -> Resposta:
+def processar(metodo: str, cabecalhos: dict, corpo, segredo_servidor: str | None) -> Resposta:
+    """`corpo` são os bytes já lidos ou uma função `ler(tamanho) -> bytes`, chamada só depois das checagens."""
     inicio = time.perf_counter()
     h = {str(k).lower(): str(v) for k, v in cabecalhos.items()}
     recebido_id = h.get("x-correlation-id", "")
@@ -51,7 +53,7 @@ def processar(metodo: str, cabecalhos: dict, corpo: bytes, segredo_servidor: str
     def responder(status: int, conteudo: dict) -> Resposta:
         log["status"] = status
         log["duracao_ms"] = int((time.perf_counter() - inicio) * 1000)
-        return Resposta(status, conteudo, {"X-Correlation-Id": correlation_id}, log)
+        return Resposta(status, conteudo, {"X-Correlation-Id": correlation_id, "Cache-Control": "no-store"}, log)
 
     try:
         return _validar_e_analisar(metodo, h, corpo, segredo_servidor, responder, log)
@@ -72,7 +74,16 @@ def _validar_e_analisar(metodo, h, corpo, segredo_servidor, responder, log) -> R
         return responder(411, {"erro": "Content-Length obrigatório"})
     if tamanho == _MALFORMADO:
         return responder(400, {"erro": "Content-Length inválido"})
-    if tamanho > LIMITE_BYTES or len(corpo) > LIMITE_BYTES:
+    if tamanho > LIMITE_BYTES:
+        return responder(413, {"erro": f"corpo acima de {LIMITE_BYTES} bytes"})
+    if callable(corpo):
+        try:
+            corpo = corpo(tamanho)
+        except (TimeoutError, OSError):
+            return responder(408, {"erro": "corpo incompleto"})
+        if len(corpo) < tamanho:
+            return responder(400, {"erro": "corpo menor que o Content-Length"})
+    if len(corpo) > LIMITE_BYTES:
         return responder(413, {"erro": f"corpo acima de {LIMITE_BYTES} bytes"})
     try:
         dados = json.loads(corpo.decode("utf-8"))
@@ -96,9 +107,7 @@ class handler(BaseHTTPRequestHandler):
     timeout = 10  # segundos; um Content-Length maior que o corpo não prende o processo
     def _atender(self):
         cabecalhos = dict(self.headers.items())
-        tamanho = _tamanho({k.lower(): v for k, v in cabecalhos.items()})
-        corpo = self.rfile.read(tamanho) if tamanho is not None and 0 <= tamanho <= LIMITE_BYTES else b""
-        resposta = processar(self.command, cabecalhos, corpo, os.environ.get("MOTOR_SECRET"))
+        resposta = processar(self.command, cabecalhos, self.rfile.read, os.environ.get("MOTOR_SECRET"))
 
         conteudo = json.dumps(resposta.corpo, ensure_ascii=False).encode("utf-8")
         self.send_response(resposta.status)
@@ -107,10 +116,12 @@ class handler(BaseHTTPRequestHandler):
         for nome, valor in resposta.cabecalhos.items():
             self.send_header(nome, valor)
         self.end_headers()
-        self.wfile.write(conteudo)
+        if self.command != "HEAD":
+            self.wfile.write(conteudo)
         print(json.dumps(resposta.log, ensure_ascii=False), flush=True)
 
-    do_POST = do_GET = do_PUT = do_PATCH = do_DELETE = _atender
+    # Todo método passa pelas mesmas checagens (segredo primeiro), sem cair no 501 em HTML do Python.
+    do_POST = do_GET = do_PUT = do_PATCH = do_DELETE = do_HEAD = do_OPTIONS = _atender
 
     def log_message(self, formato, *args):
         """Silencia o log padrão, que traz o IP do cliente; o log estruturado já é impresso."""

@@ -42,6 +42,7 @@ O endpoint é um adaptador fino em `api/motor/detectar.py`. A conversão entre J
 | Sem `Content-Length` | 411 | `{"erro": "..."}` |
 | `Content-Length` que não é um inteiro ASCII de até 10 dígitos | 400 | `{"erro": "..."}` |
 | Corpo acima de 1 MiB (1.048.576 bytes) | 413 | `{"erro": "..."}` |
+| Corpo menor que o `Content-Length`, ou que não chega em 10 s | 400 ou 408 | `{"erro": "..."}` |
 | JSON inválido ou que não é um objeto | 400 | `{"erro": "..."}` |
 | `versao` diferente de 1, campo ausente, tipo errado ou dado recusado pelos modelos | 422 | `{"erro": "<mensagem que diz o campo>"}` |
 | Erro inesperado no motor | 500 | `{"erro": "erro interno"}`, sem detalhes |
@@ -50,8 +51,9 @@ O endpoint é um adaptador fino em `api/motor/detectar.py`. A conversão entre J
 - Tipos aceitos na requisição:
   - `id`, `fornecedor_id` e `vencedor_id`: strings não vazias. `vencedor_id` é o único campo opcional.
   - `total_centavos`: inteiro de 1 até 2^63 − 1 (o `bigint` do banco); string e número com casas decimais são recusados.
-  - Datas: `AAAA-MM-DDTHH:MM:SS`, com frações opcionais de até 6 dígitos, sempre em UTC, terminando em `Z` ou `+00:00`.
+  - Datas: `AAAA-MM-DDTHH:MM:SS`, hora de 00 a 23, com frações opcionais de até 6 dígitos, sempre em UTC, terminando em `Z` ou `+00:00`.
   - `avaliacao`: obrigatória em toda proposta, como string só com dígitos e ponto (`"4.50"`) ou `null`. Número JSON é recusado, para não passar por `float`.
+- O corpo só é lido depois das checagens de segredo, método e `Content-Length`. Todo método HTTP, inclusive `HEAD` e `OPTIONS`, passa pela mesma ordem. Toda resposta leva `Cache-Control: no-store`.
 - `X-Correlation-Id`: se vier com até 64 caracteres entre letras, dígitos e hífen, é repetido na resposta e no log; caso contrário, o endpoint gera um novo.
 - A leitura do corpo tem timeout de 10 segundos, e o corpo só é lido depois de conferido o `Content-Length`.
 - Log: uma linha JSON por requisição, com `evento`, `correlation_id`, `status`, `versao`, `n_cotacoes`, `alertas_por_regra` e `duracao_ms`. Nunca contém preços, mensagens de erro de validação nem o corpo da requisição.

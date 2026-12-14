@@ -12,7 +12,7 @@ from .modelos import Cotacao, Proposta, Resultado
 VERSAO = 1
 TOTAL_MAXIMO = 2**63 - 1  # maior valor de um bigint no Postgres
 
-_DATA = re.compile(r"[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\.[0-9]{1,6})?(Z|\+00:00)")
+_DATA = re.compile(r"[0-9]{4}-[0-9]{2}-[0-9]{2}T([01][0-9]|2[0-3]):[0-9]{2}:[0-9]{2}(\.[0-9]{1,6})?(Z|\+00:00)")
 _DECIMAL = re.compile(r"[0-9]+(\.[0-9]+)?")
 
 
