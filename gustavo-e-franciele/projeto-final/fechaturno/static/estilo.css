@@ -257,5 +257,26 @@ details.guia .sub { margin-bottom: var(--e3); }
 .passo { gap: var(--e3); }
 .passo h2 { margin: 0; }
 .passo p, .passo ul { margin: 0; }
-.passo ul { padding-left: var(--e5); }
+.passo h2 { display: flex; align-items: center; gap: var(--e3); }
+.passo .numero {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: var(--e6);
+  height: var(--e6);
+  border-radius: 999px;
+  background: var(--sinal-forte);
+  color: #fff;
+  font-size: var(--t-texto);
+  font-variant-numeric: tabular-nums;
+}
+/* O exemplo fica separado do texto do passo */
+.passo .exemplo {
+  background: var(--fundo);
+  border-left: var(--e1) solid var(--sinal);
+  border-radius: var(--raio-campo);
+  padding: var(--e3) var(--e4);
+  font-variant-numeric: tabular-nums;
+}
+.passo ul.exemplo { padding-left: var(--e6); }
 .passo li { margin-bottom: var(--e1); }
