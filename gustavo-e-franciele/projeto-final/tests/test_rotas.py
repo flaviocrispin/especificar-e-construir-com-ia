@@ -659,3 +659,11 @@ def test_historico_lista_do_mais_recente_ao_mais_antigo(cliente, conn, com_perfi
         '<span class="principal">R$ 88,00</span><span class="detalhe">R$ 1,10/km · R$ 22,00/h</span></a>'
     ) in pagina
     assert 'aria-current="page">Histórico' in pagina
+
+
+def test_historico_vazio_mostra_botao_do_primeiro_turno(cliente, com_perfil):
+    pagina = html(cliente.get("/turnos"))
+
+    # CA6.4
+    assert "Nenhum turno fechado ainda" in pagina
+    assert '<a class="botao" href="/turnos/novo">Fechar o primeiro turno</a>' in pagina
