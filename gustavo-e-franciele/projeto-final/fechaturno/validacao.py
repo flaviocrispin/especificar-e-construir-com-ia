@@ -1,7 +1,7 @@
 """Conversão e validação dos valores digitados nos formulários."""
 
 import re
-from datetime import time
+from datetime import date, time
 from decimal import Decimal
 
 from fechaturno.calculos import Perfil
@@ -13,6 +13,10 @@ _NUMERO = re.compile(r"-?\d+(?:[.,]\d+)?")
 
 # Horário no formato do campo do navegador: "18:30" (aceita "8:05").
 _HORARIO = re.compile(r"(\d{1,2}):(\d{2})")
+
+# Data do campo do navegador ("2026-12-11") ou digitada no padrão brasileiro ("11/12/2026").
+_DATA_NAVEGADOR = re.compile(r"(\d{4})-(\d{2})-(\d{2})")
+_DATA_BRASILEIRA = re.compile(r"(\d{1,2})/(\d{1,2})/(\d{4})")
 
 
 def para_decimal(texto, campo):
@@ -34,6 +38,21 @@ def para_horario(texto, campo):
         if hora < 24 and minuto < 60:
             return time(hora, minuto)
     raise ValueError(f"{campo}: informe o horário como 18:30")
+
+
+def para_data(texto, campo):
+    """Converte "2026-12-11" ou "11/12/2026" em date(2026, 12, 11); erro cita o campo."""
+    texto = (texto or "").strip()
+    if encontrado := _DATA_NAVEGADOR.fullmatch(texto):
+        ano, mes, dia = encontrado.groups()
+    elif encontrado := _DATA_BRASILEIRA.fullmatch(texto):
+        dia, mes, ano = encontrado.groups()
+    else:
+        raise ValueError(f"{campo}: informe uma data, como 11/12/2026")
+    try:
+        return date(int(ano), int(mes), int(dia))  # recusa 30/02, 31/04 etc.
+    except ValueError:
+        raise ValueError(f"{campo}: informe uma data, como 11/12/2026") from None
 
 
 def _positivo(texto, campo):
