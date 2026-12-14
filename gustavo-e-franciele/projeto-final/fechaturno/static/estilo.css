@@ -11,7 +11,11 @@
   --linha: light-dark(#ddd8cc, #333a44);
   --asfalto: #232a33;          /* faixa do topo, igual nos dois temas */
   --sinal: #f26b1d;            /* laranja de cone: ação principal */
-  --sinal-escuro: #c9500b;
+  --sinal-forte: #c2410c;      /* fundo dos botões: branco por cima passa no AA (5,2:1) */
+  --sinal-forte-hover: #9a3412;
+  --sinal-texto: light-dark(#b34708, #ff9a5c);  /* links e texto laranja (AA nos dois temas) */
+  --borda: light-dark(#8b8478, #6f7884);  /* borda de campo: 3:1 contra o papel */
+  --foco: light-dark(#c2410c, #ff9a5c);
   --atingiu: light-dark(#0f7a47, #4fd08f);
   --atingiu-fundo: light-dark(#e3f4ea, #15342a);
   --abaixo: light-dark(#b3261e, #ff8a80);
@@ -93,6 +97,12 @@ main {
   gap: var(--e4);
 }
 
+/* Foco sempre visível, no teclado e nos dois temas */
+:focus-visible { outline: 3px solid var(--foco); outline-offset: 2px; }
+.topo :focus-visible { outline-color: var(--sinal); }
+
+main a { color: var(--sinal-texto); }
+
 h1 { font-size: var(--t-h1); line-height: 1.15; margin: 0 0 var(--e1); letter-spacing: -0.02em; }
 h2 { font-size: var(--t-h2); line-height: 1.25; margin: 0; }
 .sub { color: var(--suave); margin: 0; font-size: var(--t-legenda); }
@@ -120,13 +130,13 @@ h2 { font-size: var(--t-h2); line-height: 1.25; margin: 0; }
   font-size: var(--t-texto); /* 16px: o celular não dá zoom ao tocar */
   min-height: 48px;
   padding: var(--e3);
-  border: 1.5px solid var(--linha);
+  border: 1.5px solid var(--borda);
   border-radius: var(--raio-campo);
   background: var(--papel);
   color: var(--tinta);
   width: 100%;
 }
-.campo input:focus-visible { outline: 3px solid var(--sinal); outline-offset: 1px; border-color: var(--sinal); }
+.campo input:focus-visible { border-color: var(--foco); }
 
 /* Botões */
 .botao {
@@ -137,7 +147,7 @@ h2 { font-size: var(--t-h2); line-height: 1.25; margin: 0; }
   padding: var(--e3) var(--e5);
   border: 0;
   border-radius: var(--raio-campo);
-  background: var(--sinal);
+  background: var(--sinal-forte);
   color: #fff;
   font: inherit;
   font-weight: 700;
@@ -145,9 +155,8 @@ h2 { font-size: var(--t-h2); line-height: 1.25; margin: 0; }
   cursor: pointer;
   width: 100%;
 }
-.botao:hover { background: var(--sinal-escuro); }
-.botao:focus-visible { outline: 3px solid var(--tinta); outline-offset: 2px; }
-.botao.secundario { background: transparent; color: var(--tinta); border: 1.5px solid var(--linha); }
+.botao:hover { background: var(--sinal-forte-hover); }
+.botao.secundario { background: transparent; color: var(--tinta); border: 1.5px solid var(--borda); }
 .botao.secundario:hover { border-color: var(--tinta); }
 .acoes { display: grid; gap: var(--e3); }
 
@@ -210,14 +219,14 @@ h2 { font-size: var(--t-h2); line-height: 1.25; margin: 0; }
 .campos > .escolha { grid-column: 1 / -1; }
 .escolha legend { width: 100%; }
 .escolha legend { font-weight: 600; font-size: var(--t-legenda); margin-bottom: var(--e1); padding: 0; }
-.escolha label { flex: 1; display: flex; align-items: center; justify-content: center; gap: var(--e2); min-height: 48px; border: 1.5px solid var(--linha); border-radius: var(--raio-campo); font-weight: 600; cursor: pointer; }
+.escolha label { flex: 1; display: flex; align-items: center; justify-content: center; gap: var(--e2); min-height: 48px; border: 1.5px solid var(--borda); border-radius: var(--raio-campo); font-weight: 600; cursor: pointer; }
 .escolha label:has(input:checked) { border-color: var(--sinal); box-shadow: inset 0 0 0 1px var(--sinal); }
 .escolha input { accent-color: var(--sinal); width: 18px; height: 18px; }
 
 /* Guia que abre e fecha sem JavaScript (CA2.5) */
 .campos > details.guia { grid-column: 1 / -1; }
 details.guia { border-top: 1px solid var(--linha); border-bottom: 1px solid var(--linha); }
-details.guia summary { cursor: pointer; font-weight: 600; color: var(--sinal-escuro); min-height: 44px; display: flex; align-items: center; }
+details.guia summary { cursor: pointer; font-weight: 600; color: var(--sinal-texto); min-height: 44px; display: flex; align-items: center; }
 details.guia ol { padding-left: var(--e5); margin: 0 0 var(--e2); }
 details.guia li { margin-bottom: var(--e1); }
 details.guia .sub { margin-bottom: var(--e3); }
