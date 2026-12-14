@@ -503,3 +503,19 @@ def test_turno_da_madrugada_mostra_6h30_e_data_do_inicio(cliente, com_perfil):
     assert "<dd>6h30</dd>" in pagina
     assert "<h1>Turno de 11/12/2026</h1>" in pagina
     assert "19:00 às 01:30" in pagina
+
+
+def test_turno_com_zero_km_mostra_traco_sem_veredito_de_km(cliente, com_perfil):
+    pagina = abrir_turno_fechado(
+        cliente,
+        {**TURNO_PRD, "ganho": "30,00", "km_final": "12000", "inicio": "08:00", "fim": "11:00"},
+    )
+
+    # CA3.5: 0 km, combustível R$ 0,00 e R$/km "—" no bruto e no líquido, sem selo.
+    assert "<dd>0 km</dd>" in pagina
+    assert "<dt>Combustível</dt><dd>R$ 0,00</dd>" in pagina
+    km = linha(pagina, "R$/km")
+    assert km.count("—") == 2
+    assert "veredito" not in km
+    # A linha de R$/hora continua com veredito: R$ 30,00 ÷ 3h = R$ 10,00, abaixo de R$ 30,00.
+    assert '<span class="veredito abaixo">abaixo</span>' in linha(pagina, "R$/hora")
