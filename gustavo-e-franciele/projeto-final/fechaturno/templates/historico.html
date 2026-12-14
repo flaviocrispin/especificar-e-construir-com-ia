@@ -7,6 +7,13 @@
     <p class="sub">Do mais recente ao mais antigo.</p>
   </div>
 
+  {% if not turnos %}
+  {# CA6.4 #}
+  <section class="cartao vazio">
+    <p>Nenhum turno fechado ainda</p>
+    <a class="botao" href="/turnos/novo">Fechar o primeiro turno</a>
+  </section>
+  {% else %}
   {# CA6.1: data, horário, líquido, R$/km líquido e R$/hora líquido #}
   <section class="cartao">
     <ul class="lista">
@@ -16,4 +23,5 @@
       {% endfor %}
     </ul>
   </section>
+  {% endif %}
 {% endblock %}
