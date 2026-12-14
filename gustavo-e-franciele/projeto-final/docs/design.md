@@ -67,7 +67,7 @@ SQLite pelo módulo `sqlite3` da biblioteca padrão, em um arquivo `fechaturno.d
 
 ### Login
 
-Senhas guardadas com `werkzeug.security.generate_password_hash` (o Werkzeug já vem com o Flask). Depois de entrar, a sessão do Flask guarda só o `usuario_id`. Um decorador `login_obrigatorio` protege as rotas (CA1.5).
+A tabela `usuarios` guarda também `nome` e `telefone` (só dígitos, ou vazio), e a `perfis` guarda `tipo_veiculo` (`moto`/`carro`) e `apelido`; colunas novas entram com `ALTER TABLE` quando faltam, para não perder bancos já criados. Senhas guardadas com `werkzeug.security.generate_password_hash` (o Werkzeug já vem com o Flask). Depois de entrar, a sessão do Flask guarda só o `usuario_id`. Um decorador `login_obrigatorio` protege as rotas (CA1.5).
 
 ## Alternativas consideradas
 
@@ -98,5 +98,5 @@ Calcular no navegador mostraria o resultado sem recarregar a página, mas duplic
 ## Preocupações transversais
 
 - **Segurança:** senhas só como hash; mensagem de login genérica (CA1.4); `SECRET_KEY` lida de variável de ambiente, com `.env` no `.gitignore`; cookie de sessão `HttpOnly` e `SameSite=Lax`; consultas SQL sempre com parâmetros (`?`), nunca montadas com texto; acesso a turno de outro usuário responde "não encontrado" em vez de "proibido", para não revelar que o turno existe (CA6.3). Proteção CSRF completa fica fora, por o app não ser publicado.
-- **Privacidade:** o app guarda só e-mail e números de trabalho. Não coleta localização, endereço, placa nem nome das plataformas. Dados de um usuário nunca aparecem para outro. O banco local não vai para o repositório.
+- **Privacidade:** o app guarda e-mail, nome, telefone (opcional) e números de trabalho. O telefone não tem uso no app; ele é opcional e guardado só com os dígitos, e nem ele nem o nome vão para o log. Não coleta localização, endereço, placa nem nome das plataformas. Dados de um usuário nunca aparecem para outro. O banco local não vai para o repositório.
 - **Observabilidade:** `logging` da biblioteca padrão registra criação de conta, login com falha (sem a senha e sem o e-mail completo), turno fechado (id e usuário) e erros inesperados com stack trace. Erros de validação do usuário não viram log de erro. A saída do pytest é a principal evidência de funcionamento na apresentação.

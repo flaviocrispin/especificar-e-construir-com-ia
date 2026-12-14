@@ -40,7 +40,10 @@ A ideia nasceu da experiência de um integrante da dupla, que trabalha como entr
 - **CA1.2** — **Dado** um e-mail já cadastrado, **quando** tento criar outra conta com ele, **então** vejo "E-mail já cadastrado" e nenhuma conta nova é criada.
 - **CA1.3** — **Dado** uma senha com menos de 8 caracteres, **quando** tento criar a conta, **então** vejo "A senha precisa ter pelo menos 8 caracteres".
 - **CA1.4** — **Dado** e-mail ou senha errados, **quando** tento entrar, **então** vejo "E-mail ou senha inválidos", sem dizer qual dos dois está errado.
-- **CA1.5** — **Dado** que não estou logado, **quando** abro qualquer página que não seja entrar ou criar conta, **então** sou levado para a tela de entrar.
+- **CA1.5** — **Dado** que não estou logado, **quando** abro qualquer página que não seja entrar, criar conta ou "Como usar", **então** sou levado para a tela de entrar.
+- **CA1.6** — **Dado** que deixo o nome em branco (ou só com espaços), **quando** crio a conta, **então** vejo "Nome: informe seu nome" e nenhuma conta é criada. O nome é guardado sem os espaços das pontas.
+- **CA1.7** — **Dado** um telefone opcional, **quando** crio a conta, **então** ele é aceito em branco ou com DDD e 10 ou 11 dígitos, digitado com ou sem parênteses, espaços e hífen (ex.: "(11) 91234-5678"), e é guardado só com os dígitos; qualquer outra coisa mostra "Telefone: informe com DDD, como (11) 91234-5678" e nenhuma conta é criada.
+- **CA1.8** — **Dado** que estou logado, **quando** abro qualquer página, **então** o topo mostra "Olá," com o meu primeiro nome e, se eu já configurei o perfil, o meu veículo (ex.: "Moto · Crosser 150").
 
 ### H2 — Configurar o perfil do veículo
 
@@ -50,6 +53,8 @@ A ideia nasceu da experiência de um integrante da dupla, que trabalha como entr
 - **CA2.2** — **Dado** consumo ou preço igual a zero, negativo ou que não é número, **quando** salvo, **então** vejo qual campo está inválido e nada é salvo.
 - **CA2.3** — **Dado** que digito números com vírgula (ex.: "5,89") ou com ponto ("5.89"), **quando** salvo, **então** os dois formatos são aceitos como o mesmo valor.
 - **CA2.4** — **Dado** que deixo o mínimo de R$/km e a meta de R$/hora em branco, **quando** salvo, **então** o perfil é salvo, porque esses dois campos são opcionais.
+- **CA2.6** — **Dado** que salvo o perfil, **quando** escolho o tipo de veículo, **então** ele precisa ser **moto** ou **carro** (sem tipo, vejo "Tipo de veículo: escolha moto ou carro" e nada é salvo); o apelido (ex.: "Crosser 150") é opcional, com até 40 caracteres, e volta preenchido na próxima vez.
+- **CA2.7** — **Dado** que meu perfil é de uma moto, **quando** abro a manutenção pela primeira vez, **então** a lista pronta já vem a de moto (e a de carro, para carro), e ainda posso trocar.
 - **CA2.5** — **Dado** que não sei o consumo do meu veículo, **quando** clico em "Não sei quanto meu veículo faz por litro", **então** vejo um guia passo a passo para medir: encher o tanque até o automático da bomba, zerar o hodômetro parcial (trip), rodar normalmente até precisar abastecer (de preferência mais de meio tanque), encher de novo no mesmo posto e, se possível, na mesma bomba, anotar os litros e os km do parcial, dividir km ÷ litros, com um exemplo numérico (ex.: 312 km ÷ 7,8 l = 40 km/l) e a dica de repetir duas ou três vezes e usar a média.
 
 ### H3 — Fechar um turno
@@ -107,12 +112,18 @@ A ideia nasceu da experiência de um integrante da dupla, que trabalha como entr
 - **CA7.6** — **Dado** que mudei meus itens de manutenção, **quando** abro um turno antigo, **então** ele continua com o custo de manutenção da época (premissa 6).
 - **CA7.7** — **Dado** manutenção de R$ 0,15 por km, **quando** lanço uma corrida de R$ 12,00 com 8 km, **então** a corrida desconta combustível R$ 1,20 e manutenção R$ 1,20, com líquido R$ 9,60.
 
+### H8 — Como usar o site
+
+**Como** trabalhador de app que nunca usou o FechaTurno, **quero** um guia curto **para** saber o que fazer em cada tela.
+
+- **CA8.1** — **Dado** que estou ou não logado, **quando** abro "Como usar" (link no topo de todas as páginas e na tela de entrar), **então** vejo os passos na ordem: criar a conta, configurar o veículo (com o link para o guia de consumo), ajustar a manutenção, fechar o turno no fim do dia, ler o resultado (o que é líquido, R$/km, R$/hora e "atingiu"/"abaixo") e consultar o histórico.
+- **CA8.2** — **Dado** que leio o guia, **quando** chego em cada passo, **então** há um exemplo com os números do CA3.1 e do CA7.4 (R$ 180,00 de ganho, 120 km, R$ 18,00 de combustível, R$ 18,00 de manutenção, R$ 144,00 de líquido).
+
 ## Perguntas em aberto
 
 1. O histórico deve mostrar um **resumo da semana** (soma do líquido e médias), ou isso fica para depois?
 2. O usuário pode **editar** ou **excluir** um turno já fechado? Se puder editar, o cálculo usa o perfil da época ou o atual?
 3. Um turno pode durar **mais de 24 horas**? (Hoje o horário de fim menor que o de início sempre significa "dia seguinte".)
-4. Vale guardar o **tipo de veículo** (moto, carro) só como rótulo, para o histórico?
 
 ## Fora do escopo
 
@@ -123,6 +134,8 @@ A ideia nasceu da experiência de um integrante da dupla, que trabalha como entr
 - Regras de caminhoneiros (frete por tonelada, diesel com Arla, pedágio por eixo).
 - Integração com as plataformas para importar ganhos e km automaticamente.
 - Recuperar senha, login com Google, exclusão de conta pelo próprio usuário.
+- Usar o telefone para qualquer coisa (SMS, WhatsApp, recuperar senha) e confirmar que o número existe: ele só fica guardado.
+- Editar nome ou telefone depois de criar a conta.
 - Gráficos, exportação para planilha e app instalável no celular.
 - Vários veículos por usuário.
 
