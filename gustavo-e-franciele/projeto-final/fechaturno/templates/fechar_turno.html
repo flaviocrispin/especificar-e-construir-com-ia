@@ -8,7 +8,7 @@
   </div>
 
   <form class="cartao" method="post" action="/turnos/novo">
-    {% if erro %}<p class="erro" style="margin-bottom:14px">{{ erro }}</p>{% endif %}
+    {% if erro %}<p class="erro">{{ erro }}</p>{% endif %}
     <div class="campos">
       <div class="campo inteiro"><label for="data">Data</label><input id="data" name="data" type="date" value="{{ valores.data }}" required></div>
       <div class="campo"><label for="inicio">Início</label><input id="inicio" name="inicio" type="time" value="{{ valores.inicio }}" required></div>
@@ -17,7 +17,7 @@
       <div class="campo"><label for="km_inicial">Km inicial</label><input id="km_inicial" name="km_inicial" inputmode="decimal" value="{{ valores.km_inicial }}" required></div>
       <div class="campo"><label for="km_final">Km final</label><input id="km_final" name="km_final" inputmode="decimal" value="{{ valores.km_final }}" required></div>
     </div>
-    <div class="acoes" style="margin-top:16px">
+    <div class="acoes">
       <button class="botao" type="submit">Fechar turno</button>
     </div>
   </form>

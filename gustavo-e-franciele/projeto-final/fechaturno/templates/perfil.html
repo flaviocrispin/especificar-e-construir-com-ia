@@ -8,7 +8,7 @@
   </div>
 
   <form class="cartao" method="post" action="/perfil">
-    {% if erro %}<p class="erro" style="margin-bottom:14px">{{ erro }}</p>{% endif %}
+    {% if erro %}<p class="erro">{{ erro }}</p>{% endif %}
     <div class="campos">
       <fieldset class="campo inteiro">
         <legend>Tipo de veículo</legend>
@@ -35,6 +35,6 @@
       <div class="campo"><label for="minimo_km">Mínimo por km (R$)</label><input id="minimo_km" name="minimo_km" inputmode="decimal" value="{{ valores.minimo_km }}"><small>Opcional</small></div>
       <div class="campo"><label for="meta_hora">Meta por hora (R$)</label><input id="meta_hora" name="meta_hora" inputmode="decimal" value="{{ valores.meta_hora }}"><small>Opcional</small></div>
     </div>
-    <div class="acoes" style="margin-top:16px"><button class="botao" type="submit">Salvar perfil</button></div>
+    <div class="acoes"><button class="botao" type="submit">Salvar perfil</button></div>
   </form>
 {% endblock %}

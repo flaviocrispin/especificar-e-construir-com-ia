@@ -34,7 +34,7 @@
       </tbody>
     </table>
     {% if turno.perfil.minimo_km is not none or turno.perfil.meta_hora is not none %}
-    <p class="sub" style="margin-top:10px">
+    <p class="sub">
       {%- if turno.perfil.minimo_km is not none %}Seu mínimo: {{ turno.perfil.minimo_km | reais }}/km.{% endif %}
       {%- if turno.perfil.meta_hora is not none %} Sua meta: {{ turno.perfil.meta_hora | reais }}/h.{% endif -%}
     </p>
