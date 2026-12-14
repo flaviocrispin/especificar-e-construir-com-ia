@@ -14,6 +14,7 @@
   <nav>
     <a href="/turnos/novo"{% if pagina == "fechar" %} aria-current="page"{% endif %}>Fechar turno</a>
     <a href="/turnos"{% if pagina == "historico" %} aria-current="page"{% endif %}>Histórico</a>
+    <a href="/manutencao"{% if pagina == "manutencao" %} aria-current="page"{% endif %}>Manutenção</a>
     <a href="/perfil"{% if pagina == "perfil" %} aria-current="page"{% endif %}>Perfil</a>
     <a href="/como-usar"{% if pagina == "como_usar" %} aria-current="page"{% endif %}>Como usar</a>
     <form method="post" action="/sair"><button type="submit">Sair</button></form>

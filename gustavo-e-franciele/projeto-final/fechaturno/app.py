@@ -8,7 +8,7 @@ import os
 
 from flask import Flask, flash, redirect, render_template, request, session
 
-from fechaturno import calculos, contas, repositorio, validacao
+from fechaturno import calculos, contas, manutencao, repositorio, validacao
 
 PAGINAS_PUBLICAS = {"entrar", "criar_conta", "como_usar", "static"}
 CAMPOS_PERFIL = ("consumo", "preco_combustivel", "minimo_km", "meta_hora")
@@ -115,6 +115,23 @@ def criar_app(conn, secret_key=None):
             "apelido": salvo_veiculo.apelido if salvo_veiculo else "",
         }
         return render_template("perfil.html", valores=valores, veiculo=veiculo)
+
+    @app.get("/manutencao")
+    def manutencao_itens():
+        usuario_id = session["usuario_id"]
+        itens, e_exemplo = repositorio.itens_para_editar(conn, usuario_id)
+        veiculo = repositorio.obter_veiculo(conn, usuario_id)
+        tipo = veiculo.tipo if veiculo else "moto"
+        if e_exemplo and request.args.get("tipo") in validacao.TIPOS_DE_VEICULO:
+            # CA2.7: a lista pronta vem do tipo do perfil, "e ainda posso trocar".
+            tipo = request.args["tipo"]
+            itens = manutencao.itens_exemplo(tipo)
+        linhas = [
+            {"nome": item.nome, "custo": numero_br(item.custo),
+             "km_intervalo": numero_br(item.km_intervalo)}
+            for item in itens
+        ]
+        return render_template("manutencao.html", linhas=linhas, e_exemplo=e_exemplo, tipo=tipo)
 
     @app.route("/turnos/novo", methods=["GET", "POST"])
     def fechar_turno():
