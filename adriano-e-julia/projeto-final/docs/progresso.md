@@ -254,6 +254,14 @@ Status possíveis: `pendente`, `em andamento`, `validada`.
 
 ## Registro: frontend (Julia)
 
+### 2026-12-14 · F4 e F5 · Filtros por cards, busca e limpar nas listas
+- **Quem:** Julia com Claude Code
+- **Histórias:** H4, H5, H8
+- **O que mudou:** os cards de indicadores do comprador (todas, abertas, encerradas, sem propostas) e do fornecedor (todos, pendentes, lacradas, enviadas, vencedoras, não vencedoras, encerradas) viraram filtros clicáveis, com busca textual, "Limpar filtros", contador e estado vazio. Vencedoras e não vencedoras usam o `resultado` de `obterCotacaoFornecedor`, lido só para as cotações encerradas em que o fornecedor enviou proposta; nenhum dado de concorrente é usado.
+- **Arquivos principais:** `lib/ui/filtros.ts`, `components/ui/BarraFiltros.tsx`, `components/comprador/CotacoesFiltradas.tsx`, `components/fornecedor/ConvitesFiltrados.tsx`
+- **Testes:** `npm test` → 19 arquivos, 172 passed; lint e build ok; filtros, busca e limpar conferidos no modo stub.
+- **Impacto na outra trilha:** a lista do fornecedor faz uma leitura de `obterCotacaoFornecedor` por cotação encerrada com proposta. Com muitos convites, um campo `resultado` em `listarConvites` evitaria essas leituras (mudança de contrato, a combinar).
+
 ### 2026-12-14 · F1 a F8 · Telas dos três perfis, landing page e identidade branca e laranja
 - **Quem:** Julia com Claude Code
 - **Histórias:** H1, H2, H3, H4, H5, H6, H7, H8, H9, H13, H14, H15, H16, H17
