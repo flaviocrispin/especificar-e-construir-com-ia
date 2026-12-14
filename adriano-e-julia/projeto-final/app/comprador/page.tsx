@@ -4,10 +4,9 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 import { listarCotacoesComprador } from "@/lib/servidor/acoes/comprador";
 import { mensagemGeral } from "@/lib/ui/acao";
-import { TabelaCotacoes } from "@/components/comprador/TabelaCotacoes";
+import { CotacoesFiltradas } from "@/components/comprador/CotacoesFiltradas";
 import { Aviso } from "@/components/ui/Aviso";
 import { Esqueleto } from "@/components/ui/Esqueleto";
-import { Resumo } from "@/components/ui/Resumo";
 import { TopoPagina } from "@/components/ui/TopoPagina";
 import { ALCANCE_PAPEL } from "@/lib/ui/perfisDemo";
 
@@ -25,21 +24,7 @@ async function Lista() {
       </Aviso>
     );
   }
-  const abertas = r.dados.filter((c) => c.status === "aberta");
-  return (
-    <>
-      {r.dados.length > 0 && (
-        <Resumo
-          itens={[
-            { rotulo: "abertas", valor: abertas.length },
-            { rotulo: "propostas lacradas nas abertas", valor: abertas.reduce((n, c) => n + c.qtdPropostas, 0) },
-            { rotulo: "encerradas", valor: r.dados.length - abertas.length },
-          ]}
-        />
-      )}
-      <TabelaCotacoes cotacoes={r.dados} />
-    </>
-  );
+  return <CotacoesFiltradas cotacoes={r.dados} />;
 }
 
 export default function CotacoesDoComprador() {
