@@ -17,6 +17,19 @@
         {% endfor %}
       </fieldset>
       <div class="campo inteiro"><label for="apelido">Apelido do veículo</label><input id="apelido" name="apelido" maxlength="40" value="{{ veiculo.apelido }}" placeholder="Ex.: Crosser 150"><small>Opcional, até 40 caracteres</small></div>
+      {# CA2.5: guia para medir o consumo; abre e fecha sem JavaScript. #}
+      <details class="guia" id="guia-consumo">
+        <summary>Não sei quanto meu veículo faz por litro</summary>
+        <ol>
+          <li>Encha o tanque até o automático da bomba.</li>
+          <li>Zere o hodômetro parcial (trip).</li>
+          <li>Rode normalmente até precisar abastecer, de preferência mais de meio tanque.</li>
+          <li>Encha de novo no mesmo posto e, se der, na mesma bomba.</li>
+          <li>Anote os litros que entraram e os km do parcial.</li>
+          <li>Divida km ÷ litros. Exemplo: 312 km ÷ 7,8 l = 40 km/l.</li>
+        </ol>
+        <p class="sub">Repita duas ou três vezes e use a média.</p>
+      </details>
       <div class="campo"><label for="consumo">Consumo (km/l)</label><input id="consumo" name="consumo" inputmode="decimal" value="{{ valores.consumo }}" required></div>
       <div class="campo"><label for="preco_combustivel">Combustível (R$/l)</label><input id="preco_combustivel" name="preco_combustivel" inputmode="decimal" value="{{ valores.preco_combustivel }}" required></div>
       <div class="campo"><label for="minimo_km">Mínimo por km (R$)</label><input id="minimo_km" name="minimo_km" inputmode="decimal" value="{{ valores.minimo_km }}"><small>Opcional</small></div>

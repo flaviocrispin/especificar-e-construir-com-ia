@@ -178,6 +178,7 @@ h2 { font-size: 18px; margin: 0 0 8px; }
 .escolha input { accent-color: var(--sinal); width: 18px; height: 18px; }
 
 /* Guia que abre e fecha sem JavaScript (CA2.5) */
+.campos > details.guia { grid-column: 1 / -1; }
 details.guia { border-top: 1px solid var(--linha); padding-top: 12px; }
 details.guia summary { cursor: pointer; font-weight: 600; color: var(--sinal-escuro); min-height: 44px; display: flex; align-items: center; }
 details.guia ol { padding-left: 20px; margin: 8px 0; }
