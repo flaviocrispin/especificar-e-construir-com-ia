@@ -13,12 +13,13 @@
     <div class="destaque">
       <span class="rotulo">Sobrou de verdade</span>
       <span class="valor{% if r.liquido < 0 %} negativo{% endif %}">{{ r.liquido | reais }}</span>
-      <span class="conta">{{ r.ganho | reais }} − {{ r.combustivel | reais }} combustível</span>
+      <span class="conta">{{ r.ganho | reais }} − {{ r.combustivel | reais }} combustível − {{ r.manutencao | reais }} manutenção</span>
     </div>
     <dl class="resumo">
       <div><dt>Rodados</dt><dd>{{ r.km | km_br }}</dd></div>
       <div><dt>Duração</dt><dd>{{ r.duracao | horas }}</dd></div>
       <div><dt>Combustível</dt><dd>{{ r.combustivel | reais }}</dd></div>
+      <div><dt>Manutenção</dt><dd>{{ r.manutencao | reais }}</dd></div>
     </dl>
   </section>
 
