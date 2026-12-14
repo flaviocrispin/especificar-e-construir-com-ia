@@ -494,3 +494,12 @@ def test_fechar_turno_mostra_resultado_do_prd(cliente, com_perfil):
     assert "R$ 1,35" in linha(pagina, "R$/km")
     assert "<td>R$ 36,00</td>" in linha(pagina, "R$/hora")
     assert "R$ 32,40" in linha(pagina, "R$/hora")
+
+
+def test_turno_da_madrugada_mostra_6h30_e_data_do_inicio(cliente, com_perfil):
+    pagina = abrir_turno_fechado(cliente, {**TURNO_PRD, "inicio": "19:00", "fim": "01:30"})
+
+    # CA3.2: 19:00 → 24:00 são 5h, mais 1h30 até 01:30 = 6h30, no dia em que começou.
+    assert "<dd>6h30</dd>" in pagina
+    assert "<h1>Turno de 11/12/2026</h1>" in pagina
+    assert "19:00 às 01:30" in pagina
