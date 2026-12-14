@@ -87,8 +87,9 @@ export async function criarPropostaDireta(cotacao: { id: string; itens: { id: st
 
 /** Encerra a cotação direto no banco (como o encerramento faria), sem passar pelo motor. */
 export async function encerrarDireto(cotacaoId: string, vencedorId: string | null = null) {
+  const prazo = new Date(Date.now() - 1000).toISOString(); // encerrada_em é o prazo (TD-19)
   const { error } = await servico().from("cotacoes")
-    .update({ status: "encerrada", encerrada_em: new Date().toISOString(), prazo: new Date(Date.now() - 1000).toISOString(), vencedor_id: vencedorId })
+    .update({ status: "encerrada", encerrada_em: prazo, prazo, vencedor_id: vencedorId })
     .eq("id", cotacaoId);
   if (error) throw error;
 }

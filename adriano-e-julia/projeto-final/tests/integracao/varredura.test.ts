@@ -57,9 +57,30 @@ describe("encerramento concorrente", () => {
     const { data, error } = await servico().rpc("encerrar_vencidas");
     expect(error).toBeNull();
     expect(data as string[]).toContain(cot.id);
-    const { data: linha } = await servico().from("cotacoes").select("status, encerrada_em").eq("id", cot.id).single();
+    const { data: linha } = await servico().from("cotacoes").select("status, prazo, encerrada_em").eq("id", cot.id).single();
     expect(linha!.status).toBe("encerrada");
-    expect(Math.abs(Date.now() - Date.parse(linha!.encerrada_em))).toBeLessThan(60_000);
+    expect(Date.parse(linha!.encerrada_em)).toBe(Date.parse(linha!.prazo)); // encerrada_em é o prazo (14/12/2026)
+  });
+
+  it("cotações vencidas encerradas na mesma leitura guardam cada uma o seu prazo, e o histórico segue essa ordem", async () => {
+    const categoriaId = await criarCategoria();
+    const prazos = [3, 2].map((dias) => new Date(Date.now() - dias * 86_400_000).toISOString());
+    const ids: string[] = [];
+    for (const prazo of prazos) {
+      const cot = await criarCotacaoDireta({ comprador: comprador.id, convidados: [alfa.id, beta.id], categoriaId });
+      await criarPropostaDireta(cot, alfa.id, 1000);
+      const { error } = await servico().from("cotacoes").update({ prazo }).eq("id", cot.id);
+      expect(error).toBeNull();
+      ids.push(cot.id);
+    }
+    expect((await servico().rpc("encerrar_vencidas")).error).toBeNull();
+
+    const { data: linhas } = await servico().from("cotacoes").select("id, encerrada_em").in("id", ids);
+    for (const [i, id] of ids.entries()) {
+      expect(Date.parse(linhas!.find((l) => l.id === id)!.encerrada_em)).toBe(Date.parse(prazos[i]));
+    }
+    const { data: historico } = await servico().rpc("historico_categoria", { p_categoria: categoriaId });
+    expect((historico as { cotacoes: { id: string }[] }).cotacoes.map((c) => c.id)).toEqual(ids);
   });
 });
 
