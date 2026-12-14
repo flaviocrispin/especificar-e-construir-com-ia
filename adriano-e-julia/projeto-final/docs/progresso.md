@@ -261,6 +261,14 @@ Status possíveis: `pendente`, `em andamento`, `validada`.
 - **Arquivos principais:** `app/`, `components/`, `lib/ui/`
 - **Testes:** `npm test` → 18 arquivos, 164 passed (93 de tela); `npm run lint` sem avisos; `npm run build` ok. Fluxo completo conferido no modo stub: login (com senha errada e com perfil), cotação com prazo curto, propostas de dois fornecedores, encerramento com vencedor, estrelas e triagem Procedente com histórico.
 - **Impacto na outra trilha:** nenhuma mudança em `lib/servidor/`, `proxy.ts`, `supabase/` ou `package.json`. Pronto para o deploy (`npx vercel deploy --prod`) quando a Julia aprovar.
+- **Revisão dos commits:** os 13 commits (`32a267b` a `83eab88`) só mudam `app/`, `components/`, `lib/ui/`, `tests/ui/` e esta seção do `progresso.md`. Nenhum import de `lib/servidor/real/`, de `stub/` ou de `@supabase/*`, nenhum `process.env` ou `"use cache"` em tela, nenhum `.env*` e nenhum texto com "cartel", "fraude" ou "culpado".
+- **Limitações do modo stub:** o `proxy.ts` não bloqueia rotas; o encerramento gera vencedor, mas nunca alerta novo; os alertas são fixos (`a-1` a `a-3`); qualquer senha diferente de `errada` entra; o estado volta ao início quando o `npm run dev` reinicia; os ids são curtos (`c-20`), e os reais são UUIDs.
+- **Pendências para conferir com o Adriano no ambiente real:**
+  - Permissões: uma rota de outro papel redireciona para a área do próprio papel, uma rota sem sessão vai para `/login`, o fornecedor não abre a URL de uma cotação para a qual não foi convidado, e o comprador só vê as próprias cotações.
+  - Alertas automáticos: uma cotação encerrada pelo relógio ganha vencedor e alertas do motor na mesma leitura ou numa seguinte, com a espera coberta pelo carregamento, sem alerta duplicado e sem mudar o status de uma triagem já feita.
+  - Cadastro dos perfis: um fornecedor novo entra com o perfil `fornecedor` e aparece na lista de convidados; comprador e compliance existem só pelo `demo:restaurar`. O PRD fala em "seed ou convite", mas não há fluxo de convite: ver isso em "Perguntas em aberto".
+  - Demonstração: os botões só aparecem com `DEMO_HABILITADO=true`; a troca pelo seletor do header abre a área certa; o prazo enviado em UTC encerra no horário certo na Vercel.
+  - Agendar com o Adriano o `demo:restaurar` e o horário das capturas do X2.
 
 ### 2026-12-11 · Protótipo · Protótipo navegável das telas
 - **Quem:** Julia com Claude Code
