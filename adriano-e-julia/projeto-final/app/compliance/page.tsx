@@ -1,0 +1,66 @@
+import type { Metadata } from "next";
+import { connection } from "next/server";
+import { Suspense } from "react";
+import { listarAlertas } from "@/lib/servidor/acoes/compliance";
+import type { FiltroAlertas, Regra, StatusAlerta } from "@/lib/servidor/acoes/tipos";
+import { mensagemGeral } from "@/lib/ui/acao";
+import { FiltrosAlertas } from "@/components/compliance/FiltrosAlertas";
+import { TabelaAlertas } from "@/components/compliance/TabelaAlertas";
+import { Aviso } from "@/components/ui/Aviso";
+import { Esqueleto } from "@/components/ui/Esqueleto";
+import { TopoPagina } from "@/components/ui/TopoPagina";
+import { ALCANCE_PAPEL } from "@/lib/ui/perfisDemo";
+
+export const metadata: Metadata = { title: "Alertas" };
+
+type Busca = Promise<Record<string, string | string[] | undefined>>;
+const STATUS: StatusAlerta[] = ["novo", "em_analise", "descartado", "procedente"];
+const REGRAS: Regra[] = ["R1", "R2", "R3"];
+
+/** Só valores do contrato entram no filtro; sem filtro, `{}` (nunca null). */
+function lerFiltro(busca: Record<string, string | string[] | undefined>): FiltroAlertas {
+  const filtro: FiltroAlertas = {};
+  const s = busca.status;
+  const r = busca.regra;
+  if (typeof s === "string" && (STATUS as string[]).includes(s)) filtro.status = s as StatusAlerta;
+  if (typeof r === "string" && (REGRAS as string[]).includes(r)) filtro.regra = r as Regra;
+  return filtro;
+}
+
+/** A leitura pode encerrar cotações e esperar o motor: o fallback cobre essa espera. */
+async function Fila({ searchParams }: { searchParams: Busca }) {
+  const filtro = lerFiltro(await searchParams);
+  // A leitura pode encerrar cotações pelo relógio: ela acontece na hora do pedido, nunca no pré-render.
+  await connection();
+  const r = await listarAlertas(filtro);
+  return (
+    <>
+      <FiltrosAlertas filtro={filtro} />
+      {r.ok ? (
+        <>
+          <p className="meta" aria-live="polite" style={{ fontWeight: 600 }}>
+            {r.dados.length === 1 ? "1 alerta" : `${r.dados.length} alertas`}
+          </p>
+          <TabelaAlertas alertas={r.dados} />
+        </>
+      ) : (
+        <Aviso tipo="erro">
+          <p>{mensagemGeral(r) ?? "Não foi possível carregar os alertas."}</p>
+        </Aviso>
+      )}
+    </>
+  );
+}
+
+export default function Alertas({ searchParams }: { searchParams: Busca }) {
+  return (
+    <>
+      <TopoPagina area="Área de compliance" titulo="Alertas de possível conluio" alcance={ALCANCE_PAPEL.compliance}>
+        Cada alerta é gerado quando uma cotação encerra e o histórico da categoria se encaixa numa regra. É um indício para analisar, não uma conclusão.
+      </TopoPagina>
+      <Suspense fallback={<Esqueleto linhas={6} rotulo="Carregando os alertas e a análise das cotações encerradas…" />}>
+        <Fila searchParams={searchParams} />
+      </Suspense>
+    </>
+  );
+}
