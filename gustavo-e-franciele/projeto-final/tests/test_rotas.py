@@ -335,6 +335,44 @@ def test_perfil_sem_tipo_mostra_erro_e_nao_salva(cliente, conn, logado):
     assert repositorio.obter_perfil(conn, logado) is None
 
 
+# N4: topo com "Olá", primeiro nome e veículo (CA1.8)
+
+
+def test_topo_mostra_o_primeiro_nome(cliente, logado):
+    pagina = html(cliente.get("/perfil"))
+
+    assert '<p class="ola">Olá, Ana</p>' in pagina
+    assert "Souza" not in pagina  # só o primeiro nome
+
+
+def test_topo_mostra_o_veiculo_depois_de_salvar_o_perfil(cliente, logado):
+    cliente.post(
+        "/perfil",
+        data={"tipo_veiculo": "moto", "apelido": "Crosser 150", "consumo": "40",
+              "preco_combustivel": "6,00", "minimo_km": "", "meta_hora": ""},
+    )
+
+    pagina = html(cliente.get("/perfil"))
+    assert '<p class="ola">Olá, Ana · Moto · Crosser 150</p>' in pagina
+
+
+def test_topo_nao_aparece_sem_login(cliente):
+    assert 'class="ola"' not in html(cliente.get("/entrar"))
+    assert 'class="ola"' not in html(cliente.get("/criar-conta"))
+
+
+def test_nome_com_html_aparece_como_texto(cliente):
+    # Segurança: o nome é digitado pelo usuário e nunca vira HTML na página.
+    cliente.post(
+        "/criar-conta",
+        data={"nome": "<b>Zé</b> Silva", "email": "ze@exemplo.com", "senha": "senha1234"},
+    )
+
+    pagina = html(cliente.get("/perfil"))
+    assert "&lt;b&gt;Zé&lt;/b&gt;" in pagina
+    assert "<b>Zé</b>" not in pagina
+
+
 # F5: fechar turno (CA3.3, CA3.4, CA3.7, CA3.8)
 
 
