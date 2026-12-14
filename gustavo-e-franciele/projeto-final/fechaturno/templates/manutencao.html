@@ -21,8 +21,15 @@
       <div class="campo"><label for="nome{{ n }}">Item</label><input id="nome{{ n }}" name="nome" value="{{ linha.nome }}"></div>
       <div class="campo"><label for="custo{{ n }}">Custo da troca (R$)</label><input id="custo{{ n }}" name="custo" inputmode="decimal" value="{{ linha.custo }}"></div>
       <div class="campo"><label for="km{{ n }}">A cada (km)</label><input id="km{{ n }}" name="km_intervalo" inputmode="decimal" value="{{ linha.km_intervalo }}"></div>
+      <div class="rodape">
+        {%- if linha.custo_km is defined %}<span>{{ linha.custo_km | reais_por_km }}</span>{% endif -%}
+      </div>
     </div>
     {% endfor %}
+
+    {% if total is defined %}
+    <div class="total"><span>Manutenção total</span><span>{{ total | reais_por_km }}</span></div>
+    {% endif %}
 
     <div class="acoes">
       <button class="botao" type="submit" name="acao" value="salvar">Salvar itens</button>

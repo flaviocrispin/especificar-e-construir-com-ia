@@ -5,6 +5,7 @@ repositorio, e escolhem a tela. Nenhuma regra de negócio fica aqui.
 """
 
 import os
+from decimal import ROUND_HALF_UP, Decimal
 
 from flask import Flask, flash, redirect, render_template, request, session
 
@@ -32,6 +33,7 @@ def criar_app(conn, secret_key=None):
     app.add_template_filter(numero_br)
     app.add_template_filter(calculos.formatar_reais, "reais")
     app.add_template_filter(km_br)
+    app.add_template_filter(reais_por_km)
     app.add_template_filter(horas)
     app.add_template_filter(data_br)
     app.add_template_filter(horario)
@@ -116,9 +118,17 @@ def criar_app(conn, secret_key=None):
         }
         return render_template("perfil.html", valores=valores, veiculo=veiculo)
 
-    @app.get("/manutencao")
+    @app.route("/manutencao", methods=["GET", "POST"])
     def manutencao_itens():
         usuario_id = session["usuario_id"]
+        if request.method == "POST":
+            linhas = _linhas_do_formulario()
+            itens = [
+                validacao.validar_item(linha["nome"], linha["custo"], linha["km_intervalo"])
+                for linha in linhas
+            ]
+            repositorio.salvar_itens_manutencao(conn, usuario_id, itens)
+            return redirect("/manutencao")
         itens, e_exemplo = repositorio.itens_para_editar(conn, usuario_id)
         veiculo = repositorio.obter_veiculo(conn, usuario_id)
         tipo = veiculo.tipo if veiculo else "moto"
@@ -128,10 +138,14 @@ def criar_app(conn, secret_key=None):
             itens = manutencao.itens_exemplo(tipo)
         linhas = [
             {"nome": item.nome, "custo": numero_br(item.custo),
-             "km_intervalo": numero_br(item.km_intervalo)}
+             "km_intervalo": numero_br(item.km_intervalo),
+             "custo_km": manutencao.custo_do_item(item)}
             for item in itens
         ]
-        return render_template("manutencao.html", linhas=linhas, e_exemplo=e_exemplo, tipo=tipo)
+        return render_template(
+            "manutencao.html", linhas=linhas, e_exemplo=e_exemplo, tipo=tipo,
+            total=manutencao.custo_por_km(itens),
+        )
 
     @app.route("/turnos/novo", methods=["GET", "POST"])
     def fechar_turno():
@@ -204,6 +218,24 @@ def numero_br(valor):
     if valor is None:
         return ""
     return format(valor, "f").replace(".", ",")
+
+
+def reais_por_km(valor):
+    """Custo por km de manutenção com 4 casas (revisão D1): "R$ 0,0036 por km"."""
+    quatro_casas = valor.quantize(Decimal("0.0001"), rounding=ROUND_HALF_UP)
+    return f"R$ {format(quatro_casas, 'f').replace('.', ',')} por km"
+
+
+def _linhas_do_formulario():
+    """Itens de manutenção como vieram do formulário, na ordem da tela."""
+    return [
+        {"nome": nome, "custo": custo, "km_intervalo": km}
+        for nome, custo, km in zip(
+            request.form.getlist("nome"),
+            request.form.getlist("custo"),
+            request.form.getlist("km_intervalo"),
+        )
+    ]
 
 
 def km_br(valor):
