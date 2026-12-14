@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% set pagina = "historico" %}
+{% block titulo %}Histórico{% endblock %}
+{% block conteudo %}
+  <div>
+    <h1>Histórico</h1>
+    <p class="sub">Do mais recente ao mais antigo.</p>
+  </div>
+
+  {# CA6.1: data, horário, líquido, R$/km líquido e R$/hora líquido #}
+  <section class="cartao">
+    <ul class="lista">
+      {% for t in turnos %}
+      {% set r = t.resultado %}
+      <li><a href="/turnos/{{ t.id }}"><span class="principal">{{ t.data | data_br }} · {{ t.inicio | horario }}–{{ t.fim | horario }}</span><span class="principal">{{ r.liquido | reais }}</span><span class="detalhe">{{ r.rs_km_liquido | reais if r.rs_km_liquido is not none else "—" }}/km · {{ r.rs_hora_liquido | reais }}/h</span></a></li>
+      {% endfor %}
+    </ul>
+  </section>
+{% endblock %}

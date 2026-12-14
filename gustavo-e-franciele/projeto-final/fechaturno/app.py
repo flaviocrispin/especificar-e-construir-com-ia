@@ -142,6 +142,11 @@ def criar_app(conn, secret_key=None):
             return redirect(f"/turnos/{turno_id}")
         return render_template("fechar_turno.html", valores=valores)
 
+    @app.get("/turnos")
+    def historico():
+        turnos = repositorio.listar_turnos(conn, session["usuario_id"])
+        return render_template("historico.html", turnos=turnos)
+
     @app.get("/turnos/<int:turno_id>")
     def ver_turno(turno_id):
         turno = repositorio.obter_turno(conn, session["usuario_id"], turno_id)
