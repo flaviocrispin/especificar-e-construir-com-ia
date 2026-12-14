@@ -34,6 +34,13 @@ input:focus,select:focus,textarea:focus,.cardbtn:focus-visible,.navb:focus-visib
 .row{display:flex;gap:24px;overflow-x:auto;padding:24px 24px 20px;margin:0 -24px;scroll-snap-type:x mandatory;scroll-padding-left:24px;scrollbar-width:none}.row::-webkit-scrollbar{display:none}.row>div{flex:0 0 264px;scroll-snap-align:start}
 .pgrid{display:grid;grid-template-columns:repeat(auto-fill,min(264px,calc((100% - 72px) / 4)));gap:32px 24px;justify-content:start}.pgrid>div{min-width:0}.pgrid .cardbtn{width:100%;box-sizing:border-box}.pgrid x-import{display:block;width:100%}.pgrid .da-card{width:100%;box-sizing:border-box}
 html,body{overflow-x:hidden}
+@keyframes da-spin{to{transform:rotate(360deg)}}
+@keyframes da-shimmer{0%{background-position:-280px 0}100%{background-position:280px 0}}
+.loading{display:flex;align-items:center;gap:16px;padding:20px 24px}
+.spinner{width:36px;height:36px;flex:0 0 auto;box-sizing:border-box;border-radius:var(--radius-pill);border:5px solid var(--line-soft);border-top-color:var(--orange);animation:da-spin .8s linear infinite}
+.skel{height:320px;box-sizing:border-box;border:2px solid var(--line-soft);border-radius:var(--radius-lg);padding:12px;background:var(--surface-raised);display:flex;flex-direction:column;gap:12px}
+.skel i{display:block;border-radius:var(--radius-md);background:linear-gradient(90deg,var(--line-soft) 0,var(--butter) 50%,var(--line-soft) 100%) var(--line-soft);background-size:560px 100%;animation:da-shimmer 1.3s linear infinite}
+@media (prefers-reduced-motion:reduce){.spinner{animation-duration:2.4s}.skel i{animation:none}}
 .wscroll{display:flex;align-items:center;gap:16px;margin:0 0 8px}.wbtn{all:unset;box-sizing:border-box;flex:0 0 auto;width:44px;height:44px;border-radius:var(--radius-pill);border:2px solid var(--line);background:var(--surface-raised);color:var(--ink);display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:var(--shadow-pop);transition:transform 160ms ease,opacity 160ms ease}.wbtn:hover{transform:translateY(-2px) rotate(-6deg)}.wbtn:active{transform:translateY(1px)}.wbtn:focus-visible{outline:none;box-shadow:0 0 0 2px var(--surface),0 0 0 5px var(--focus)}.wtrack{position:relative;flex:1 1 auto;height:28px;cursor:pointer}.wwave{position:absolute;inset:5px 0;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 18'%3E%3Cpath d='M-2 9Q12 2 24 9T50 9' fill='none' stroke='%23000' stroke-width='6' stroke-linecap='round'/%3E%3C/svg%3E") repeat-x 0 50% / 48px 18px;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 18'%3E%3Cpath d='M-2 9Q12 2 24 9T50 9' fill='none' stroke='%23000' stroke-width='6' stroke-linecap='round'/%3E%3C/svg%3E") repeat-x 0 50% / 48px 18px}.wwave::before{content:"";position:absolute;inset:0;background:var(--line);opacity:.18}.wfill{position:absolute;top:0;bottom:0;border-radius:var(--radius-pill);background:linear-gradient(90deg,var(--orange-deep),var(--orange) 55%,var(--pink));transition:left 120ms ease-out,width 120ms ease-out}.wknob{position:absolute;top:50%;width:28px;height:28px;margin:-14px 0 0 -14px;border-radius:var(--radius-pill);background:var(--pink);border:2px solid var(--line);box-shadow:var(--shadow-pop);display:flex;align-items:center;justify-content:center;color:var(--on-pink);transition:left 120ms ease-out;pointer-events:none}
 </style>
 </helmet>
@@ -141,6 +148,19 @@ Carrinho
 <x-import component-from-global-scope="DesapegaAi.Button" variant="ghost" size="sm" on-click="{{clear}}">Limpar filtros</x-import>
 </sc-if>
 </div>
+<sc-if value="{{loadingList}}" hint-placeholder-val="{{ false }}">
+<div role="status" aria-live="polite" aria-busy="true" style="display: flex; flex-direction: column; gap: 24px;">
+<div class="panel loading">
+<span class="spinner" aria-hidden="true"></span>
+<p class="body-strong" style="margin: 0;">Carregando produtos...</p>
+</div>
+<div class="pgrid" aria-hidden="true">
+<sc-for list="{{skeletons}}" as="k" hint-placeholder-count="4">
+<div class="skel"><i style="flex: 0 0 172px;"></i><i style="height: 18px; width: 85%;"></i><i style="height: 18px; width: 55%;"></i><div style="flex-grow: 1;"></div><i style="height: 32px; width: 45%;"></i></div>
+</sc-for>
+</div>
+</div>
+</sc-if>
 <sc-if value="{{hasResults}}" hint-placeholder-val="{{ true }}">
 <div class="pgrid">
 <sc-for list="{{list}}" as="p" hint-placeholder-count="10">
@@ -358,8 +378,12 @@ class Component extends DCLogic {
   constructor(p) {
     super(p);
     this.state = { screen: (p && p.inicio) || 'home', email: '', pass: '', loginErr: '', q: '', cat: 'Tudo', cond: '', mod: '', sel: 0, askOpen: false, askText: '', askErr: '', asked: false, phone: '', phoneErr: '', favs: { 0: 1, 2: 1, 3: 1, 4: 1, 6: 1, 8: 1, 9: 1, 10: 1 }, dealL: 0, dealW: 0, dealSpin: 0, cart: [], toast: '', coMode: 'cart', prev: 'home', done: 'cart' };
+    this.state.loading = this.state.screen === 'home';
+    if (this.state.loading) this.startLoading();
   }
-  go(s, extra) { this.setState(Object.assign({ screen: s, askOpen: false, toast: '', dealL: 0, dealSpin: 0 }, extra || {})); if (typeof window !== 'undefined') window.scrollTo(0, 0); }
+  go(s, extra) { if (s === 'home') this.startLoading(); this.setState(Object.assign({ screen: s, loading: s === 'home', askOpen: false, toast: '', dealL: 0, dealSpin: 0 }, extra || {})); if (typeof window !== 'undefined') window.scrollTo(0, 0); }
+  /* Estado de carregamento simulado da listagem (sem backend) */
+  startLoading() { var self = this; if (this._lt) clearTimeout(this._lt); this._lt = setTimeout(function () { self._lt = 0; self.setState({ loading: false }); }, 1800); }
   dealRow() { return typeof document !== 'undefined' ? document.querySelector('.row') : null; }
   syncDeals(el) { if (!el || !el.scrollWidth) return; this.setState({ dealL: el.scrollLeft / el.scrollWidth * 100, dealW: Math.min(100, el.clientWidth / el.scrollWidth * 100), dealSpin: el.scrollLeft }); }
   moveDeals(dir) { var el = this.dealRow(); if (el) el.scrollBy({ left: dir * 576, behavior: 'smooth' }); }
@@ -433,8 +457,8 @@ class Component extends DCLogic {
       onCond: function (e) { self.setState({ cond: e.target.value }); }, onMod: function (e) { self.setState({ mod: e.target.value }); },
       hasFilters: !!(q || s.cat !== 'Tudo' || s.cond || s.mod),
       clear: function () { self.setState({ q: '', cat: 'Tudo', cond: '', mod: '' }); },
-      list: list, hasResults: list.length > 0, noResults: list.length === 0,
-      countLabel: list.length === 1 ? '1 sugestão' : list.length + ' sugestões',
+      list: list, loadingList: !!s.loading, skeletons: [1, 2, 3, 4], hasResults: !s.loading && list.length > 0, noResults: !s.loading && list.length === 0,
+      countLabel: s.loading ? '' : list.length === 1 ? '1 sugestão' : list.length + ' sugestões',
       favList: favList, hasFavs: favList.length > 0, noFavs: favList.length === 0,
       cur: cur, asked: s.asked,
       addToCart: function () { if (self.state.cart.indexOf(s.sel) < 0) self.setState({ cart: self.state.cart.concat([s.sel]), toast: 'Adicionado ao carrinho!' }); else self.go('cart'); },

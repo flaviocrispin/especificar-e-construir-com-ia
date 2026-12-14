@@ -105,6 +105,16 @@ html,body{overflow-x:hidden}
 <p class="small" style="margin: 4px 0 0;">Confira os campos marcados em vermelho.</p>
 </div>
 </sc-if>
+<sc-if value="{{publishErr}}" hint-placeholder-val="{{ false }}">
+<div role="alert" style="margin-bottom: 24px; padding: 20px 24px; border: 2px solid var(--danger); border-radius: var(--radius-md); background: var(--surface-raised); display: flex; align-items: center; gap: 20px;">
+<x-import component-from-global-scope="DesapegaAi.Sticker" tone="pink" size="sm" rotate="{{tilt}}">Ops!</x-import>
+<div style="flex-grow: 1;">
+<p class="body-strong" style="margin: 0; color: var(--danger);">Não foi possível publicar seu anúncio</p>
+<p class="small" style="margin: 4px 0 0;">Tivemos um problema no nosso servidor e o anúncio não foi salvo. Seus dados continuam preenchidos abaixo: é só tentar de novo.</p>
+</div>
+<x-import component-from-global-scope="DesapegaAi.Button" variant="brand" on-click="{{retryPublish}}">Tentar novamente</x-import>
+</div>
+</sc-if>
 <div style="display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 40px; align-items: start;">
 <form onSubmit="{{review}}" class="panel" style="grid-column: span 8; padding: 32px; display: flex; flex-direction: column; gap: 24px;">
 <div style="display: flex; flex-direction: column; gap: 8px;">
@@ -232,9 +242,9 @@ html,body{overflow-x:hidden}
 class Component extends DCLogic {
   constructor(p) {
     super(p);
-    this.state = { screen: 'loja', f: { nome: '', desc: '', cat: '', cond: '', mod: '', preco: '' }, photos: 0, e: {}, tried: false, confirmOpen: false, published: null, available: true, deleteOpen: false };
+    this.state = { screen: 'loja', f: { nome: '', desc: '', cat: '', cond: '', mod: '', preco: '' }, photos: 0, e: {}, tried: false, confirmOpen: false, published: null, available: true, deleteOpen: false, publishErr: false, failedOnce: false };
   }
-  go(s) { this.setState({ screen: s, confirmOpen: false, deleteOpen: false }); if (typeof window !== 'undefined') window.scrollTo(0, 0); }
+  go(s) { this.setState({ screen: s, confirmOpen: false, deleteOpen: false, publishErr: false }); if (typeof window !== 'undefined') window.scrollTo(0, 0); }
   validate(f, photos) {
     var e = {};
     if (!photos) e.foto = 'Adicione pelo menos uma foto.';
@@ -276,6 +286,10 @@ class Component extends DCLogic {
     ];
     var vitrine = (s.published && s.available ? [{ title: s.published.title, price: s.published.price, cond: s.published.cond, loc: 'Pinheiros, SP', tone: 'pink', mine: true }] : []).concat(base);
     var venda = f.mod === 'venda', doacao = f.mod === 'doacao';
+    var doPublish = function () {
+      self.setState({ published: { title: f.nome, price: priceTxt, cond: f.cond, cat: f.cat, tone: 'pink', modLabel: venda ? 'Venda' : 'Doação' }, available: true });
+      self.go('publicado');
+    };
     return {
       isLoja: s.screen === 'loja', isForm: s.screen === 'form', isPublicado: s.screen === 'publicado', isHome: s.screen === 'home',
       lojaLine: s.screen === 'loja' ? 'var(--orange)' : 'transparent', tilt: -8,
@@ -305,11 +319,17 @@ class Component extends DCLogic {
       confirmOpen: s.confirmOpen, confirmTitle: venda ? 'Confirmar anúncio de venda' : 'Confirmar anúncio de doação',
       closeConfirm: function () { self.setState({ confirmOpen: false }); },
       publish: function () {
-        self.setState({ published: { title: f.nome, price: priceTxt, cond: f.cond, cat: f.cat, tone: 'pink', modLabel: venda ? 'Venda' : 'Doação' }, available: true });
-        self.go('publicado');
+        /* Erro do servidor simulado: "#erro" na descrição faz a 1ª tentativa falhar (sem backend) */
+        if (!self.state.failedOnce && /#erro/i.test(f.desc)) {
+          self.setState({ confirmOpen: false, publishErr: true, failedOnce: true });
+          if (typeof window !== 'undefined') window.scrollTo(0, 0);
+          return;
+        }
+        doPublish();
       },
+      publishErr: s.publishErr, retryPublish: function () { doPublish(); },
       deleteOpen: s.deleteOpen, cancelDelete: function () { self.setState({ deleteOpen: false }); },
-      doDelete: function () { self.setState({ published: null, deleteOpen: false, f: { nome: '', desc: '', cat: '', cond: '', mod: '', preco: '' }, photos: 0, tried: false, e: {} }); },
+      doDelete: function () { self.setState({ published: null, deleteOpen: false, f: { nome: '', desc: '', cat: '', cond: '', mod: '', preco: '' }, photos: 0, tried: false, e: {}, failedOnce: false }); },
       vitrine: vitrine
     };
   }
