@@ -6,7 +6,7 @@ repositorio, e escolhem a tela. Nenhuma regra de negócio fica aqui.
 
 import os
 
-from flask import Flask, abort, flash, redirect, render_template, request, session
+from flask import Flask, flash, redirect, render_template, request, session
 
 from fechaturno import calculos, contas, repositorio, validacao
 
@@ -151,7 +151,7 @@ def criar_app(conn, secret_key=None):
     def ver_turno(turno_id):
         turno = repositorio.obter_turno(conn, session["usuario_id"], turno_id)
         if turno is None:
-            abort(404)
+            return _turno_nao_encontrado()
         return render_template("resultado.html", turno=turno, corrida={})
 
     @app.post("/turnos/<int:turno_id>/corridas")
@@ -159,7 +159,7 @@ def criar_app(conn, secret_key=None):
         usuario_id = session["usuario_id"]
         turno = repositorio.obter_turno(conn, usuario_id, turno_id)
         if turno is None:
-            abort(404)
+            return _turno_nao_encontrado()
         corrida = {campo: request.form.get(campo, "") for campo in ("valor", "km")}
         try:
             repositorio.adicionar_corrida(
@@ -225,6 +225,11 @@ def saudacao(nome, veiculo):
         if veiculo.apelido:
             textos.append(veiculo.apelido)
     return " · ".join(textos)
+
+
+def _turno_nao_encontrado():
+    """CA6.3: turno de outra pessoa ou que não existe tem a mesma resposta (design, Segurança)."""
+    return render_template("nao_encontrado.html"), 404
 
 
 def _entrar_na_sessao(usuario_id):
