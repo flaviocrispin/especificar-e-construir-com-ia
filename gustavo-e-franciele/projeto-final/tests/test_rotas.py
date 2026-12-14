@@ -684,3 +684,26 @@ def test_turno_de_outra_pessoa_responde_404(cliente, conn, com_perfil):
         assert "Turno não encontrado" in html(resposta)
     assert repositorio.obter_turno(conn, bia, turno_da_bia).corridas == []
     assert "11/12/2026" not in html(cliente.get("/turnos"))
+
+
+# C3: guia de consumo no perfil (CA2.5)
+
+
+def test_perfil_tem_guia_de_consumo(cliente, logado):
+    pagina = html(cliente.get("/perfil"))
+
+    # Abre e fecha sem JavaScript; "Como usar" aponta para /perfil#guia-consumo.
+    assert '<details class="guia" id="guia-consumo">' in pagina
+    assert "<summary>Não sei quanto meu veículo faz por litro</summary>" in pagina
+    # Fica abaixo dos campos do veículo e acima do consumo.
+    assert pagina.index('name="apelido"') < pagina.index('id="guia-consumo"') < pagina.index('name="consumo"')
+    for passo in (
+        "Encha o tanque até o automático da bomba",
+        "Zere o hodômetro parcial (trip)",
+        "Rode normalmente até precisar abastecer, de preferência mais de meio tanque",
+        "Encha de novo no mesmo posto e, se der, na mesma bomba",
+        "Anote os litros que entraram e os km do parcial",
+        "312 km ÷ 7,8 l = 40 km/l",
+        "Repita duas ou três vezes e use a média",
+    ):
+        assert passo in pagina, passo
