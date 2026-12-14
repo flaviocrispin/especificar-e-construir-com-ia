@@ -41,13 +41,16 @@ export async function criarCotacao(entrada: EntradaCriarCotacao): Promise<Result
   if (!(await exigirPapel(cliente, "comprador"))) return acessoNegado();
   if (!formatoCotacaoOk(entrada)) return entradaInvalida();
 
-  const categoria = ehUuid(entrada.categoriaId)
-    ? (await cliente.from("categorias").select("id").eq("id", entrada.categoriaId).maybeSingle()).data
-    : null;
+  const busca = ehUuid(entrada.categoriaId)
+    ? await cliente.from("categorias").select("id").eq("id", entrada.categoriaId).maybeSingle()
+    : { data: null, error: null };
   const ids = entrada.fornecedorIds.filter(ehUuid);
-  const { data: existentes } = ids.length
+  const { data: existentes, error: erroFornecedores } = ids.length
     ? await cliente.from("fornecedores").select("id").in("id", ids)
-    : { data: [] as { id: string }[] };
+    : { data: [] as { id: string }[], error: null };
+  // Sem isso, uma falha do banco virava "Escolha uma categoria" ou "Convide pelo menos 2 fornecedores".
+  if (busca.error || erroFornecedores) return FALHA("criarCotacao");
+  const categoria = busca.data;
   const fornecedores = new Set((existentes ?? []).map((f) => f.id));
 
   const { erros, convidados, prazoIso } = validarCotacao(entrada, {

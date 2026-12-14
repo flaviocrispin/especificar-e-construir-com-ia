@@ -8,7 +8,7 @@ import type { AcessoDemo, Papel, Resultado } from "../acoes/tipos";
 import { ehTexto } from "../comum";
 import { USUARIOS_DEMO } from "../demo/cenario";
 import { clienteDoUsuario } from "../supabase";
-import { perfilDaSessao } from "./comum";
+import { perfilDoLogin } from "./comum";
 
 const ROTULO: Record<Papel, string> = { comprador: "Comprador", compliance: "Compliance", fornecedor: "Fornecedor" };
 const INDISPONIVEL = { ok: false as const, erros: { geral: "Acesso de demonstração indisponível" } };
@@ -26,7 +26,7 @@ export async function entrarComoDemo(id: string): Promise<Resultado<{ papel: Pap
   const cliente = await clienteDoUsuario();
   const { error } = await cliente.auth.signInWithPassword({ email: usuario.email, password: process.env.DEMO_SENHA! });
   if (error) return INDISPONIVEL;
-  const perfil = await perfilDaSessao(cliente);
+  const perfil = await perfilDoLogin(cliente);
   if (!perfil) return INDISPONIVEL;
   return { ok: true, dados: { papel: perfil.papel } };
 }

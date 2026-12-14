@@ -69,17 +69,20 @@ export async function obterAlerta(id: string): Promise<Resultado<AlertaDetalhe>>
   if (!a) return NAO_ENCONTRADO;
   const [alerta] = await resumir(cliente, [a]);
 
-  const { data: propostas } = await cliente.from("propostas")
+  const { data: propostas, error: e1 } = await cliente.from("propostas")
     .select("cotacao_id, fornecedor_id, total_centavos").in("cotacao_id", a.cotacoes).order("total_centavos");
+  if (e1) return FALHA("obterAlerta");
   const razao = new Map(alerta.fornecedores.map((f) => [f.id, f.razaoSocial]));
   const faltando = [...new Set((propostas ?? []).map((p) => p.fornecedor_id))].filter((f) => !razao.has(f));
   if (faltando.length) {
-    const { data: extra } = await cliente.from("fornecedores").select("id, razao_social").in("id", faltando);
+    const { data: extra, error: e2 } = await cliente.from("fornecedores").select("id, razao_social").in("id", faltando);
+    if (e2) return FALHA("obterAlerta");
     for (const f of extra ?? []) razao.set(f.id, f.razao_social);
   }
 
-  const { data: historico } = await cliente.from("alerta_historico")
+  const { data: historico, error: e3 } = await cliente.from("alerta_historico")
     .select("de, para, justificativa, em, autor_id").eq("alerta_id", a.id).order("em").order("id");
+  if (e3) return FALHA("obterAlerta");
   const autores = [...new Set((historico ?? []).map((h) => h.autor_id))];
   const { data: perfis } = autores.length
     ? await cliente.from("perfis").select("id, nome").in("id", autores)

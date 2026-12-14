@@ -4,7 +4,7 @@ import type { EntradaCadastro, EntradaEntrar, Papel, Resultado, Sessao } from ".
 import { cnpjValido, normalizarCnpj } from "../cnpj";
 import { ehObjeto, ehTexto, entradaInvalida } from "../comum";
 import { clienteDoUsuario } from "../supabase";
-import { perfilDaSessao, registrar } from "./comum";
+import { perfilDaSessao, perfilDoLogin, registrar } from "./comum";
 
 const FALHA_CADASTRO = { ok: false as const, erros: { geral: "Não foi possível concluir o cadastro. Tente de novo." } };
 
@@ -56,14 +56,20 @@ export async function entrar(entrada: EntradaEntrar): Promise<Resultado<{ papel:
   const cliente = await clienteDoUsuario();
   const { error } = await cliente.auth.signInWithPassword({ email: entrada.email.trim().toLowerCase(), password: entrada.senha });
   if (error) return { ok: false, erros: { geral: "E-mail ou senha inválidos" } };
-  const perfil = await perfilDaSessao(cliente);
-  if (!perfil) return { ok: false, erros: { geral: "E-mail ou senha inválidos" } };
+  const perfil = await perfilDoLogin(cliente);
+  if (!perfil) return { ok: false, erros: { geral: "Não foi possível concluir. Tente de novo." } };
   return { ok: true, dados: { papel: perfil.papel } };
 }
 
 export async function sair(): Promise<Resultado<Record<string, never>>> {
   const cliente = await clienteDoUsuario();
-  await cliente.auth.signOut();
+  // "local": encerra só a sessão deste navegador. O padrão ("global") derrubaria todos os visitantes que
+  // usam a mesma conta de demonstração, e numa falha de rede nem apagaria os cookies.
+  const { error } = await cliente.auth.signOut({ scope: "local" });
+  if (error) {
+    registrar("sair_falhou", { codigo: error.code ?? null });
+    return { ok: false, erros: { geral: "Não foi possível concluir. Tente de novo." } };
+  }
   return { ok: true, dados: {} };
 }
 

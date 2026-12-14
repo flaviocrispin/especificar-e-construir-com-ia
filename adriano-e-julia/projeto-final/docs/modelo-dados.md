@@ -24,4 +24,5 @@ Regras gravadas no banco (migrações de S1 a S7):
 - `cnpj` passa pela checagem dos dígitos verificadores (`privado.cnpj_valido`).
 - `propostas` só aceita (`cotacao_id`, `fornecedor_id`) que exista em `convites`, e um trigger recusa escrita de usuário depois do prazo ou com a cotação encerrada.
 - `alerta_historico` exige `justificativa` para `descartado` e `procedente`, e ninguém tem `UPDATE` nem `DELETE` nela.
-- Só a chave secreta executa `historico_categoria` e `aplicar_resultado_motor` (encerramento, S5).
+- Só a chave secreta executa `encerrar_vencidas`, `historico_categoria` e `aplicar_resultado_motor` (encerramento, S5). O encerramento usa o relógio do banco, e `aplicar_resultado_motor` descarta um resultado calculado sobre um histórico mais antigo que o atual (leituras concorrentes).
+- `cotacao_itens.quantidade` vai até 2^53 − 1, e a proposta não aceita o mesmo item duas vezes. Nenhuma sequência fica acessível pela API.

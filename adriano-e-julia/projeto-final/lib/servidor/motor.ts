@@ -25,7 +25,7 @@ export async function chamarMotor(requisicao: RequisicaoMotor, correlationId: st
     method: "POST",
     headers: { "content-type": "application/json", "x-motor-secret": segredo, "x-correlation-id": correlationId },
     body: JSON.stringify(requisicao),
-    signal: AbortSignal.timeout(15_000),
+    signal: AbortSignal.timeout(8_000), // o cold start da função Python na Vercel fica bem abaixo disso
   });
   if (!resposta.ok) throw new Error(`motor respondeu ${resposta.status}`);
   const corpo = (await resposta.json()) as RespostaMotor;

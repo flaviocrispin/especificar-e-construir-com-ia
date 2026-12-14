@@ -3,30 +3,31 @@
 // sem ele (NEXT_PUBLIC_SUPABASE_URL ausente), usa o stub com o cenário fictício.
 
 import { supabaseConfigurado } from "../supabase";
+import { protegido } from "../real/comum";
 import * as real from "../real/comprador";
 import * as stub from "./stub/acoes/comprador";
 import type { Categoria, CotacaoDoComprador, CotacaoResumoComprador, EntradaAvaliar, EntradaCriarCotacao, FornecedorResumo, Resultado } from "./tipos";
 
 export async function listarCategorias(): Promise<Resultado<Categoria[]>> {
-  return (supabaseConfigurado() ? real : stub).listarCategorias();
+  return supabaseConfigurado() ? protegido("listarCategorias", () => real.listarCategorias()) : stub.listarCategorias();
 }
 
 export async function listarFornecedores(): Promise<Resultado<FornecedorResumo[]>> {
-  return (supabaseConfigurado() ? real : stub).listarFornecedores();
+  return supabaseConfigurado() ? protegido("listarFornecedores", () => real.listarFornecedores()) : stub.listarFornecedores();
 }
 
 export async function criarCotacao(entrada: EntradaCriarCotacao): Promise<Resultado<{ id: string }>> {
-  return (supabaseConfigurado() ? real : stub).criarCotacao(entrada);
+  return supabaseConfigurado() ? protegido("criarCotacao", () => real.criarCotacao(entrada)) : stub.criarCotacao(entrada);
 }
 
 export async function listarCotacoesComprador(): Promise<Resultado<CotacaoResumoComprador[]>> {
-  return (supabaseConfigurado() ? real : stub).listarCotacoesComprador();
+  return supabaseConfigurado() ? protegido("listarCotacoesComprador", () => real.listarCotacoesComprador()) : stub.listarCotacoesComprador();
 }
 
 export async function obterCotacaoComprador(id: string): Promise<Resultado<CotacaoDoComprador>> {
-  return (supabaseConfigurado() ? real : stub).obterCotacaoComprador(id);
+  return supabaseConfigurado() ? protegido("obterCotacaoComprador", () => real.obterCotacaoComprador(id)) : stub.obterCotacaoComprador(id);
 }
 
 export async function avaliarFornecedor(entrada: EntradaAvaliar): Promise<Resultado<{ nota: number }>> {
-  return (supabaseConfigurado() ? real : stub).avaliarFornecedor(entrada);
+  return supabaseConfigurado() ? protegido("avaliarFornecedor", () => real.avaliarFornecedor(entrada)) : stub.avaliarFornecedor(entrada);
 }

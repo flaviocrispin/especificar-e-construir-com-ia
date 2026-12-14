@@ -24,6 +24,7 @@ type Resultado<T> =
 - Entrada com formato errado (campo ausente ou de tipo errado) devolve `{ ok: false, erros: {}, mensagem: "Entrada inválida" }`. Item que não existe ou não pertence ao usuário (cotação de outro comprador, cotação para a qual o fornecedor não foi convidado) devolve "Acesso negado", sem revelar se existe.
 - Além dos erros listados nas tabelas, as ações podem devolver erros de preenchimento por campo: `email`, `senha` (mínimo de 8 caracteres) e `razaoSocial` no cadastro; `titulo`, `categoriaId`, `itens` (lista vazia) e `itens.<n>.descricao` na cotação; `para` ("O alerta já está neste status") na triagem. O frontend exibe `erros[campo]` junto ao campo, qualquer que seja o texto.
 - Dinheiro e quantidades são inteiros até 2^53 − 1; valores com casas decimais são recusados no campo correspondente.
+- Falha inesperada no servidor (banco ou rede fora do ar) devolve `{ ok: false, erros: { geral: "Não foi possível concluir. Tente de novo." } }`, nunca uma exceção. O frontend exibe `erros.geral` e deixa a pessoa tentar de novo.
 
 ## Sessão e cadastro (H1, H2)
 

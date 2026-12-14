@@ -26,6 +26,12 @@ function resumo(a: AlertaStub): AlertaResumo {
 
 export async function listarAlertas(filtro: FiltroAlertas = {}): Promise<Resultado<AlertaResumo[]>> {
   if (!(await exigirPapel("compliance"))) return acessoNegado();
+  // Mesma validação da ação real: filtro precisa ser um objeto, com status e regra dentro do contrato.
+  if (!ehObjeto(filtro)
+    || (filtro.status !== undefined && !STATUS.includes(filtro.status))
+    || (filtro.regra !== undefined && !(["R1", "R2", "R3"] as const).includes(filtro.regra))) {
+    return entradaInvalida();
+  }
   const dados = obterEstado().alertas
     .filter((a) => (!filtro.status || a.status === filtro.status) && (!filtro.regra || a.regra === filtro.regra))
     .sort((a, b) => b.criadoEm.localeCompare(a.criadoEm))

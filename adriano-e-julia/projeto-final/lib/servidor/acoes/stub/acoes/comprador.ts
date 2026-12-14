@@ -72,7 +72,8 @@ function paraComprador(c: CotacaoStub): CotacaoDoComprador {
   return {
     ...base,
     status: "encerrada",
-    propostas: c.propostas.map((p) => ({
+    // Do menor para o maior total, como na ação real.
+    propostas: [...c.propostas].sort((a, b) => a.totalCentavos - b.totalCentavos).map((p) => ({
       fornecedor: resumoFornecedor(p.fornecedorId), totalCentavos: p.totalCentavos,
       freteCentavos: p.freteCentavos, precos: p.precos.map((x) => ({ ...x })),
     })),

@@ -3,22 +3,23 @@
 // sem ele (NEXT_PUBLIC_SUPABASE_URL ausente), usa o stub com o cenário fictício.
 
 import { supabaseConfigurado } from "../supabase";
+import { protegido } from "../real/comum";
 import * as real from "../real/sessao";
 import * as stub from "./stub/acoes/sessao";
 import type { EntradaCadastro, EntradaEntrar, Papel, Resultado, Sessao } from "./tipos";
 
 export async function cadastrarFornecedor(entrada: EntradaCadastro): Promise<Resultado<{ papel: "fornecedor" }>> {
-  return (supabaseConfigurado() ? real : stub).cadastrarFornecedor(entrada);
+  return supabaseConfigurado() ? protegido("cadastrarFornecedor", () => real.cadastrarFornecedor(entrada)) : stub.cadastrarFornecedor(entrada);
 }
 
 export async function entrar(entrada: EntradaEntrar): Promise<Resultado<{ papel: Papel }>> {
-  return (supabaseConfigurado() ? real : stub).entrar(entrada);
+  return supabaseConfigurado() ? protegido("entrar", () => real.entrar(entrada)) : stub.entrar(entrada);
 }
 
 export async function sair(): Promise<Resultado<Record<string, never>>> {
-  return (supabaseConfigurado() ? real : stub).sair();
+  return supabaseConfigurado() ? protegido("sair", () => real.sair()) : stub.sair();
 }
 
 export async function obterSessao(): Promise<Resultado<Sessao | null>> {
-  return (supabaseConfigurado() ? real : stub).obterSessao();
+  return supabaseConfigurado() ? protegido("obterSessao", () => real.obterSessao()) : stub.obterSessao();
 }

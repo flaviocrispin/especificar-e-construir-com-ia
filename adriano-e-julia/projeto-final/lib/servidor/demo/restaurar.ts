@@ -60,15 +60,16 @@ export async function restaurarCenario(servico: SupabaseClient, senha: string, a
   const catId = CATEGORIAS_DEMO.map((nome) => categorias.find((c: { nome: string }) => c.nome === nome)!.id as string);
 
   // Apaga só o que pertence ao cenário.
-  await ok(servico.from("alertas").delete().in("categoria_id", catId));
+  // Cotações antes dos alertas: se alguém processar no meio, não sobra alerta apontando para cotação apagada.
   await ok(servico.from("cotacoes").delete().eq("comprador_id", ids.comprador));
+  await ok(servico.from("alertas").delete().in("categoria_id", catId));
 
   const cotacoes: object[] = [], itens: object[] = [], convites: object[] = [], propostas: object[] = [], precos: object[] = [];
-  // O histórico nasce "aberto", com prazo distante, e só vira encerrado no fim, num único comando. Assim,
-  // se alguém abrir o painel no meio da restauração (a demonstração é pública), processarPendentes não
-  // analisa uma cotação ainda sem propostas.
-  const encerrar: object[] = [];
-  const provisorio = new Date(agora + 365 * DIA).toISOString();
+  // O histórico nasce encerrado e já marcado como analisado, e só fica pendente de análise no fim, num único
+  // comando. Assim, se alguém usar a demonstração (pública) no meio da restauração, nenhum fornecedor consegue
+  // mandar proposta nele e processarPendentes não analisa uma cotação ainda sem propostas.
+  const liberar: object[] = [];
+  const marcada = new Date(agora).toISOString();
 
   for (const h of HISTORICO) {
     const cotacao = randomUUID(), item = randomUUID();
@@ -77,8 +78,9 @@ export async function restaurarCenario(servico: SupabaseClient, senha: string, a
       id: cotacao, comprador_id: ids.comprador, categoria_id: catId[h.categoria], titulo: h.titulo,
       criada_em: new Date(agora - (h.dias + 5) * DIA).toISOString(),
     };
-    cotacoes.push({ ...linha, prazo: provisorio, status: "aberta", encerrada_em: null });
-    encerrar.push({ ...linha, prazo, status: "encerrada", encerrada_em: prazo });
+    const encerrada = { ...linha, prazo, status: "encerrada", encerrada_em: prazo };
+    cotacoes.push({ ...encerrada, analisada_em: marcada });
+    liberar.push({ ...encerrada, analisada_em: null });
     itens.push({ id: item, cotacao_id: cotacao, ordem: 1, descricao: h.titulo, quantidade: h.quantidade });
     Object.entries(h.precos).forEach(([fornecedor, preco], ordem) => {
       const proposta = randomUUID();
@@ -97,7 +99,7 @@ export async function restaurarCenario(servico: SupabaseClient, senha: string, a
     id: aberta, comprador_id: ids.comprador, categoria_id: catId[0], titulo: "Reposição de fixadores para a linha 3",
     prazo: new Date(agora + 3 * DIA).toISOString(), criada_em: new Date(agora - DIA).toISOString(),
     // Num insert em lote, a coluna ausente vira null (não o default): status e encerrada_em vão explícitos.
-    status: "aberta", encerrada_em: null,
+    status: "aberta", encerrada_em: null, analisada_em: null,
   });
   itens.push(
     { id: parafuso, cotacao_id: aberta, ordem: 1, descricao: "Parafuso sextavado M8", quantidade: 100 },
@@ -118,6 +120,6 @@ export async function restaurarCenario(servico: SupabaseClient, senha: string, a
   await ok(servico.from("convites").insert(convites));
   await ok(servico.from("propostas").insert(propostas));
   await ok(servico.from("proposta_itens").insert(precos));
-  await ok(servico.from("cotacoes").upsert(encerrar, { onConflict: "id" }));
+  await ok(servico.from("cotacoes").upsert(liberar, { onConflict: "id" }));
   return ids;
 }

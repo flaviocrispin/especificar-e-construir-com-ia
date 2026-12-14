@@ -30,7 +30,8 @@ export async function listarConvites(): Promise<Resultado<Convite[]>> {
     .select("cotacao_id, cotacoes(titulo, prazo, status)").eq("fornecedor_id", eu.id)
     .returns<{ cotacao_id: string; cotacoes: { titulo: string; prazo: string; status: StatusCotacao } }[]>();
   if (error) return FALHA("listarConvites");
-  const { data: minhas } = await cliente.from("propostas").select("cotacao_id").eq("fornecedor_id", eu.id);
+  const { data: minhas, error: erroMinhas } = await cliente.from("propostas").select("cotacao_id").eq("fornecedor_id", eu.id);
+  if (erroMinhas) return FALHA("listarConvites");
   const enviadas = new Set((minhas ?? []).map((p) => p.cotacao_id));
   const dados = data
     .map((c) => ({
@@ -47,15 +48,17 @@ export async function obterCotacaoFornecedor(id: string): Promise<Resultado<Cota
   if (!eu || !ehUuid(id)) return acessoNegado();
   await processarPendentes();
   // A RLS só devolve a cotação para quem foi convidado (H5).
-  const { data: c } = await cliente.from("cotacoes")
+  const { data: c, error: erroCotacao } = await cliente.from("cotacoes")
     .select("id, titulo, prazo, status, vencedor_id, cotacao_itens(id, descricao, quantidade, ordem)")
     .eq("id", id).returns<CotacaoComItens[]>().maybeSingle();
+  if (erroCotacao) return FALHA("obterCotacaoFornecedor");
   if (!c) return acessoNegado();
   const itens = itensEmOrdem(c);
 
-  const { data: minha } = await cliente.from("propostas")
+  const { data: minha, error: erroMinha } = await cliente.from("propostas")
     .select("frete_centavos, total_centavos, atualizada_em, proposta_itens(item_id, preco_unitario_centavos)")
     .eq("cotacao_id", c.id).eq("fornecedor_id", eu.id).maybeSingle();
+  if (erroMinha) return FALHA("obterCotacaoFornecedor");
   const precoDe = new Map((minha?.proposta_itens ?? []).map((p) => [p.item_id, p.preco_unitario_centavos]));
 
   return {
