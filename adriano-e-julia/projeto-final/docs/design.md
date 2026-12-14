@@ -58,7 +58,7 @@ O modelo completo está em [`modelo-dados.md`](modelo-dados.md). As tabelas abai
 ### Fluxo de encerramento ("sob leitura", idempotente)
 
 1. Ao carregar o painel do comprador ou do compliance, o servidor chama `processarPendentes()`.
-2. Reivindica atomicamente: `update cotacoes set status='encerrada', encerrada_em=now() where status='aberta' and prazo <= now() returning id`. Quem não recebe a linha não processa.
+2. Reivindica atomicamente, pela função `encerrar_vencidas`: `update cotacoes set status='encerrada', encerrada_em=prazo where status='aberta' and prazo <= now() returning id`. Quem não recebe a linha não processa. `encerrada_em` é o prazo, não a hora da leitura (TD-19).
 3. Para cada categoria com cotações `encerrada` e `analisada_em is null`, monta o histórico completo da categoria e chama o motor.
 4. Persiste o `vencedor_id` das cotações novas e faz *upsert* dos alertas pela categoria e pelo `fingerprint` devolvido pelo motor, atualizando cotações e evidências sem tocar no status de triagem existente.
 5. Marca `analisada_em`. Se o motor falhar, `analisada_em` continua nulo e a próxima leitura tenta de novo.

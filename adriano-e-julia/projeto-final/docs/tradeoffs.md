@@ -127,3 +127,10 @@ Status possíveis: **Aceita**, **Substituída por TD-xx** ou **Em aberto**.
   - Uma função `security definer` ignora a RLS: um erro na checagem dentro dela abre o acesso. Por isso cada uma tem teste de papel errado chamando o banco direto.
   - A RLS não esconde colunas: um fornecedor convidado consegue ler, pela API REST, o `vencedor_id` (um UUID, sem nome) de uma cotação encerrada. Risco aceito, porque o PRD já mostra a ele se venceu ou não.
 
+### TD-19. `encerrada_em` é o prazo, não a hora da leitura que encerrou
+- **Status:** Aceita (Adriano e Julia, 14/12/2026)
+- **Contexto:** o encerramento acontece sob leitura (TD-02): cotações que venceram em momentos diferentes podem ser encerradas pela mesma leitura.
+- **Ganhos:** cada cotação guarda o momento em que de fato fechou para propostas, o mesmo limite que `salvar_proposta` usa. A R2 ordena por `(encerrada_em, id)` e deixa de embaralhar, pelo UUID aleatório, cotações que empatavam na hora da leitura. O cenário de demonstração já usava o prazo.
+- **Perdas:** `encerrada_em` não diz quando a leitura aconteceu; `analisada_em` cobre a hora da análise.
+- **Linhas antigas:** as cotações encerradas antes da mudança mantêm a hora da leitura. Reescrevê-las mudaria o histórico de alertas já triados, e o banco na nuvem só tem dados fictícios. Numa categoria com cotações dos dois tipos, uma antiga encerrada por uma leitura tardia pode ficar, na ordem, depois de uma nova com prazo anterior; o `demo:restaurar` recria o cenário já com o prazo.
+

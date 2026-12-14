@@ -25,4 +25,5 @@ Regras gravadas no banco (migrações de S1 a S7):
 - `propostas` só aceita (`cotacao_id`, `fornecedor_id`) que exista em `convites`, e um trigger recusa escrita de usuário depois do prazo ou com a cotação encerrada.
 - `alerta_historico` exige `justificativa` para `descartado` e `procedente`, e ninguém tem `UPDATE` nem `DELETE` nela.
 - Só a chave secreta executa `encerrar_vencidas`, `historico_categoria` e `aplicar_resultado_motor` (encerramento, S5). O encerramento usa o relógio do banco, e `aplicar_resultado_motor` descarta um resultado calculado sobre um histórico mais antigo que o atual (leituras concorrentes).
+- `encerrada_em` é o `prazo` da cotação encerrada, e não a hora da leitura que a encerrou (TD-19). `analisada_em` registra quando o motor a analisou.
 - `cotacao_itens.quantidade` vai até 2^53 − 1, e a proposta não aceita o mesmo item duas vezes. Nenhuma sequência fica acessível pela API.

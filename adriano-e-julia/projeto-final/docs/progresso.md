@@ -93,6 +93,14 @@ Status possíveis: `pendente`, `em andamento`, `validada`.
 
 ## Registro: backend (Adriano)
 
+### 2026-12-14 · `encerrada_em` igual ao prazo · Ordem estável para a R2
+- **Quem:** Adriano com Claude Code (decisão aprovada pelo Adriano e pela Julia)
+- **Histórias:** H9, H11
+- **O que mudou:** `encerrar_vencidas` grava `encerrada_em = prazo`, e não mais a hora da leitura. Antes, cotações vencidas em dias diferentes e encerradas pela mesma leitura empatavam, e a R2 as ordenava pelo UUID. O motor e o contrato v1 não mudam; as cotações já encerradas ficam como estão (TD-19).
+- **Arquivos principais:** `supabase/migrations/20261214015618_encerrada_em_igual_ao_prazo.sql`, `tests/integracao/varredura.test.ts`, `docs/design.md`, `docs/modelo-dados.md`, `docs/tradeoffs.md` (TD-19)
+- **Testes:** `npm run test:integracao` → 97 passed; `npm test` → 71 passed; `.venv/bin/python -m pytest` → 152 passed.
+- **Impacto na outra trilha:** nenhum. Nenhuma ação do contrato devolve `encerrada_em`.
+
 ### 2026-12-14 · R1 por categoria · Deduplicação de alertas por categoria
 - **Quem:** Adriano com Claude Code (decisão aprovada pelo Adriano e pela Julia)
 - **Histórias:** H9, H13
