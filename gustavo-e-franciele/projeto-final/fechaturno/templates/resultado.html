@@ -12,7 +12,7 @@
   <section class="cartao">
     <div class="destaque">
       <span class="rotulo">Sobrou de verdade</span>
-      <span class="valor">{{ r.liquido | reais }}</span>
+      <span class="valor{% if r.liquido < 0 %} negativo{% endif %}">{{ r.liquido | reais }}</span>
       <span class="conta">{{ r.ganho | reais }} − {{ r.combustivel | reais }} combustível</span>
     </div>
     <dl class="resumo">
