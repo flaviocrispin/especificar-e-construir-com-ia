@@ -667,3 +667,20 @@ def test_historico_vazio_mostra_botao_do_primeiro_turno(cliente, com_perfil):
     # CA6.4
     assert "Nenhum turno fechado ainda" in pagina
     assert '<a class="botao" href="/turnos/novo">Fechar o primeiro turno</a>' in pagina
+
+
+def test_turno_de_outra_pessoa_responde_404(cliente, conn, com_perfil):
+    bia = contas.criar_conta(conn, "bia@exemplo.com", "senha1234", "Bia Lima")
+    repositorio.salvar_perfil(conn, bia, Perfil(Decimal("40"), Decimal("6.00")))
+    turno_da_bia = salvar_turno_prd(conn, bia)
+
+    # CA6.3: Ana (logada) não vê o turno da Bia, nem consegue lançar corrida nele.
+    for resposta in (
+        cliente.get(f"/turnos/{turno_da_bia}"),
+        cliente.post(f"/turnos/{turno_da_bia}/corridas", data={"valor": "12,00", "km": "8"}),
+        cliente.get("/turnos/9999"),  # turno que não existe: mesma resposta
+    ):
+        assert resposta.status_code == 404
+        assert "Turno não encontrado" in html(resposta)
+    assert repositorio.obter_turno(conn, bia, turno_da_bia).corridas == []
+    assert "11/12/2026" not in html(cliente.get("/turnos"))
