@@ -29,6 +29,19 @@ export default defineConfig({
           setupFiles: ["tests/ui/setup.ts"],
         },
       },
+      {
+        // Precisa do Supabase local (`npx supabase start`): fica fora do `npm test` (TD-18).
+        extends: true,
+        test: {
+          name: "integracao",
+          environment: "node",
+          include: ["tests/integracao/**/*.test.ts"],
+          setupFiles: ["tests/integracao/setup.ts"],
+          testTimeout: 30_000,
+          hookTimeout: 60_000,
+          fileParallelism: false,
+        },
+      },
     ],
   },
 });
