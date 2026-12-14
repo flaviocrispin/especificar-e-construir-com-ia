@@ -69,6 +69,101 @@ docs/                 # PRD, design, contratos, trade-offs, plano, progresso    
 
 **Fronteira entre frontend e backend:** as Server Actions descritas em `docs/contrato-acoes.md`, implementadas em `lib/servidor/acoes/` (reais com as chaves do Supabase, stubs sem elas). O frontend importa as funções de lá e os tipos de `lib/servidor/acoes/tipos.ts`. O frontend não importa nada de `lib/servidor/` além dessas ações, não acessa o Supabase diretamente e não chama o motor. Em especial, o frontend nunca calcula o total oficial da proposta, nunca decide o papel do usuário e nunca esconde um dado como forma de controle de acesso.
 
+## Guia para o agente da Julia (frontend)
+
+O backend está pronto e publicado. Esta seção diz como montar as telas sem quebrar a integração, o build, o banco compartilhado ou o site no ar. Ela resume regras que estão espalhadas neste arquivo e em `docs/contrato-acoes.md`. Em caso de dúvida, o contrato vence.
+
+### O que falta, e de quem é
+
+- **Julia:** F1 a F8 (telas), X2 (teste ponta a ponta nos três perfis, com capturas de tela) e X4 (`README.md` no formato Diátaxis, na raiz do projeto; ainda não existe).
+- **Os dois:** X3 (`docs/revisao.md`, com a saída do `pytest` e do Vitest) e X5 (checklist do laboratório). O que fica em `docs/`, inclusive o README se ele citar decisões, só vai ao ar com a aprovação dos dois.
+- **Adriano:** publicar na Vercel depois de cada entrega da Julia, e qualquer mudança em `lib/servidor/`, `proxy.ts`, `supabase/`, `api/`, `motor/`, `next.config.ts` ou nas chaves.
+
+### O que mudou no backend desde os stubs (leia antes da primeira tela)
+
+1. **Falha genérica:** com o Supabase configurado, um erro inesperado dentro do servidor (banco ou rede fora do ar) volta como `{ ok: false, erros: { geral: "Não foi possível concluir. Tente de novo." } }`. Mesmo assim, a chamada da ação pode ser rejeitada no navegador (rede caiu, tempo da função esgotado, variáveis faltando na Vercel). Envolva a chamada em `try/catch` e mostre a mesma mensagem.
+2. **R1 por categoria:** o mesmo fornecedor pode ter dois alertas R1, um em cada categoria. A fila do compliance mostra os dois e exibe `alerta.categoria`.
+3. **Stub mais parecido com o real:**
+   - `listarAlertas` com filtro fora do contrato ou `null` devolve "Entrada inválida". Para "sem filtro", passe `{}`.
+   - As propostas de `obterCotacaoComprador` vêm do menor para o maior total, nos dois modos. No `obterAlerta` do stub elas não vêm ordenadas.
+4. **Encerramento:** a cotação encerra pelo relógio do banco, no primeiro acesso depois do prazo. O vencedor e os alertas aparecem na mesma leitura se o motor responder; senão, numa leitura seguinte. As leituras que disparam isso (listas e detalhes de convites, cotações e alertas) podem levar até uns 8 s quando o motor está lento.
+
+### Dois modos de rodar o app
+
+O modo é escolhido pelas variáveis: sem `NEXT_PUBLIC_SUPABASE_URL` e `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, o app usa os stubs; com elas, usa o banco real. Para voltar ao stub tendo o `.env.local`, renomeie o arquivo (por exemplo para `.env.local.desligado`) e reinicie o `npm run dev`.
+
+- **Modo stub (sem `.env.local`):**
+  - As ações usam dados fixos de `lib/servidor/acoes/stub/dados.ts`.
+  - Para entrar, use qualquer e-mail do cenário com qualquer senha, menos `errada`, que simula senha incorreta.
+  - O estado fica na memória e volta ao início quando o `npm run dev` reinicia.
+  - O `proxy.ts` não bloqueia nenhuma rota.
+  - Diferenças em relação ao real:
+    - os ids do stub são curtos (`c-01`, `f-1`), enquanto os reais são UUIDs: nunca deixe um id fixo no código da tela;
+    - o acesso de demonstração está sempre ligado;
+    - uma cotação que encerra ganha vencedor, mas nunca gera alerta novo.
+  - **É o único modo em que o agente testa telas**, no navegador ou em testes.
+- **Modo real (com o `.env.local` que o Adriano mandou):** o app local usa o **mesmo banco da nuvem** que o site publicado. Tudo o que for criado ali (cotação, proposta, triagem, avaliação) aparece no site, para todos.
+  - Quem usa o modo real é a Julia, à mão. O agente não navega nem roda testes nesse modo, porque isso escreveria no banco compartilhado (ver CLAUDE.md).
+  - Use só dados fictícios, de preferência pelos botões de "Acesso de demonstração", e não crie dados em massa.
+  - O `npm run demo:restaurar` (só o Adriano roda) apaga **todas** as cotações do comprador de demonstração e todos os alertas das categorias de demonstração, inclusive as triagens, e recria o cenário. O que a Julia criar como comprador de demonstração some. Para o X2, combine a hora das capturas com o Adriano.
+  - **Motor local (opcional):** sem ele, as cotações encerram, mas o vencedor e os alertas ficam pendentes até alguém abrir o site publicado. Para ver o encerramento completo na máquina, o `MOTOR_URL` do `.env.local` precisa ser `http://127.0.0.1:8001/api/motor/detectar`. Num segundo terminal, a Julia roda:
+    ```bash
+    python3 -m venv .venv && .venv/bin/pip install -r requirements-dev.txt   # uma vez
+    MOTOR_SECRET="$(grep '^MOTOR_SECRET=' .env.local | cut -d= -f2-)" npm run motor:local
+    ```
+    O segundo comando lê só o segredo do motor, sem expor as outras chaves. O agente não abre nem imprime o `.env.local`: quem roda esses comandos é a Julia.
+
+### Regras de integração (o que mais quebra)
+
+- **Importe só as fachadas:** `@/lib/servidor/acoes/sessao`, `comprador`, `fornecedor`, `compliance` e `demo`, e os tipos de `@/lib/servidor/acoes/tipos`.
+  - Nunca importe de `lib/servidor/real/`, de `lib/servidor/acoes/stub/` nem de `@supabase/*`.
+  - Nunca leia `process.env` em código de tela.
+- **Cache Components está ligado** (`cacheComponents: true` em `next.config.ts`). Toda ação lê os cookies da sessão, então:
+  - um Server Component que chama uma ação de leitura (`listar...`, `obter...`) precisa estar dentro de `<Suspense fallback={...}>`, senão o `npm run build` falha (ver `node_modules/next/dist/docs/messages/blocking-prerender-runtime.md`). O fallback também cobre a espera do motor;
+  - nunca use `"use cache"` em volta dessas chamadas: os dados são de cada usuário.
+- **Login, cadastro, saída e demonstração gravam cookies:** `entrar`, `cadastrarFornecedor`, `sair` e `entrarComoDemo` precisam rodar como Server Action, chamadas por um `<form action>` ou por um evento num componente `"use client"`. Chamadas durante a renderização de um Server Component não gravam o cookie, e a sessão não abre.
+- **Toda ação devolve `Resultado<T>`:** confira `ok` antes de usar `dados`.
+  - Mostre `erros[campo]` junto ao campo. Algumas chaves são compostas: `itens.<n>.descricao`, `itens.<n>.quantidade` e `precos.<itemId>`.
+  - Mostre `erros.geral` no topo do formulário.
+  - Mostre `mensagem` ("Acesso negado", "Entrada inválida", "Alerta não encontrado") como erro da página.
+- **Depois de gravar** (criar cotação, salvar proposta, triar, avaliar), as ações não chamam `revalidatePath`. Na mesma página, use `router.refresh()`. Se navegar para outra rota, navegue e depois chame `router.refresh()`, porque o `partialPrefetching` pode mostrar uma versão antiga já carregada.
+- **Depois do login**, mande a pessoa para `/${papel}`, usando o `papel` devolvido pela ação.
+  - As telas ficam em `app/comprador/`, `app/fornecedor/` e `app/compliance/`; `/`, `/login` e `/cadastro` são públicas.
+  - O `proxy.ts` manda quem não tem sessão para `/login` e quem é de outro papel para a área dele. Não repita essa checagem na tela como forma de segurança.
+- **Dinheiro:** envie e receba centavos inteiros.
+  - A tela só converte "128,80" ↔ `12880` (em `lib/ui/`).
+  - A tela nunca calcula o total oficial: depois de salvar, ela mostra o `totalCentavos` devolvido pela ação. Uma prévia enquanto a pessoa digita é permitida, desde que apareça como prévia.
+- **Prazo e datas:**
+  - Converta o valor do campo de data no navegador, num componente `"use client"`: `valor ? new Date(valor).toISOString() : ""`. O resultado termina em `Z`. Se a conversão rodar no servidor, ela usa o fuso do servidor; com o campo vazio, `toISOString()` lança erro, e o `""` deixa o servidor devolver `erros.prazo`.
+  - Um prazo sem fuso é lido no fuso do servidor. Na sua máquina (Brasília) parece certo, mas na Vercel (UTC) a cotação fecha **3 horas antes**, e um prazo a menos de 3 horas é recusado como "O prazo deve ser futuro". O erro só aparece depois do deploy.
+  - Exiba as datas em `America/Sao_Paulo`.
+- **Sigilo:** cotação aberta mostra só `qtdPropostas`, e o fornecedor nunca vê dados de concorrentes. Se uma tela precisar de um dado que a ação não entrega, não contorne: peça uma mudança no contrato ao Adriano.
+- **Textos de alerta** são neutros ("indício", "padrão compatível com"). Nunca "cartel", "fraude" ou "culpado".
+
+### Testes de tela
+
+- Ficam em `tests/ui/` (jsdom, Testing Library) e rodam com `npm test`, sem Docker e sem chaves.
+- Isole a tela do backend com `vi.mock("@/lib/servidor/acoes/<grupo>", () => ({ ... }))`, devolvendo um `Resultado` fixo.
+- Cubra pelo menos quatro casos: `ok: true`, um erro por campo, `erros.geral` e a ação rejeitada (exceção).
+- Não rode `npm run test:integracao`: ele precisa do Supabase local no Docker do Adriano.
+
+### Antes do push e para ir ao ar
+
+1. `git pull --rebase --autostash origin aluno/adriano-e-julia`.
+2. `npm test`, `npm run lint` e `npm run build` sem erros. O build confere os tipos e o Cache Components, e é o mesmo que a Vercel roda. Ele funciona sem `.env.local`.
+3. Nenhum arquivo `.env*` no commit, nenhuma variável `NEXT_PUBLIC_` nova com segredo e nenhuma dependência nova fora de uma tarefa do plano.
+4. No commit, entram arquivos da zona do frontend e `docs/progresso.md` (só a tabela e o registro do frontend). O README e o que fica em `docs/` entram só com o combinado com o Adriano.
+5. Depois do push, avise o Adriano, que roda `npx vercel deploy --prod`. O agente da Julia nunca roda `vercel` nem `supabase`, e nunca pede acesso às contas.
+
+Uma tela que funciona no modo stub e quebra no real ou na Vercel quase sempre é um destes casos:
+- erro tratado só como exceção, ou `erros.geral` não exibido;
+- ação de login chamada durante a renderização;
+- leitura fora de `<Suspense>`;
+- prazo sem fuso;
+- id do stub fixo no código.
+
+Confira esses pontos primeiro.
+
 ## Comandos
 
 Next.js 16.5, React 19 e Vitest 5, com versões exatas no `package.json`. Antes de escrever código Next.js, leia o guia correspondente em `node_modules/next/dist/docs/`: esta versão é mais nova do que a maioria dos agentes conhece (por exemplo, `middleware.ts` virou `proxy.ts`, e `cookies()` é assíncrono).

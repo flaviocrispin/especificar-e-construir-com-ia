@@ -93,6 +93,17 @@ Status possíveis: `pendente`, `em andamento`, `validada`.
 
 ## Registro: backend (Adriano)
 
+### 2026-12-14 · Guia para o agente da Julia · Integração e deploy sem quebrar a operação
+- **Quem:** Adriano com Claude Code (conferido por um revisor independente contra o código)
+- **O que mudou:** o `AGENTS.md` ganhou a seção "Guia para o agente da Julia (frontend)", que cobre:
+  - o que falta e de quem é, e o que mudou no backend desde os stubs;
+  - os modos stub e real, e como trocar entre eles;
+  - o motor local;
+  - as regras de integração: `<Suspense>` por causa do Cache Components, login só como Server Action, prazo com fuso, erros por campo e `router.refresh()`;
+  - os testes de tela e o checklist antes do push e do deploy.
+- **Arquivos principais:** `AGENTS.md`
+- **Impacto na outra trilha:** leitura obrigatória antes da primeira tela real. Leituras feitas num Server Component fora de `<Suspense>` quebram o `npm run build`.
+
 ### 2026-12-14 · `encerrada_em` igual ao prazo · Ordem estável para a R2
 - **Quem:** Adriano com Claude Code (decisão aprovada pelo Adriano e pela Julia)
 - **Histórias:** H9, H11
