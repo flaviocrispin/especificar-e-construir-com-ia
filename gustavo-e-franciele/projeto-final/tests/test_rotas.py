@@ -5,6 +5,7 @@ conferidos no HTML da resposta. O back-end real só prepara os dados
 (contas, perfis, turnos), nunca calcula o valor esperado.
 """
 
+import logging
 from datetime import date, time
 from decimal import Decimal
 
@@ -832,3 +833,25 @@ def test_remover_item_ao_salvar(cliente, conn, logado):
     ]
     pagina = html(cliente.get("/manutencao"))
     assert 'name="remover" value="1"' in pagina
+
+
+# G: log de erros inesperados (design, Observabilidade)
+
+
+def test_erro_inesperado_vai_para_o_log_e_mostra_pagina_amigavel(cliente, logado, monkeypatch, caplog):
+    def banco_fora_do_ar(*args):
+        raise RuntimeError("banco fora do ar")
+
+    monkeypatch.setattr(repositorio, "listar_turnos", banco_fora_do_ar)
+
+    with caplog.at_level(logging.ERROR):
+        resposta = cliente.get("/turnos")
+
+    pagina = html(resposta)
+    assert resposta.status_code == 500
+    assert "Algo deu errado" in pagina
+    assert "Traceback" not in pagina and "banco fora do ar" not in pagina  # nada interno na tela
+    erros = [r for r in caplog.records if r.levelno == logging.ERROR]
+    assert len(erros) == 1  # um registro só, sem repetir o stack trace
+    assert "Erro inesperado em GET /turnos" in erros[0].getMessage()
+    assert erros[0].exc_info is not None  # com stack trace (log.exception)
