@@ -4,7 +4,7 @@
 
 ## Contexto e escopo
 
-Aplicação web local (ME.Valida) que recebe, por um formulário, um CNPJ e um tipo de compra,
+Aplicação web local (ME.Valida) que recebe, por um formulário, um único CNPJ e um tipo de compra por consulta,
 consulta a BrasilAPI e aplica as regras de homologação descritas no PRD.
 Este documento define os componentes, o fluxo de dados, o layout das telas e
 como as perguntas em aberto do PRD são resolvidas na implementação.
@@ -103,23 +103,28 @@ servidor (o terminal onde o Flask roda), nunca para a página.
 
 - Cabeçalho com a marca ME.Valida e, no desktop, o texto "Homologação de fornecedores".
 - Faixa azul com o título "Validar fornecedor" e o texto "Informe o CNPJ e o tipo de compra. A consulta usa dados públicos da Receita Federal."
-- Formulário: campo CNPJ (exemplo no campo: `00.000.000/0000-00`), lista "Tipo de compra" (texto inicial: "Escolha um tipo") e botão Validar. A lista mostra o nome de exibição de cada tipo (alternativa A) ou o nome e os CNAEs aceitos (alternativa B), conforme a pergunta em aberto do PRD.
+- Formulário: campo CNPJ (exemplo no campo: `00.000.000/0000-00`), lista "Tipo de compra" (texto inicial: "Escolha um tipo") e botão Validar. A lista mostra só o nome de exibição de cada tipo, sem os CNAEs (alternativa A, decidida no PRD).
 - Área de resultado abaixo do formulário. Antes da primeira validação: "O resultado aparece aqui: APTO, INAPTO ou NÃO VERIFICADO, com os motivos."
 - Identidade visual: fonte Poppins, azul `#0B0A94`, verde-limão `#C4E54C` e botão Validar em ciano `#06BFE0`.
 - Desktop: CNPJ, tipo e botão lado a lado; dados do resultado em duas colunas (rótulo e valor). Celular: tudo em uma coluna.
+- Textos longos, como uma razão social extensa ou um motivo comprido, quebram linha dentro do cartão e nunca saem da tela nem são cortados, inclusive no celular.
 
 **Layout do resultado:**
 
 - Cartão com uma faixa de status no topo: ícone, o texto APTO, INAPTO ou NÃO VERIFICADO e um resumo. Cor de apoio: verde, vermelho e cinza. A cor nunca é a única indicação; o texto sempre aparece.
-- APTO (✓, verde): resumo "Pode seguir com a homologação."; linhas "Razão social", "CNPJ" (formatado), "Tipo de compra" (nome de exibição) e "Ramo atendido por", com "CNAE principal 4761-0/03" ou "CNAE secundário 4647-8/01".
-- INAPTO (✕, vermelho): resumo "N motivos — informe todos ao fornecedor." ou "1 motivo — informe ao fornecedor."; linhas "Razão social" (só quando conhecida), "CNPJ" e "Tipo de compra"; título "Motivos" e a lista numerada de motivos, com os mesmos textos do PRD. No CNPJ inválido e no CNPJ não encontrado não há razão social; no CNPJ inválido, a linha "CNPJ" mostra os dígitos digitados, formatados quando são 14.
+- APTO (✓, verde): resumo "Pode seguir com a homologação."; linhas "Razão social", "CNPJ" (formatado), "Tipo de compra" (nome de exibição) e "Ramo atendido por", com "CNAE principal 4761-0/03" ou "CNAE secundário 4647-8/01". Mesmo que a empresa tenha muitos CNAEs secundários (ex.: 15), a tela mostra só essa linha, com o CNAE que atendeu ao ramo.
+- INAPTO (✕, vermelho): resumo "N motivos — informe todos ao fornecedor." ou "1 motivo — informe ao fornecedor."; linhas "Razão social" (só quando conhecida), "CNPJ" e "Tipo de compra"; título "Motivos" e a lista numerada de motivos, com os mesmos textos do PRD. A lista tem de 1 a 3 itens: as regras não geram mais que três motivos (ver "Decisões" no PRD). No CNPJ inválido e no CNPJ não encontrado não há razão social; no CNPJ inválido, a linha "CNPJ" mostra os dígitos digitados, formatados quando são 14.
 - NÃO VERIFICADO (?, cinza): resumo "O fornecedor não foi aprovado nem reprovado."; linhas "Causa", "CNPJ" e "Tipo de compra", sem razão social; botão Tentar novamente, que repete a mesma consulta. Causas usadas: "Tempo limite atingido: a Receita Federal não respondeu em 10 segundos.", "Limite de consultas da API atingido. Aguarde alguns minutos." e, para dado faltando, "A resposta da API veio sem <informação>." (ex.: "sem a data de abertura").
 - Consultando: cartão com um ícone girando e "Consultando a Receita Federal..."; o botão Validar fica desativado.
 - Campo vazio ou tipo inválido: mensagem em vermelho abaixo do campo, com a borda do campo em vermelho; o resultado anterior some e a área de resultado diz "Nenhuma consulta foi feita. Corrija os campos acima."
 
-A barra superior do protótipo (botões de formato, alternativa da lista e
-arquivo de configuração) e o painel "Roteiro de teste" servem só para navegar
-pelos estados e não fazem parte da aplicação.
+O protótipo é só uma referência visual e interativa, com dados fictícios: não
+faz consultas reais e seu código não é reaproveitado na aplicação. A barra
+superior do protótipo (botões de formato, alternativa da lista, que mantém a B
+só como registro da comparação, e arquivo de configuração), a moldura de navegador e de celular e o painel "Roteiro de
+teste" servem só para navegar pelos estados e não fazem parte da aplicação.
+A aplicação continua servida só em `127.0.0.1`; o formato celular do protótipo
+mostra como a página responsiva fica em telas estreitas.
 
 **Testabilidade:** o validador recebe por injeção de dependência a função
 que busca a empresa e a data de hoje, com padrão para a implementação real
@@ -135,6 +140,7 @@ empresa e a mesma data fixa. Nenhum teste abre navegador nem chama a API real.
 - API: BrasilAPI. Timeout de 10 s e **sem** nova tentativa automática no MVP.
 - Configuração em **TOML**. Exemplo: `[material_escritorio]` com `nome = "Material de escritório"` e `cnaes = ["4761-0/03", "4647-8/01"]`.
 - Data de abertura no futuro: NÃO VERIFICADO (dado inconsistente da fonte), conferido pelo Validador antes das regras.
+- Lista de tipos de compra: alternativa A (só o nome), escolhida no teste de clique. A alternativa B (nome + CNAEs) fica descartada no MVP: as opções ficam longas e são cortadas no celular. Os CNAEs aparecem no resultado APTO e no arquivo de configuração.
 - Interface: Flask com templates Jinja, servida só em `127.0.0.1`, com layout responsivo para desktop e celular. A página responde HTTP 200 com o resultado ou com as mensagens dos campos (campo vazio e tipo inválido). Formulário malformado (sem os campos esperados na requisição) responde HTTP 400.
 
 ## Alternativas consideradas

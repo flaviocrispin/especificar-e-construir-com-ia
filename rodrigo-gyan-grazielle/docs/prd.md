@@ -35,12 +35,13 @@ libera a equipe para os casos que exigem análise humana.
 
 ## Premissas
 
-- A equipe valida um fornecedor por vez, abrindo a página da ferramenta no navegador, digitando o CNPJ, escolhendo o tipo de compra numa lista e lendo o resultado na tela.
+- A equipe valida um fornecedor por vez, abrindo a página da ferramenta no navegador, digitando o CNPJ, escolhendo o tipo de compra numa lista e lendo o resultado na tela. Cada consulta recebe um único CNPJ; não há envio de lista ou arquivo com vários fornecedores.
 - A ferramenta roda no computador da analista e só é acessada por ela (endereço local), sem publicação na internet.
-- A página é responsiva: tem um layout para desktop e outro para telas estreitas, do tamanho de um celular.
+- A página é responsiva: tem um layout para desktop e outro para telas estreitas, do tamanho de um celular. A ferramenta continua acessível só pelo endereço local.
 - A BrasilAPI, pública, gratuita e sem chave, fornece situação cadastral, data de abertura e CNAEs principal e secundários.
 - A consulta tem tempo limite de 10 segundos, sem nova tentativa automática.
 - "Atuar no ramo da compra" significa ter o CNAE principal ou pelo menos um CNAE secundário na lista de CNAEs aceitos para o tipo de compra.
+- A analista informa só o CNPJ e o tipo de compra, nunca os CNAEs. A ferramenta busca na API o CNAE principal e todos os secundários do fornecedor e confere todos eles, qualquer que seja a quantidade.
 - Os tipos de compra formam uma lista fechada (ex.: `material_escritorio`, `informatica`, `limpeza`), mantida num arquivo de configuração junto com seu nome de exibição (ex.: "Material de escritório", "Informática", "Limpeza") e seus CNAEs. A tela e os textos de resultado usam o nome de exibição.
 - Só a situação cadastral ATIVA é aceita. SUSPENSA, INAPTA, BAIXADA e NULA reprovam.
 - O tempo de abertura é contado em dias corridos até a data da consulta, no fuso de Brasília. 180 dias ou mais é aceito.
@@ -130,7 +131,7 @@ E nenhuma consulta é feita à API
 **Critério 3.3**
 Dado o arquivo de configuração com os tipos `material_escritorio`, `informatica` e `limpeza`
 Quando abro a página da ferramenta
-Então a lista de tipos de compra mostra exatamente esses três tipos, pelo nome de exibição (Material de escritório, Informática, Limpeza)
+Então a lista de tipos de compra mostra exatamente esses três tipos, só pelo nome de exibição, sem os CNAEs (Material de escritório, Informática, Limpeza)
 E se a página receber um tipo que não está no arquivo, vejo a mensagem "Tipo de compra inválido" abaixo do campo e nenhuma consulta é feita à API
 
 **Critério 3.4**
@@ -205,14 +206,16 @@ social quando conhecida, CNPJ e tipo de compra) e o ramo atendido, os motivos
 ou a causa. Antes da primeira validação, esse espaço mostra "O resultado
 aparece aqui: APTO, INAPTO ou NÃO VERIFICADO, com os motivos."
 
-A mesma página funciona no desktop e em telas de celular: no celular, os
+A página é responsiva: em telas estreitas, do tamanho de um celular, os
 campos e os dados do resultado ficam em uma coluna. O layout de cada estado,
 nos dois formatos, está no protótipo em `docs/prototipo/`, e os detalhes
-estão no design técnico.
+estão no design técnico. O protótipo é só uma referência visual e interativa,
+com dados fictícios: não faz consultas reais e seu código não é reaproveitado
+na aplicação.
 
 ## Perguntas em aberto
 
-- Quais tipos de compra entram no MVP e quais CNAEs cada um aceita? Sugestão a validar com a área de compras: `material_escritorio` (4761-0/03, 4647-8/01), `informatica` (4751-2/01, 4651-6/01), `limpeza` (4649-4/08, 8121-4/00). Na tela, a lista de tipos mostra só o nome (alternativa A) ou o nome com os CNAEs aceitos (alternativa B)? As duas estão no protótipo.
+- Quais tipos de compra entram no MVP e quais CNAEs cada um aceita? Sugestão a validar com a área de compras: `material_escritorio` (4761-0/03, 4647-8/01), `informatica` (4751-2/01, 4651-6/01), `limpeza` (4649-4/08, 8121-4/00).
 - A BrasilAPI é estável o bastante e devolve sempre os campos necessários? Confirmar com consultas reais antes da entrega, inclusive o formato exato da resposta 404 para um CNPJ inexistente. Se não for, a substituta é a ReceitaWS (limite de 3 consultas por minuto).
 
 Decididas no design técnico: API (BrasilAPI), tempo limite (10 s, sem nova
@@ -220,9 +223,15 @@ tentativa), tecnologia da interface (Flask), data de abertura no futuro
 (Critério 4.4), formato da configuração (TOML), local do arquivo de configuração
 e layout do resultado.
 
+## Decisões
+
+- **Lista de tipos de compra: alternativa A (só o nome do tipo), escolhida depois do teste de clique no protótipo.** A analista escolhe o tipo pelo que vai comprar, e não pelo código CNAE; com os CNAEs (alternativa B), as opções ficam longas e são cortadas na lista do celular quando um tipo aceita muitos CNAEs. Os CNAEs continuam visíveis onde importam: no resultado APTO ("Ramo atendido por: CNAE principal/secundário <código>") e, para quem mantém a ferramenta, no arquivo de configuração. A alternativa B fica descartada no MVP.
+- **Quantidade de motivos de um INAPTO: de 1 a 3.** As regras só geram três motivos possíveis ao mesmo tempo: situação cadastral, tempo de abertura e ramo (Critério 2.4). CNPJ inválido e CNPJ não encontrado geram um único motivo e encerram a validação antes das outras regras. Por isso, o estado extremo de "8 motivos" sugerido no feedback da Aula 04 não pode acontecer na aplicação e foi desconsiderado, em acordo com o professor. O protótipo mostra o mínimo (1 motivo) e o máximo real (3 motivos).
+
 ## Fora do escopo
 
-- Validação em lote (arquivo com vários CNPJs).
+- Validação em lote (lista ou arquivo com vários CNPJs): a ferramenta valida um fornecedor por consulta.
+- Informar ou editar CNAEs do fornecedor: eles vêm sempre da Receita Federal, pela API.
 - Aplicativo de celular nativo ou API pública para outros sistemas (a versão para celular é a mesma página, responsiva).
 - Login, cadastro de usuários ou controle de acesso.
 - Publicação na internet ou em servidor compartilhado.
@@ -235,3 +244,4 @@ e layout do resultado.
 - Fornecedores pessoa física (CPF) ou estrangeiros.
 - Cadastro de tipos de compra pela própria ferramenta.
 - Busca de tipo de compra por texto livre.
+- Mostrar os CNAEs aceitos na lista de tipos de compra (alternativa B, descartada no MVP).
