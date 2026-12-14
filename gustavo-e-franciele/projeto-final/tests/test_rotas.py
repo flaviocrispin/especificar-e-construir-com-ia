@@ -632,3 +632,30 @@ def test_turno_sem_corridas_nao_mostra_aviso(cliente, conn, com_perfil):
     # CA5.6: sem corridas, o turno funciona normalmente, sem avisos.
     assert 'class="aviso"' not in pagina
     assert f'action="/turnos/{turno_id}/corridas"' in pagina
+
+
+# F: histórico e isolamento (CA6.1, CA6.3, CA6.4)
+
+
+def test_historico_lista_do_mais_recente_ao_mais_antigo(cliente, conn, com_perfil):
+    perfil = repositorio.obter_perfil(conn, com_perfil)
+    antigo = repositorio.salvar_turno(
+        conn, com_perfil, date(2026, 12, 9), Decimal("100.00"), Decimal("12000"),
+        Decimal("12080"), time(8, 0), time(12, 0), perfil,
+    )
+    recente = salvar_turno_prd(conn, com_perfil)
+
+    pagina = html(cliente.get("/turnos"))
+
+    # CA6.1: 11/12 (CA3.1): líquido 162,00; 162 ÷ 120 = 1,35; 162 ÷ 5 = 32,40.
+    # 09/12: 80 km ÷ 40 = 2 l × 6,00 = 12,00; 100 − 12 = 88,00; 88 ÷ 80 = 1,10; 88 ÷ 4 = 22,00.
+    assert pagina.index("11/12/2026") < pagina.index("09/12/2026")
+    assert (
+        f'<a href="/turnos/{recente}"><span class="principal">11/12/2026 · 18:00–23:00</span>'
+        '<span class="principal">R$ 162,00</span><span class="detalhe">R$ 1,35/km · R$ 32,40/h</span></a>'
+    ) in pagina
+    assert (
+        f'<a href="/turnos/{antigo}"><span class="principal">09/12/2026 · 08:00–12:00</span>'
+        '<span class="principal">R$ 88,00</span><span class="detalhe">R$ 1,10/km · R$ 22,00/h</span></a>'
+    ) in pagina
+    assert 'aria-current="page">Histórico' in pagina
