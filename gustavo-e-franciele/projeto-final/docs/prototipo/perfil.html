@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Perfil do veículo</title>
+<link rel="stylesheet" href="../../fechaturno/static/estilo.css">
+</head>
+<body>
+<header class="topo">
+  <a class="marca" href="index.html">Fecha<span>Turno</span></a>
+  <nav><a href="fechar-turno.html">Fechar turno</a><a href="historico.html">Histórico</a><a href="perfil.html" aria-current="page">Perfil</a><a href="manutencao.html">Manutenção</a></nav>
+</header>
+<main>
+  <div>
+    <h1>Seu veículo</h1>
+    <p class="sub">Esses números entram no cálculo de cada turno.</p>
+  </div>
+
+  <form class="cartao" action="fechar-turno.html" method="get">
+    <div class="campos">
+      <div class="campo"><label for="consumo">Consumo (km/l)</label><input id="consumo" name="consumo" inputmode="decimal" value="40"></div>
+      <div class="campo"><label for="preco">Combustível (R$/l)</label><input id="preco" name="preco_combustivel" inputmode="decimal" value="6,00"></div>
+      <div class="campo"><label for="minimo">Mínimo por km (R$)</label><input id="minimo" name="minimo_km" inputmode="decimal" value="1,30"><small>Opcional</small></div>
+      <div class="campo"><label for="meta">Meta por hora (R$)</label><input id="meta" name="meta_hora" inputmode="decimal" value="25,00"><small>Opcional</small></div>
+    </div>
+
+    <!-- CA2.5: guia para medir o consumo -->
+    <details class="guia" style="margin-top:16px">
+      <summary>Não sei quanto meu veículo faz por litro</summary>
+      <ol>
+        <li>Encha o tanque até o automático da bomba.</li>
+        <li>Zere o hodômetro parcial (trip).</li>
+        <li>Rode normalmente até precisar abastecer, de preferência mais de meio tanque.</li>
+        <li>Encha de novo no mesmo posto e, se der, na mesma bomba.</li>
+        <li>Anote os litros que entraram e os km do parcial.</li>
+        <li>Divida km ÷ litros. Exemplo: 312 km ÷ 7,8 l = 40 km/l.</li>
+      </ol>
+      <p class="sub">Repita duas ou três vezes e use a média.</p>
+    </details>
+
+    <p class="sub" style="margin-top:12px">Manutenção: R$ 0,15 por km. <a href="manutencao.html">Ver itens</a></p>
+    <div class="acoes" style="margin-top:16px"><button class="botao" type="submit">Salvar perfil</button></div>
+  </form>
+</main>
+</body>
+</html>

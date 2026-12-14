@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block titulo %}FechaTurno{% endblock %} · FechaTurno</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='estilo.css') }}">
+</head>
+<body>
+<header class="topo">
+  <a class="marca" href="/">Fecha<span>Turno</span></a>
+  {% if session.usuario_id %}
+  <nav>
+    <a href="/turnos/novo"{% if pagina == "fechar" %} aria-current="page"{% endif %}>Fechar turno</a>
+    <a href="/turnos"{% if pagina == "historico" %} aria-current="page"{% endif %}>Histórico</a>
+    <a href="/perfil"{% if pagina == "perfil" %} aria-current="page"{% endif %}>Perfil</a>
+    <form method="post" action="/sair"><button type="submit">Sair</button></form>
+  </nav>
+  {% endif %}
+</header>
+<main>
+{% for mensagem in get_flashed_messages() %}
+  <p class="aviso">{{ mensagem }}</p>
+{% endfor %}
+{% block conteudo %}{% endblock %}
+</main>
+</body>
+</html>

@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Estados de erro e vazio</title>
+<link rel="stylesheet" href="../../fechaturno/static/estilo.css">
+</head>
+<body>
+<header class="topo">
+  <a class="marca" href="index.html">Fecha<span>Turno</span></a>
+  <nav><a href="fechar-turno.html">Fechar turno</a><a href="historico.html">Histórico</a><a href="perfil.html">Perfil</a><a href="manutencao.html">Manutenção</a></nav>
+</header>
+<main>
+  <div>
+    <h1>Estados de erro e vazio</h1>
+    <p class="sub">Cada bloco é um pedaço da tela em que o estado aparece. Perfil de exemplo: 40 km/l, R$ 6,00, manutenção R$ 0,15 por km, mínimo R$ 1,30/km, meta R$ 25,00/h.</p>
+  </div>
+
+  <!-- CA3.4 -->
+  <h2>Fechar turno: km final menor que o inicial (CA3.4)</h2>
+  <form class="cartao" action="estados.html" method="get">
+    <p class="erro" style="margin-bottom:14px">O km final não pode ser menor que o inicial</p>
+    <div class="campos">
+      <div class="campo inteiro"><label for="e_data">Data</label><input id="e_data" type="date" value="2026-12-11"></div>
+      <div class="campo"><label for="e_inicio">Início</label><input id="e_inicio" type="time" value="18:00"></div>
+      <div class="campo"><label for="e_fim">Fim</label><input id="e_fim" type="time" value="23:00"></div>
+      <div class="campo inteiro"><label for="e_ganho">Ganho bruto (R$)</label><input id="e_ganho" inputmode="decimal" value="180,00"></div>
+      <div class="campo"><label for="e_kmi">Km inicial</label><input id="e_kmi" inputmode="decimal" value="12120"></div>
+      <div class="campo"><label for="e_kmf">Km final</label><input id="e_kmf" inputmode="decimal" value="12000"></div>
+    </div>
+    <div class="acoes" style="margin-top:16px"><button class="botao" type="submit">Fechar turno</button></div>
+  </form>
+  <p class="sub">Nada é salvo e o formulário volta com o que a pessoa digitou.</p>
+
+  <!-- CA3.7 -->
+  <h2>Perfil ainda não configurado (CA3.7)</h2>
+  <form class="cartao" action="estados.html" method="get">
+    <p class="aviso" style="margin-bottom:14px">Configure seu veículo antes de fechar um turno</p>
+    <div class="campos">
+      <div class="campo"><label for="p_consumo">Consumo (km/l)</label><input id="p_consumo" inputmode="decimal"></div>
+      <div class="campo"><label for="p_preco">Combustível (R$/l)</label><input id="p_preco" inputmode="decimal"></div>
+      <div class="campo"><label for="p_minimo">Mínimo por km (R$)</label><input id="p_minimo" inputmode="decimal"><small>Opcional</small></div>
+      <div class="campo"><label for="p_meta">Meta por hora (R$)</label><input id="p_meta" inputmode="decimal"><small>Opcional</small></div>
+    </div>
+    <div class="acoes" style="margin-top:16px"><button class="botao" type="submit">Salvar perfil</button></div>
+  </form>
+
+  <!-- CA3.6 -->
+  <h2>Líquido negativo (CA3.6)</h2>
+  <section class="cartao">
+    <p class="sub" style="margin-bottom:10px">Turno de R$ 25,50, 100 km, 14:00 às 16:00</p>
+    <div class="destaque">
+      <span class="rotulo">Sobrou de verdade</span>
+      <span class="valor negativo">−R$ 4,50</span>
+      <span class="conta">R$ 25,50 − R$ 15,00 combustível − R$ 15,00 manutenção</span>
+    </div>
+    <dl class="resumo">
+      <div><dt>Rodados</dt><dd>100 km</dd></div>
+      <div><dt>Duração</dt><dd>2h</dd></div>
+      <div><dt>Combustível</dt><dd>R$ 15,00</dd></div>
+      <div><dt>Manutenção</dt><dd>R$ 15,00</dd></div>
+    </dl>
+    <table class="numeros" style="margin-top:14px">
+      <thead><tr><th></th><th>Bruto</th><th>Líquido</th></tr></thead>
+      <tbody>
+        <tr><th>R$/km</th><td>R$ 0,26</td><td class="liquido">−R$ 0,05 <span class="veredito abaixo">abaixo</span></td></tr>
+        <tr><th>R$/hora</th><td>R$ 12,75</td><td class="liquido">−R$ 2,25 <span class="veredito abaixo">abaixo</span></td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- CA3.5 -->
+  <h2>Turno com 0 km rodado (CA3.5)</h2>
+  <section class="cartao">
+    <p class="sub" style="margin-bottom:10px">Turno de R$ 30,00, km 12.120 → 12.120, 08:00 às 11:00</p>
+    <div class="destaque">
+      <span class="rotulo">Sobrou de verdade</span>
+      <span class="valor">R$ 30,00</span>
+      <span class="conta">R$ 30,00 − R$ 0,00 combustível − R$ 0,00 manutenção</span>
+    </div>
+    <dl class="resumo">
+      <div><dt>Rodados</dt><dd>0 km</dd></div>
+      <div><dt>Duração</dt><dd>3h</dd></div>
+      <div><dt>Combustível</dt><dd>R$ 0,00</dd></div>
+      <div><dt>Manutenção</dt><dd>R$ 0,00</dd></div>
+    </dl>
+    <table class="numeros" style="margin-top:14px">
+      <thead><tr><th></th><th>Bruto</th><th>Líquido</th></tr></thead>
+      <tbody>
+        <tr><th>R$/km</th><td>—</td><td class="liquido">—</td></tr>
+        <tr><th>R$/hora</th><td>R$ 10,00</td><td class="liquido">R$ 10,00 <span class="veredito abaixo">abaixo</span></td></tr>
+      </tbody>
+    </table>
+  </section>
+  <p class="sub">Sem veredito de km. O veredito de hora continua.</p>
+
+  <!-- CA6.4 -->
+  <h2>Histórico vazio (CA6.4)</h2>
+  <section class="cartao vazio">
+    <p>Nenhum turno fechado ainda</p>
+    <a class="botao" href="fechar-turno.html">Fechar o primeiro turno</a>
+  </section>
+
+  <!-- CA6.3 -->
+  <h2>Turno de outra pessoa (CA6.3)</h2>
+  <section class="cartao vazio">
+    <p>Turno não encontrado</p>
+    <a class="botao secundario" href="historico.html">Voltar ao histórico</a>
+  </section>
+</main>
+</body>
+</html>

@@ -1,0 +1,369 @@
+"""Testes das rotas e telas (front-end).
+
+Os valores esperados são escritos à mão a partir dos exemplos do PRD e
+conferidos no HTML da resposta. O back-end real só prepara os dados
+(contas, perfis, turnos), nunca calcula o valor esperado.
+"""
+
+from datetime import date, time
+from decimal import Decimal
+
+import pytest
+
+from fechaturno import contas, repositorio, validacao
+from fechaturno.app import criar_app
+from fechaturno.calculos import Perfil
+
+
+@pytest.fixture
+def app(conn):
+    aplicacao = criar_app(conn, secret_key="chave-de-teste")
+    aplicacao.config["TESTING"] = True
+    return aplicacao
+
+
+@pytest.fixture
+def cliente(app):
+    return app.test_client()
+
+
+def html(resposta):
+    return resposta.get_data(as_text=True)
+
+
+# F1: app Flask com layout base para celular
+
+
+def test_tela_usa_o_layout_base_para_celular(cliente):
+    resposta = cliente.get("/entrar")
+
+    assert resposta.status_code == 200
+    pagina = html(resposta)
+    assert '<html lang="pt-BR">' in pagina
+    assert 'name="viewport" content="width=device-width, initial-scale=1"' in pagina
+    assert 'href="/static/estilo.css"' in pagina
+    assert 'class="topo"' in pagina
+    assert "FechaTurno" in pagina.replace("<span>", "").replace("</span>", "")
+
+
+def test_estilo_css_e_servido(cliente):
+    resposta = cliente.get("/static/estilo.css")
+
+    assert resposta.status_code == 200
+    assert ".cartao" in html(resposta)
+    resposta.close()
+
+
+def test_pagina_nao_tem_javascript(cliente):
+    assert "<script" not in html(cliente.get("/entrar"))
+
+
+# F2: criar conta e entrar (CA1.1 a CA1.4)
+
+
+def test_tela_de_criar_conta_tem_email_e_senha(cliente):
+    pagina = html(cliente.get("/criar-conta"))
+
+    assert 'name="email"' in pagina
+    assert 'name="senha"' in pagina
+    assert 'type="password"' in pagina
+
+
+def test_criar_conta_entra_e_vai_para_o_perfil(cliente, conn):
+    resposta = cliente.post(
+        "/criar-conta", data={"email": "ana@exemplo.com", "senha": "senha1234"}
+    )
+
+    assert resposta.status_code == 302
+    assert resposta.headers["Location"] == "/perfil"
+    with cliente.session_transaction() as sessao:
+        assert sessao["usuario_id"] == contas.autenticar(conn, "ana@exemplo.com", "senha1234")
+
+
+def test_criar_conta_com_email_repetido_mostra_erro(cliente, conn):
+    contas.criar_conta(conn, "ana@exemplo.com", "senha1234")
+
+    resposta = cliente.post(
+        "/criar-conta", data={"email": "ana@exemplo.com", "senha": "outrasenha"}
+    )
+
+    assert resposta.status_code == 200
+    assert "E-mail já cadastrado" in html(resposta)
+    with cliente.session_transaction() as sessao:
+        assert "usuario_id" not in sessao
+
+
+def test_criar_conta_com_senha_curta_mostra_erro_e_nao_cria(cliente, conn):
+    resposta = cliente.post(
+        "/criar-conta", data={"email": "ana@exemplo.com", "senha": "1234567"}
+    )
+
+    pagina = html(resposta)
+    assert resposta.status_code == 200
+    assert 'class="erro"' in pagina
+    assert "A senha precisa ter pelo menos 8 caracteres" in pagina
+    assert 'value="ana@exemplo.com"' in pagina
+    assert "1234567" not in pagina
+    assert contas.autenticar(conn, "ana@exemplo.com", "1234567") is None
+
+
+def test_tela_de_entrar_tem_email_e_senha(cliente):
+    pagina = html(cliente.get("/entrar"))
+
+    assert 'name="email"' in pagina
+    assert 'type="password"' in pagina
+    assert 'href="/criar-conta"' in pagina
+
+
+def test_entrar_vai_para_fechar_turno(cliente, conn):
+    usuario_id = contas.criar_conta(conn, "ana@exemplo.com", "senha1234")
+
+    resposta = cliente.post(
+        "/entrar", data={"email": "ana@exemplo.com", "senha": "senha1234"}
+    )
+
+    assert resposta.status_code == 302
+    assert resposta.headers["Location"] == "/turnos/novo"
+    with cliente.session_transaction() as sessao:
+        assert sessao["usuario_id"] == usuario_id
+
+
+@pytest.mark.parametrize(
+    "email, senha",
+    [
+        ("ana@exemplo.com", "senhaerrada"),  # senha errada
+        ("bia@exemplo.com", "senha1234"),  # e-mail que não existe
+    ],
+)
+def test_entrar_errado_mostra_mensagem_generica(cliente, conn, email, senha):
+    contas.criar_conta(conn, "ana@exemplo.com", "senha1234")
+
+    resposta = cliente.post("/entrar", data={"email": email, "senha": senha})
+
+    pagina = html(resposta)
+    assert resposta.status_code == 200
+    assert "E-mail ou senha inválidos" in pagina
+    assert f'value="{email}"' in pagina
+    assert senha not in pagina
+    with cliente.session_transaction() as sessao:
+        assert "usuario_id" not in sessao
+
+
+# F3: páginas protegidas e sair (CA1.5)
+
+
+@pytest.fixture
+def logado(cliente, conn):
+    """Ana com conta criada e já dentro do app; devolve o id dela."""
+    usuario_id = contas.criar_conta(conn, "ana@exemplo.com", "senha1234")
+    with cliente.session_transaction() as sessao:
+        sessao["usuario_id"] = usuario_id
+    return usuario_id
+
+
+@pytest.mark.parametrize(
+    "caminho",
+    ["/", "/perfil", "/manutencao", "/turnos/novo", "/turnos", "/turnos/1"],
+)
+def test_paginas_sem_login_vao_para_entrar(cliente, caminho):
+    resposta = cliente.get(caminho)
+
+    assert resposta.status_code == 302
+    assert resposta.headers["Location"] == "/entrar"
+
+
+def test_post_sem_login_tambem_vai_para_entrar(cliente):
+    resposta = cliente.post("/turnos/novo", data={"ganho": "180"})
+
+    assert resposta.status_code == 302
+    assert resposta.headers["Location"] == "/entrar"
+
+
+@pytest.mark.parametrize("caminho", ["/entrar", "/criar-conta"])
+def test_entrar_e_criar_conta_abrem_sem_login(cliente, caminho):
+    assert cliente.get(caminho).status_code == 200
+
+
+def test_inicio_logado_vai_para_fechar_turno(cliente, logado):
+    resposta = cliente.get("/")
+
+    assert resposta.status_code == 302
+    assert resposta.headers["Location"] == "/turnos/novo"
+
+
+def test_sair_limpa_a_sessao_e_vai_para_entrar(cliente, logado):
+    resposta = cliente.post("/sair")
+
+    assert resposta.status_code == 302
+    assert resposta.headers["Location"] == "/entrar"
+    with cliente.session_transaction() as sessao:
+        assert "usuario_id" not in sessao
+    assert cliente.get("/perfil").headers["Location"] == "/entrar"
+
+
+# F4: perfil do veículo (CA2.1, CA2.2)
+
+
+def test_perfil_vazio_mostra_os_quatro_campos_e_sair(cliente, logado):
+    pagina = html(cliente.get("/perfil"))
+
+    for campo in ("consumo", "preco_combustivel", "minimo_km", "meta_hora"):
+        assert f'name="{campo}" inputmode="decimal" value=""' in pagina
+    assert 'action="/sair"' in pagina
+
+
+def test_salvar_perfil_e_ver_preenchido(cliente, conn, logado):
+    resposta = cliente.post(
+        "/perfil",
+        data={"consumo": "40", "preco_combustivel": "6,00", "minimo_km": "1.30", "meta_hora": ""},
+    )
+
+    assert resposta.status_code == 302
+    assert resposta.headers["Location"] == "/perfil"
+    assert repositorio.obter_perfil(conn, logado) == Perfil(
+        Decimal("40"), Decimal("6.00"), Decimal("1.30"), None
+    )
+    pagina = html(cliente.get("/perfil"))
+    assert 'name="consumo" inputmode="decimal" value="40"' in pagina
+    assert 'name="preco_combustivel" inputmode="decimal" value="6,00"' in pagina
+    assert 'name="minimo_km" inputmode="decimal" value="1,30"' in pagina
+    assert 'name="meta_hora" inputmode="decimal" value=""' in pagina
+
+
+@pytest.mark.parametrize(
+    "consumo, preco, mensagem",
+    [
+        ("0", "6,00", "Consumo (km/l): precisa ser maior que zero"),
+        ("-40", "6,00", "Consumo (km/l): precisa ser maior que zero"),
+        ("40", "abc", "Preço do combustível: informe um número, como 12,50"),
+    ],
+)
+def test_perfil_invalido_mostra_erro_e_nao_salva(cliente, conn, logado, consumo, preco, mensagem):
+    resposta = cliente.post(
+        "/perfil",
+        data={"consumo": consumo, "preco_combustivel": preco, "minimo_km": "", "meta_hora": "30"},
+    )
+
+    pagina = html(resposta)
+    assert resposta.status_code == 200
+    assert '<p class="erro"' in pagina
+    assert mensagem in pagina
+    assert f'name="consumo" inputmode="decimal" value="{consumo}"' in pagina
+    assert f'name="preco_combustivel" inputmode="decimal" value="{preco}"' in pagina
+    assert 'name="meta_hora" inputmode="decimal" value="30"' in pagina
+    assert repositorio.obter_perfil(conn, logado) is None
+
+
+# F5: fechar turno (CA3.3, CA3.4, CA3.7, CA3.8)
+
+
+@pytest.fixture(autouse=True)
+def dubles_de_data_e_horario(monkeypatch):
+    """Dublê de validacao.para_horario e validacao.para_data (spec P2).
+
+    O Gustavo ainda vai criar as duas funções; o dublê tem o formato combinado:
+    recebe o texto do formulário e o nome do campo e levanta ValueError citando
+    o campo. Sai daqui quando as funções reais chegarem ao branch.
+    """
+
+    def para_horario(texto, campo):
+        try:
+            return time.fromisoformat(texto)
+        except (TypeError, ValueError):
+            raise ValueError(f"{campo}: informe um horário, como 18:00") from None
+
+    def para_data(texto, campo):
+        try:
+            return date.fromisoformat(texto)
+        except (TypeError, ValueError):
+            raise ValueError(f"{campo}: informe uma data, como 11/12/2026") from None
+
+    monkeypatch.setattr(validacao, "para_horario", para_horario, raising=False)
+    monkeypatch.setattr(validacao, "para_data", para_data, raising=False)
+
+
+@pytest.fixture
+def com_perfil(conn, logado):
+    """Perfil do CA3.1: 40 km/l, R$ 6,00, mínimo R$ 1,30/km e meta R$ 30,00/h."""
+    perfil = Perfil(Decimal("40"), Decimal("6.00"), Decimal("1.30"), Decimal("30.00"))
+    repositorio.salvar_perfil(conn, logado, perfil)
+    return logado
+
+
+# Turno do CA3.1, como vem do formulário.
+TURNO_PRD = {
+    "data": "2026-12-11",
+    "inicio": "18:00",
+    "fim": "23:00",
+    "ganho": "180,00",
+    "km_inicial": "12000",
+    "km_final": "12120",
+}
+
+
+def test_fechar_turno_tem_os_seis_campos(cliente, com_perfil):
+    pagina = html(cliente.get("/turnos/novo"))
+
+    assert 'name="data" type="date"' in pagina
+    assert 'name="inicio" type="time"' in pagina
+    assert 'name="fim" type="time"' in pagina
+    for campo in ("ganho", "km_inicial", "km_final"):
+        assert f'name="{campo}" inputmode="decimal"' in pagina
+    assert 'aria-current="page">Fechar turno' in pagina
+
+
+@pytest.mark.parametrize("metodo", ["get", "post"])
+def test_fechar_turno_sem_perfil_vai_para_o_perfil_com_aviso(cliente, conn, logado, metodo):
+    resposta = getattr(cliente, metodo)("/turnos/novo", data=TURNO_PRD)
+
+    assert resposta.status_code == 302
+    assert resposta.headers["Location"] == "/perfil"
+    pagina = html(cliente.get("/perfil"))
+    assert '<p class="aviso"' in pagina
+    assert "Configure seu veículo antes de fechar um turno" in pagina
+    assert repositorio.listar_turnos(conn, logado) == []
+
+
+def test_fechar_turno_valido_salva_e_vai_para_o_turno(cliente, conn, com_perfil):
+    resposta = cliente.post("/turnos/novo", data=TURNO_PRD)
+
+    turnos = repositorio.listar_turnos(conn, com_perfil)
+    assert len(turnos) == 1
+    assert turnos[0].data == date(2026, 12, 11)
+    assert turnos[0].inicio == time(18, 0)
+    assert turnos[0].fim == time(23, 0)
+    assert turnos[0].resultado.ganho == Decimal("180.00")
+    assert turnos[0].resultado.km == Decimal("120")
+    assert resposta.status_code == 302
+    assert resposta.headers["Location"] == f"/turnos/{turnos[0].id}"
+
+
+def test_ganho_zero_e_aceito(cliente, conn, com_perfil):
+    resposta = cliente.post("/turnos/novo", data={**TURNO_PRD, "ganho": "0"})
+
+    assert resposta.status_code == 302
+    assert len(repositorio.listar_turnos(conn, com_perfil)) == 1
+
+
+@pytest.mark.parametrize(
+    "mudanca, mensagem",
+    [
+        ({"inicio": "18:00", "fim": "18:00"}, "O fim precisa ser diferente do início"),  # CA3.3
+        ({"km_inicial": "12120", "km_final": "12000"}, "O km final não pode ser menor que o inicial"),  # CA3.4
+        ({"ganho": "-10,00"}, "Ganho: não pode ser negativo"),  # CA3.8
+        ({"ganho": "abc"}, "Ganho: informe um número, como 12,50"),  # CA3.8
+    ],
+)
+def test_turno_invalido_mostra_erro_e_nao_salva(cliente, conn, com_perfil, mudanca, mensagem):
+    enviado = {**TURNO_PRD, **mudanca}
+
+    resposta = cliente.post("/turnos/novo", data=enviado)
+
+    pagina = html(resposta)
+    assert resposta.status_code == 200
+    assert '<p class="erro"' in pagina
+    assert mensagem in pagina
+    assert repositorio.listar_turnos(conn, com_perfil) == []
+    for campo, valor in enviado.items():
+        assert f'name="{campo}"' in pagina
+        assert f'value="{valor}"' in pagina

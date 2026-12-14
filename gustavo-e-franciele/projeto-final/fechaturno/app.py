@@ -1,0 +1,131 @@
+"""Rotas e sessão do FechaTurno (front-end).
+
+As rotas só leem o formulário, chamam validacao, calculos, contas e
+repositorio, e escolhem a tela. Nenhuma regra de negócio fica aqui.
+"""
+
+import os
+
+from flask import Flask, flash, redirect, render_template, request, session
+
+from fechaturno import contas, repositorio, validacao
+
+PAGINAS_PUBLICAS = {"entrar", "criar_conta", "static"}
+CAMPOS_PERFIL = ("consumo", "preco_combustivel", "minimo_km", "meta_hora")
+CAMPOS_TURNO = ("data", "inicio", "fim", "ganho", "km_inicial", "km_final")
+
+
+def criar_app(conn, secret_key=None):
+    """Cria o app usando a conexão SQLite recebida (nos testes, banco em memória)."""
+    app = Flask(__name__)
+    app.config.update(
+        SECRET_KEY=secret_key or os.environ.get("SECRET_KEY"),
+        SESSION_COOKIE_HTTPONLY=True,
+        SESSION_COOKIE_SAMESITE="Lax",
+    )
+    app.config["CONN"] = conn
+    app.add_template_filter(numero_br)
+
+    @app.before_request
+    def login_obrigatorio():
+        # CA1.5: fora de entrar, criar conta e o CSS, só com login. Vale também
+        # para endereços que não existem, para não revelar quais existem.
+        if request.endpoint in PAGINAS_PUBLICAS or "usuario_id" in session:
+            return None
+        return redirect("/entrar")
+
+    @app.get("/")
+    def inicio():
+        return redirect("/turnos/novo")
+
+    @app.route("/criar-conta", methods=["GET", "POST"])
+    def criar_conta():
+        email = request.form.get("email", "")
+        if request.method == "POST":
+            try:
+                usuario_id = contas.criar_conta(conn, email, request.form.get("senha", ""))
+            except ValueError as erro:
+                return render_template("criar_conta.html", email=email, erro=str(erro))
+            _entrar_na_sessao(usuario_id)
+            return redirect("/perfil")
+        return render_template("criar_conta.html", email=email)
+
+    @app.route("/entrar", methods=["GET", "POST"])
+    def entrar():
+        email = request.form.get("email", "")
+        if request.method == "POST":
+            usuario_id = contas.autenticar(conn, email, request.form.get("senha", ""))
+            if usuario_id is None:
+                # CA1.4: não diz se o erro foi no e-mail ou na senha.
+                return render_template("entrar.html", email=email, erro="E-mail ou senha inválidos")
+            _entrar_na_sessao(usuario_id)
+            return redirect("/turnos/novo")
+        return render_template("entrar.html", email=email)
+
+    @app.route("/perfil", methods=["GET", "POST"])
+    def perfil():
+        usuario_id = session["usuario_id"]
+        if request.method == "POST":
+            valores = {campo: request.form.get(campo, "") for campo in CAMPOS_PERFIL}
+            try:
+                novo = validacao.validar_perfil(**valores)
+            except ValueError as erro:
+                return render_template("perfil.html", valores=valores, erro=str(erro))
+            repositorio.salvar_perfil(conn, usuario_id, novo)
+            return redirect("/perfil")
+        salvo = repositorio.obter_perfil(conn, usuario_id)
+        valores = {campo: numero_br(getattr(salvo, campo, None)) for campo in CAMPOS_PERFIL}
+        return render_template("perfil.html", valores=valores)
+
+    @app.route("/turnos/novo", methods=["GET", "POST"])
+    def fechar_turno():
+        usuario_id = session["usuario_id"]
+        perfil_atual = repositorio.obter_perfil(conn, usuario_id)
+        if perfil_atual is None:
+            flash("Configure seu veículo antes de fechar um turno")  # CA3.7
+            return redirect("/perfil")
+        valores = {campo: request.form.get(campo, "") for campo in CAMPOS_TURNO}
+        if request.method == "POST":
+            try:
+                turno_id = repositorio.salvar_turno(
+                    conn,
+                    usuario_id,
+                    validacao.para_data(valores["data"], "Data"),
+                    validacao.para_decimal(valores["ganho"], "Ganho"),
+                    validacao.para_decimal(valores["km_inicial"], "Km inicial"),
+                    validacao.para_decimal(valores["km_final"], "Km final"),
+                    validacao.para_horario(valores["inicio"], "Início"),
+                    validacao.para_horario(valores["fim"], "Fim"),
+                    perfil_atual,
+                )
+            except ValueError as erro:
+                return render_template("fechar_turno.html", valores=valores, erro=str(erro))
+            return redirect(f"/turnos/{turno_id}")
+        return render_template("fechar_turno.html", valores=valores)
+
+    @app.post("/sair")
+    def sair():
+        session.clear()
+        return redirect("/entrar")
+
+    return app
+
+
+def numero_br(valor):
+    """Número para um campo de formulário, com vírgula: Decimal("6.00") vira "6,00"."""
+    if valor is None:
+        return ""
+    return format(valor, "f").replace(".", ",")
+
+
+def _entrar_na_sessao(usuario_id):
+    """Guarda na sessão só o id do usuário (design, Login)."""
+    session.clear()
+    session["usuario_id"] = usuario_id
+
+
+if __name__ == "__main__":
+    from fechaturno import repositorio
+
+    # Uma conexão SQLite só pode ser usada na thread que a abriu: servidor sem threads.
+    criar_app(repositorio.conectar()).run(threaded=False)

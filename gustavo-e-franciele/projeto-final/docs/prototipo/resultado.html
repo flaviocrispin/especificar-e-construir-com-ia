@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Resultado do turno</title>
+<link rel="stylesheet" href="../../fechaturno/static/estilo.css">
+</head>
+<body>
+<header class="topo">
+  <a class="marca" href="index.html">Fecha<span>Turno</span></a>
+  <nav><a href="fechar-turno.html">Fechar turno</a><a href="historico.html" aria-current="page">Histórico</a><a href="perfil.html">Perfil</a><a href="manutencao.html">Manutenção</a></nav>
+</header>
+<main>
+  <div>
+    <h1>Turno de 11/12/2026</h1>
+    <p class="sub">18:00 às 23:00 · 40 km/l a R$ 6,00 · manutenção R$ 0,15 por km</p>
+  </div>
+
+  <!-- H3: quanto sobrou de verdade (CA3.1, CA7.4) -->
+  <section class="cartao">
+    <div class="destaque">
+      <span class="rotulo">Sobrou de verdade</span>
+      <span class="valor">R$ 144,00</span>
+      <span class="conta">R$ 180,00 − R$ 18,00 combustível − R$ 18,00 manutenção</span>
+    </div>
+    <dl class="resumo">
+      <div><dt>Rodados</dt><dd>120 km</dd></div>
+      <div><dt>Duração</dt><dd>5h</dd></div>
+      <div><dt>Combustível</dt><dd>R$ 18,00</dd></div>
+      <div><dt>Manutenção</dt><dd>R$ 18,00</dd></div>
+    </dl>
+  </section>
+
+  <!-- H4: bruto e líquido lado a lado, veredito junto do líquido (CA4.5) -->
+  <section class="cartao">
+    <h2>Valeu a pena?</h2>
+    <table class="numeros">
+      <thead><tr><th></th><th>Bruto</th><th>Líquido</th></tr></thead>
+      <tbody>
+        <tr><th>R$/km</th><td>R$ 1,50</td><td class="liquido">R$ 1,20 <span class="veredito abaixo">abaixo</span></td></tr>
+        <tr><th>R$/hora</th><td>R$ 36,00</td><td class="liquido">R$ 28,80 <span class="veredito atingiu">atingiu</span></td></tr>
+      </tbody>
+    </table>
+    <p class="sub" style="margin-top:10px">Seu mínimo: R$ 1,30/km. Sua meta: R$ 25,00/h.</p>
+  </section>
+
+  <!-- H5: corridas do turno (opcional) -->
+  <section class="cartao">
+    <h2>Corridas</h2>
+    <p class="aviso">As corridas somam R$ 47,00; o turno tem R$ 180,00 (diferença R$ 133,00)</p>
+    <ul class="lista" style="margin-top:8px">
+      <li><span class="principal">R$ 12,00 · 8 km</span><span class="detalhe">líquido R$ 9,60 · R$ 1,20/km <span class="veredito abaixo">abaixo do mínimo</span></span></li>
+      <li><span class="principal">R$ 20,00 · 10 km</span><span class="detalhe">líquido R$ 17,00 · R$ 1,70/km <span class="veredito atingiu">atingiu</span></span></li>
+      <li><span class="principal">R$ 15,00 · 6 km</span><span class="detalhe">líquido R$ 13,20 · R$ 2,20/km <span class="veredito atingiu">atingiu</span></span></li>
+    </ul>
+
+    <form action="resultado.html" method="get" style="margin-top:12px">
+      <h2>Lançar corrida</h2>
+      <div class="campos">
+        <div class="campo"><label for="valor">Valor (R$)</label><input id="valor" name="valor" inputmode="decimal" placeholder="12,00"></div>
+        <div class="campo"><label for="km">Km</label><input id="km" name="km" inputmode="decimal" placeholder="8"></div>
+      </div>
+      <div class="acoes" style="margin-top:14px"><button class="botao secundario" type="submit">Lançar corrida</button></div>
+    </form>
+  </section>
+
+  <div class="acoes">
+    <a class="botao" href="fechar-turno.html">Fechar outro turno</a>
+    <a class="botao secundario" href="historico.html">Ver histórico</a>
+  </div>
+  <p class="sub">Exemplo: perfil e turno do CA7.4; a primeira corrida é a do CA7.7.</p>
+</main>
+</body>
+</html>

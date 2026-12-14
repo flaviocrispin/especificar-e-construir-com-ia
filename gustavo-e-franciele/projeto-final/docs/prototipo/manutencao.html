@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Custos de manutenção</title>
+<link rel="stylesheet" href="../../fechaturno/static/estilo.css">
+</head>
+<body>
+<header class="topo">
+  <a class="marca" href="index.html">Fecha<span>Turno</span></a>
+  <nav><a href="fechar-turno.html">Fechar turno</a><a href="historico.html">Histórico</a><a href="perfil.html">Perfil</a><a href="manutencao.html" aria-current="page">Manutenção</a></nav>
+</header>
+<main>
+  <div>
+    <h1>Manutenção</h1>
+    <p class="sub">Cada troca vira um custo por km, descontado em todo turno.</p>
+  </div>
+
+  <!-- CA7.2: primeiro acesso, sem itens salvos: escolhe moto ou carro e vê a lista pronta -->
+  <form class="cartao" action="manutencao.html" method="get">
+    <fieldset class="escolha">
+      <legend>Seu veículo é</legend>
+      <label><input type="radio" name="tipo" value="moto" checked> Moto</label>
+      <label><input type="radio" name="tipo" value="carro"> Carro</label>
+    </fieldset>
+
+    <p class="aviso" style="margin-top:16px">Exemplo: confira no manual e na sua oficina</p>
+
+    <div class="item">
+      <div class="campo"><label for="nome1">Item</label><input id="nome1" name="nome" value="Óleo e filtro"></div>
+      <div class="campo"><label for="custo1">Custo da troca (R$)</label><input id="custo1" name="custo" inputmode="decimal" value="120,00"></div>
+      <div class="campo"><label for="km1">A cada (km)</label><input id="km1" name="km_intervalo" inputmode="decimal" value="1000"></div>
+      <div class="rodape"><span>R$ 0,12 por km</span><button type="button">Remover</button></div>
+    </div>
+    <div class="item">
+      <div class="campo"><label for="nome2">Item</label><input id="nome2" name="nome" value="Pneu traseiro"></div>
+      <div class="campo"><label for="custo2">Custo da troca (R$)</label><input id="custo2" name="custo" inputmode="decimal" value="420,29"></div>
+      <div class="campo"><label for="km2">A cada (km)</label><input id="km2" name="km_intervalo" inputmode="decimal" value="8000"></div>
+      <div class="rodape"><span>R$ 0,0525 por km</span><button type="button">Remover</button></div>
+    </div>
+    <div class="item">
+      <div class="campo"><label for="nome3">Item</label><input id="nome3" name="nome" value="Pneu dianteiro"></div>
+      <div class="campo"><label for="custo3">Custo da troca (R$)</label><input id="custo3" name="custo" inputmode="decimal" value="312,30"></div>
+      <div class="campo"><label for="km3">A cada (km)</label><input id="km3" name="km_intervalo" inputmode="decimal" value="16000"></div>
+      <div class="rodape"><span>R$ 0,0195 por km</span><button type="button">Remover</button></div>
+    </div>
+    <div class="item">
+      <div class="campo"><label for="nome4">Item</label><input id="nome4" name="nome" value="Pastilhas de freio"></div>
+      <div class="campo"><label for="custo4">Custo da troca (R$)</label><input id="custo4" name="custo" inputmode="decimal" value="158,95"></div>
+      <div class="campo"><label for="km4">A cada (km)</label><input id="km4" name="km_intervalo" inputmode="decimal" value="5000"></div>
+      <div class="rodape"><span>R$ 0,0318 por km</span><button type="button">Remover</button></div>
+    </div>
+    <div class="item">
+      <div class="campo"><label for="nome5">Item</label><input id="nome5" name="nome" value="Relação (coroa, pinhão e corrente)"></div>
+      <div class="campo"><label for="custo5">Custo da troca (R$)</label><input id="custo5" name="custo" inputmode="decimal" value="206,98"></div>
+      <div class="campo"><label for="km5">A cada (km)</label><input id="km5" name="km_intervalo" inputmode="decimal" value="15000"></div>
+      <div class="rodape"><span>R$ 0,0138 por km</span><button type="button">Remover</button></div>
+    </div>
+    <div class="item">
+      <div class="campo"><label for="nome6">Item</label><input id="nome6" name="nome" value="Fluido de freio"></div>
+      <div class="campo"><label for="custo6">Custo da troca (R$)</label><input id="custo6" name="custo" inputmode="decimal" value="71,99"></div>
+      <div class="campo"><label for="km6">A cada (km)</label><input id="km6" name="km_intervalo" inputmode="decimal" value="20000"></div>
+      <div class="rodape"><span>R$ 0,0036 por km</span><button type="button">Remover</button></div>
+    </div>
+
+    <div class="total"><span>Manutenção total</span><span>R$ 0,2412 por km</span></div>
+
+    <div class="acoes" style="margin-top:16px">
+      <button class="botao" type="submit">Salvar itens</button>
+      <button class="botao secundario" type="button">Adicionar item</button>
+    </div>
+  </form>
+  <p class="sub">Lista pronta de moto em fechaturno/manutencao.py (main de 11/12/2026).</p>
+</main>
+</body>
+</html>
