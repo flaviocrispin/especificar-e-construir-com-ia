@@ -33,6 +33,8 @@ def criar_app(conn, secret_key=None):
     app.add_template_filter(calculos.formatar_reais, "reais")
     app.add_template_filter(km_br)
     app.add_template_filter(horas)
+    app.add_template_filter(data_br)
+    app.add_template_filter(horario)
 
     @app.before_request
     def login_obrigatorio():
@@ -170,8 +172,20 @@ def km_br(valor):
 
 
 def horas(tempo):
-    """Duração do turno para a tela: "5h"."""
-    return f"{int(tempo.total_seconds()) // 3600}h"
+    """Duração do turno para a tela: "5h" ou "6h30"."""
+    horas_inteiras, segundos = divmod(int(tempo.total_seconds()), 3600)
+    minutos = segundos // 60
+    return f"{horas_inteiras}h{minutos:02d}" if minutos else f"{horas_inteiras}h"
+
+
+def data_br(dia):
+    """Data para a tela: "11/12/2026"."""
+    return dia.strftime("%d/%m/%Y")
+
+
+def horario(hora):
+    """Horário para a tela: "18:00"."""
+    return hora.strftime("%H:%M")
 
 
 def saudacao(nome, veiculo):

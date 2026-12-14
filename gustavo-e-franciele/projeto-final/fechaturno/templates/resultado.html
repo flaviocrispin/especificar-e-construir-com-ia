@@ -1,10 +1,11 @@
 {% extends "base.html" %}
 {% set pagina = "historico" %}
 {% set r = turno.resultado %}
-{% block titulo %}Resultado do turno{% endblock %}
+{% block titulo %}Turno de {{ turno.data | data_br }}{% endblock %}
 {% block conteudo %}
   <div>
-    <h1>Resultado do turno</h1>
+    <h1>Turno de {{ turno.data | data_br }}</h1>
+    <p class="sub">{{ turno.inicio | horario }} às {{ turno.fim | horario }} · {{ turno.perfil.consumo | numero_br }} km/l a {{ turno.perfil.preco_combustivel | reais }}</p>
   </div>
 
   <section class="cartao">
