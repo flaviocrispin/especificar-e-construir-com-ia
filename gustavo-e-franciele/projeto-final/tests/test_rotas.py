@@ -463,3 +463,34 @@ def test_turno_invalido_mostra_erro_e_nao_salva(cliente, conn, com_perfil, mudan
     for campo, valor in enviado.items():
         assert f'name="{campo}"' in pagina
         assert f'value="{valor}"' in pagina
+
+
+# D: resultado do turno (CA3.1, CA3.2, CA3.5, CA3.6, CA4.4, CA4.5, CA7.4)
+
+
+def abrir_turno_fechado(cliente, dados):
+    """Fecha o turno pelo formulário e abre a página para onde a rota levou."""
+    resposta = cliente.post("/turnos/novo", data=dados)
+    assert resposta.status_code == 302
+    return html(cliente.get(resposta.headers["Location"]))
+
+
+def linha(pagina, rotulo):
+    """HTML da linha da tabela bruto × líquido cujo título é `rotulo`."""
+    inicio = pagina.index(f"<tr><th>{rotulo}</th>")
+    return pagina[inicio:pagina.index("</tr>", inicio)]
+
+
+def test_fechar_turno_mostra_resultado_do_prd(cliente, com_perfil):
+    pagina = abrir_turno_fechado(cliente, TURNO_PRD)
+
+    # CA3.1, calculado à mão: 120 km ÷ 40 km/l = 3 l × R$ 6,00 = R$ 18,00;
+    # 180 − 18 = 162; 180 ÷ 120 = 1,50; 162 ÷ 120 = 1,35; 180 ÷ 5 = 36; 162 ÷ 5 = 32,40.
+    assert "<dd>120 km</dd>" in pagina
+    assert "<dd>5h</dd>" in pagina
+    assert "<dt>Combustível</dt><dd>R$ 18,00</dd>" in pagina
+    assert '<span class="valor">R$ 162,00</span>' in pagina
+    assert "<td>R$ 1,50</td>" in linha(pagina, "R$/km")
+    assert "R$ 1,35" in linha(pagina, "R$/km")
+    assert "<td>R$ 36,00</td>" in linha(pagina, "R$/hora")
+    assert "R$ 32,40" in linha(pagina, "R$/hora")
