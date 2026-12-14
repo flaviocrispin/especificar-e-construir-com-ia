@@ -8,7 +8,7 @@ Este projeto fica dentro do repositório do curso (`flaviocrispin/especificar-e-
 
 ## Estado atual
 
-**Fase 0 e trilhas em andamento.** O motor Python (M1 a M7) e o esqueleto Next.js existem; veja `docs/progresso.md` para o que já foi entregue. Não crie código, dependências ou arquivos de configuração fora de uma tarefa de `docs/plano.md` atribuída explicitamente.
+**Backend pronto; frontend em andamento.** O motor Python (M1 a M7), o banco com RLS (S1), as Server Actions reais (S2 a S7), o cenário de demonstração (X1) e o deploy (0.2 e 0.3) estão entregues. As telas (F1 a F8) e a fase final (X2 a X5) estão em andamento. Veja `docs/progresso.md` para o que já foi entregue. Não crie código, dependências ou arquivos de configuração fora de uma tarefa de `docs/plano.md` atribuída explicitamente.
 
 ## O que é o projeto
 
@@ -44,7 +44,7 @@ lib/ui/               # formatação de dinheiro e datas, utilitários de tela  
 tests/ui/             # Vitest + Testing Library                                      [Julia, frontend]
 lib/servidor/         # Server Actions, domínio (dinheiro, cnpj), processarPendentes  [Adriano, backend]
 proxy.ts              # proteção de rotas por papel (o antigo middleware.ts)          [Adriano, backend]
-supabase/             # migrations/ e seed.sql                                        [Adriano, backend]
+supabase/             # migrations/ e config.jsonc (sem seed: ver demo:restaurar)       [Adriano, backend]
 tests/servidor/       # Vitest das Server Actions e do domínio                        [Adriano, backend]
 motor/                # Python puro: modelos, config, vencedor, regras/r1|r2|r3       [Adriano, backend]
 api/motor/            # adaptador HTTP fino do motor                                  [Adriano, backend]
@@ -67,7 +67,7 @@ docs/                 # PRD, design, contratos, trade-offs, plano, progresso    
 - As variáveis de ambiente da Vercel são as do `.env.local`, menos `MOTOR_URL`: lá o app chama o motor pelo próprio domínio. O `.vercelignore` impede que `.env*`, testes e documentos subam.
 - Um agente trabalhando para a Julia **nunca** roda comandos `vercel` nem pede acesso à conta. Quando uma tela estiver pronta para ir ao ar, ela faz push e avisa o Adriano.
 
-**Fronteira entre frontend e backend:** as Server Actions descritas em `docs/contrato-acoes.md`, implementadas em `lib/servidor/acoes/` (por enquanto como stubs, tarefa 0.5). O frontend importa as funções de lá e os tipos de `lib/servidor/acoes/tipos.ts`. O frontend não importa nada de `lib/servidor/` além dessas ações, não acessa o Supabase diretamente e não chama o motor. Em especial, o frontend nunca calcula o total oficial da proposta, nunca decide o papel do usuário e nunca esconde um dado como forma de controle de acesso.
+**Fronteira entre frontend e backend:** as Server Actions descritas em `docs/contrato-acoes.md`, implementadas em `lib/servidor/acoes/` (reais com as chaves do Supabase, stubs sem elas). O frontend importa as funções de lá e os tipos de `lib/servidor/acoes/tipos.ts`. O frontend não importa nada de `lib/servidor/` além dessas ações, não acessa o Supabase diretamente e não chama o motor. Em especial, o frontend nunca calcula o total oficial da proposta, nunca decide o papel do usuário e nunca esconde um dado como forma de controle de acesso.
 
 ## Comandos
 

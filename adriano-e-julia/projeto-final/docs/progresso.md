@@ -93,6 +93,24 @@ Status possíveis: `pendente`, `em andamento`, `validada`.
 
 ## Registro: backend (Adriano)
 
+### 2026-12-14 · Varredura de bugs · Correções no motor, no banco e nas ações
+- **Quem:** Adriano com Claude Code (três revisores independentes: banco e RLS, servidor TypeScript, motor e deploy)
+- **Histórias:** H2, H6, H9, H13, H14, H17
+- **O que mudou:**
+  - Sessão: `sair` encerra só a sessão do navegador (antes derrubava todos os visitantes da mesma conta de demonstração); login sem perfil legível não deixa a sessão aberta.
+  - Ações: no modo real, toda exceção inesperada vira a falha genérica do contrato, e erros do banco que eram engolidos deixam de aparecer como "Escolha uma categoria" ou "Acesso negado". O stub ficou igual ao real nos filtros de alertas e na ordem das propostas.
+  - Encerramento: usa o relógio do banco (`encerrar_vencidas`), processa as categorias em paralelo com limite de 8 s do motor, e o banco descarta resultado calculado sobre histórico mais antigo (leituras concorrentes).
+  - Banco (migração `varredura_de_bugs`): item repetido na proposta é `preco_invalido`; só conta como convidado quem tem papel de fornecedor; quantidade até 2^53 − 1; nenhuma sequência acessível pela API.
+  - Motor: o corpo só é lido depois do segredo; `HEAD` e `OPTIONS` passam pela mesma checagem; respostas com `no-store`; hora 24 recusada.
+  - Demonstração: o histórico provisório nasce encerrado e analisado, sem janela para proposta nem análise pela metade.
+  - Documentos: README da dupla com o status por parte, `AGENTS.md` (estado atual), `modelo-dados.md` e os dois contratos.
+- **Arquivos principais:** `supabase/migrations/20261214014044_varredura_de_bugs.sql`, `lib/servidor/`, `api/motor/`, `motor/contrato.py`, `tests/integracao/varredura.test.ts`, `tests/servidor/fachadas.test.ts`, `tests/motor/test_varredura.py`
+- **Testes:** `.venv/bin/python -m pytest` → 152 passed; `npm test` → 71 passed; `npm run test:integracao` → 95 passed; `npm run lint`, `npx tsc --noEmit`, `npm run build` e `supabase db advisors` sem erros.
+- **Ficou em aberto:** alerta R1 por categoria e `encerrada_em` igual ao prazo (decisões que mudam o contrato do motor e o design).
+- **Impacto na outra trilha:**
+  - Julia: o `contrato-acoes.md` ganhou uma linha (precisa da sua aprovação): falha inesperada devolve `erros.geral` "Não foi possível concluir. Tente de novo.", nunca uma exceção. Exiba `erros.geral` e deixe tentar de novo.
+  - No stub, `listarAlertas` com filtro fora do contrato agora devolve "Entrada inválida", e as propostas de cotação encerrada vêm do menor para o maior total.
+
 ### 2026-12-13 · 0.2 e 0.3 · Supabase e Vercel na nuvem
 - **Quem:** Adriano com Claude Code
 - **Histórias:** H17 (cenário de demonstração publicado)
