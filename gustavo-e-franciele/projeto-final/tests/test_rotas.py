@@ -376,31 +376,6 @@ def test_nome_com_html_aparece_como_texto(cliente):
 # F5: fechar turno (CA3.3, CA3.4, CA3.7, CA3.8)
 
 
-@pytest.fixture(autouse=True)
-def dubles_de_data_e_horario(monkeypatch):
-    """Dublê de validacao.para_horario e validacao.para_data (spec P2).
-
-    O Gustavo ainda vai criar as duas funções; o dublê tem o formato combinado:
-    recebe o texto do formulário e o nome do campo e levanta ValueError citando
-    o campo. Sai daqui quando as funções reais chegarem ao branch.
-    """
-
-    def para_horario(texto, campo):
-        try:
-            return time.fromisoformat(texto)
-        except (TypeError, ValueError):
-            raise ValueError(f"{campo}: informe um horário, como 18:00") from None
-
-    def para_data(texto, campo):
-        try:
-            return date.fromisoformat(texto)
-        except (TypeError, ValueError):
-            raise ValueError(f"{campo}: informe uma data, como 11/12/2026") from None
-
-    monkeypatch.setattr(validacao, "para_horario", para_horario, raising=False)
-    monkeypatch.setattr(validacao, "para_data", para_data, raising=False)
-
-
 @pytest.fixture
 def com_perfil(conn, logado):
     """Perfil do CA3.1: 40 km/l, R$ 6,00, mínimo R$ 1,30/km e meta R$ 30,00/h."""
@@ -471,6 +446,8 @@ def test_ganho_zero_e_aceito(cliente, conn, com_perfil):
         ({"km_inicial": "12120", "km_final": "12000"}, "O km final não pode ser menor que o inicial"),  # CA3.4
         ({"ganho": "-10,00"}, "Ganho: não pode ser negativo"),  # CA3.8
         ({"ganho": "abc"}, "Ganho: informe um número, como 12,50"),  # CA3.8
+        ({"inicio": "abc"}, "Início: informe o horário como 18:30"),  # spec P2
+        ({"data": "abc"}, "Data: informe uma data, como 11/12/2026"),  # spec P2
     ],
 )
 def test_turno_invalido_mostra_erro_e_nao_salva(cliente, conn, com_perfil, mudanca, mensagem):
