@@ -707,3 +707,49 @@ def test_perfil_tem_guia_de_consumo(cliente, logado):
         "Repita duas ou três vezes e use a média",
     ):
         assert passo in pagina, passo
+
+
+# C4 a C7: manutenção (CA7.1 a CA7.3, CA2.7)
+
+
+def salvar_veiculo(conn, usuario_id, tipo):
+    perfil = Perfil(Decimal("40"), Decimal("6.00"))
+    repositorio.salvar_perfil(conn, usuario_id, perfil, validacao.Veiculo(tipo, ""))
+
+
+# Itens do CA7.2 que só existem numa das duas listas prontas.
+SO_DA_MOTO = ("Pneu dianteiro", "Pneu traseiro", "Relação (coroa, pinhão e corrente)")
+SO_DO_CARRO = ("Filtro de ar", "Alinhamento e balanceamento", "Correia dentada")
+
+
+@pytest.mark.parametrize(
+    "tipo, tem, nao_tem, outro",
+    [("moto", SO_DA_MOTO, SO_DO_CARRO, "carro"), ("carro", SO_DO_CARRO, SO_DA_MOTO, "moto")],
+)
+def test_manutencao_vazia_mostra_lista_pronta_do_tipo_do_veiculo(
+    cliente, conn, logado, tipo, tem, nao_tem, outro
+):
+    salvar_veiculo(conn, logado, tipo)
+
+    pagina = html(cliente.get("/manutencao"))
+
+    # CA7.2 e CA2.7: sem itens salvos, vem a lista pronta do tipo do perfil.
+    assert '<p class="aviso">Exemplo: confira no manual e na sua oficina</p>' in pagina
+    assert 'name="nome" value="Óleo e filtro"' in pagina
+    for nome in tem:
+        assert f'value="{nome}"' in pagina, nome
+    for nome in nao_tem:
+        assert f'value="{nome}"' not in pagina, nome
+    # "e ainda posso trocar"
+    assert f'href="/manutencao?tipo={outro}"' in pagina
+    assert 'href="/manutencao" aria-current="page">Manutenção' in pagina
+
+
+def test_manutencao_troca_para_a_lista_do_outro_tipo(cliente, conn, logado):
+    salvar_veiculo(conn, logado, "moto")
+
+    pagina = html(cliente.get("/manutencao?tipo=carro"))
+
+    assert 'value="Correia dentada"' in pagina
+    assert 'value="Relação (coroa, pinhão e corrente)"' not in pagina
+    assert 'href="/manutencao?tipo=moto"' in pagina
