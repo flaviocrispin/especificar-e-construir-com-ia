@@ -41,6 +41,29 @@
     {% endif %}
   </section>
 
+  <section class="cartao">
+    <h2>Corridas</h2>
+    {% if turno.corridas %}
+    <ul class="lista">
+      {% for c in turno.corridas %}
+      <li><span class="principal">{{ c.valor | reais }} · {{ c.km | km_br }}</span><span class="detalhe">líquido {{ c.resultado.liquido | reais }} · {{ c.resultado.rs_km_liquido | reais }}/km
+        {%- if c.resultado.veredito_km == "abaixo" %} <span class="veredito abaixo">abaixo do mínimo</span>
+        {%- elif c.resultado.veredito_km == "atingiu" %} <span class="veredito atingiu">atingiu</span>{% endif %}</span></li>
+      {% endfor %}
+    </ul>
+    {% endif %}
+
+    <form method="post" action="/turnos/{{ turno.id }}/corridas">
+      <h2>Lançar corrida</h2>
+      {% if erro %}<p class="erro">{{ erro }}</p>{% endif %}
+      <div class="campos">
+        <div class="campo"><label for="valor">Valor (R$)</label><input id="valor" name="valor" inputmode="decimal" value="{{ corrida.valor }}" placeholder="12,00" required></div>
+        <div class="campo"><label for="km">Km</label><input id="km" name="km" inputmode="decimal" value="{{ corrida.km }}" placeholder="8" required></div>
+      </div>
+      <div class="acoes"><button class="botao secundario" type="submit">Lançar corrida</button></div>
+    </form>
+  </section>
+
   <div class="acoes">
     <a class="botao" href="/turnos/novo">Fechar outro turno</a>
     <a class="botao secundario" href="/turnos">Ver histórico</a>

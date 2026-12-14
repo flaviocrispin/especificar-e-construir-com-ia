@@ -147,7 +147,27 @@ def criar_app(conn, secret_key=None):
         turno = repositorio.obter_turno(conn, session["usuario_id"], turno_id)
         if turno is None:
             abort(404)
-        return render_template("resultado.html", turno=turno)
+        return render_template("resultado.html", turno=turno, corrida={})
+
+    @app.post("/turnos/<int:turno_id>/corridas")
+    def lancar_corrida(turno_id):
+        usuario_id = session["usuario_id"]
+        turno = repositorio.obter_turno(conn, usuario_id, turno_id)
+        if turno is None:
+            abort(404)
+        corrida = {campo: request.form.get(campo, "") for campo in ("valor", "km")}
+        try:
+            repositorio.adicionar_corrida(
+                conn,
+                usuario_id,
+                turno_id,
+                validacao.para_decimal(corrida["valor"], "Valor da corrida"),
+                validacao.para_decimal(corrida["km"], "Km da corrida"),
+            )
+        except ValueError as erro:
+            # CA5.5: o erro aparece no cartão de corridas, com o que foi digitado.
+            return render_template("resultado.html", turno=turno, corrida=corrida, erro=str(erro))
+        return redirect(f"/turnos/{turno_id}")
 
     @app.post("/sair")
     def sair():
