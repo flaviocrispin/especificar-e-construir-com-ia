@@ -1,0 +1,60 @@
+/**
+ * S5 (H9, H13): encerramento "sob leitura" e idempotente (docs/design.md, "Fluxo de encerramento").
+ * É o único lugar do app que usa a chave secreta, porque precisa ler o histórico inteiro da categoria.
+ *
+ * 1. Reivindica as cotações vencidas (update ... where status = 'aberta' and prazo <= now()).
+ * 2. Para cada categoria com cotações encerradas e ainda não analisadas, monta o histórico (historico_categoria)
+ *    e chama o motor.
+ * 3. Grava vencedores e alertas numa transação (aplicar_resultado_motor), sem trocar vencedor já decidido nem o
+ *    status de triagem, e marca as cotações como analisadas.
+ * Se o motor falhar, a cotação continua pendente de análise e a próxima leitura tenta de novo. A falha nunca
+ * derruba a tela de quem está lendo.
+ */
+import "server-only";
+import { randomUUID } from "node:crypto";
+import { chamarMotor, type RequisicaoMotor } from "./motor";
+import { registrar } from "./real/comum";
+import { clienteServico } from "./supabase";
+
+export async function processarPendentes(): Promise<void> {
+  const correlationId = randomUUID();
+  const inicio = Date.now();
+  try {
+    const servico = clienteServico();
+    const agora = new Date().toISOString();
+    const { data: reivindicadas, error: e1 } = await servico.from("cotacoes")
+      .update({ status: "encerrada", encerrada_em: agora })
+      .eq("status", "aberta").lte("prazo", agora).select("id");
+    if (e1) throw e1;
+
+    const { data: pendentes, error: e2 } = await servico.from("cotacoes")
+      .select("id, categoria_id").eq("status", "encerrada").is("analisada_em", null);
+    if (e2) throw e2;
+    const porCategoria = new Map<string, string[]>();
+    for (const c of pendentes) porCategoria.set(c.categoria_id, [...(porCategoria.get(c.categoria_id) ?? []), c.id]);
+
+    for (const [categoria, ids] of porCategoria) {
+      try {
+        const { data: requisicao, error: e3 } = await servico.rpc("historico_categoria", { p_categoria: categoria });
+        if (e3) throw e3;
+        const resposta = await chamarMotor(requisicao as RequisicaoMotor, correlationId);
+        const { error: e4 } = await servico.rpc("aplicar_resultado_motor", {
+          p_categoria: categoria, p_resultado: resposta, p_cotacoes: ids,
+        });
+        if (e4) throw e4;
+        registrar("categoria_analisada", {
+          correlation_id: correlationId, categoria_id: categoria, n_pendentes: ids.length, n_alertas: resposta.alertas.length,
+        });
+      } catch (erro) {
+        registrar("analise_falhou", { correlation_id: correlationId, categoria_id: categoria, erro: String((erro as Error).message ?? erro) });
+      }
+    }
+    if (reivindicadas.length || porCategoria.size) {
+      registrar("encerramento", {
+        correlation_id: correlationId, n_encerradas: reivindicadas.length, n_categorias: porCategoria.size, duracao_ms: Date.now() - inicio,
+      });
+    }
+  } catch (erro) {
+    registrar("encerramento_falhou", { correlation_id: correlationId, erro: String((erro as Error).message ?? erro) });
+  }
+}
