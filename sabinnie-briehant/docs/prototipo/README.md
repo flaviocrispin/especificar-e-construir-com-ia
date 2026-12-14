@@ -8,10 +8,11 @@ Protótipo navegável feito a partir do [`prd.md`](../prd.md) e do [`design.md`]
 
 | Arquivo | O que é |
 |---|---|
-| `Main.dc.html` | HTML do protótipo, exportado do Claude Design (código-fonte da tela) |
+| `Main.dc.html` | Código-fonte da tela no Claude Design |
 | `canvas.json` | Configuração do canvas no Claude Design |
+| `prototipo.html` | HTML exportado do Claude Design (Share › Export): abre direto no navegador |
 
-O `Main.dc.html` precisa do runtime do Claude Design para rodar. Para navegar, use o link acima.
+O `Main.dc.html` precisa do runtime do Claude Design. Para navegar, abra o `prototipo.html` no navegador ou use o link acima.
 
 ## Fluxo
 
