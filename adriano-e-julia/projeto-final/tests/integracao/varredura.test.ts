@@ -1,5 +1,6 @@
 /** Regressões da varredura de bugs de 2026-12-14 (banco e ações reais). */
 import { execFileSync } from "node:child_process";
+import { randomUUID } from "node:crypto";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 
 vi.mock("next/headers", async () => (await import("./cookies")).modulo);
@@ -97,5 +98,37 @@ describe("funções do banco", () => {
       + "and n.nspname = 'public' and (has_sequence_privilege('anon', c.oid, 'USAGE,SELECT,UPDATE') "
       + "or has_sequence_privilege('authenticated', c.oid, 'USAGE,SELECT,UPDATE'))"], { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] });
     expect(JSON.parse(saida).rows).toEqual([]);
+  });
+});
+
+describe("R1 por categoria (decisão de 14/12/2026)", () => {
+  /** Encerra uma cotação na categoria e aplica um R1 do alfa com o fingerprint dado, como o encerramento faz. */
+  async function aplicarR1(categoriaId: string, fingerprint: string) {
+    const cot = await criarCotacaoDireta({ comprador: comprador.id, convidados: [alfa.id, beta.id], categoriaId });
+    await criarPropostaDireta(cot, alfa.id, 1100);
+    await criarPropostaDireta(cot, beta.id, 1000);
+    await encerrarDireto(cot.id, null);
+    const { data: historico } = await servico().rpc("historico_categoria", { p_categoria: categoriaId });
+    const alerta = { regra: "R1", fingerprint, fornecedores: [alfa.id], cotacoes: [cot.id], evidencias: { categoria: categoriaId } };
+    const { error } = await servico().rpc("aplicar_resultado_motor", {
+      p_categoria: categoriaId, p_resultado: { versao: 1, vencedores: { [cot.id]: beta.id }, alertas: [alerta] },
+      p_cotacoes: [cot.id], p_historico: historico,
+    });
+    expect(error).toBeNull();
+    return cot.id;
+  }
+
+  it("o mesmo fornecedor de cobertura em duas categorias gera um alerta em cada uma, sem mexer na triagem da outra", async () => {
+    const fingerprint = `r1-${randomUUID()}`; // o motor gera o mesmo fingerprint R1 nas duas categorias
+    const [catA, catB] = await Promise.all([criarCategoria(), criarCategoria()]);
+
+    const cotA = await aplicarR1(catA, fingerprint);
+    await servico().from("alertas").update({ status: "em_analise" }).eq("fingerprint", fingerprint);
+    const cotB = await aplicarR1(catB, fingerprint);
+
+    const { data } = await servico().from("alertas").select("categoria_id, cotacoes, status").eq("fingerprint", fingerprint);
+    expect(data).toHaveLength(2);
+    expect(data!.find((a) => a.categoria_id === catA)).toEqual({ categoria_id: catA, cotacoes: [cotA], status: "em_analise" });
+    expect(data!.find((a) => a.categoria_id === catB)).toEqual({ categoria_id: catB, cotacoes: [cotB], status: "novo" });
   });
 });
