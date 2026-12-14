@@ -252,7 +252,8 @@ def test_perfil_vazio_mostra_os_quatro_campos_e_sair(cliente, logado):
 def test_salvar_perfil_e_ver_preenchido(cliente, conn, logado):
     resposta = cliente.post(
         "/perfil",
-        data={"consumo": "40", "preco_combustivel": "6,00", "minimo_km": "1.30", "meta_hora": ""},
+        data={"tipo_veiculo": "moto", "apelido": "Crosser 150",
+              "consumo": "40", "preco_combustivel": "6,00", "minimo_km": "1.30", "meta_hora": ""},
     )
 
     assert resposta.status_code == 302
@@ -278,7 +279,8 @@ def test_salvar_perfil_e_ver_preenchido(cliente, conn, logado):
 def test_perfil_invalido_mostra_erro_e_nao_salva(cliente, conn, logado, consumo, preco, mensagem):
     resposta = cliente.post(
         "/perfil",
-        data={"consumo": consumo, "preco_combustivel": preco, "minimo_km": "", "meta_hora": "30"},
+        data={"tipo_veiculo": "moto", "apelido": "",
+              "consumo": consumo, "preco_combustivel": preco, "minimo_km": "", "meta_hora": "30"},
     )
 
     pagina = html(resposta)
@@ -288,6 +290,48 @@ def test_perfil_invalido_mostra_erro_e_nao_salva(cliente, conn, logado, consumo,
     assert f'name="consumo" inputmode="decimal" value="{consumo}"' in pagina
     assert f'name="preco_combustivel" inputmode="decimal" value="{preco}"' in pagina
     assert 'name="meta_hora" inputmode="decimal" value="30"' in pagina
+    assert repositorio.obter_perfil(conn, logado) is None
+
+
+# N3: tipo e apelido do veículo no perfil (CA2.6)
+
+
+def test_perfil_tem_tipo_de_veiculo_e_apelido(cliente, logado):
+    pagina = html(cliente.get("/perfil"))
+
+    assert 'name="tipo_veiculo" value="moto"' in pagina
+    assert 'name="tipo_veiculo" value="carro"' in pagina
+    assert 'name="apelido"' in pagina
+    assert 'maxlength="40"' in pagina
+    assert "checked" not in pagina  # perfil novo: nenhum tipo marcado
+
+
+def test_salvar_veiculo_e_ver_marcado(cliente, conn, logado):
+    cliente.post(
+        "/perfil",
+        data={"tipo_veiculo": "carro", "apelido": "Onix", "consumo": "12",
+              "preco_combustivel": "6,00", "minimo_km": "", "meta_hora": ""},
+    )
+
+    assert repositorio.obter_veiculo(conn, logado) == validacao.Veiculo("carro", "Onix")
+    pagina = html(cliente.get("/perfil"))
+    assert 'name="tipo_veiculo" value="carro" checked' in pagina
+    assert 'name="tipo_veiculo" value="moto" checked' not in pagina
+    assert 'name="apelido" maxlength="40" value="Onix"' in pagina
+
+
+def test_perfil_sem_tipo_mostra_erro_e_nao_salva(cliente, conn, logado):
+    resposta = cliente.post(
+        "/perfil",
+        data={"tipo_veiculo": "", "apelido": "Crosser 150", "consumo": "40",
+              "preco_combustivel": "6,00", "minimo_km": "", "meta_hora": ""},
+    )
+
+    pagina = html(resposta)
+    assert resposta.status_code == 200
+    assert "Tipo de veículo: escolha moto ou carro" in pagina
+    assert 'name="apelido" maxlength="40" value="Crosser 150"' in pagina
+    assert 'name="consumo" inputmode="decimal" value="40"' in pagina
     assert repositorio.obter_perfil(conn, logado) is None
 
 
