@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% set pagina = "historico" %}
+{% set r = turno.resultado %}
+{% block titulo %}Resultado do turno{% endblock %}
+{% block conteudo %}
+  <div>
+    <h1>Resultado do turno</h1>
+  </div>
+
+  <section class="cartao">
+    <div class="destaque">
+      <span class="rotulo">Sobrou de verdade</span>
+      <span class="valor">{{ r.liquido | reais }}</span>
+      <span class="conta">{{ r.ganho | reais }} − {{ r.combustivel | reais }} combustível</span>
+    </div>
+    <dl class="resumo">
+      <div><dt>Rodados</dt><dd>{{ r.km | km_br }}</dd></div>
+      <div><dt>Duração</dt><dd>{{ r.duracao | horas }}</dd></div>
+      <div><dt>Combustível</dt><dd>{{ r.combustivel | reais }}</dd></div>
+    </dl>
+  </section>
+
+  <section class="cartao">
+    <h2>Valeu a pena?</h2>
+    <table class="numeros">
+      <thead><tr><th></th><th>Bruto</th><th>Líquido</th></tr></thead>
+      <tbody>
+        <tr><th>R$/km</th><td>{{ r.rs_km_bruto | reais }}</td><td class="liquido">{{ r.rs_km_liquido | reais }}</td></tr>
+        <tr><th>R$/hora</th><td>{{ r.rs_hora_bruto | reais }}</td><td class="liquido">{{ r.rs_hora_liquido | reais }}</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <div class="acoes">
+    <a class="botao" href="/turnos/novo">Fechar outro turno</a>
+    <a class="botao secundario" href="/turnos">Ver histórico</a>
+  </div>
+{% endblock %}

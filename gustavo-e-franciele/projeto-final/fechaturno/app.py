@@ -6,9 +6,9 @@ repositorio, e escolhem a tela. Nenhuma regra de negócio fica aqui.
 
 import os
 
-from flask import Flask, flash, redirect, render_template, request, session
+from flask import Flask, abort, flash, redirect, render_template, request, session
 
-from fechaturno import contas, repositorio, validacao
+from fechaturno import calculos, contas, repositorio, validacao
 
 PAGINAS_PUBLICAS = {"entrar", "criar_conta", "como_usar", "static"}
 CAMPOS_PERFIL = ("consumo", "preco_combustivel", "minimo_km", "meta_hora")
@@ -30,6 +30,9 @@ def criar_app(conn, secret_key=None):
     )
     app.config["CONN"] = conn
     app.add_template_filter(numero_br)
+    app.add_template_filter(calculos.formatar_reais, "reais")
+    app.add_template_filter(km_br)
+    app.add_template_filter(horas)
 
     @app.before_request
     def login_obrigatorio():
@@ -137,6 +140,13 @@ def criar_app(conn, secret_key=None):
             return redirect(f"/turnos/{turno_id}")
         return render_template("fechar_turno.html", valores=valores)
 
+    @app.get("/turnos/<int:turno_id>")
+    def ver_turno(turno_id):
+        turno = repositorio.obter_turno(conn, session["usuario_id"], turno_id)
+        if turno is None:
+            abort(404)
+        return render_template("resultado.html", turno=turno)
+
     @app.post("/sair")
     def sair():
         session.clear()
@@ -150,6 +160,18 @@ def numero_br(valor):
     if valor is None:
         return ""
     return format(valor, "f").replace(".", ",")
+
+
+def km_br(valor):
+    """Km para a tela: sem casas quando inteiro ("120 km"), com vírgula se não."""
+    if valor == valor.to_integral_value():
+        return f"{int(valor)} km"
+    return f"{numero_br(valor.normalize())} km"
+
+
+def horas(tempo):
+    """Duração do turno para a tela: "5h"."""
+    return f"{int(tempo.total_seconds()) // 3600}h"
 
 
 def saudacao(nome, veiculo):
