@@ -1,6 +1,7 @@
 {% extends "base.html" %}
 {% set pagina = "historico" %}
 {% set r = turno.resultado %}
+{% macro selo(veredito) %}{% if veredito %} <span class="veredito {{ veredito }}">{{ veredito }}</span>{% endif %}{% endmacro %}
 {% block titulo %}Turno de {{ turno.data | data_br }}{% endblock %}
 {% block conteudo %}
   <div>
@@ -26,10 +27,17 @@
     <table class="numeros">
       <thead><tr><th></th><th>Bruto</th><th>Líquido</th></tr></thead>
       <tbody>
-        <tr><th>R$/km</th><td>{{ r.rs_km_bruto | reais }}</td><td class="liquido">{{ r.rs_km_liquido | reais }}</td></tr>
-        <tr><th>R$/hora</th><td>{{ r.rs_hora_bruto | reais }}</td><td class="liquido">{{ r.rs_hora_liquido | reais }}</td></tr>
+        {# CA3.5: sem km rodado, R$/km fica "—" e sem veredito. CA4.5: o selo fica ao lado do líquido. #}
+        <tr><th>R$/km</th><td>{{ r.rs_km_bruto | reais if r.rs_km_bruto is not none else "—" }}</td><td class="liquido">{{ r.rs_km_liquido | reais if r.rs_km_liquido is not none else "—" }}{{ selo(r.veredito_km) }}</td></tr>
+        <tr><th>R$/hora</th><td>{{ r.rs_hora_bruto | reais }}</td><td class="liquido">{{ r.rs_hora_liquido | reais }}{{ selo(r.veredito_hora) }}</td></tr>
       </tbody>
     </table>
+    {% if turno.perfil.minimo_km is not none or turno.perfil.meta_hora is not none %}
+    <p class="sub" style="margin-top:10px">
+      {%- if turno.perfil.minimo_km is not none %}Seu mínimo: {{ turno.perfil.minimo_km | reais }}/km.{% endif %}
+      {%- if turno.perfil.meta_hora is not none %} Sua meta: {{ turno.perfil.meta_hora | reais }}/h.{% endif -%}
+    </p>
+    {% endif %}
   </section>
 
   <div class="acoes">
