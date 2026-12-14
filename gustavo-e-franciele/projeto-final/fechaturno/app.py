@@ -123,10 +123,15 @@ def criar_app(conn, secret_key=None):
         usuario_id = session["usuario_id"]
         if request.method == "POST":
             linhas = _linhas_do_formulario()
-            itens = [
-                validacao.validar_item(linha["nome"], linha["custo"], linha["km_intervalo"])
-                for linha in linhas
-            ]
+            itens = []
+            # CA7.3: valida a lista inteira antes de salvar; com um erro, nada é salvo.
+            for numero, linha in enumerate(linhas, start=1):
+                try:
+                    itens.append(validacao.validar_item(
+                        linha["nome"], linha["custo"], linha["km_intervalo"]))
+                except ValueError as erro:
+                    return render_template(
+                        "manutencao.html", linhas=linhas, erro=f"Item {numero}: {erro}")  # spec P5
             repositorio.salvar_itens_manutencao(conn, usuario_id, itens)
             return redirect("/manutencao")
         itens, e_exemplo = repositorio.itens_para_editar(conn, usuario_id)

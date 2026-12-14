@@ -8,6 +8,7 @@
   </div>
 
   <form class="cartao" method="post" action="/manutencao">
+    {% if erro %}<p class="erro">{{ erro }}</p>{% endif %}
     {% if e_exemplo %}
     {# CA7.2: lista pronta enquanto não há itens salvos; só conta depois de salvar. #}
     <p class="aviso">Exemplo: confira no manual e na sua oficina</p>
