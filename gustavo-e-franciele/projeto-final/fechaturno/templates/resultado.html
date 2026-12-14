@@ -43,6 +43,8 @@
 
   <section class="cartao">
     <h2>Corridas</h2>
+    {# CA5.3, CA5.4: avisos só informam; nada é bloqueado. #}
+    {% for aviso in turno.avisos %}<p class="aviso">{{ aviso }}</p>{% endfor %}
     {% if turno.corridas %}
     <ul class="lista">
       {% for c in turno.corridas %}
