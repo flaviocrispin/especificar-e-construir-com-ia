@@ -59,6 +59,7 @@ describe("chamadas diretas ao banco com o papel errado", () => {
       expect(e1?.code).toBe("42501");
       const { error: e2 } = await cliente.rpc("aplicar_resultado_motor", {
         p_categoria: categoria, p_resultado: { versao: 1, vencedores: {}, alertas: [] }, p_cotacoes: [],
+        p_historico: { versao: 1, cotacoes: [] },
       });
       expect(e2?.code).toBe("42501");
     }
@@ -71,8 +72,10 @@ describe("aplicar_resultado_motor", () => {
     const cot = await criarCotacaoDireta({ comprador: comprador.id, convidados: [alfa.id, beta.id], categoriaId });
     await criarPropostaDireta(cot, alfa.id, 1000);
     await encerrarDireto(cot.id, null);
+    const { data: historico } = await servico().rpc("historico_categoria", { p_categoria: categoriaId });
     const { error } = await servico().rpc("aplicar_resultado_motor", {
       p_categoria: categoriaId, p_resultado: { versao: 1, vencedores: { [cot.id]: beta.id }, alertas: [] }, p_cotacoes: [cot.id],
+      p_historico: historico,
     });
     expect(error).toBeNull();
     const { data } = await servico().from("cotacoes").select("vencedor_id").eq("id", cot.id).single();

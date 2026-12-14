@@ -159,6 +159,14 @@ describe("comprador", () => {
     expect(encerrada).toHaveProperty("avaliacao");
   });
 
+  it("propostas da cotação encerrada vêm do menor para o maior total, como na ação real", async () => {
+    for (const c of dados(await listarCotacoesComprador()).filter((x) => x.status === "encerrada")) {
+      const d = dados(await obterCotacaoComprador(c.id));
+      const totais = d.status === "encerrada" ? d.propostas.map((p) => p.totalCentavos) : [];
+      expect(totais).toEqual([...totais].sort((a, b) => a - b));
+    }
+  });
+
   it("criarCotacao válida devolve o id e aparece na lista", async () => {
     const [categoria] = dados(await listarCategorias());
     const fornecedores = dados(await listarFornecedores()).slice(0, 2).map((f) => f.id);
@@ -283,6 +291,13 @@ describe("compliance", () => {
     expect(todos.map((a) => a.regra).sort()).toEqual(["R1", "R2", "R3"]);
     expect(dados(await listarAlertas({ regra: "R2" })).map((a) => a.regra)).toEqual(["R2"]);
     expect(dados(await listarAlertas({ status: "descartado" }))).toEqual([]);
+  });
+
+  it("filtro fora do contrato ou ausente: 'Entrada inválida', como na ação real", async () => {
+    const INVALIDA = { ok: false, erros: {}, mensagem: "Entrada inválida" };
+    expect(await listarAlertas({ status: "xyz" } as never)).toEqual(INVALIDA);
+    expect(await listarAlertas({ regra: "R4" } as never)).toEqual(INVALIDA);
+    expect(await listarAlertas(null as never)).toEqual(INVALIDA);
   });
 
   it("o detalhe traz evidências, cotações com propostas e histórico", async () => {
