@@ -8,6 +8,7 @@ Requisitos: `docs/prd.md`. Design: `docs/design.md`. Enunciado do professor: lab
 - **Franciele (Pessoa A), front-end**: `fechaturno/app.py` (rotas e sessão), `fechaturno/templates/`, CSS, `tests/test_rotas.py` e o protótipo em `docs/prototipo/`.
 - **Gustavo (Pessoa B), back-end**: `fechaturno/validacao.py`, `fechaturno/calculos.py`, `fechaturno/manutencao.py`, `fechaturno/contas.py`, `fechaturno/repositorio.py` e os testes de cada um.
 - Pergunte para quem você está trabalhando antes de começar, e mexa só nos arquivos dessa pessoa.
+- Exceção combinada (melhorias N1 a N5): o Gustavo mexeu em `app.py`, `base.html`, `criar_conta.html`, `perfil.html`, `como_usar.html` e `estilo.css` para nome e telefone no cadastro, veículo no perfil, "Olá" no topo, página "Como usar" e `SECRET_KEY` obrigatória. Faça `git pull --no-rebase` antes de mexer nesses arquivos.
 ## Onde fica o projeto (Git)
 
 - Repositório do professor (`flaviocrispin/especificar-e-construir-com-ia`), branch **`aluno/gustavo-e-franciele`**, pasta **`gustavo-e-franciele/projeto-final/`**. Os dois commitam nesse mesmo branch.
@@ -20,6 +21,8 @@ Requisitos: `docs/prd.md`. Design: `docs/design.md`. Enunciado do professor: lab
 
 - `validacao.para_decimal(texto, campo) -> Decimal`: aceita vírgula ou ponto; levanta `ValueError` com o nome do campo.
 - `validacao.validar_perfil(consumo, preco_combustivel, minimo_km, meta_hora) -> Perfil`: recebe os textos do formulário; mínimo e meta em branco viram `None`.
+- `validacao.validar_veiculo(tipo, apelido) -> Veiculo`: tipo `"moto"` ou `"carro"` (sem tipo: "Tipo de veículo: escolha moto ou carro"); apelido opcional, até 40 caracteres (CA2.6). `Veiculo(tipo, apelido)` não entra nos cálculos, só na tela.
+- `validacao.validar_nome(texto) -> str` e `validacao.para_telefone(texto) -> str` (só dígitos, opcional): usados por `contas.criar_conta`.
 - `calculos.Perfil(consumo, preco_combustivel, minimo_km, meta_hora, manutencao_km)`: `minimo_km` e `meta_hora` podem ser `None`; `manutencao_km` começa em zero e é preenchido pelo `repositorio.obter_perfil` (não vem do formulário do perfil).
 - `calculos.duracao(inicio, fim) -> timedelta`: `inicio` e `fim` são `datetime.time`.
 - `calculos.fechar_turno(ganho, km_inicial, km_final, inicio, fim, perfil) -> ResultadoTurno`: números já em `Decimal`.
@@ -35,9 +38,12 @@ Requisitos: `docs/prd.md`. Design: `docs/design.md`. Enunciado do professor: lab
 - `validacao.para_horario(texto, campo) -> time`: converte o "18:30" do campo de horário.
 - `validacao.para_data(texto, campo) -> date`: aceita "2026-12-11" (campo de data) e "11/12/2026" (digitado).
 - Log: `contas` e `repositorio` já registram conta criada, login com falha (e-mail mascarado) e turno fechado. O `app.py` deve ligar o log (`logging.basicConfig(level=logging.INFO)`) e registrar erros inesperados com stack trace (`log.exception`), como pede o design.
-- `contas.criar_conta(conn, email, senha) -> int` e `contas.autenticar(conn, email, senha) -> int | None`
+- `contas.criar_conta(conn, email, senha, nome, telefone="") -> int` e `contas.autenticar(conn, email, senha) -> int | None`. Nome e telefone nunca vão para o log.
+- `repositorio.obter_usuario(conn, usuario_id)`: linha com `id`, `email`, `nome`, `telefone` (sem o hash), ou `None`.
 - `repositorio.conectar(caminho="fechaturno.db")`: abre o SQLite e cria as tabelas; nos testes use a fixture `conn` de `tests/conftest.py` (banco em memória).
-- `repositorio.obter_perfil(conn, usuario_id) -> Perfil | None` (None: mandar para a tela de perfil, CA3.7) e `repositorio.salvar_perfil(conn, usuario_id, perfil)`.
+- `repositorio.obter_perfil(conn, usuario_id) -> Perfil | None` (None: mandar para a tela de perfil, CA3.7) e `repositorio.salvar_perfil(conn, usuario_id, perfil, veiculo=None)`: com `veiculo`, grava perfil e veículo juntos; sem ele, mantém o veículo que já tinha.
+- `repositorio.obter_veiculo(conn, usuario_id) -> Veiculo | None` (None: ainda não escolheu o tipo).
+- `repositorio.itens_para_editar(conn, usuario_id) -> (itens, e_exemplo)`: os itens salvos (`e_exemplo=False`) ou, sem nenhum, a lista pronta do tipo do veículo do perfil, moto se não escolheu (`e_exemplo=True`, CA2.7). É o que a tela de manutenção deve usar.
 - `repositorio.salvar_turno(conn, usuario_id, data, ganho, km_inicial, km_final, inicio, fim, perfil) -> int`: valida antes de gravar; erro = nada salvo.
 - `repositorio.obter_turno(conn, usuario_id, turno_id) -> TurnoSalvo | None` (None: mostrar "Turno não encontrado", CA6.3).
 - `repositorio.listar_turnos(conn, usuario_id) -> list[TurnoSalvo]`: do mais recente ao mais antigo; lista vazia = "Nenhum turno fechado ainda".
@@ -46,6 +52,8 @@ Requisitos: `docs/prd.md`. Design: `docs/design.md`. Enunciado do professor: lab
 - `TurnoSalvo`: `id`, `data`, `inicio`, `fim`, `perfil`, `resultado` (ResultadoTurno), `corridas` (lista de `CorridaSalva` com `id`, `valor`, `km`, `resultado`) e `avisos` (lista de textos prontos).
 - Todas as funções de `repositorio` com `usuario_id` só enxergam dados desse usuário.
 - Se o front precisar de uma função do back que ainda não existe, use um dublê no teste com esse mesmo formato.
+- App (`app.py`): `criar_app(conn, secret_key=None)` exige a chave (parâmetro ou variável de ambiente `SECRET_KEY`); sem ela levanta `RuntimeError`. Toda página logada recebe `ola` ("Olá, Gustavo · Moto · Crosser 150") pelo `context_processor`. `/como-usar` é pública, como `/entrar` e `/criar-conta`.
+- O guia de consumo (CA2.5) no `perfil.html` precisa ter `id="guia-consumo"`: a página "Como usar" aponta para `/perfil#guia-consumo`.
 
 ## Como trabalhar
 
