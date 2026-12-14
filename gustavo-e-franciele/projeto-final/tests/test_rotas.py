@@ -776,3 +776,29 @@ def test_manutencao_mostra_custo_por_km_de_cada_item(cliente, conn, logado):
     assert "<span>R$ 0,0525 por km</span>" in pagina
     assert '<div class="total"><span>Manutenção total</span><span>R$ 0,1725 por km</span></div>' in pagina
     assert "Exemplo: confira" not in pagina  # itens salvos já não são exemplo
+
+
+@pytest.mark.parametrize(
+    "custos, kms, mensagem",
+    [
+        (["120,00", "420"], ["1000", "0"], "Item 2: Km entre trocas: precisa ser maior que zero"),
+        (["120,00", "420"], ["1000", "abc"], "Item 2: Km entre trocas: informe um número, como 12,50"),
+        (["-5", "420"], ["1000", "8000"], "Item 1: Custo da troca: não pode ser negativo"),
+    ],
+)
+def test_item_invalido_mostra_erro_e_nao_salva_nenhum(cliente, conn, logado, custos, kms, mensagem):
+    salvar_veiculo(conn, logado, "moto")
+
+    resposta = cliente.post(
+        "/manutencao",
+        data={"acao": "salvar", "nome": ["Óleo e filtro", "Pneu traseiro"],
+              "custo": custos, "km_intervalo": kms},
+    )
+
+    pagina = html(resposta)
+    assert resposta.status_code == 200
+    assert f'<p class="erro">{mensagem}</p>' in pagina  # CA7.3, spec P5
+    assert repositorio.listar_itens_manutencao(conn, logado) == []  # nenhum item salvo
+    for custo, km in zip(custos, kms):  # a lista volta como foi digitada
+        assert f'name="custo" inputmode="decimal" value="{custo}"' in pagina
+        assert f'name="km_intervalo" inputmode="decimal" value="{km}"' in pagina
