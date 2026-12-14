@@ -17,7 +17,7 @@ A dupla se divide entre **backend**, com o **Adriano**, e **frontend**, com a **
 |---|---|---|
 | 0.1 | Criar o esqueleto Next.js em `adriano-e-julia/projeto-final/`, com a pasta `motor/`, `pytest` e Vitest configurados | `npm run dev` sobe; `pytest` e `npm test` rodam (0 testes) |
 | 0.2 | **Spike de deploy:** uma Python Function `/api/motor/saude` respondendo na Vercel ao lado do Next, com o *Root Directory* da Vercel apontando para `adriano-e-julia/projeto-final` | URL pública responde `{"ok": true}`. Se falhar, reabrir a TD-01. |
-| 0.3 | Adriano cria o projeto no Supabase (plano Free) na conta dele, faz `supabase link` e envia à Julia, por canal privado, os valores do `.env.local` (TD-17) | `supabase db push` roda sem erro e o app local dos dois conecta no projeto da nuvem, sem a Julia acessar a conta |
+| 0.3 | Adriano cria o projeto no Supabase (plano Free) na conta dele, desliga "Confirm email" em Authentication (sem isso o cadastro não abre sessão, e e-mail está fora do escopo), faz `supabase link` e envia à Julia, por canal privado, os valores do `.env.local` (TD-17) | `npx supabase db push --remote` roda sem erro e o app local dos dois conecta no projeto da nuvem, sem a Julia acessar a conta |
 | 0.4 | Congelar os dois contratos (`contrato-motor.md` e `contrato-acoes.md`) e criar `tests/contrato/exemplo_v1.json` | Os dois leram e aprovaram |
 | 0.5 | Adriano cria os **stubs** de todas as Server Actions, com as assinaturas do contrato e dados fixos de exemplo | A Julia consegue montar qualquer tela sem banco |
 
@@ -41,7 +41,7 @@ Commits esperados: `chore: inicializa projeto next e motor python`, `chore(deplo
 
 | # | Tarefa | História | Pronto quando |
 |---|---|---|---|
-| S1 | Migrações: tabelas, constraints e **RLS**, com seed que define o papel de comprador e compliance (sem senhas) | H2, H5, H8, H15 | `supabase db push` aplica tudo no projeto da nuvem e o roteiro manual de RLS (abaixo) passa |
+| S1 | Migrações: tabelas, constraints e **RLS**; o papel de comprador e compliance é definido pelo `npm run demo:restaurar` (X1), sem senhas no repositório, em vez de um `seed.sql` | H2, H5, H8, H15 | `supabase db push` aplica tudo no projeto da nuvem e o roteiro manual de RLS (abaixo) passa, automatizado em `tests/integracao/rls.test.ts` contra o Supabase local (TD-18) |
 | S2 | `cadastrarFornecedor`, `entrar`, `sair`, `obterSessao`, `listarAcessosDemo`, `entrarComoDemo`, validador de CNPJ e `proxy.ts` por papel | H1, H2, H17 | Testes do CNPJ e das ações passando; rota de outro papel é bloqueada; com `DEMO_HABILITADO` desligado, `listarAcessosDemo` devolve `[]` e `entrarComoDemo` é recusada |
 | S3 | `criarCotacao`, `listarCategorias`, `listarFornecedores` e as consultas do comprador | H3, H4 | Testes de validação (prazo, quantidade, mínimo de convidados) passando |
 | S4 | `salvarProposta` com `calcularTotal`, `listarConvites`, `obterCotacaoFornecedor` | H5 a H8 | Teste do exemplo do PRD (R$ 128,80) passando; edição após o prazo recusada pelo banco |

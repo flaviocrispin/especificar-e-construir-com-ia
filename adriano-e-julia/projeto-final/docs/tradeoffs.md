@@ -112,3 +112,18 @@ Status possíveis: **Aceita**, **Substituída por TD-xx** ou **Em aberto**.
   - Chaves no `.env.local` de cada pessoa e nas variáveis da Vercel; a `service_role` só no servidor.
   - O projeto fica na conta do Adriano, e só ele o configura. A Julia trabalha só pelas Server Actions e recebe as chaves uma vez, por canal privado, sem precisar acessar a conta nem pedir mudanças no painel.
   - Acessar o app na semana da apresentação, para que o projeto não esteja pausado.
+
+### TD-18. Supabase local no Docker só para os testes automáticos do backend; escritas por funções `security definer`
+- **Status:** Aceita (2026-12-13)
+- **Contexto:** a TD-17 deixa o app e a Julia só com o projeto da nuvem. Os testes de RLS e das ações reais, porém, criam e apagam usuários e cotações aos montes, e o encerramento precisa do motor de verdade. Rodar isso no banco compartilhado sujaria o cenário de demonstração e poderia quebrar a sessão da Julia.
+- **Decisão:**
+  - `npm run test:integracao` sobe contra um Supabase **local** (`npx supabase start`, no Docker da máquina do Adriano), com as mesmas migrações. O setup recusa rodar se a URL não for local. `npm test` continua sem Docker (stubs, domínio e UI).
+  - O app publicado e o da Julia continuam só no projeto da nuvem. A Julia não precisa de Docker.
+  - As escritas de várias tabelas (`criar_cotacao`, `salvar_proposta`, `mudar_status_alerta`, `avaliar_fornecedor`) são funções SQL `security definer` com `search_path` vazio, que conferem `auth.uid()` e o papel de `perfis` antes de gravar. O papel `authenticated` só tem `SELECT` nas tabelas. Com `security invoker`, ele precisaria de `INSERT`/`UPDATE` diretos, e aí qualquer usuário poderia gravar uma proposta com um total inventado pela API REST, sem passar pelo recálculo do servidor.
+  - `historico_categoria` e `aplicar_resultado_motor` só podem ser executadas pela chave secreta.
+- **Ganhos:** testes reproduzíveis e descartáveis, sem tocar nos dados da nuvem; o total oficial e o papel são impostos pelo banco, não só pelo app.
+- **Perdas:**
+  - O Adriano precisa do Docker para rodar a suíte de integração.
+  - Uma função `security definer` ignora a RLS: um erro na checagem dentro dela abre o acesso. Por isso cada uma tem teste de papel errado chamando o banco direto.
+  - A RLS não esconde colunas: um fornecedor convidado consegue ler, pela API REST, o `vencedor_id` (um UUID, sem nome) de uma cotação encerrada. Risco aceito, porque o PRD já mostra a ele se venceu ou não.
+

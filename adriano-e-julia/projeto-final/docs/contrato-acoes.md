@@ -45,6 +45,8 @@ O frontend só recebe `id`, `rotulo` (por exemplo, "Compliance: Marina Souza") e
 
 A proteção de rotas por papel é feita pelo `proxy.ts` (backend). O frontend só decide o que mostrar dentro de cada tela.
 
+Prefixos de rota que o `proxy.ts` protege: `/comprador`, `/fornecedor` e `/compliance`. Quem entra num prefixo sem sessão vai para `/login`; quem entra no prefixo de outro papel vai para o seu (`/<papel>`). As demais rotas (`/`, `/login`, `/cadastro`) são públicas.
+
 ## Comprador (H3, H4, H9, H16)
 
 | Ação | Entrada | Dados em caso de sucesso |
@@ -81,6 +83,14 @@ Erros de `salvarProposta`: `precos.<itemId>` (faltando ou ≤ 0), `freteCentavos
 | `mudarStatusAlerta` | `alertaId`, `para`, `justificativa?` | `{ status }` |
 
 Erros de `mudarStatusAlerta`: `justificativa` ("Obrigatória para Descartado e Procedente").
+
+## Stub ou real: troca automática
+
+Os arquivos de `lib/servidor/acoes/` são os mesmos nos dois modos, e o frontend não muda nada:
+- **Real:** quando `NEXT_PUBLIC_SUPABASE_URL` e `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` existem no `.env.local` (ou na Vercel), as ações usam o Supabase e o motor.
+- **Stub:** sem essas variáveis, as ações usam o cenário fictício em memória descrito abaixo, e o `proxy.ts` não bloqueia nenhuma rota. Assim qualquer pessoa roda o app sem conta.
+
+No modo real, toda leitura de cotação (comprador ou fornecedor) e de alertas encerra antes as cotações vencidas e roda o motor (`processarPendentes`). Uma falha do motor nunca derruba a tela: a cotação fica encerrada e é analisada na próxima leitura.
 
 ## Stubs para o frontend começar
 

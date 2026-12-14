@@ -15,7 +15,7 @@ Status possíveis: `pendente`, `em andamento`, `validada`.
 | 0.3 Supabase na nuvem (plano Free) | pendente | Os dois | |
 | 0.4 Congelar contratos | em andamento (exemplo do motor pronto) | Os dois | |
 | 0.5 Stubs das Server Actions | validada | Adriano | 2026-12-10 |
-| X1 Cenário de demonstração e usuários fictícios | pendente | Adriano | |
+| X1 Cenário de demonstração e usuários fictícios | validada | Adriano | 2026-12-13 |
 | X2 Teste ponta a ponta manual | pendente | Julia | |
 | X3 Revisão cruzada e `revisao.md` | pendente | Os dois | |
 | X4 README Diátaxis | pendente | Julia | |
@@ -32,13 +32,13 @@ Status possíveis: `pendente`, `em andamento`, `validada`.
 | M5 R2, rodízio | validada | 2026-12-10 |
 | M6 Fingerprint e evidências | validada | 2026-12-10 |
 | M7 Endpoint do motor | validada | 2026-12-10 |
-| S1 Migrações e RLS | pendente | |
-| S2 Sessão, cadastro e `proxy.ts` | pendente | |
-| S3 Ações do comprador | pendente | |
-| S4 Ações do fornecedor e `calcularTotal` | pendente | |
-| S5 `processarPendentes()` | pendente | |
-| S6 Ações do compliance | pendente | |
-| S7 Avaliação do fornecedor | pendente | |
+| S1 Migrações e RLS | validada | 2026-12-13 |
+| S2 Sessão, cadastro e `proxy.ts` | validada | 2026-12-13 |
+| S3 Ações do comprador | validada | 2026-12-13 |
+| S4 Ações do fornecedor e `calcularTotal` | validada | 2026-12-13 |
+| S5 `processarPendentes()` | validada | 2026-12-13 |
+| S6 Ações do compliance | validada | 2026-12-13 |
+| S7 Avaliação do fornecedor | validada | 2026-12-13 |
 
 ## Status: frontend (Julia, Claude Code)
 
@@ -92,6 +92,26 @@ Status possíveis: `pendente`, `em andamento`, `validada`.
 - **Impacto na outra trilha:** nenhum
 
 ## Registro: backend (Adriano)
+
+### 2026-12-13 · S1 a S7 e X1 · Backend real com Supabase, encerramento com o motor e cenário de demonstração
+- **Quem:** Adriano com Claude Code
+- **Histórias:** H1 a H17
+- **O que mudou:**
+  - Migrações em `supabase/migrations/` com todas as tabelas de `modelo-dados.md`, RLS em todas e só `SELECT` para usuários logados. As escritas passam por funções `security definer` que conferem o papel em `perfis` (TD-18). O cadastro sempre cria `fornecedor`, por trigger.
+  - Ações reais em `lib/servidor/real/`. As fachadas de `lib/servidor/acoes/` escolhem sozinhas: com `NEXT_PUBLIC_SUPABASE_URL` e `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, usam o Supabase; sem elas, os stubs (movidos para `lib/servidor/acoes/stub/acoes/`). Na Vercel, sem as variáveis, dá erro em vez de cair nos stubs.
+  - `proxy.ts` protege `/comprador`, `/fornecedor` e `/compliance` pelo papel lido em `perfis`.
+  - Encerramento sob leitura (`lib/servidor/encerramento.ts`): encerra as cotações vencidas, chama o motor (`lib/servidor/motor.ts`) por categoria e grava vencedores e alertas numa transação, sem trocar vencedor já decidido nem o status de triagem. Se o motor falhar, a análise fica pendente para a próxima leitura.
+  - `npm run demo:restaurar` recria os usuários fictícios (senha de `DEMO_SENHA`) e o cenário: um R1, um R2 e um R3, todos Novo. Na nuvem, pede `-- --confirmar`.
+  - `npm run motor:local` serve o motor em 127.0.0.1:8001; `api/motor/saude.py` responde `{"ok": true}` para conferir o deploy (0.2).
+  - Chaves novas do Supabase: `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` e `SUPABASE_SECRET_KEY` (no lugar da `anon` e da `service_role`). Docs atualizados: TD-18, AGENTS, plano (0.3 com "Confirm email" desligado e `db push --remote`), design, modelo de dados e contrato.
+  - Revisão independente feita; os ajustes estão na migração `ajustes_da_revisao`. Ficaram em aberto duas decisões: o alerta R1 único por fornecedor em várias categorias e o `encerrada_em` igual para cotações encerradas na mesma leitura.
+- **Arquivos principais:** `supabase/`, `lib/servidor/real/`, `lib/servidor/encerramento.ts`, `lib/servidor/motor.ts`, `lib/servidor/demo/`, `proxy.ts`, `scripts/`, `tests/integracao/`
+- **Testes:** `npm test` → 68 passed; `npm run test:integracao` (Supabase local no Docker) → 88 passed; `.venv/bin/python -m pytest` → 147 passed; `npm run lint`, `npx tsc --noEmit`, `npm run build` e `supabase db advisors` sem erros.
+- **Impacto na outra trilha:**
+  - Julia: o contrato ganhou a troca automática entre stub e real e os prefixos de rota (aprovado por você em 2026-12-13). Nenhuma assinatura mudou.
+  - Crie as telas em `/comprador`, `/fornecedor` e `/compliance`, cada um com página raiz. `/`, `/login` e `/cadastro` são públicas.
+  - No modo real, uma cotação encerrada pode aparecer por instantes sem vencedor (`vencedorId` nulo para o comprador, `resultado` nulo para o fornecedor), e as leituras podem demorar mais quando há cotações para encerrar.
+  - Até receber o `.env.local`, tudo continua funcionando com os stubs.
 
 ### 2026-12-10 · 0.1 e 0.5 · Esqueleto Next.js e stubs das Server Actions
 - **Quem:** Adriano com Claude Code

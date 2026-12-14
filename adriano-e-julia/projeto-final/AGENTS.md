@@ -71,13 +71,18 @@ Next.js 16.5, React 19 e Vitest 5, com versões exatas no `package.json`. Antes 
 ```bash
 npm install            # uma vez, e sempre que o package.json mudar
 npm run dev            # app local em localhost:3000
-npm test               # Vitest: tests/servidor (node) e tests/ui (jsdom)
+npm test               # Vitest: tests/servidor (node) e tests/ui (jsdom), sem Docker
 npm run lint           # ESLint
 npm run build          # build de produção, que também confere os tipos
 .venv/bin/python -m pytest   # motor (crie antes: python3 -m venv .venv && .venv/bin/pip install -r requirements-dev.txt)
-supabase link --project-ref <ref>   # só o Adriano, uma vez
-supabase db push                    # só o Adriano: aplica no projeto da nuvem as migrações novas
-npm run demo:restaurar              # só o Adriano: recria usuários e cenário fictícios
+npx supabase start -x imgproxy,mailpit,studio,edge-runtime,logflare,vector,realtime,storage-api,supavisor
+                       # só o Adriano: Supabase local no Docker, só para os testes (TD-18)
+npx supabase migration up           # só o Adriano: aplica no banco local as migrações novas
+npm run test:integracao             # só o Adriano: RLS, ações reais e encerramento contra o Supabase local
+npm run motor:local                 # motor em 127.0.0.1:8001 (MOTOR_URL=http://127.0.0.1:8001/api/motor/detectar)
+npx supabase link --project-ref <ref>   # só o Adriano, uma vez
+npx supabase db push --remote           # só o Adriano: aplica no projeto da nuvem as migrações novas (CLI v3)
+npm run demo:restaurar                  # só o Adriano: recria usuários e cenário fictícios (na nuvem, com -- --confirmar)
 ```
 
 ## Fluxo obrigatório por tarefa (TDD + SDD)
@@ -110,8 +115,8 @@ Cópia resumida de `docs/prd.md` (Premissas) e `docs/tradeoffs.md`, mantida aqui
 
 - O papel vem da tabela `perfis`, **nunca** de `user_metadata` nem do cliente. O cadastro público só cria `fornecedor`.
 - Toda tabela nova nasce com RLS habilitada e política explícita.
-- A `SUPABASE_SERVICE_ROLE_KEY` só é usada em `processarPendentes()`, no servidor.
-- O banco é **compartilhado e está na internet**. Nunca rode `supabase db reset` nem apague dados no projeto da nuvem; só aplique migrações novas com `supabase db push`. Não crie migração que apague tabela com dados sem combinar com a outra pessoa.
+- A chave secreta (`SUPABASE_SECRET_KEY`, a antiga `service_role`) só é usada em `processarPendentes()`, no servidor, e no script `npm run demo:restaurar`. O navegador só recebe `NEXT_PUBLIC_SUPABASE_URL` e `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`.
+- O banco é **compartilhado e está na internet**. Nunca rode `supabase db reset` nem apague dados no projeto da nuvem; só aplique migrações novas com `npx supabase db push --remote`. Não crie migração que apague tabela com dados sem combinar com a outra pessoa.
 - Nenhuma senha vai para o repositório, que é público. Os usuários fictícios de demonstração (H17) são criados pelo script `npm run demo:restaurar` com a senha da variável `DEMO_SENHA`; o botão de demonstração entra pelo servidor, e a senha nunca chega ao navegador.
 - O app publicado só tem dados fictícios. O acesso de demonstração fica aberto a quem tiver a URL enquanto `DEMO_HABILITADO=true`.
 - Chaves ficam no `.env.local` de cada pessoa (nunca commitado) e nas variáveis de ambiente da Vercel. Quem gera e distribui as chaves é o Adriano.
