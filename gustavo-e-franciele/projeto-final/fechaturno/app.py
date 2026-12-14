@@ -4,12 +4,17 @@ As rotas só leem o formulário, chamam validacao, calculos, contas e
 repositorio, e escolhem a tela. Nenhuma regra de negócio fica aqui.
 """
 
+import logging
 import os
 from decimal import ROUND_HALF_UP, Decimal
 
 from flask import Flask, flash, redirect, render_template, request, session
 
+from werkzeug.exceptions import HTTPException
+
 from fechaturno import calculos, contas, manutencao, repositorio, validacao
+
+log = logging.getLogger(__name__)
 
 PAGINAS_PUBLICAS = {"entrar", "criar_conta", "como_usar", "static"}
 CAMPOS_PERFIL = ("consumo", "preco_combustivel", "minimo_km", "meta_hora")
@@ -55,6 +60,15 @@ def criar_app(conn, secret_key=None):
         usuario = repositorio.obter_usuario(conn, usuario_id)
         nome = usuario["nome"] if usuario else ""
         return {"ola": saudacao(nome, repositorio.obter_veiculo(conn, usuario_id))}
+
+    @app.errorhandler(Exception)
+    def erro_inesperado(erro):
+        # Erros HTTP (404, 405...) seguem o caminho normal do Flask.
+        if isinstance(erro, HTTPException):
+            return erro
+        # Design, Observabilidade: stack trace no log, nunca na tela.
+        log.exception("Erro inesperado em %s %s", request.method, request.path)
+        return render_template("erro.html"), 500
 
     @app.get("/")
     def inicio():
@@ -302,7 +316,7 @@ def _entrar_na_sessao(usuario_id):
 
 
 if __name__ == "__main__":
-    from fechaturno import repositorio
-
+    # Conta criada, login com falha, turno fechado e erros inesperados vão para o terminal.
+    logging.basicConfig(level=logging.INFO)
     # Uma conexão SQLite só pode ser usada na thread que a abriu: servidor sem threads.
     criar_app(repositorio.conectar()).run(threaded=False)
