@@ -622,3 +622,13 @@ def test_corrida_invalida_mostra_erro_e_nao_salva(cliente, conn, com_perfil):
     assert 'name="valor" inputmode="decimal" value="12,00"' in pagina
     assert 'name="km" inputmode="decimal" value="0"' in pagina
     assert repositorio.obter_turno(conn, com_perfil, turno_id).corridas == []
+
+
+def test_turno_sem_corridas_nao_mostra_aviso(cliente, conn, com_perfil):
+    turno_id = salvar_turno_prd(conn, com_perfil)
+
+    pagina = html(cliente.get(f"/turnos/{turno_id}"))
+
+    # CA5.6: sem corridas, o turno funciona normalmente, sem avisos.
+    assert 'class="aviso"' not in pagina
+    assert f'action="/turnos/{turno_id}/corridas"' in pagina
