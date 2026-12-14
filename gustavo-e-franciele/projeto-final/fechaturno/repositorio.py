@@ -22,7 +22,9 @@ _TABELAS = """
 CREATE TABLE IF NOT EXISTS usuarios (
     id INTEGER PRIMARY KEY,
     email TEXT NOT NULL UNIQUE,
-    hash_senha TEXT NOT NULL
+    hash_senha TEXT NOT NULL,
+    nome TEXT NOT NULL DEFAULT '',
+    telefone TEXT NOT NULL DEFAULT ''
 );
 
 -- Um perfil por usuário. Dinheiro e medidas como texto ("5.89") para virar Decimal exato.
@@ -75,16 +77,42 @@ def conectar(caminho="fechaturno.db"):
     conn.row_factory = sqlite3.Row  # linhas acessíveis por nome: linha["email"]
     conn.execute("PRAGMA foreign_keys = ON")
     conn.executescript(_TABELAS)
+    _acrescentar_colunas_novas(conn)
     return conn
 
 
-def inserir_usuario(conn, email, hash_senha):
+# Colunas que entraram depois da primeira versão do banco (CA1.6 e CA1.7).
+_COLUNAS_NOVAS = {
+    "usuarios": {"nome": "TEXT NOT NULL DEFAULT ''", "telefone": "TEXT NOT NULL DEFAULT ''"},
+}
+
+
+def _acrescentar_colunas_novas(conn):
+    """Banco antigo ganha as colunas novas com valor vazio, sem perder dados."""
+    with conn:
+        for tabela, colunas in _COLUNAS_NOVAS.items():
+            existentes = {linha["name"] for linha in conn.execute(f"PRAGMA table_info({tabela})")}
+            for nome, tipo in colunas.items():
+                if nome not in existentes:
+                    # Nomes fixos do código, não vêm do usuário: pode montar o texto.
+                    conn.execute(f"ALTER TABLE {tabela} ADD COLUMN {nome} {tipo}")
+
+
+def inserir_usuario(conn, email, hash_senha, nome="", telefone=""):
     """Grava um usuário e devolve o id. E-mail repetido levanta sqlite3.IntegrityError."""
     with conn:  # confirma a gravação (commit) ou desfaz se der erro
         cursor = conn.execute(
-            "INSERT INTO usuarios (email, hash_senha) VALUES (?, ?)", (email, hash_senha)
+            "INSERT INTO usuarios (email, hash_senha, nome, telefone) VALUES (?, ?, ?, ?)",
+            (email, hash_senha, nome, telefone),
         )
     return cursor.lastrowid
+
+
+def obter_usuario(conn, usuario_id):
+    """Devolve a linha do usuário (id, email, nome, telefone), sem o hash, ou None."""
+    return conn.execute(
+        "SELECT id, email, nome, telefone FROM usuarios WHERE id = ?", (usuario_id,)
+    ).fetchone()
 
 
 def buscar_usuario_por_email(conn, email):

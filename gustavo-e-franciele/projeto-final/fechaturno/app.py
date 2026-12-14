@@ -40,15 +40,22 @@ def criar_app(conn, secret_key=None):
 
     @app.route("/criar-conta", methods=["GET", "POST"])
     def criar_conta():
-        email = request.form.get("email", "")
+        # A senha nunca volta para a tela; o resto volta preenchido se der erro.
+        digitado = {campo: request.form.get(campo, "") for campo in ("nome", "telefone", "email")}
         if request.method == "POST":
             try:
-                usuario_id = contas.criar_conta(conn, email, request.form.get("senha", ""))
+                usuario_id = contas.criar_conta(
+                    conn,
+                    digitado["email"],
+                    request.form.get("senha", ""),
+                    digitado["nome"],
+                    digitado["telefone"],
+                )
             except ValueError as erro:
-                return render_template("criar_conta.html", email=email, erro=str(erro))
+                return render_template("criar_conta.html", **digitado, erro=str(erro))
             _entrar_na_sessao(usuario_id)
             return redirect("/perfil")
-        return render_template("criar_conta.html", email=email)
+        return render_template("criar_conta.html", **digitado)
 
     @app.route("/entrar", methods=["GET", "POST"])
     def entrar():

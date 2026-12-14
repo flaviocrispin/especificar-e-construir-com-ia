@@ -5,7 +5,7 @@ import sqlite3
 
 from werkzeug.security import check_password_hash, generate_password_hash
 
-from fechaturno import repositorio
+from fechaturno import repositorio, validacao
 
 TAMANHO_MINIMO_SENHA = 8
 
@@ -29,15 +29,22 @@ def _email_valido(email):
     return bool(arroba and usuario and dominio and "@" not in dominio)
 
 
-def criar_conta(conn, email, senha):
-    """Cria a conta e devolve o id do usuário (CA1.1 a CA1.3)."""
+def criar_conta(conn, email, senha, nome, telefone=""):
+    """Cria a conta e devolve o id do usuário (CA1.1 a CA1.3, CA1.6 e CA1.7).
+
+    Nome e telefone nunca vão para o log (design, Privacidade).
+    """
+    nome = validacao.validar_nome(nome)
+    telefone = validacao.para_telefone(telefone)
     email = _normalizar_email(email)
     if not _email_valido(email):
         raise ValueError("Informe um e-mail válido")
     if len(senha) < TAMANHO_MINIMO_SENHA:
         raise ValueError("A senha precisa ter pelo menos 8 caracteres")
     try:
-        usuario_id = repositorio.inserir_usuario(conn, email, generate_password_hash(senha))
+        usuario_id = repositorio.inserir_usuario(
+            conn, email, generate_password_hash(senha), nome, telefone
+        )
     except sqlite3.IntegrityError:
         raise ValueError("E-mail já cadastrado") from None
     log.info("Conta criada: usuário %s", usuario_id)
