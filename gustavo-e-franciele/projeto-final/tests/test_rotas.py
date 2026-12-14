@@ -753,3 +753,26 @@ def test_manutencao_troca_para_a_lista_do_outro_tipo(cliente, conn, logado):
     assert 'value="Correia dentada"' in pagina
     assert 'value="Relação (coroa, pinhão e corrente)"' not in pagina
     assert 'href="/manutencao?tipo=moto"' in pagina
+
+
+def test_manutencao_mostra_custo_por_km_de_cada_item(cliente, conn, logado):
+    salvar_veiculo(conn, logado, "moto")
+
+    resposta = cliente.post(
+        "/manutencao",
+        data={"acao": "salvar", "nome": ["Óleo e filtro", "Pneu traseiro"],
+              "custo": ["120,00", "420"], "km_intervalo": ["1000", "8000"]},
+    )
+
+    assert resposta.status_code == 302
+    assert resposta.headers["Location"] == "/manutencao"
+    assert repositorio.listar_itens_manutencao(conn, logado) == [
+        ItemManutencao("Óleo e filtro", Decimal("120.00"), Decimal("1000")),
+        ItemManutencao("Pneu traseiro", Decimal("420"), Decimal("8000")),
+    ]
+    pagina = html(cliente.get("/manutencao"))
+    # CA7.1, com 4 casas (revisão D1): 120 ÷ 1.000 = 0,1200; 420 ÷ 8.000 = 0,0525; soma 0,1725.
+    assert "<span>R$ 0,1200 por km</span>" in pagina
+    assert "<span>R$ 0,0525 por km</span>" in pagina
+    assert '<div class="total"><span>Manutenção total</span><span>R$ 0,1725 por km</span></div>' in pagina
+    assert "Exemplo: confira" not in pagina  # itens salvos já não são exemplo
