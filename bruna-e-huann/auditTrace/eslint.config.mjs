@@ -5,7 +5,7 @@ import { defineConfig } from 'eslint/config'
 import globals from 'globals'
 import reactHooks from 'eslint-plugin-react-hooks'
 
-const frontendFiles = ['apps/frontend/src/**/*.{js,jsx}']
+const frontendFiles = ['src/frontend/src/**/*.{js,jsx}']
 
 export default defineConfig([
   {
@@ -30,7 +30,7 @@ export default defineConfig([
     },
   },
   {
-    files: ['apps/backend/**/*.js', 'apps/frontend/vite.config.js'],
+    files: ['src/backend/**/*.js', 'src/frontend/vite.config.js'],
     extends: [js.configs.recommended],
     languageOptions: {
       globals: globals.nodeBuiltin,
