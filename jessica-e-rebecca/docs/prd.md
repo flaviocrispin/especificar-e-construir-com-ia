@@ -9,7 +9,8 @@ _Ferramenta de utilitários financeiros. Todas as chaves usadas em exemplos e te
 | **Participantes**  | Dupla de Desenvolvimento / Produto: Jéssica e Rebecca |
 | **Situação**       | Em descoberta                                         |
 | **Entrega-alvo**   | 18/12/2026                                            |
-| **Design técnico** | design_classificador_pix.md (a criar)                 |
+| **Design técnico** | [design.md](design.md)                                |
+| **Protótipo Web**  | [`docs/prototipo/`](prototipo/)                       |
 
 ## Objetivos
 
@@ -86,6 +87,8 @@ Como analista ou pessoa da equipe operacional, quero enviar uma planilha CSV e r
 
 **Critério 2.8** Dado que envio um CSV de 10 mil linhas no ambiente de referência **Quando** o processamento começa **Então** ele termina em menos de 5 segundos
 
+**Critério 2.9** Dado que envio um CSV vazio ou só com o cabeçalho **Quando** tento processá-lo **Então** o lote é interrompido sem gerar arquivo e a mensagem diz que a planilha não tem linhas de dados
+
 ### História 3 — Validar chaves em automações
 
 Como pessoa desenvolvedora, quero que a CLI tenha códigos de saída e formatos previsíveis, para usar a validação em scripts e pipelines.
@@ -112,9 +115,29 @@ Como pessoa da equipe operacional, quero validar uma chave ou uma planilha no na
 
 **Critério 4.4** Dado que abro a Web ou processo um lote na CLI **Quando** a interface aparece **Então** vejo um aviso recomendando usar só dados sintéticos, e posso continuar normalmente
 
+**Critério 4.5** Dado que carreguei uma planilha CSV **Quando** o processamento está em andamento **Então** vejo o progresso em linhas e em porcentagem, o botão de processar fica desabilitado e posso cancelar o lote
+
+**Critério 4.6** Dado que o lote foi processado na Web **Quando** ativo "Mascarar chaves no CSV" e baixo a planilha **Então** recebo o mesmo resultado que a CLI daria com `--mascarar`; com a opção desligada, que é o padrão, recebo a planilha sem máscara
+
 ## Interação e design
 
-Protótipo da tela Web (campo de chave avulsa, carregamento de planilha, resumo e download): a definir.
+O protótipo da tela Web está em [`docs/prototipo/`](prototipo/), num único arquivo HTML exportado do Claude Design: [Classificador de chaves PIX · Protótipo Web](<prototipo/Classificador de chaves PIX · Protótipo Web.html>). Ele abre direto no navegador, sem instalação, e as pranchetas são interativas.
+
+| Grupo        | Pranchetas                                                                                                                                         |
+| ------------ | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Fluxo        | 1 · Tela inicial, 2 · Chave avulsa validada, 3 · CSV selecionado, 4 · Processando o lote (carregamento), 5 · Lote concluído                        |
+| Estados      | CPF com dígito inválido, CSV sem a coluna `chave`, CSV vazio (0 chaves), lote com 1 chave, lote com 10.000 chaves, lote com repetidas marcadas      |
+| Alternativas | A · Só o download do CSV anotado; B · Opção "Mascarar chaves no CSV"; nota com a decisão                                                           |
+
+Decisões registradas no protótipo:
+
+- **Mascaramento na Web: alternativa B.** A Web oferece o interruptor "Mascarar chaves no CSV", desligado por padrão. Assim, a Web tem paridade com o `--mascarar` da CLI, e quem não precisa de máscara recebe o mesmo download da alternativa A. A decisão foi tomada após o teste de clique e está registrada numa nota ao lado das pranchetas A e B.
+- **Carregamento:** enquanto o lote roda, a tela mostra o progresso e o botão "Cancelar" (critério 4.5).
+- **Lotes grandes:** a tabela mostra as primeiras 50 linhas do filtro escolhido. As demais ficam no CSV anotado.
+- **Planilha vazia:** um CSV vazio ou só com cabeçalho interrompe o lote com uma mensagem (critério 2.9).
+- **Duplicadas:** o protótipo marca todas as ocorrências, inclusive a primeira. A pergunta continua em aberto até a validação com quem usa.
+
+A prancheta de 10.000 chaves mostra o tempo medido no navegador. Ela indica a ordem de grandeza da meta de 5 segundos, mas o ambiente de referência ainda está em aberto.
 
 ## Normalização e base de referência
 
@@ -126,13 +149,26 @@ Protótipo da tela Web (campo de chave avulsa, carregamento de planilha, resumo 
 
 - Qual é o ambiente de referência da meta de 5 segundos?
 - A chave aleatória deve ser só UUID versão 4, ou qualquer UUID no formato canônico serve?
-- Qual é o padrão de mascaramento de cada tipo de chave? A Web também deve oferecer mascaramento?
 - Nas duplicadas, todas as ocorrências são marcadas, ou a primeira fica sem marca?
 - O e-mail precisa ter ponto no domínio, rejeitando algo como `fulano@localhost`?
 - Quais variações de espaços, parênteses e hífen são aceitas em telefones com `+55`?
 - Como a lista oficial de DDDs da Anatel é mantida atualizada?
 - A CLI lê o lote de um arquivo, da entrada padrão ou dos dois? E grava a saída onde?
 - Quais separadores indicam várias chaves na mesma célula?
+
+## Perguntas respondidas
+
+- **Qual é o padrão de mascaramento de cada tipo de chave? A Web também deve oferecer mascaramento?** Sim, a Web oferece mascaramento como opção, desligada por padrão (alternativa B do protótipo, 14/12/2026). O padrão mantém visível só uma parte de cada chave:
+
+  | Tipo     | Original                               | Mascarada                              |
+  | -------- | -------------------------------------- | -------------------------------------- |
+  | CPF      | `529.982.247-25`                       | `***.982.247-**`                       |
+  | CNPJ     | `11.222.333/0001-81`                   | `**.222.333/****-**`                   |
+  | E-mail   | `p.ix+tag@exemplo.com`                 | `p***@exemplo.com`                     |
+  | Telefone | `+55 (61) 91234-5678`                  | `+55 (61) *****-5678`                  |
+  | EVP      | `123e4567-e89b-12d3-a456-426655440000` | `123e4567-****-****-****-********0000` |
+
+  A máscara vale para todas as colunas com a chave, inclusive a coluna original `chave`. Tipo, validade, motivos e resumo não mudam.
 
 ## Fora do escopo
 

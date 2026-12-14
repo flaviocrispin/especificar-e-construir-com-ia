@@ -1,64 +1,33 @@
-# Validador de chaves Pix
+# Classificador de chaves Pix
 
-Classifica uma chave Pix, valida seu formato e devolve o resultado em JSON. A CLI reconhece CPF, CNPJ, e-mail, telefone e chave aleatória (EVP) e verifica os dígitos verificadores de CPF e CNPJ.
+Especificação e protótipo de uma ferramenta que classifica, valida e formata chaves Pix (CPF, CNPJ, e-mail, telefone e chave aleatória), uma por vez ou em lote, a partir de uma planilha CSV. Dupla: Jéssica e Rebecca.
 
-## Comece aqui
+> **Estado atual:** esta pasta contém só documentação e o protótipo da tela Web. Ainda não há código da CLI nem da Web neste repositório.
 
-Você precisa do Node.js 22 ou superior. O projeto usa apenas módulos nativos.
+## O que há aqui
 
-Abra o terminal na raiz do repositório e execute o comando abaixo.
+| Arquivo                                                                                    | Conteúdo                                                                                                    |
+| ------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------- |
+| [docs/prd.md](docs/prd.md)                                                                 | PRD: objetivos, histórias com critérios Dado/Quando/Então, decisões de interação e perguntas em aberto.     |
+| [docs/design.md](docs/design.md)                                                           | Mini design doc: arquitetura proposta para a CLI e a Web, alternativas consideradas e riscos.               |
+| [docs/prototipo/](docs/prototipo/)                                                         | Protótipo da tela Web exportado do Claude Design, com o fluxo, os estados e as alternativas A e B.          |
 
-```bash
-node src/cli.js "529.982.247-25"
-```
+## Abrir o protótipo
 
-A saída mostra o tipo da chave, sua validade e as versões normalizada e formatada.
+Abra o arquivo [Classificador de chaves PIX · Protótipo Web.html](<docs/prototipo/Classificador de chaves PIX · Protótipo Web.html>) em um navegador. Não é preciso instalar nada. Com internet, as fontes IBM Plex são carregadas; sem ela, o navegador usa uma fonte do sistema.
 
-```json
-{
-  "tipo": "CPF",
-  "valido": true,
-  "normalizada": "52998224725",
-  "formatada": "529.982.247-25"
-}
-```
+As pranchetas aparecem uma abaixo da outra e são interativas. Dá para digitar chaves, usar os exemplos sintéticos e processar os CSVs de exemplo.
 
-## Como fazer
+| Grupo        | Pranchetas                                                                                                         |
+| ------------ | ------------------------------------------------------------------------------------------------------------------ |
+| Fluxo        | Tela inicial → chave avulsa validada → CSV selecionado → processando o lote → lote concluído                       |
+| Estados      | CPF com dígito inválido, CSV sem a coluna `chave`, CSV vazio, lote com 1 chave, lote com 10.000 chaves, repetidas |
+| Alternativas | A (só download) e B (opção de mascarar), com a nota que registra a escolha da alternativa B                       |
 
-### Conferir uma chave inválida
+Todas as chaves do protótipo são sintéticas.
 
-```bash
-node src/cli.js "529.982.247-24"
-```
+## Código
 
-A CLI identifica a entrada como CPF, retorna `"valido": false` e informa `CPF com dígitos verificadores inválidos.` no campo `erro`.
+A implementação ainda não começou neste repositório. O [PRD](docs/prd.md) e o [mini design doc](docs/design.md) descrevem o que será construído: uma CLI em Node.js e uma página Web estática que compartilham o mesmo núcleo de regras.
 
-### Rodar os testes automatizados
-
-```bash
-npm test
-```
-
-## Referência
-
-| Comando                   | Comportamento                                   |
-| ------------------------- | ----------------------------------------------- |
-| `node src/cli.js "CHAVE"` | Valida uma chave e imprime o resultado em JSON. |
-| `node src/cli.js --help`  | Exibe as instruções de uso.                     |
-| `npm test`                | Executa a suíte automatizada.                   |
-
-| Campo         | Significado                                                                 |
-| ------------- | --------------------------------------------------------------------------- |
-| `tipo`        | `CPF`, `CNPJ`, `EMAIL`, `TELEFONE`, `EVP` ou `null` para tipo desconhecido. |
-| `valido`      | Indica se a entrada passou na validação.                                    |
-| `normalizada` | Chave em formato compacto ou `null` quando inválida.                        |
-| `formatada`   | Chave para exibição ou `null` quando inválida.                              |
-| `erro`        | Motivo apresentado quando a entrada é inválida.                             |
-
-A CLI retorna `0` para chave válida ou consulta de ajuda, `1` para chave inválida e `2` para uso incorreto.
-
-## Por que funciona assim
-
-A CLI chama o classificador, que usa módulos específicos para validar e formatar a chave. Essa divisão permite testar as regras diretamente. A validação é local e cobre o formato da chave e, quando aplicável, seus dígitos verificadores.
-
-A versão atual recebe uma chave por vez. O processamento de CSV e a interface Web estão descritos no [PRD](docs/prd.md). As decisões técnicas e as alternativas estão no [mini design doc](docs/design.md).
+O ponto de partida é o protótipo de CLI do repositório [jessisaway/validador-documentos](https://github.com/jessisaway/validador-documentos), que valida uma chave por vez. Os casos de referência estão no [`data/seed.json`](https://github.com/jessisaway/validador-documentos/blob/main/data/seed.json) desse repositório. Esse protótipo aceita formatos que a nova versão vai rejeitar, como CNPJ alfanumérico, telefone sem `+55` e EVP sem hífens. Por isso, ele não é a ferramenta descrita no PRD.
