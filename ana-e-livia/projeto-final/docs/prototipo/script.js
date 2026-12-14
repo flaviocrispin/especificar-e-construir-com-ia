@@ -1,5 +1,13 @@
+/*
+ * Parâmetros de URL (usados pelas pranchetas em pranchetas.html):
+ *   sobreposicao=inline|painel  alternativa de sobreposição (padrão: inline)
+ *   cenario=sobreposicao        cadastra a faixa do critério 1.4 ao abrir
+ *   painel=aberto               abre o painel de sobreposições (alternativa painel)
+ *   aba=tabela|simular|historico
+ */
 (() => {
   const TODAY = '2026-12-10';
+  const Q = new URLSearchParams(location.search);
   const MODS = { eco: 'Econômico', exp: 'Expresso' };
   const ECO = [
     { id: 1, cepIni: '01000-000', cepFim: '09999-999', pIni: 0, pFim: 1, valor: 15.9, prazo: 3, ts: 1 },
@@ -91,13 +99,17 @@
     return { kind: res.length ? 'ok' : 'none', res, cep: q.cep, pesoTxt: kgs(pc) + ' kg', pesoBase: pc === peso ? 'peso real' : 'peso cubado', detail: 'Real ' + kgs(peso) + ' kg · cubado ' + kgs(cub) + ' kg' };
   }
 
-  const panelMode = document.body.dataset.overlapMode === 'panel';
+  const panelMode = Q.get('sobreposicao') === 'painel';
   const S = {
     tab: 'tabela', mod: 'eco', rows: { eco: clone(ECO), exp: clone(EXP) }, sel: {}, form: null, fe: {}, bulk: null, toast: null, ovOpen: false,
     sim: { cep: '04538-133', peso: '0,8', c: '20', l: '15', a: '10', date: '' }, simQ: null, hist: clone(HIST), histOpen: {}, histMod: 'all', seq: 100
   };
-  let toastTimer;
-  const setToast = t => { clearTimeout(toastTimer); S.toast = t; toastTimer = setTimeout(() => { S.toast = null; renderLayer(); }, 7000); };
+  let toastTimer, pinToast = false;
+  const setToast = t => {
+    clearTimeout(toastTimer); S.toast = t;
+    if (!pinToast) toastTimer = setTimeout(() => { S.toast = null; renderLayer(); }, 7000);
+    pinToast = false;
+  };
 
   const curRows = () => S.rows[S.mod];
   const selCount = () => curRows().filter(r => S.sel[r.id]).length;
@@ -407,5 +419,12 @@
   document.addEventListener('submit', e => { if (e.target.dataset.submit === 'runSim') { e.preventDefault(); S.simQ = { ...S.sim }; renderMain(); } });
   document.addEventListener('keydown', e => { if (e.key === 'Escape') { if (S.bulk) actions.bulkCancel(); else if (S.form) actions.closeForm(); else if (S.ovOpen) actions.ovToggle(); } });
 
+  /* ---------- estado inicial vindo da URL ---------- */
+  if (['tabela', 'simular', 'historico'].includes(Q.get('aba'))) S.tab = Q.get('aba');
+  if (Q.get('cenario') === 'sobreposicao') {
+    S.form = { cepIni: '05000-000', cepFim: '05999-999', pIni: '0', pFim: '1', valor: '13,90', prazo: '2', date: '' };
+    pinToast = true; actions.saveForm();
+  }
+  if (panelMode && Q.get('painel') === 'aberto') S.ovOpen = true;
   render();
 })();
