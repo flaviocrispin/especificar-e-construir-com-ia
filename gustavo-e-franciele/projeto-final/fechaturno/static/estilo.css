@@ -202,3 +202,9 @@ details.guia li { margin-bottom: 6px; }
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; animation: none !important; }
 }
+
+/* Como usar (H8): um cartão por passo */
+.passo h2 { margin: 0 0 8px; font-size: 18px; }
+.passo p, .passo ul { margin: 0 0 8px; }
+.passo ul { padding-left: 20px; }
+.passo li { margin-bottom: 6px; }

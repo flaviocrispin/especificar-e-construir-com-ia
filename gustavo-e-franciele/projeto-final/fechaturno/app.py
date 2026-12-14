@@ -10,7 +10,7 @@ from flask import Flask, flash, redirect, render_template, request, session
 
 from fechaturno import contas, repositorio, validacao
 
-PAGINAS_PUBLICAS = {"entrar", "criar_conta", "static"}
+PAGINAS_PUBLICAS = {"entrar", "criar_conta", "como_usar", "static"}
 CAMPOS_PERFIL = ("consumo", "preco_combustivel", "minimo_km", "meta_hora")
 CAMPOS_VEICULO = ("tipo_veiculo", "apelido")
 CAMPOS_TURNO = ("data", "inicio", "fim", "ganho", "km_inicial", "km_final")
@@ -18,9 +18,13 @@ CAMPOS_TURNO = ("data", "inicio", "fim", "ganho", "km_inicial", "km_final")
 
 def criar_app(conn, secret_key=None):
     """Cria o app usando a conexão SQLite recebida (nos testes, banco em memória)."""
+    chave = secret_key or os.environ.get("SECRET_KEY")
+    if not chave:
+        # Sem a chave, a sessão não funciona: melhor parar aqui do que no meio do cadastro.
+        raise RuntimeError("Defina a variável de ambiente SECRET_KEY antes de rodar o app")
     app = Flask(__name__)
     app.config.update(
-        SECRET_KEY=secret_key or os.environ.get("SECRET_KEY"),
+        SECRET_KEY=chave,
         SESSION_COOKIE_HTTPONLY=True,
         SESSION_COOKIE_SAMESITE="Lax",
     )
@@ -48,6 +52,10 @@ def criar_app(conn, secret_key=None):
     @app.get("/")
     def inicio():
         return redirect("/turnos/novo")
+
+    @app.get("/como-usar")
+    def como_usar():
+        return render_template("como_usar.html")  # H8: abre com ou sem login (CA1.5)
 
     @app.route("/criar-conta", methods=["GET", "POST"])
     def criar_conta():

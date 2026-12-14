@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% set pagina = "como_usar" %}
+{% block titulo %}Como usar{% endblock %}
+{% block conteudo %}
+  <div>
+    <h1>Como usar</h1>
+    <p class="sub">Seis passos, do cadastro ao histórico. O exemplo é o mesmo em todos: um turno de moto que rendeu R$ 180,00.</p>
+  </div>
+
+  <section class="cartao passo">
+    <h2>1. Crie sua conta</h2>
+    <p>Em <a href="/criar-conta">Criar conta</a>, informe nome, e-mail e uma senha de pelo menos 8 caracteres. O telefone é opcional. Seus turnos ficam guardados só para você.</p>
+  </section>
+
+  <section class="cartao passo">
+    <h2>2. Configure o veículo</h2>
+    <p>Em <a href="/perfil">Perfil</a>, escolha moto ou carro, dê um apelido se quiser e informe quantos km o veículo faz por litro e quanto você paga no litro.</p>
+    <p><strong>Exemplo:</strong> moto que faz 40 km/l, com gasolina a R$ 6,00.</p>
+    <p>Não sabe o consumo? Veja <a href="/perfil#guia-consumo">como medir quanto seu veículo faz por litro</a>.</p>
+    <p>Mínimo por km e meta por hora são opcionais. Com eles, o resultado diz se você chegou lá.</p>
+  </section>
+
+  <section class="cartao passo">
+    <h2>3. Ajuste a manutenção</h2>
+    <p>Óleo, pneus, freio e relação também custam por km rodado. Em Manutenção, a lista já vem pronta para o seu tipo de veículo. Troque os preços pelos da sua oficina.</p>
+    <p><strong>Exemplo:</strong> itens que somam R$ 0,15 por km.</p>
+  </section>
+
+  <section class="cartao passo">
+    <h2>4. Feche o turno no fim do dia</h2>
+    <p>Em <a href="/turnos/novo">Fechar turno</a>, informe a data, o horário de início e de fim, o ganho bruto (como o app mostra, com gorjetas) e o km do painel no começo e no fim.</p>
+    <p><strong>Exemplo:</strong> R$ 180,00 de ganho, das 18:00 às 23:00 (5h), de 12000 a 12120 km (120 km).</p>
+  </section>
+
+  <section class="cartao passo">
+    <h2>5. Leia o resultado</h2>
+    <ul>
+      <li><strong>Combustível:</strong> 120 km ÷ 40 km/l = 3 litros × R$ 6,00 = R$ 18,00.</li>
+      <li><strong>Manutenção:</strong> 120 km × R$ 0,15 = R$ 18,00.</li>
+      <li><strong>Líquido:</strong> o que sobrou de verdade. R$ 180,00 − R$ 18,00 − R$ 18,00 = R$ 144,00.</li>
+      <li><strong>R$/km:</strong> quanto cada km rendeu. Líquido: R$ 144,00 ÷ 120 km = R$ 1,20.</li>
+      <li><strong>R$/hora:</strong> quanto cada hora rendeu. Líquido: R$ 144,00 ÷ 5h = R$ 28,80.</li>
+      <li><strong>Vereditos:</strong> com mínimo de R$ 1,30 por km, R$ 1,20 fica "abaixo do mínimo". Com meta de R$ 25,00 por hora, R$ 28,80 "atingiu" a meta.</li>
+    </ul>
+    <p>Você também pode lançar as corridas do turno para ver quais compensaram.</p>
+  </section>
+
+  <section class="cartao passo">
+    <h2>6. Consulte o histórico</h2>
+    <p>Em <a href="/turnos">Histórico</a>, seus turnos aparecem do mais recente ao mais antigo, com o líquido, o R$/km e o R$/hora de cada um. Toque num turno para ver os detalhes.</p>
+  </section>
+{% endblock %}
