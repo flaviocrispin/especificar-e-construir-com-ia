@@ -56,12 +56,62 @@ Pontos que o PRD e o design não definem, com a decisão tomada e quem decidiu.
 - **Decisão:** **manter** a linha "Vai descontar combustível (40 km/l a R$ 6,00) e manutenção (R$ 0,15 por km). Mudar", com link para o perfil. Assim, a pessoa vê o preço do combustível antes de fechar, já que o turno guarda uma cópia do perfil (premissa 6). Os valores vêm de `repositorio.obter_perfil` e de `calculos.formatar_reais`, sem regra na rota.
 - **Decidido por:** Franciele, a partir de sugestão do Claude.
 
+### Implementação das telas (14/12/2026)
+
+#### D4 — Mínimo de R$ 1,40 no teste da corrida (E1)
+
+- **Dúvida:** com o mínimo do CA5.1 (R$ 1,30), a corrida de R$ 12,00 e 8 km (R$ 1,35/km) fica "atingiu", e o teste não mostraria o selo "abaixo do mínimo" do CA5.2.
+- **Decisão:** o teste usa mínimo de **R$ 1,40**, como já estava no plano. Os números da corrida continuam os do CA5.1.
+- **Decidido por:** Franciele, a partir de sugestão do Claude.
+
+#### D5 — Trocar a lista pronta entre moto e carro
+
+- **Dúvida:** o CA2.7 diz que a lista pronta vem do tipo do perfil "e ainda posso trocar", mas `repositorio.itens_para_editar` só devolve a lista do tipo do perfil.
+- **Decisão:** enquanto a lista ainda é de exemplo, a tela mostra o link "Ver a lista de carro" (ou de moto), que abre `/manutencao?tipo=carro` e usa `manutencao.itens_exemplo`. Com itens salvos, o link some.
+- **Decidido por:** Franciele, a partir de sugestão do Claude.
+
+#### D6 — Tela de manutenção depois de "Adicionar item" ou de um erro
+
+- **Linha em branco ao salvar:** vira erro ("Item 3: Nome do item: ..."), em vez de ser ignorada em silêncio. A pessoa pode marcar "Remover".
+- **Formulário reenviado:** volta como foi digitado, sem o aviso de exemplo e sem o custo por km de cada item, que só aparecem para itens já validados.
+- **Remover todos e salvar:** a manutenção do perfil fica em R$ 0,00 e a tela volta a mostrar a lista de exemplo, como o `itens_para_editar` já faz.
+- **Texto do aviso:** "Exemplo: confira no manual e na sua oficina", com maiúscula, como na spec e no protótipo.
+- **Decidido por:** Franciele, a partir de sugestão do Claude.
+
+#### D7 — Turno que não existe e turno de outra pessoa
+
+- **Decisão:** as duas situações respondem igual, **404** com "Turno não encontrado" e o botão "Voltar ao histórico", também no POST de corrida. Assim a tela não revela que o turno existe (design, *Segurança*; spec P7).
+- **Decidido por:** spec e design; implementado como estava escrito.
+
+#### D8 — Handler de erro para `Exception`, e não para o código 500
+
+- **Dúvida:** o pedido era `@app.errorhandler(500)` com `log.exception`. Com ele, o Flask já registra o stack trace sozinho antes de chamar o handler, e cada erro apareceria **duas vezes** no log.
+- **Decisão:** o handler é registrado para `Exception`. Ele deixa passar os erros HTTP (404, 405) e registra o resto uma vez só, com `log.exception`, mostrando a página "Algo deu errado" sem detalhes internos. O teste confere que há exatamente um registro de erro.
+- **Decidido por:** proposto pelo Claude e aceito pela Franciele ao aprovar o passo seguinte.
+
+#### D9 — Laranja do botão mais fechado
+
+- **Dúvida:** o botão do protótipo, texto branco sobre `#f26b1d`, tem contraste de 3,05:1, abaixo do AA (4,5:1).
+- **Decisão:** o fundo do botão passou para `#c2410c` (5,2:1). O laranja vivo continua na marca, nos detalhes e no foco do topo.
+- **Decidido por:** proposto pelo Claude; a Franciele conferiu as telas nos dois temas e aceitou.
+
+### O que a IA errou e como corrigimos
+
+1. **Dublê diferente da função real.** Enquanto `para_horario` não existia, os testes de rota usavam um dublê com a mensagem "Início: informe um horário, como 18:00". A função real diz "Início: informe o horário como 18:30". Como nenhum teste conferia essa mensagem, a diferença passaria despercebida. Corrigido no `refactor(rotas)` (`e57e0f8`): o dublê saiu e o teste de turno inválido ganhou os casos de horário e data com as mensagens reais, conferidos por mutação.
+2. **Captura de tela "de celular" que não tinha 375 px.** Para conferir o visual, o Claude tirou capturas com o Chrome em modo headless e uma janela de 375 px. As telas pareciam cortadas à direita, antes e depois das mudanças. O Claude percebeu que o Windows não deixa a janela ficar tão estreita e que a página estava sendo desenhada mais larga. Corrigido pondo cada página dentro de um `iframe` de 375 px; só a partir daí as capturas serviram de evidência. A conferência final foi feita pela Franciele no DevTools.
+3. **Contraste do protótipo abaixo do AA.** O protótipo, feito com o Claude, usava texto branco no botão laranja (3,05:1), um link do guia que ficava ilegível no tema escuro (3,5:1) e bordas de campo quase invisíveis (1,4:1). Ninguém tinha medido. Corrigido medindo cada par de cores nos dois temas antes de mudar (`b14488d`; decisão D9).
+4. **Previsão errada no plano.** O plano marcava o C3 (guia de consumo) com ⚠, "deve passar de primeira". O teste falhou, porque o guia não estava no `perfil.html`. Mantivemos o ciclo normal, teste falhando e depois implementação.
+5. **Testes que passaram de primeira.** D7, D8, E3 e E4 passaram logo ao serem escritos, porque a implementação de um passo anterior já cobria o caso. Para não ficar com teste que não prova nada, cada um foi conferido por mutação: o Claude mudou de propósito a linha protegida, mostrou o teste falhando e desfez a mudança. Isso está anotado na mensagem de cada commit.
+6. **Testes de tela que passariam "no vazio".** No D5 (0 km sem veredito de km) e no D7 (sem meta, sem veredito de hora), um teste que só checasse a ausência do selo passaria mesmo sem nenhum veredito implementado. Os testes também conferem que o **outro** veredito aparece.
 
 ## Evidência
 
 ```
 $ python -m pytest -q
-191 passed in 2.45s
+...
+339 passed in 29.47s
 ```
 
-Saída no computador do Gustavo, no branch `aluno/gustavo-e-franciele`, depois do commit `feat(log): registra conta criada, login com falha e turno fechado`. Atualizar com a saída final antes da apresentação.
+Saída no computador da Franciele, no branch `aluno/gustavo-e-franciele`, depois do commit `51cb0a3 style(estilo): passos do Como usar com número em destaque e exemplo separado` (14/12/2026). Os testes do front-end (`test_rotas.py`, `test_como_usar.py` e `test_topo.py`) somam 89. A saída anterior, de 191 testes, era do back-end, no computador do Gustavo, depois de `feat(log)`.
+
+Conferência manual: jornadas J1 a J5 da spec no navegador (DevTools), em 375 px, nos temas claro e escuro, feita pela Franciele em 14/12/2026. Tudo certo.
