@@ -71,7 +71,7 @@ def test_tela_de_criar_conta_tem_email_e_senha(cliente):
 
 def test_criar_conta_entra_e_vai_para_o_perfil(cliente, conn):
     resposta = cliente.post(
-        "/criar-conta", data={"email": "ana@exemplo.com", "senha": "senha1234"}
+        "/criar-conta", data={"nome": "Ana Souza", "email": "ana@exemplo.com", "senha": "senha1234"}
     )
 
     assert resposta.status_code == 302
@@ -81,10 +81,10 @@ def test_criar_conta_entra_e_vai_para_o_perfil(cliente, conn):
 
 
 def test_criar_conta_com_email_repetido_mostra_erro(cliente, conn):
-    contas.criar_conta(conn, "ana@exemplo.com", "senha1234")
+    contas.criar_conta(conn, "ana@exemplo.com", "senha1234", "Ana Souza")
 
     resposta = cliente.post(
-        "/criar-conta", data={"email": "ana@exemplo.com", "senha": "outrasenha"}
+        "/criar-conta", data={"nome": "Ana Souza", "email": "ana@exemplo.com", "senha": "outrasenha"}
     )
 
     assert resposta.status_code == 200
@@ -95,7 +95,7 @@ def test_criar_conta_com_email_repetido_mostra_erro(cliente, conn):
 
 def test_criar_conta_com_senha_curta_mostra_erro_e_nao_cria(cliente, conn):
     resposta = cliente.post(
-        "/criar-conta", data={"email": "ana@exemplo.com", "senha": "1234567"}
+        "/criar-conta", data={"nome": "Ana Souza", "email": "ana@exemplo.com", "senha": "1234567"}
     )
 
     pagina = html(resposta)
@@ -107,6 +107,43 @@ def test_criar_conta_com_senha_curta_mostra_erro_e_nao_cria(cliente, conn):
     assert contas.autenticar(conn, "ana@exemplo.com", "1234567") is None
 
 
+def test_tela_de_criar_conta_tem_nome_e_telefone(cliente):
+    pagina = html(cliente.get("/criar-conta"))
+
+    assert 'name="nome"' in pagina
+    assert 'name="telefone"' in pagina
+    assert 'type="tel"' in pagina
+
+
+def test_criar_conta_guarda_nome_e_telefone(cliente, conn):
+    cliente.post(
+        "/criar-conta",
+        data={"nome": "Ana Souza", "telefone": "(11) 91234-5678",
+              "email": "ana@exemplo.com", "senha": "senha1234"},
+    )
+
+    usuario_id = contas.autenticar(conn, "ana@exemplo.com", "senha1234")
+    usuario = repositorio.obter_usuario(conn, usuario_id)
+    assert usuario["nome"] == "Ana Souza"
+    assert usuario["telefone"] == "11912345678"
+
+
+def test_criar_conta_sem_nome_mostra_erro_e_mantem_o_que_foi_digitado(cliente, conn):
+    resposta = cliente.post(
+        "/criar-conta",
+        data={"nome": "", "telefone": "(11) 91234-5678",
+              "email": "ana@exemplo.com", "senha": "senha1234"},
+    )
+
+    pagina = html(resposta)
+    assert resposta.status_code == 200
+    assert "Nome: informe seu nome" in pagina
+    assert 'value="ana@exemplo.com"' in pagina
+    assert 'value="(11) 91234-5678"' in pagina
+    assert "senha1234" not in pagina
+    assert contas.autenticar(conn, "ana@exemplo.com", "senha1234") is None
+
+
 def test_tela_de_entrar_tem_email_e_senha(cliente):
     pagina = html(cliente.get("/entrar"))
 
@@ -116,7 +153,7 @@ def test_tela_de_entrar_tem_email_e_senha(cliente):
 
 
 def test_entrar_vai_para_fechar_turno(cliente, conn):
-    usuario_id = contas.criar_conta(conn, "ana@exemplo.com", "senha1234")
+    usuario_id = contas.criar_conta(conn, "ana@exemplo.com", "senha1234", "Ana Souza")
 
     resposta = cliente.post(
         "/entrar", data={"email": "ana@exemplo.com", "senha": "senha1234"}
@@ -136,7 +173,7 @@ def test_entrar_vai_para_fechar_turno(cliente, conn):
     ],
 )
 def test_entrar_errado_mostra_mensagem_generica(cliente, conn, email, senha):
-    contas.criar_conta(conn, "ana@exemplo.com", "senha1234")
+    contas.criar_conta(conn, "ana@exemplo.com", "senha1234", "Ana Souza")
 
     resposta = cliente.post("/entrar", data={"email": email, "senha": senha})
 
@@ -155,7 +192,7 @@ def test_entrar_errado_mostra_mensagem_generica(cliente, conn, email, senha):
 @pytest.fixture
 def logado(cliente, conn):
     """Ana com conta criada e já dentro do app; devolve o id dela."""
-    usuario_id = contas.criar_conta(conn, "ana@exemplo.com", "senha1234")
+    usuario_id = contas.criar_conta(conn, "ana@exemplo.com", "senha1234", "Ana Souza")
     with cliente.session_transaction() as sessao:
         sessao["usuario_id"] = usuario_id
     return usuario_id
