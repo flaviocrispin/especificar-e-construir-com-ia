@@ -532,3 +532,15 @@ def test_liquido_negativo_aparece_com_sinal(cliente, com_perfil):
     assert '<span class="valor negativo">−R$ 4,50</span>' in pagina  # em vermelho (spec 3.6)
     assert '<span class="veredito abaixo">abaixo</span>' in linha(pagina, "R$/km")
     assert '<span class="veredito abaixo">abaixo</span>' in linha(pagina, "R$/hora")
+
+
+def test_sem_meta_nao_mostra_veredito_de_hora(cliente, conn, logado):
+    repositorio.salvar_perfil(conn, logado, Perfil(Decimal("40"), Decimal("6.00"), Decimal("1.30"), None))
+
+    pagina = abrir_turno_fechado(cliente, TURNO_PRD)
+
+    # CA4.4: sem meta, R$ 32,40/h aparece sem selo; o mínimo continua: 1,35 ≥ 1,30.
+    hora = linha(pagina, "R$/hora")
+    assert "R$ 32,40" in hora
+    assert "veredito" not in hora
+    assert '<span class="veredito atingiu">atingiu</span>' in linha(pagina, "R$/km")
