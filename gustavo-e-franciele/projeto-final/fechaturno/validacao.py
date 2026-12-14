@@ -18,6 +18,9 @@ _HORARIO = re.compile(r"(\d{1,2}):(\d{2})")
 _DATA_NAVEGADOR = re.compile(r"(\d{4})-(\d{2})-(\d{2})")
 _DATA_BRASILEIRA = re.compile(r"(\d{1,2})/(\d{1,2})/(\d{4})")
 
+# Telefone com DDD: 10 dígitos (fixo) ou 11 (celular), depois de tirar ( ) - e espaços.
+_TELEFONE = re.compile(r"\d{10,11}")
+
 
 def para_decimal(texto, campo):
     """Converte "5,89" ou "5.89" em Decimal("5.89").
@@ -53,6 +56,24 @@ def para_data(texto, campo):
         return date(int(ano), int(mes), int(dia))  # recusa 30/02, 31/04 etc.
     except ValueError:
         raise ValueError(f"{campo}: informe uma data, como 11/12/2026") from None
+
+
+def validar_nome(texto):
+    """Nome obrigatório, sem os espaços das pontas (CA1.6)."""
+    nome = (texto or "").strip()
+    if not nome:
+        raise ValueError("Nome: informe seu nome")
+    return nome
+
+
+def para_telefone(texto):
+    """Telefone opcional (CA1.7): "(11) 91234-5678" vira "11912345678"; vazio vira ""."""
+    digitos = re.sub(r"[\s()\-]", "", texto or "")
+    if digitos == "":
+        return ""
+    if not _TELEFONE.fullmatch(digitos):
+        raise ValueError("Telefone: informe com DDD, como (11) 91234-5678")
+    return digitos
 
 
 def _positivo(texto, campo):
