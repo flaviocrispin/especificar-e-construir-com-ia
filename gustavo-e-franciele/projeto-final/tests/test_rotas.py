@@ -609,3 +609,16 @@ def test_avisos_das_corridas_aparecem_no_turno(cliente, conn, com_perfil):
         in pagina
     )
     assert '<p class="aviso">As corridas somam mais km do que o turno</p>' in pagina
+
+
+def test_corrida_invalida_mostra_erro_e_nao_salva(cliente, conn, com_perfil):
+    turno_id = salvar_turno_prd(conn, com_perfil)
+
+    resposta = cliente.post(f"/turnos/{turno_id}/corridas", data={"valor": "12,00", "km": "0"})
+
+    pagina = html(resposta)
+    assert resposta.status_code == 200
+    assert '<p class="erro">Km da corrida: precisa ser maior que zero</p>' in pagina  # CA5.5
+    assert 'name="valor" inputmode="decimal" value="12,00"' in pagina
+    assert 'name="km" inputmode="decimal" value="0"' in pagina
+    assert repositorio.obter_turno(conn, com_perfil, turno_id).corridas == []
