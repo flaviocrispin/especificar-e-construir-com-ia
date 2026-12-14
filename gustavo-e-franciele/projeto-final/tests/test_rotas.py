@@ -595,3 +595,17 @@ def test_lancar_corrida_aparece_na_lista_com_veredito(cliente, conn, logado):
     assert "R$ 12,00 · 8 km" in pagina
     assert "líquido R$ 10,80 · R$ 1,35/km" in pagina
     assert '<span class="veredito abaixo">abaixo do mínimo</span>' in pagina
+
+
+def test_avisos_das_corridas_aparecem_no_turno(cliente, conn, com_perfil):
+    turno_id = salvar_turno_prd(conn, com_perfil)
+    repositorio.adicionar_corrida(conn, com_perfil, turno_id, Decimal("170.00"), Decimal("130"))
+
+    pagina = html(cliente.get(f"/turnos/{turno_id}"))
+
+    # CA5.3: 170,00 ≠ 180,00, diferença 10,00. CA5.4: 130 km > 120 km do turno.
+    assert (
+        '<p class="aviso">As corridas somam R$ 170,00; o turno tem R$ 180,00 (diferença R$ 10,00)</p>'
+        in pagina
+    )
+    assert '<p class="aviso">As corridas somam mais km do que o turno</p>' in pagina
