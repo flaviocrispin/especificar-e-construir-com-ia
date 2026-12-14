@@ -11,8 +11,8 @@ Status possíveis: `pendente`, `em andamento`, `validada`.
 | Tarefa | Status | Responsável | Data |
 |---|---|---|---|
 | 0.1 Esqueleto Next.js + `motor/` + testes | validada | Os dois | 2026-12-10 |
-| 0.2 Spike de deploy da Python Function | pendente | Os dois | |
-| 0.3 Supabase na nuvem (plano Free) | pendente | Os dois | |
+| 0.2 Spike de deploy da Python Function | validada | Adriano | 2026-12-13 |
+| 0.3 Supabase na nuvem (plano Free) | validada | Adriano | 2026-12-13 |
 | 0.4 Congelar contratos | em andamento (exemplo do motor pronto) | Os dois | |
 | 0.5 Stubs das Server Actions | validada | Adriano | 2026-12-10 |
 | X1 Cenário de demonstração e usuários fictícios | validada | Adriano | 2026-12-13 |
@@ -92,6 +92,20 @@ Status possíveis: `pendente`, `em andamento`, `validada`.
 - **Impacto na outra trilha:** nenhum
 
 ## Registro: backend (Adriano)
+
+### 2026-12-13 · 0.2 e 0.3 · Supabase e Vercel na nuvem
+- **Quem:** Adriano com Claude Code
+- **Histórias:** H17 (cenário de demonstração publicado)
+- **O que mudou:**
+  - Supabase: projeto `me-cotation` (plano Free) ligado pela CLI, com as 8 migrações aplicadas por `npx supabase db push --remote` e o cenário criado por `npm run demo:restaurar -- --confirmar`. O encerramento real contra a nuvem gerou exatamente um R1, um R2 e um R3, todos Novo.
+  - Vercel: projeto `detector-conluio` em https://detector-conluio.vercel.app, publicado pela CLI (`npx vercel deploy --prod`). O repositório do curso não pode ser ligado à Vercel, então push não publica sozinho; só o Adriano publica (AGENTS.md).
+  - Variáveis de produção na Vercel: as do `.env.local`, menos `MOTOR_URL`; as secretas marcadas como sensíveis. O `.vercelignore` impede que `.env*`, testes, docs e `supabase/` subam.
+- **Arquivos principais:** `.vercelignore`, `AGENTS.md`, `docs/plano.md`
+- **Testes:** `/api/motor/saude` responde `{"ok": true}` (200); `/api/motor/detectar` sem segredo responde 401 e, com o segredo, devolve exatamente a resposta de `tests/contrato/exemplo_v1.json`; a página inicial responde 200; `/compliance` sem sessão redireciona para `/login`. TD-01 mantida.
+- **Impacto na outra trilha:**
+  - Julia: o `.env.local` chega por canal privado. Com ele, rode `npm run motor:local` ao lado do `npm run dev`; o app local usa o mesmo banco do site publicado.
+  - Você nunca precisa acessar a Vercel nem o Supabase: faça push e avise o Adriano quando quiser publicar.
+  - Confirme que "Confirm email" está desligado antes de testar o cadastro (pendente de conferência no painel).
 
 ### 2026-12-13 · S1 a S7 e X1 · Backend real com Supabase, encerramento com o motor e cenário de demonstração
 - **Quem:** Adriano com Claude Code

@@ -1,0 +1,12 @@
+# O que nunca sobe para a Vercel (0.2). Segredos ficam nas variáveis do projeto, não em arquivos.
+.env*
+.venv/
+.pytest_cache/
+**/__pycache__/
+node_modules/
+.next/
+tests/
+docs/
+scripts/
+supabase/
+*.tsbuildinfo

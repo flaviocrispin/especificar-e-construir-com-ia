@@ -16,7 +16,7 @@ A dupla se divide entre **backend**, com o **Adriano**, e **frontend**, com a **
 | # | Tarefa | Pronto quando |
 |---|---|---|
 | 0.1 | Criar o esqueleto Next.js em `adriano-e-julia/projeto-final/`, com a pasta `motor/`, `pytest` e Vitest configurados | `npm run dev` sobe; `pytest` e `npm test` rodam (0 testes) |
-| 0.2 | **Spike de deploy:** uma Python Function `/api/motor/saude` respondendo na Vercel ao lado do Next, com o *Root Directory* da Vercel apontando para `adriano-e-julia/projeto-final` | URL pública responde `{"ok": true}`. Se falhar, reabrir a TD-01. |
+| 0.2 | **Spike de deploy:** uma Python Function `/api/motor/saude` respondendo na Vercel ao lado do Next, publicada pela CLI (`npx vercel deploy --prod`) a partir de `adriano-e-julia/projeto-final`, porque o repositório do curso não pode ser ligado à Vercel | URL pública responde `{"ok": true}`. Se falhar, reabrir a TD-01. |
 | 0.3 | Adriano cria o projeto no Supabase (plano Free) na conta dele, desliga "Confirm email" em Authentication (sem isso o cadastro não abre sessão, e e-mail está fora do escopo), faz `supabase link` e envia à Julia, por canal privado, os valores do `.env.local` (TD-17) | `npx supabase db push --remote` roda sem erro e o app local dos dois conecta no projeto da nuvem, sem a Julia acessar a conta |
 | 0.4 | Congelar os dois contratos (`contrato-motor.md` e `contrato-acoes.md`) e criar `tests/contrato/exemplo_v1.json` | Os dois leram e aprovaram |
 | 0.5 | Adriano cria os **stubs** de todas as Server Actions, com as assinaturas do contrato e dados fixos de exemplo | A Julia consegue montar qualquer tela sem banco |
