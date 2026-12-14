@@ -44,14 +44,14 @@ Status possíveis: `pendente`, `em andamento`, `validada`.
 
 | Tarefa | Status | Data |
 |---|---|---|
-| F1 Layout, navegação e formatação | pendente | |
-| F2 Login e cadastro | pendente | |
-| F3 Nova cotação | pendente | |
-| F4 Lista e detalhe do comprador | pendente | |
-| F5 Convites e proposta | pendente | |
-| F6 Resultado do fornecedor | pendente | |
-| F7 Painel de compliance | pendente | |
-| F8 Avaliação com estrelas | pendente | |
+| F1 Layout, navegação e formatação | validada | 2026-12-14 |
+| F2 Login e cadastro | validada | 2026-12-14 |
+| F3 Nova cotação | validada | 2026-12-14 |
+| F4 Lista e detalhe do comprador | validada | 2026-12-14 |
+| F5 Convites e proposta | validada | 2026-12-14 |
+| F6 Resultado do fornecedor | validada | 2026-12-14 |
+| F7 Painel de compliance | validada | 2026-12-14 |
+| F8 Avaliação com estrelas | validada | 2026-12-14 |
 
 ## Modelo de entrada
 
@@ -253,6 +253,14 @@ Status possíveis: `pendente`, `em andamento`, `validada`.
 - **Impacto na outra trilha:** nenhum
 
 ## Registro: frontend (Julia)
+
+### 2026-12-14 · F1 a F8 · Telas dos três perfis, landing page e identidade branca e laranja
+- **Quem:** Julia com Claude Code
+- **Histórias:** H1, H2, H3, H4, H5, H6, H7, H8, H9, H13, H14, H15, H16, H17
+- **O que mudou:** as telas do comprador (lista, nova cotação, detalhe aberto e encerrado, estrelas), do fornecedor (convites, proposta com prévia e total devolvido pela ação, resultado) e do compliance (fila com filtros, evidências R1/R2/R3 em linguagem neutra, triagem e histórico) usam as Server Actions do contrato. A página inicial virou landing page. O login tem olho na senha e um botão de perfis de demonstração: os campos são preenchidos só na aparência e a entrada é feita por `entrarComoDemo`, sem a senha chegar ao navegador. O header tem um seletor de usuário que troca de perfil por `entrarComoDemo` (só um fornecedor como atalho) e pede confirmação quando a conta atual não é de demonstração. Toda leitura fica em `<Suspense>`, com `connection()` antes das leituras que dependem do relógio.
+- **Arquivos principais:** `app/`, `components/`, `lib/ui/`
+- **Testes:** `npm test` → 18 arquivos, 164 passed (93 de tela); `npm run lint` sem avisos; `npm run build` ok. Fluxo completo conferido no modo stub: login (com senha errada e com perfil), cotação com prazo curto, propostas de dois fornecedores, encerramento com vencedor, estrelas e triagem Procedente com histórico.
+- **Impacto na outra trilha:** nenhuma mudança em `lib/servidor/`, `proxy.ts`, `supabase/` ou `package.json`. Pronto para o deploy (`npx vercel deploy --prod`) quando a Julia aprovar.
 
 ### 2026-12-11 · Protótipo · Protótipo navegável das telas
 - **Quem:** Julia com Claude Code
