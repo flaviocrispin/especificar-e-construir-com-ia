@@ -14,6 +14,8 @@ __pycache__/
 
 # Dados locais da aplicação (as entregas de cada pessoa)
 prazos.json
+# Arquivo temporário da gravação atômica: se a gravação for interrompida, sobra com os dados reais
+prazos.json.tmp
 
 # Configurações pessoais do Claude Code (o settings.json da dupla vai para o Git)
 .claude/settings.local.json
