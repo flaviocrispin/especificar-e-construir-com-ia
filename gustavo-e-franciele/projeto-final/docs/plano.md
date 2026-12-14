@@ -39,7 +39,7 @@ As cinco perguntas do laboratório, respondidas para este projeto:
 | M4 | Listas prontas de moto e carro (peça + mão de obra) | CA7.2 | `test_itens_exemplo.py` | ✅ |
 | B1 | Converter horário digitado (`para_horario`) | apoio a CA3.2, CA3.3 | `test_horario.py` | ✅ |
 | B2 | Registro de eventos (log) sem dados sensíveis | design: observabilidade | `test_log.py` | ✅ |
-| B3 | Converter a data digitada (`para_data`), usada pela rota de fechar turno | spec P2 | `test_data.py` | ⏳ |
+| B3 | Converter a data digitada (`para_data`), usada pela rota de fechar turno | spec P2 | `test_data.py` | ✅ |
 
 ## Front-end (Franciele): plano detalhado
 
@@ -65,7 +65,7 @@ O último comando tem de mostrar a suíte do back-end toda verde antes do passo 
 
 | Ponto | Proposta | Bloqueia? |
 |---|---|---|
-| P2 da spec | `validacao.para_horario` **feito** (B1). Falta `validacao.para_data(texto, campo) -> date` (B3). Formato combinado:, com `ValueError` que cita o campo ("Início: informe um horário, como 18:00"; "Data: informe uma data, como 11/12/2026"). Passos B1 e B2 abaixo. | Não. Até a entrega, os testes de rota usam um dublê com o mesmo formato (`monkeypatch.setattr(validacao, "para_horario", ..., raising=False)`), como manda o CLAUDE.md. Quando a função chegar, o dublê sai num commit `refactor(rotas)`. |
+| P2 da spec | `validacao.para_horario` (B1) e `validacao.para_data` (B3) **feitos**. Formato combinado:, com `ValueError` que cita o campo ("Início: informe um horário, como 18:00"; "Data: informe uma data, como 11/12/2026"). Passos B1 e B2 abaixo. | Não. Até a entrega, os testes de rota usam um dublê com o mesmo formato (`monkeypatch.setattr(validacao, "para_horario", ..., raising=False)`), como manda o CLAUDE.md. Quando a função chegar, o dublê sai num commit `refactor(rotas)`. |
 | Como o app recebe o banco | `criar_app(conn, secret_key=None)` recebe a conexão já aberta. Nos testes, é a fixture `conn` do `conftest.py` (banco em memória). Para rodar de verdade: `python -m fechaturno`, que abre `repositorio.conectar()` e sobe o Flask sem threads (`threaded=False`), porque uma conexão SQLite só pode ser usada na thread que a abriu. | Sim, para A0. Muda só arquivos de A e um `fechaturno/__main__.py` novo. |
 
 ### 2. Regras para todos os passos
@@ -107,7 +107,7 @@ Ficam no próprio arquivo, para não mexer no `conftest.py` de B.
 | Passo | Critério | Teste (em `tests/test_validacao.py`) |
 |---|---|---|
 | B1 ✅ | P2 | `test_horario.py`: `test_converte_horario_digitado`, `test_horario_invalido_cita_o_campo` |
-| B3 ⏳ | P2 | `test_data.py`: data aceita no formato do formulário; data inválida cita o campo |
+| B3 ✅ | P2 | `test_data.py`: `test_converte_data_digitada`, `test_data_invalida_cita_o_campo` |
 
 Commits de B: `test(validacao): ...` e `feat(validacao): ...`, mais `docs: adiciona para_horario e para_data ao contrato` no CLAUDE.md.
 

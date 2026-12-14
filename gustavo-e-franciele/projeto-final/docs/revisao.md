@@ -21,14 +21,15 @@ O que a dupla rejeitou, corrigiu ou aceitou com ressalva do que o agente (Claude
 
 ### Aceito com ressalva
 
-1. **Intervalos da lista de moto são estimativas.** Só a troca de óleo (R$ 120 a cada 1.000 km) vem do uso real; a moto ainda não trocou pneu, pastilha nem relação. Os outros intervalos vêm de referências gerais para uso pesado. Por isso a lista é marcada "exemplo: confira no manual e na sua oficina" e é editável.
-2. **`"1.234,56"` é recusado.** Com ponto e vírgula juntos não dá para saber o que a pessoa quis; o campo aceita só um separador decimal (`test_validacao.py`).
-3. **E-mail guardado em minúsculas e sem espaços.** `Gu@Email.com` e `gu@email.com` são a mesma conta, para ninguém criar duas sem querer nem deixar de entrar por causa de uma maiúscula (`test_contas.py`).
-4. **Líquido calculado com os custos já arredondados.** Assim a conta da tela sempre fecha (R$ 180,00 − R$ 18,00 − R$ 18,00 = R$ 144,00), mesmo que o valor "exato" pudesse diferir em 1 centavo.
-5. **Veredito compara o valor da tela.** R$ 1,847/km aparece como R$ 1,85; com mínimo de R$ 1,85, o veredito é "atingiu", para a tela não mostrar "1,85, abaixo de 1,85" (`test_vereditos.py::test_compara_o_valor_arredondado_que_aparece_na_tela`).
-6. **Mínimo ou meta iguais a zero são recusados.** Para não ter meta, a pessoa deixa o campo em branco, e não existem dois jeitos de dizer a mesma coisa.
-7. **Testes que nasceram passando.** Na M3 (`test_perfil_sem_itens_tem_manutencao_zero`) e no log (`test_login_certo_nao_registra_aviso` e outros dois), alguns testes passaram antes da implementação, porque conferem que algo **não** acontece. Foram mantidos: protegem contra uma mudança futura que registre ou calcule o que não deve.
-8. **Design passou de 2 páginas.** Com a manutenção, o `design.md` ficou um pouco acima do limite da aula 3. Mantivemos porque a alternativa "manutenção por km × por semana" explica uma decisão importante.
+1. **Data aceita em dois formatos.** Diferente do horário, `para_data` aceita o formato do campo de data do navegador (`2026-12-11`) e o digitado (`11/12/2026`), porque nem todo navegador de celular mostra o calendário (`tests/test_data.py`).
+2. **Intervalos da lista de moto são estimativas.** Só a troca de óleo (R$ 120 a cada 1.000 km) vem do uso real; a moto ainda não trocou pneu, pastilha nem relação. Os outros intervalos vêm de referências gerais para uso pesado. Por isso a lista é marcada "exemplo: confira no manual e na sua oficina" e é editável.
+3. **`"1.234,56"` é recusado.** Com ponto e vírgula juntos não dá para saber o que a pessoa quis; o campo aceita só um separador decimal (`test_validacao.py`).
+4. **E-mail guardado em minúsculas e sem espaços.** `Gu@Email.com` e `gu@email.com` são a mesma conta, para ninguém criar duas sem querer nem deixar de entrar por causa de uma maiúscula (`test_contas.py`).
+5. **Líquido calculado com os custos já arredondados.** Assim a conta da tela sempre fecha (R$ 180,00 − R$ 18,00 − R$ 18,00 = R$ 144,00), mesmo que o valor "exato" pudesse diferir em 1 centavo.
+6. **Veredito compara o valor da tela.** R$ 1,847/km aparece como R$ 1,85; com mínimo de R$ 1,85, o veredito é "atingiu", para a tela não mostrar "1,85, abaixo de 1,85" (`test_vereditos.py::test_compara_o_valor_arredondado_que_aparece_na_tela`).
+7. **Mínimo ou meta iguais a zero são recusados.** Para não ter meta, a pessoa deixa o campo em branco, e não existem dois jeitos de dizer a mesma coisa.
+8. **Testes que nasceram passando.** Na M3 (`test_perfil_sem_itens_tem_manutencao_zero`) e no log (`test_login_certo_nao_registra_aviso` e outros dois), alguns testes passaram antes da implementação, porque conferem que algo **não** acontece. Foram mantidos: protegem contra uma mudança futura que registre ou calcule o que não deve.
+9. **Design passou de 2 páginas.** Com a manutenção, o `design.md` ficou um pouco acima do limite da aula 3. Mantivemos porque a alternativa "manutenção por km × por semana" explica uma decisão importante.
 
 ## Front-end (Franciele)
 

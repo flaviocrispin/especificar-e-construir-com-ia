@@ -164,7 +164,7 @@ O que o PRD e o CLAUDE.md já listam (overlay durante a corrida, lembretes de ma
 | # | Pergunta | Decisão proposta |
 |---|---|---|
 | P1 | Quais rotas e para onde cada uma leva? | A tabela de *Telas e rotas*. Depois de criar conta, vai para o perfil, porque ainda não há perfil. Depois de entrar, vai para fechar turno. |
-| P2 | Quem converte "18:00" em `time` e "2026-12-11" em `date`? | `validacao.para_horario(texto, campo) -> time` **feito** pelo Gustavo (B1, `tests/test_horario.py`; erro "Início: informe o horário como 18:30"). `validacao.para_data(texto, campo) -> date` **pendente** (B3). Até lá, os testes de rota usam um dublê com esse formato. |
+| P2 | Quem converte "18:00" em `time` e "2026-12-11" em `date`? | `validacao.para_horario(texto, campo) -> time` **feito** pelo Gustavo (B1, `tests/test_horario.py`; erro "Início: informe o horário como 18:30"). `validacao.para_data(texto, campo) -> date` **feito** (B3, `tests/test_data.py`; aceita "2026-12-11" e "11/12/2026"; erro "Data: informe uma data, como 11/12/2026"). Os testes de rota ainda usam um dublê, que sai no passo G (`refactor(rotas)`). |
 | P3 | O protótipo destaca o campo inválido em vermelho, mas o `ValueError` só traz o texto. Como saber qual campo marcar? | Mostrar só a mensagem no topo do formulário (ela já cita o campo) e tirar o destaque do protótipo. A alternativa seria mudar o contrato para o erro trazer o campo, o que dá trabalho para os dois lados. |
 | P4 | Como adicionar e remover itens de manutenção sem JavaScript? | "Adicionar item" reenvia o formulário e volta com uma linha em branco a mais, sem salvar. Cada item tem a caixa "Remover", aplicada ao salvar. Trocar moto/carro é um link (`/manutencao?tipo=carro`) e só aparece enquanto não há itens salvos. |
 | P5 | Erro em um item de manutenção: a mensagem diz qual item? | Sim: "Item 3: " antes da mensagem de `validar_item` (ex.: "Item 3: Km entre trocas: precisa ser maior que zero"). |
@@ -213,4 +213,4 @@ Os testes de B já existem e passam no branch da dupla. Os de A são propostos e
 | 7.2 | `test_manutencao_vazia_mostra_lista_pronta_de_moto_ou_carro` | `test_rotas.py` | A |
 | 7.3 | `test_item_invalido_mostra_erro_e_nao_salva_nenhum` | `test_rotas.py` | A |
 | 7.4 | `test_resultado_mostra_linha_de_manutencao` | `test_rotas.py` | A |
-| P2 | `test_converte_horario_digitado`, `test_horario_invalido_cita_o_campo` (`para_horario`, feito); `para_data` pendente (B3) | `test_horario.py` | B |
+| P2 | `test_converte_horario_digitado`, `test_horario_invalido_cita_o_campo` (`para_horario`); `test_converte_data_digitada`, `test_data_invalida_cita_o_campo` (`para_data`) | `test_horario.py`, `test_data.py` | B |

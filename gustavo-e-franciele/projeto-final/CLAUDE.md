@@ -33,6 +33,7 @@ Requisitos: `docs/prd.md`. Design: `docs/design.md`. Enunciado do professor: lab
 - `calculos.formatar_reais(valor) -> str`: `R$ 1.234,56` ou `−R$ 4,50`. Use nas telas para todo valor em dinheiro.
 - Erros de regra (`ValueError`) já vêm com a mensagem pronta para mostrar na tela.
 - `validacao.para_horario(texto, campo) -> time`: converte o "18:30" do campo de horário.
+- `validacao.para_data(texto, campo) -> date`: aceita "2026-12-11" (campo de data) e "11/12/2026" (digitado).
 - Log: `contas` e `repositorio` já registram conta criada, login com falha (e-mail mascarado) e turno fechado. O `app.py` deve ligar o log (`logging.basicConfig(level=logging.INFO)`) e registrar erros inesperados com stack trace (`log.exception`), como pede o design.
 - `contas.criar_conta(conn, email, senha) -> int` e `contas.autenticar(conn, email, senha) -> int | None`
 - `repositorio.conectar(caminho="fechaturno.db")`: abre o SQLite e cria as tabelas; nos testes use a fixture `conn` de `tests/conftest.py` (banco em memória).
