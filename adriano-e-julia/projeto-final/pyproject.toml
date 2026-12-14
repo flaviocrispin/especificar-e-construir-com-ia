@@ -1,7 +1,7 @@
 [project]
-name = "motor-conluio"
+name = "bid-shield-motor"
 version = "0.1.0"
-description = "Motor de regras do detector de conluio em cotações"
+description = "Motor de regras do Bid Shield, detector de conluio em cotações"
 requires-python = ">=3.12"
 
 [tool.pytest.ini_options]

@@ -5,7 +5,7 @@ Artefatos da dupla no módulo **Especificar e Construir com IA**.
 | Pasta | Conteúdo |
 |---|---|
 | [`aula-03/`](aula-03/) | Mini design doc de exemplo: salvar carrinho |
-| [`projeto-final/`](projeto-final/) | Laboratório da Aula 10: **Detector de Conluio em Cotações** |
+| [`projeto-final/`](projeto-final/) | Laboratório da Aula 10: **Bid Shield**, detector de conluio em cotações |
 
 ## Projeto final
 

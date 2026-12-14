@@ -97,8 +97,8 @@ Status possíveis: `pendente`, `em andamento`, `validada`.
 - **Quem:** Adriano com Claude Code
 - **Histórias:** H17 (cenário de demonstração publicado)
 - **O que mudou:**
-  - Supabase: projeto `me-cotation` (plano Free) ligado pela CLI, com as 8 migrações aplicadas por `npx supabase db push --remote` e o cenário criado por `npm run demo:restaurar -- --confirmar`. O encerramento real contra a nuvem gerou exatamente um R1, um R2 e um R3, todos Novo.
-  - Vercel: projeto `detector-conluio` em https://detector-conluio.vercel.app, publicado pela CLI (`npx vercel deploy --prod`). O repositório do curso não pode ser ligado à Vercel, então push não publica sozinho; só o Adriano publica (AGENTS.md).
+  - Supabase: projeto `me-cotation` (plano Free; o nome no painel muda para `bid-shield` à mão, porque a CLI não renomeia, e o ref `hafufdwytctodbvkznpj` continua o mesmo) ligado pela CLI, com as 8 migrações aplicadas por `npx supabase db push --remote` e o cenário criado por `npm run demo:restaurar -- --confirmar`. O encerramento real contra a nuvem gerou exatamente um R1, um R2 e um R3, todos Novo.
+  - Vercel: projeto `bid-shield` em https://bid-shield-cotacoes.vercel.app (criado como `detector-conluio` e renomeado), publicado pela CLI (`npx vercel deploy --prod`). O repositório do curso não pode ser ligado à Vercel, então push não publica sozinho; só o Adriano publica (AGENTS.md).
   - Variáveis de produção na Vercel: as do `.env.local`, menos `MOTOR_URL`; as secretas marcadas como sensíveis. O `.vercelignore` impede que `.env*`, testes, docs e `supabase/` subam.
 - **Arquivos principais:** `.vercelignore`, `AGENTS.md`, `docs/plano.md`
 - **Testes:** `/api/motor/saude` responde `{"ok": true}` (200); `/api/motor/detectar` sem segredo responde 401 e, com o segredo, devolve exatamente a resposta de `tests/contrato/exemplo_v1.json`; a página inicial responde 200; `/compliance` sem sessão redireciona para `/login`. TD-01 mantida.

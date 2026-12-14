@@ -1,4 +1,4 @@
-# Mini design doc: Detector de Conluio em Cotações
+# Mini design doc: Bid Shield, detector de conluio em cotações
 
 Requisitos em [`docs/prd.md`](prd.md). Lista completa de decisões e trade-offs em [`docs/tradeoffs.md`](tradeoffs.md).
 

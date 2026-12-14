@@ -1,10 +1,10 @@
-# PRD: Detector de Conluio em Cotações
+# PRD: Bid Shield, detector de conluio em cotações
 
 ## Dados do projeto
 
 | Campo | Valor |
 |---|---|
-| Nome | ME-Cotação: Detector de Conluio em Cotações |
+| Nome | Bid Shield: detector de conluio em cotações |
 | Versão | 0.1 (planejamento) |
 | Equipe | Adriano (backend: motor de regras, Supabase e Server Actions) e Julia (frontend: telas e componentes) |
 | Público-alvo | Empresa compradora (compradores e área de compliance) e seus fornecedores |
