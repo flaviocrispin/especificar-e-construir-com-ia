@@ -1,6 +1,6 @@
 # Feedback: Aula 04 (Protótipo com Claude Design)
 
-**Dupla:** Maria Clara e Celso · **Projeto:** Organizador de Prazos da Faculdade · **Revisão:** 12/12/2026
+**Dupla:** Maria Clara e Celso · **Projeto:** Organizador de Prazos da Faculdade · **Revisão:** 12/12/2026 · **Atualização:** 15/12/2026
 
 ## O que foi feito
 
@@ -39,3 +39,21 @@
 ## Resumo
 
 A especificação é sólida e o ambiente do agente está bem configurado, mas falta a entrega da Aula 04. Exemplos de entrada e saída da CLI, cobrindo os estados, resolvem o caso.
+
+## Atualização: 15/12/2026
+
+Revisão dos commits feitos depois do feedback, até `a1b4d36` (14/12).
+
+**Atendido**
+- **Entrega da Aula 04:** `docs/prototipo/exemplos.md` tem exemplos de entrada e saída da CLI, ligados aos critérios de aceite:
+  - visão com os três grupos, vazio, só atrasadas e 50 entregas;
+  - registro (com e sem horário, fora da janela, data passada, virada de ano);
+  - erros de entrada (data e hora inválidas, campo em branco, duplicata), `prazos.json` corrompido, erros de uso e `--help`.
+- **Teste de clique adaptado** para a CLI (seção 11).
+- A pergunta em aberto sobre as telas foi resolvida no PRD, apontando para os exemplos.
+- **Organização:** a pasta `aula-03/` duplicada foi removida. O `.gitignore` da raiz voltou a ser igual ao da `main`, e o novo `.gitignore` ficou em `mariaclara-e-celso/projeto-final/`.
+
+**Observação**
+- Vocês voltaram de TypeScript para Python (pytest) no PRD, no design e na spec. Os exemplos já usam `python -m prazos`. Confiram se não sobrou nenhuma menção a Node ou TypeScript.
+
+**Resumo da atualização:** todos os itens do feedback foram atendidos. Os exemplos cobrem os estados da aula e servem de base para os testes da Aula 05.
