@@ -80,3 +80,20 @@ describe("TabelaCotacoes", () => {
     expect(screen.getByRole("link", { name: "Criar a primeira cotação" })).toHaveAttribute("href", "/comprador/nova");
   });
 });
+
+describe("melhorias de leitura do comprador", () => {
+  it("a linha inteira da cotação é clicável pelo link do título", () => {
+    const lista: CotacaoResumoComprador[] = [{ id: "q1", titulo: "Parafusos", categoria: "Fixadores", prazo: "2026-12-20T15:00:00Z", status: "aberta", qtdPropostas: 1 }];
+    render(<TabelaCotacoes cotacoes={lista} />);
+    const linha = screen.getAllByRole("row")[1];
+    expect(linha).toHaveClass("linha-link");
+    expect(within(linha).getByRole("link", { name: "Parafusos" })).toHaveAttribute("href", "/comprador/cotacoes/q1");
+  });
+
+  it("o resultado mostra a posição de cada proposta na ordem do servidor", () => {
+    render(<DetalheCotacao cotacao={encerrada} />);
+    const linhas = within(screen.getByRole("region", { name: "Propostas abertas" })).getAllByRole("row").slice(1);
+    expect(within(linhas[0]).getAllByRole("cell")[0]).toHaveTextContent("1º");
+    expect(within(linhas[1]).getAllByRole("cell")[0]).toHaveTextContent("2º");
+  });
+});
