@@ -45,6 +45,7 @@ A ideia nasceu da experiência de um integrante da dupla, que trabalha como entr
 - **CA1.7** — **Dado** um telefone opcional, **quando** crio a conta, **então** ele é aceito em branco ou com DDD e 10 ou 11 dígitos, digitado com ou sem parênteses, espaços e hífen (ex.: "(11) 91234-5678"), e é guardado só com os dígitos; qualquer outra coisa mostra "Telefone: informe com DDD, como (11) 91234-5678" e nenhuma conta é criada.
 - **CA1.8** — **Dado** que estou logado, **quando** abro qualquer página, **então** o topo mostra "Olá," com o meu primeiro nome e o meu veículo (ex.: "Moto · Crosser 150").
 - **CA1.9** — **Dado** que estou criando a conta, **quando** preencho o cadastro, **então** escolho se trabalho de **moto** ou de **carro**; sem essa escolha vejo "Tipo de veículo: escolha moto ou carro" e nenhuma conta é criada. A lista pronta da manutenção e o guia de consumo já seguem essa escolha, que posso trocar depois no perfil.
+- **CA1.10** — **Dado** que estou logado, **quando** quero mudar de tela, **então** encontro Fechar turno, Histórico, Manutenção e Perfil sempre à mão: em abas fixas embaixo, no celular, e num menu lateral, no computador. "Como usar" fica no topo de todas as páginas, e "Sair da conta" fica no perfil.
 
 ### H2 — Configurar o perfil do veículo
 
@@ -70,7 +71,7 @@ A ideia nasceu da experiência de um integrante da dupla, que trabalha como entr
 - **CA3.6** — **Dado** que o combustível custou mais do que o ganho, **quando** fecho o turno, **então** o líquido aparece negativo (ex.: −R$ 4,50) e os vereditos são "abaixo".
 - **CA3.7** — **Dado** que ainda não configurei o perfil, **quando** tento fechar um turno, **então** sou levado para a tela de perfil com o aviso "Configure seu veículo antes de fechar um turno".
 - **CA3.8** — **Dado** ganho negativo ou que não é número, **quando** fecho o turno, **então** vejo qual campo está inválido e nada é salvo. Ganho igual a zero é aceito.
-- **CA3.9** — **Dado** que ainda não configurei o veículo, não salvei a manutenção ou não fechei nenhum turno, **quando** abro a tela de fechar turno, **então** vejo o cartão "Primeiros passos" com o que já fiz e o que falta (ex.: "1 de 3"), com link para cada tela; ele some quando os três estão feitos.
+- **CA3.9** — **Dado** que já salvei o perfil do veículo, mas ainda não salvei a manutenção ou não fechei nenhum turno, **quando** abro a tela de fechar turno, **então** vejo o cartão "Primeiros passos" com os três passos nesta ordem: configurar o veículo, salvar a manutenção e fechar o primeiro turno. O cartão mostra quantos já fiz (ex.: "1 de 3") e marca os passos feitos; os que faltam levam à tela de cada um. Se já fechei um turno sem salvar a manutenção, ele continua pedindo a manutenção ("2 de 3"). Quando os três estão feitos, o cartão some. Sem perfil salvo, a tela nem abre (CA3.7).
 
 ### H4 — Veredito do turno
 
@@ -139,7 +140,7 @@ A ideia nasceu da experiência de um integrante da dupla, que trabalha como entr
 
 - **CA10.1** — **Dado** os horários-padrão (manhã 06:00–11:00, almoço 11:00–15:00, janta 18:00–23:00, madrugada 23:00–03:00), **quando** toco em "Janta" ao fechar o turno, **então** início e fim viram 18:00 e 23:00, e posso editá-los.
 - **CA10.2** — **Dado** que troquei no perfil os horários da janta para 17:30–22:00, **quando** fecho um turno, **então** o botão "Janta" usa 17:30–22:00. Horário inválido ou fim igual ao início mostra o erro (ex.: "Manhã: o fim precisa ser diferente do início") e nada é salvo.
-- **CA10.3** — **Dado** que abro a tela de fechar turno, **quando** ela aparece, **então** a data já vem com o dia de hoje.
+- **CA10.3** — **Dado** que abro a tela de fechar turno, **quando** ela aparece, **então** a data já vem com o dia de hoje e posso trocá-la (ex.: para fechar o turno de ontem). Se o turno tiver algum erro, a data volta como eu digitei.
 
 ## Perguntas em aberto
 
