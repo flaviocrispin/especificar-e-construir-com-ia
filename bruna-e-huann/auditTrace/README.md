@@ -37,7 +37,7 @@ Projeto Integrador da formação **Ada DiverseDEV**, em parceria com o **Mercado
 ## Novidade: chatbot de consulta às regras (`/agent`)
 
 > [!IMPORTANT]
-> **Status: especificado, ainda não implementado.** O PRD e o design doc estão prontos; o protótipo de interface e a implementação são as próximas etapas.
+> **Status: implementado.** Para iniciar localmente em modo demonstrativo, siga a seção de execução local abaixo.
 
 Hoje, para entender o que uma regra faz, quando é disparada e qual é a sua referência ISO, a pessoa precisa navegar por **Políticas e padrões** ou pela documentação. O chatbot permite perguntar em linguagem natural, por exemplo _"O que é R01 e quando ela é disparada?"_, e receber uma resposta **fundamentada e com a fonte citada**.
 
@@ -68,7 +68,7 @@ O chatbot é **somente leitura por construção**, não só por instrução no p
 
 Falhas e timeouts não consomem perguntas. O backend revalida os limites e aplica cotas por sessão, por IP e um teto global diário de chamadas ao LLM.
 
-### Como vai funcionar
+### Como funciona
 
 ```mermaid
 flowchart LR
@@ -91,7 +91,7 @@ flowchart LR
 | [PRD](../docs/prd.md)              | Objetivos, premissas, 8 histórias com critérios de aceite, perguntas em aberto e fora de escopo. |
 | [Design doc](../docs/design.md)    | Arquitetura, fluxo de uma pergunta, alternativas consideradas, segurança, privacidade e observabilidade. |
 
-**Perguntas em aberto principais:** provedor e modelo de LLM, quem mantém a base de regras, formato da citação e onde o `/agent` aparece na navegação. A lista completa está no PRD.
+**Limitação atual:** o adaptador `fake` atende ao modo demonstrativo e aos testes; ainda não há integração com um provedor real de LLM.
 
 ---
 
@@ -123,7 +123,7 @@ As políticas simuladas são inspiradas em controles da ISO/IEC 27001:2022 (`A.5
 | **Central de Alertas**     | `/alertas`             | Revisão de alertas em fila FIFO, com filtros e ordenação apenas visuais.                       | Implementado   |
 | **Auditoria e Evidências** | `/auditoria`           | Trilha de eventos encadeados, evidências, filtros e timeline.                                  | Implementado   |
 | **Políticas e padrões**    | `/politicas-e-padroes` | Regras R01–R04 e ligação com a ISO/IEC 27001:2022.                                             | Implementado   |
-| **Assistente de regras**   | `/agent`               | Chatbot somente leitura que explica as regras com fonte citada.                                | **Especificado** |
+| **Assistente de regras**   | `/agent`               | Chatbot somente leitura que explica as regras com fonte citada.                                | **Implementado** |
 
 A área pública tem a landing (`/`) e o acesso demonstrativo (`/acesso`), onde se escolhe uma identidade simulada.
 
@@ -140,7 +140,7 @@ A área pública tem a landing (`/`) e o acesso demonstrativo (`/acesso`), onde 
 
 ## Regras de controle
 
-As regras são determinísticas e vivem nas features responsáveis; não há motor centralizado de políticas. São exatamente essas regras que o chatbot vai explicar.
+As regras são determinísticas e vivem nas features responsáveis; não há motor centralizado de políticas. São exatamente essas regras que o chatbot explica.
 
 | Regra   | Propósito                                                           | Comportamento                                                                                         | Referência       | Natureza    |
 | :------ | :------------------------------------------------------------------ | :---------------------------------------------------------------------------------------------------- | :--------------- | :---------- |
@@ -166,11 +166,12 @@ auditTrace/
 ├── src/
 │   ├── frontend/            # React + Vite (interface em português)
 │   │   ├── src/app/         # rotas, layouts e páginas globais
-│   │   ├── src/features/    # alerts, audit, dashboard, policies, public-site, purchases, suppliers
+│   │   ├── src/features/    # alerts, agent, audit, dashboard, policies, public-site, purchases, suppliers
 │   │   ├── src/shared/      # componentes de UI, stores e cliente HTTP
 │   │   └── test/            # testes do frontend (node:test)
 │   └── backend/             # Node.js + Express 5 (ES Modules)
-│       ├── src/features/    # alerts, audit, dashboard, purchases, suppliers
+│       ├── src/features/    # alerts, agent, audit, dashboard, purchases, suppliers
+│       │   └── agent/knowledge/ # regras em Markdown usadas pelo Assistente
 │       ├── src/demo/        # base demonstrativa em memória
 │       └── test/            # testes de infraestrutura
 ├── database/                # schema, seed e migrations do Supabase/PostgreSQL
@@ -191,7 +192,7 @@ flowchart TB
     B --> C{"Composição<br/>em app.js"}
     C -->|dev:backend:demo| D[("Sessão em memória<br/>compartilhada")]
     C -->|dev:backend| S[("Supabase<br/>Auditoria e Evidências")]
-    B -.->|planejado| AG["Feature agent<br/>base markdown + LLM"]
+    B --> AG["Feature agent<br/>base markdown + adaptador fake"]
 ```
 
 ### Fluxo entre Compras, Alertas e Auditoria
@@ -270,6 +271,38 @@ npm run dev:backend:demo   # API em http://127.0.0.1:3000, dados em memória
 
 A base inicial tem 12 compras, 8 fornecedores, 7 avaliações, 9 dependências, 3 alertas, 5 eventos de auditoria e 3 evidências. Reiniciar a API restaura esses cenários.
 
+### Assistente de regras (/agent) — rodar localmente
+
+Na raiz da aplicação `auditTrace/`, instale as dependências:
+
+```bash
+npm install
+```
+
+Inicie os serviços em dois terminais, ambos na raiz `auditTrace/`:
+
+```bash
+# Terminal 1 — backend em modo demo
+npm run dev:backend:demo
+```
+
+```bash
+# Terminal 2 — frontend
+npm run dev:frontend
+```
+
+Abra [http://localhost:5173/agent](http://localhost:5173/agent). Se necessário, entre pelo acesso demonstrativo; na área logada, o item fica em **Governança e riscos → Assistente de regras**. No modo demo, o adaptador `fake` é selecionado automaticamente quando não há `LLM_API_KEY`; não é necessária chave de API.
+
+Testes manuais rápidos:
+
+1. Pergunte **“O que é R01 e quando ela é disparada?”**; confira a explicação e a fonte R01.
+2. Na mesma conversa, pergunte **“E a aprovação anterior some do histórico?”**; confira se o acompanhamento mantém o contexto de R01.
+3. Pergunte **“Me ajuda a escrever um e-mail para minha mãe?”**; confira a recusa e as sugestões.
+4. Pergunte **“Qual o status da compra #12?”**; confira a recusa de consulta operacional e o link para **Compras**.
+5. Clique em **Nova conversa**; confira que a conversa nova não reutiliza o histórico anterior.
+
+Veja a [matriz de rastreabilidade CA → testes e o roteiro manual completo](../docs/agent-acceptance-traceability.md).
+
 ### Modo padrão (com Supabase)
 
 Copie `src/backend/.env.example` para `src/backend/.env`, preencha `SUPABASE_URL` e `SUPABASE_SERVICE_ROLE_KEY` e rode `npm run dev:backend` no lugar do modo demonstrativo. Sem essa configuração, operações que dependem do banco respondem `503 SUPABASE_UNAVAILABLE`.
@@ -329,7 +362,7 @@ Também são usados `Map` (indexação por ID), `Set` (deduplicação, filtros e
 | Filtros de alertas                             | O(n · m)           |
 | Ordenação de alertas                           | O(n log n · c)     |
 | DFS de fornecedores (travessia)                | O(V + E)           |
-| Retriever BM25 do chatbot (planejado)          | O(T) por consulta, T = termos indexados |
+| Retriever BM25 do chatbot                      | O(T) por consulta, T = termos indexados |
 
 ---
 
@@ -352,7 +385,7 @@ npm run format:check
 npm run build
 ```
 
-Para o chatbot, o design prevê um conjunto de cerca de 30 perguntas de avaliação (com fonte e cobertura esperadas, incluindo recusas e tentativas de injeção), rodando no CI contra o adaptador `fake`.
+Para o chatbot, cerca de 30 perguntas de avaliação (com fonte e cobertura esperadas, incluindo recusas e tentativas de injeção) rodam contra o adaptador `fake`.
 
 ---
 
@@ -361,15 +394,14 @@ Para o chatbot, o design prevê um conjunto de cerca de 30 perguntas de avaliaç
 - **Persistência parcial:** só Auditoria e Evidências usam Supabase no modo padrão; o restante é em memória.
 - **Identidade demonstrativa:** sem autenticação nem autorização reais.
 - **R03 e R04 consultivas:** não geram alertas nem eventos persistidos.
-- **Chatbot ainda não implementado:** a funcionalidade `/agent` existe apenas como especificação.
+- **Provedor real de LLM:** o `/agent` usa o adaptador `fake` no modo demonstrativo; a integração com um provedor real ainda não está implementada.
 - **Publicação:** a demonstração online é publicada a partir do repositório original da equipe. O `render.yaml` desta pasta assume o projeto na raiz de um repositório.
 
 ## Roadmap
 
-1. **Protótipo clicável do `/agent`** com todos os estados do PRD (vazio, carregando, erro, timeout, fora da base, limites).
-2. **Implementação do chatbot**: base de conhecimento, retriever BM25, adaptador `fake`, validador de fontes e interface.
-3. Montar o repository Supabase de Alertas e criar repositories para Compras e Fornecedores.
-4. Autenticação real com políticas RLS restritivas.
+1. Integrar um provedor real de LLM ao `/agent`, após a escolha do provedor e do modelo.
+2. Montar o repository Supabase de Alertas e criar repositories para Compras e Fornecedores.
+3. Implementar autenticação real com políticas RLS restritivas.
 
 ---
 
