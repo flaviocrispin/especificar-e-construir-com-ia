@@ -12,40 +12,40 @@
 {%- set moto = tipo != "carro" -%}
 {%- set n = {"km": "312", "litros": "7,8", "litros_bomba": "7,80 L", "resultado": "40"} if moto
            else {"km": "420", "litros": "35", "litros_bomba": "35,00 L", "resultado": "12"} -%}
-<details class="guia guia-{{ 'moto' if moto else 'carro' }}" id="guia-consumo">
+<details class="guia" id="guia-consumo">
   <summary>Não sei quanto meu veículo faz por litro</summary>
   <p class="sub">Leva um tanque. Faça uma vez e use o número para sempre.</p>
-  <ol class="passos-guia">
+  <ol class="passos-guia" data-veiculo="{{ 'moto' if moto else 'carro' }}">
     <li>
       <figure><svg class="desenho" viewBox="0 0 160 100" role="img" aria-label="Bomba de combustível enchendo o tanque {{ 'da moto' if moto else 'do carro' }}">
         <rect class="f t" x="10" y="20" width="36" height="70" rx="5"/><rect class="p" x="16" y="28" width="24" height="16" rx="3"/>
         <path class="t" d="M46 40 q26 -6 34 10 l14 -4"/><path class="t s" d="M92 42 l12 -4 l4 10 l-12 4 z"/>
-        {% if moto %}<path class="f t" d="M100 70 q6 -26 34 -24 q18 2 18 16 q0 12 -20 14 z"/><circle class="t" cx="122" cy="50" r="4"/>
+        {% if moto %}<circle class="t" cx="104" cy="80" r="10"/><circle class="t" cx="146" cy="80" r="10"/><path class="t" d="M104 80 l14 -22 h18 l10 22 M118 58 l-6 -10 h-6"/><path class="f t" d="M110 52 q4 -12 18 -12 q10 0 12 10 z"/><path class="t" d="M140 50 h12 l2 6"/><circle class="s" cx="122" cy="42" r="3.5"/>
         {% else %}<path class="f t" d="M96 80 l5 -16 q4 -8 14 -8 h20 q9 0 14 9 l6 6 q4 2 4 8 v3 h-63 z"/><circle class="t" cx="110" cy="84" r="6"/><circle class="t" cx="144" cy="84" r="6"/><rect class="s" x="140" y="64" width="8" height="7" rx="2"/>{% endif %}
       </svg></figure>
-      <div><strong>Encha o tanque até a bomba desarmar.</strong> Pare no primeiro desarme{{ ", sem balançar a moto" if moto }}. Não complete.</div>
+      <div><strong>Encha o tanque até o automático da bomba.</strong> Pare no primeiro desarme{{ ", sem balançar a moto" if moto }}. Não complete.</div>
     </li>
     <li>
       <figure><svg class="desenho" viewBox="0 0 160 100" role="img" aria-label="Painel com o hodômetro parcial TRIP zerado">{{ painel("0.0", "segure o botão até zerar") }}</svg></figure>
-      <div><strong>Zere o hodômetro parcial (TRIP).</strong> {{ "Na moto, costuma ser um botão no painel ou no punho." if moto else "No carro, o botão fica no painel ou no volante." }}</div>
+      <div><strong>Zere o hodômetro parcial (trip).</strong> {{ "Na moto, costuma ser um botão no painel ou no punho." if moto else "No carro, o botão fica no painel ou no volante." }}</div>
     </li>
     <li>
       <figure><svg class="desenho" viewBox="0 0 160 100" role="img" aria-label="Estrada e marcador de combustível na metade">
         <path class="f t" d="M40 92 l26 -80 h28 l26 80 z"/><path class="t tracejado" d="M80 16 v74"/>
         <path class="t" d="M118 40 a22 22 0 0 1 36 0"/><path class="t s-traco" d="M136 46 l0 -18"/><text class="mini" x="136" y="58" text-anchor="middle">½</text>
       </svg></figure>
-      <div><strong>Trabalhe normalmente</strong> até gastar {{ "mais da metade do tanque" if moto else "pelo menos 300 km" }}. Quanto mais km, mais certo fica.</div>
+      <div><strong>Rode normalmente até precisar abastecer, de preferência {{ "mais de meio tanque" if moto else "mais de 300 km" }}.</strong> Quanto mais km, mais certo fica.</div>
     </li>
     <li>
       <figure><svg class="desenho" viewBox="0 0 160 100" role="img" aria-label="Visor da bomba mostrando {{ n.litros_bomba }}">
         <rect class="f t" x="30" y="8" width="100" height="84" rx="8"/><rect class="p" x="40" y="18" width="80" height="34" rx="5"/>
         <text class="visor" x="112" y="43" text-anchor="end">{{ n.litros_bomba }}</text><text class="mini" x="80" y="76" text-anchor="middle">litros que entraram</text>
       </svg></figure>
-      <div><strong>Encha de novo no mesmo posto</strong>, de preferência na mesma bomba, e anote os litros que entraram: {{ n.litros }} l no exemplo.</div>
+      <div><strong>Encha de novo no mesmo posto e, se der, na mesma bomba.</strong> Anote os litros que entraram e os km do parcial. No exemplo, entraram {{ n.litros }} l.</div>
     </li>
     <li>
       <figure><svg class="desenho" viewBox="0 0 160 100" role="img" aria-label="Painel com o TRIP marcando {{ n.km }} km">{{ painel(n.km ~ ".0", "km rodados desde que zerou") }}</svg></figure>
-      <div><strong>Anote os km do TRIP:</strong> {{ n.km }} km no exemplo.</div>
+      <div><strong>Veja os km do parcial (trip):</strong> {{ n.km }} km no exemplo.</div>
     </li>
     <li>
       <figure><svg class="desenho" viewBox="0 0 160 100" role="img" aria-label="Conta: {{ n.km }} dividido por {{ n.litros }} igual a {{ n.resultado }} km por litro">

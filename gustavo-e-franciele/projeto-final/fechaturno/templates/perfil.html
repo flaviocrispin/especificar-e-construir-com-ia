@@ -1,5 +1,6 @@
 {% extends "base.html" %}
 {% from "_icones.html" import icone %}
+{% from "_guia_consumo.html" import guia_consumo %}
 {% set pagina = "perfil" %}
 {% block titulo %}Seu veículo{% endblock %}
 {% block conteudo %}
@@ -24,19 +25,8 @@
 
     <fieldset class="cartao grupo">
       <legend>{{ icone("gas-station") }}Combustível</legend>
-      {# CA2.5: guia para medir o consumo; abre e fecha sem JavaScript. #}
-      <details class="guia" id="guia-consumo">
-        <summary>Não sei quanto meu veículo faz por litro</summary>
-        <ol>
-          <li>Encha o tanque até o automático da bomba.</li>
-          <li>Zere o hodômetro parcial (trip).</li>
-          <li>Rode normalmente até precisar abastecer, de preferência mais de meio tanque.</li>
-          <li>Encha de novo no mesmo posto e, se der, na mesma bomba.</li>
-          <li>Anote os litros que entraram e os km do parcial.</li>
-          <li>Divida km ÷ litros. Exemplo: 312 km ÷ 7,8 l = 40 km/l.</li>
-        </ol>
-        <p class="sub">Repita duas ou três vezes e use a média.</p>
-      </details>
+      {# CA2.5: guia para medir o consumo, com desenhos de moto ou de carro (revisão D21). #}
+      {{ guia_consumo(veiculo.tipo_veiculo) }}
       <div class="campos">
         <div class="campo"><label for="consumo">Consumo (km/l)</label><input id="consumo" name="consumo" inputmode="decimal" value="{{ valores.consumo }}" required placeholder="40"></div>
         <div class="campo"><label for="preco_combustivel">Preço do litro (R$)</label><input id="preco_combustivel" name="preco_combustivel" inputmode="decimal" value="{{ valores.preco_combustivel }}" required placeholder="6,00"></div>

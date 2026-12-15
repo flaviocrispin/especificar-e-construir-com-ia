@@ -225,6 +225,28 @@ details.guia ol { padding-left: 22px; margin: 0 0 var(--e2); }
 details.guia li { margin-bottom: 6px; }
 details.guia .sub { padding-bottom: var(--e3); }
 
+/* Desenhos do guia de consumo (revisão D21) */
+.passos-guia { list-style: none; counter-reset: passo; padding: 0 !important; margin: var(--e3) 0 !important; display: grid; gap: var(--e4); }
+.passos-guia li { counter-increment: passo; display: grid; grid-template-columns: 132px minmax(0, 1fr); gap: var(--e3); align-items: center; margin: 0 !important; }
+.passos-guia li > div::before { content: counter(passo) ". "; font-weight: 700; color: var(--sinal-texto); }
+.passos-guia figure { margin: 0; border-radius: var(--raio-campo); background: var(--papel); padding: var(--e1); }
+.desenho { display: block; width: 100%; height: auto; color: var(--tinta); }
+.desenho .t { fill: none; stroke: currentColor; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+.desenho .f { fill: var(--papel-2); }
+.desenho .f.t { fill: var(--papel-2); }
+.desenho .s { fill: var(--sinal); }
+.desenho .t.s { fill: var(--sinal); }
+.desenho .s-traco { stroke: var(--sinal); stroke-width: 3.5; }
+.desenho .p { fill: var(--asfalto); }
+.desenho .tracejado { stroke-dasharray: 6 6; }
+.desenho text { font-family: var(--fonte-numero); font-weight: 700; }
+.desenho .visor { fill: #3ddc84; font-size: 22px; }
+.desenho .mini { fill: var(--suave); font-family: var(--fonte); font-weight: 600; font-size: 10px; }
+.desenho rect.p + .mini, .desenho .p ~ .mini:first-of-type { fill: #a9b3c1; }
+.desenho .conta { fill: var(--tinta); font-size: 20px; }
+.desenho .destaque-conta { fill: var(--lucro); }
+@media (max-width: 380px) { .passos-guia li { grid-template-columns: 110px minmax(0, 1fr); } }
+
 /* Botões */
 .acoes { display: grid; gap: var(--e3); }
 .cartao > .campos + .acoes { margin-top: var(--e5); }
