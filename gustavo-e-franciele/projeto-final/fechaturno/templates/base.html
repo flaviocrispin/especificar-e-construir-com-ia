@@ -1,29 +1,19 @@
-<!DOCTYPE html>
+{% from "_icones.html" import icone %}<!DOCTYPE html>
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#161b22">
 <title>{% block titulo %}FechaTurno{% endblock %} · FechaTurno</title>
 <link rel="stylesheet" href="{{ url_for('static', filename='estilo.css') }}">
 </head>
-<body>
+<body{% if session.usuario_id %} class="com-abas"{% endif %}>
 <header class="topo">
   <a class="marca" href="/">Fecha<span>Turno</span></a>
   {% if session.usuario_id %}
   <p class="ola">{{ ola }}</p>
-  <nav class="menu">
-    <a href="/turnos/novo"{% if pagina == "fechar" %} aria-current="page"{% endif %}>Fechar turno</a>
-    <a href="/turnos"{% if pagina == "historico" %} aria-current="page"{% endif %}>Histórico</a>
-    <a href="/manutencao"{% if pagina == "manutencao" %} aria-current="page"{% endif %}>Manutenção</a>
-    <a href="/perfil"{% if pagina == "perfil" %} aria-current="page"{% endif %}>Perfil</a>
-    <a href="/como-usar"{% if pagina == "como_usar" %} aria-current="page"{% endif %}>Como usar</a>
-    <form method="post" action="/sair"><button type="submit">Sair</button></form>
-  </nav>
-  {% else %}
-  <nav>
-    <a href="/como-usar"{% if pagina == "como_usar" %} aria-current="page"{% endif %}>Como usar</a>
-  </nav>
   {% endif %}
+  <a class="ajuda" href="/como-usar"{% if pagina == "como_usar" %} aria-current="page"{% endif %}>{{ icone("help-circle") }}<span>Como usar</span></a>
 </header>
 <main>
 {% for mensagem in get_flashed_messages() %}
@@ -31,5 +21,14 @@
 {% endfor %}
 {% block conteudo %}{% endblock %}
 </main>
+{% if session.usuario_id %}
+{# Navegação de app: quatro destinos ao alcance do polegar. O texto vem logo depois do ">" (os testes procuram 'aria-current="page">Histórico'); o ícone fica acima pelo CSS. #}
+<nav class="abas" aria-label="Principal">
+  <a href="/turnos/novo"{% if pagina == "fechar" %} aria-current="page"{% endif %}>Fechar turno{{ icone("clock-check") }}</a>
+  <a href="/turnos"{% if pagina == "historico" %} aria-current="page"{% endif %}>Histórico{{ icone("list-details") }}</a>
+  <a href="/manutencao"{% if pagina == "manutencao" %} aria-current="page"{% endif %}>Manutenção{{ icone("tool") }}</a>
+  <a href="/perfil"{% if pagina == "perfil" %} aria-current="page"{% endif %}>Perfil{{ icone("user-circle") }}</a>
+</nav>
+{% endif %}
 </body>
 </html>

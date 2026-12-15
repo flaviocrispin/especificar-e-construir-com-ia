@@ -1,41 +1,53 @@
 {% extends "base.html" %}
+{% from "_icones.html" import icone %}
 {% set pagina = "manutencao" %}
 {% block titulo %}Manutenção{% endblock %}
 {% block conteudo %}
-  <div>
+  <div class="titulo-pagina">
     <h1>Manutenção</h1>
     <p class="sub">Cada troca vira um custo por km, descontado em todo turno.</p>
   </div>
 
-  <form class="cartao" method="post" action="/manutencao">
+  <form class="formulario" method="post" action="/manutencao">
+    {# Enter num campo usa o primeiro botão do formulário: este, que salva (não o "Adicionar item"). #}
+    <button class="padrao" type="submit" name="acao" value="salvar" tabindex="-1" aria-hidden="true">Salvar itens</button>
     {% if erro %}<p class="erro">{{ erro }}</p>{% endif %}
     {% if e_exemplo %}
     {# CA7.2: lista pronta enquanto não há itens salvos; só conta depois de salvar. #}
-    <p class="aviso">Exemplo: confira no manual e na sua oficina</p>
-    {% set outro = "carro" if tipo == "moto" else "moto" %}
-    <p class="sub">Lista de {{ tipo }}. <a href="/manutencao?tipo={{ outro }}">Ver a lista de {{ outro }}</a></p>
-    {% endif %}
-
-    {% for linha in linhas %}
-    {% set n = loop.index %}
-    <div class="item">
-      <div class="campo"><label for="nome{{ n }}">Item</label><input id="nome{{ n }}" name="nome" value="{{ linha.nome }}"></div>
-      <div class="campo"><label for="custo{{ n }}">Custo da troca (R$)</label><input id="custo{{ n }}" name="custo" inputmode="decimal" value="{{ linha.custo }}"></div>
-      <div class="campo"><label for="km{{ n }}">A cada (km)</label><input id="km{{ n }}" name="km_intervalo" inputmode="decimal" value="{{ linha.km_intervalo }}"></div>
-      <div class="rodape">
-        {%- if linha.custo_km is defined %}<span>{{ linha.custo_km | reais_por_km }}</span>{% else %}<span></span>{% endif %}
-        <label class="remover"><input type="checkbox" name="remover" value="{{ n }}"{% if n | string in removidos | default([]) %} checked{% endif %}> Remover</label>
-      </div>
+    <div class="exemplo-aviso">
+      <p class="aviso">Exemplo: confira no manual e na sua oficina</p>
+      <p class="dica">{{ icone("alert-triangle") }}A lista só entra na conta dos turnos depois que você toca em Salvar itens.</p>
+      {% set outro = "carro" if tipo == "moto" else "moto" %}
+      <p class="sub">Lista de {{ tipo }}. <a href="/manutencao?tipo={{ outro }}">Ver a lista de {{ outro }}</a></p>
     </div>
-    {% endfor %}
-
-    {% if total is defined %}
-    <div class="total"><span>Manutenção total</span><span>{{ total | reais_por_km }}</span></div>
     {% endif %}
 
-    <div class="acoes">
+    {# Um item por linha; toque para editar. Itens novos ou com erro já vêm abertos. #}
+    <div class="cartao itens">
+      {% for linha in linhas %}
+      {% set n = loop.index %}
+      <details class="item"{% if erro or linha.custo_km is not defined %} open{% endif %}>
+        <summary>
+          <span class="item-nome">{{ linha.nome or "Item novo" }}{% if linha.custo and linha.km_intervalo %}<small>R$ {{ linha.custo }} a cada {{ linha.km_intervalo }} km</small>{% endif %}</span>
+          {%- if linha.custo_km is defined %}<span>{{ linha.custo_km | reais_por_km }}</span>{% endif %}
+          {{ icone("chevron-down") }}
+        </summary>
+        <div class="item-campos">
+          <div class="campo inteiro"><label for="nome{{ n }}">Item</label><input id="nome{{ n }}" name="nome" value="{{ linha.nome }}"></div>
+          <div class="campo"><label for="custo{{ n }}">Custo da troca (R$)</label><input id="custo{{ n }}" name="custo" inputmode="decimal" value="{{ linha.custo }}"></div>
+          <div class="campo"><label for="km{{ n }}">A cada (km)</label><input id="km{{ n }}" name="km_intervalo" inputmode="decimal" value="{{ linha.km_intervalo }}"></div>
+          <label class="remover"><input type="checkbox" name="remover" value="{{ n }}"{% if n | string in removidos | default([]) %} checked{% endif %}>{{ icone("trash") }}Remover este item</label>
+        </div>
+      </details>
+      {% endfor %}
+      <button class="botao fantasma" type="submit" name="acao" value="adicionar">{{ icone("plus") }}Adicionar item</button>
+    </div>
+
+    <div class="barra-acao">
+      {% if total is defined %}
+      <div class="total"><span>Manutenção total</span><span>{{ total | reais_por_km }}</span></div>
+      {% endif %}
       <button class="botao" type="submit" name="acao" value="salvar">Salvar itens</button>
-      <button class="botao secundario" type="submit" name="acao" value="adicionar">Adicionar item</button>
     </div>
   </form>
 {% endblock %}

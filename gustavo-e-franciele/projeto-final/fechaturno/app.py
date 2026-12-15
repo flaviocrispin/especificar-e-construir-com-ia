@@ -6,6 +6,7 @@ repositorio, e escolhem a tela. Nenhuma regra de negócio fica aqui.
 
 import logging
 import os
+from datetime import date
 from decimal import ROUND_HALF_UP, Decimal
 
 from flask import Flask, flash, redirect, render_template, request, session
@@ -42,6 +43,7 @@ def criar_app(conn, secret_key=None):
     app.add_template_filter(horas)
     app.add_template_filter(data_br)
     app.add_template_filter(horario)
+    app.add_template_filter(decimal_html)
 
     @app.before_request
     def login_obrigatorio():
@@ -183,6 +185,8 @@ def criar_app(conn, secret_key=None):
             flash("Configure seu veículo antes de fechar um turno")  # CA3.7
             return redirect("/perfil")
         valores = {campo: request.form.get(campo, "") for campo in CAMPOS_TURNO}
+        if request.method == "GET":
+            valores["data"] = date.today().isoformat()  # quem fecha o turno de ontem troca a data
         if request.method == "POST":
             try:
                 turno_id = repositorio.salvar_turno(
@@ -197,9 +201,14 @@ def criar_app(conn, secret_key=None):
                     perfil_atual,
                 )
             except ValueError as erro:
-                return render_template("fechar_turno.html", valores=valores, erro=str(erro))
+                return render_template(
+                    "fechar_turno.html", valores=valores, erro=str(erro),
+                    passos=_primeiros_passos(conn, usuario_id),
+                )
             return redirect(f"/turnos/{turno_id}")
-        return render_template("fechar_turno.html", valores=valores)
+        return render_template(
+            "fechar_turno.html", valores=valores, passos=_primeiros_passos(conn, usuario_id)
+        )
 
     @app.get("/turnos")
     def historico():
@@ -302,6 +311,26 @@ def saudacao(nome, veiculo):
         if veiculo.apelido:
             textos.append(veiculo.apelido)
     return " · ".join(textos)
+
+
+def decimal_html(valor):
+    """Número para atributos HTML, com ponto: Decimal("1.35") vira "1.35" (medidores)."""
+    return format(valor, "f")
+
+
+def _primeiros_passos(conn, usuario_id):
+    """Guia dentro do uso: o que já foi feito e o que falta, na ordem de uso.
+
+    Some quando os três estão feitos. Só lê o que já existe no banco.
+    """
+    passos = [
+        ("Configure o veículo", "/perfil", repositorio.obter_perfil(conn, usuario_id) is not None),
+        ("Salve a manutenção", "/manutencao", bool(repositorio.listar_itens_manutencao(conn, usuario_id))),
+        ("Feche o primeiro turno", "#fechar", bool(repositorio.listar_turnos(conn, usuario_id))),
+    ]
+    if all(feito for _, _, feito in passos):
+        return None
+    return passos
 
 
 def _turno_nao_encontrado():

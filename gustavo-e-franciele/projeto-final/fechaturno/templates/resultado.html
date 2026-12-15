@@ -1,20 +1,42 @@
 {% extends "base.html" %}
+{% from "_icones.html" import icone %}
 {% set pagina = "historico" %}
 {% set r = turno.resultado %}
+{% set p = turno.perfil %}
 {% macro selo(veredito) %}{% if veredito %} <span class="veredito {{ veredito }}">{{ veredito }}</span>{% endif %}{% endmacro %}
 {% block titulo %}Turno de {{ turno.data | data_br }}{% endblock %}
 {% block conteudo %}
-  <div>
+  <div class="titulo-pagina">
+    <a class="voltar" href="/turnos">{{ icone("arrow-left") }}Histórico</a>
     <h1>Turno de {{ turno.data | data_br }}</h1>
-    <p class="sub">{{ turno.inicio | horario }} às {{ turno.fim | horario }} · {{ turno.perfil.consumo | numero_br }} km/l a {{ turno.perfil.preco_combustivel | reais }}</p>
+    <p class="sub">{{ turno.inicio | horario }} às {{ turno.fim | horario }} · {{ p.consumo | numero_br }} km/l a {{ p.preco_combustivel | reais }}</p>
   </div>
 
-  <section class="cartao">
+  {# O painel: o líquido em destaque e, se houver mínimo ou meta, um medidor para cada. #}
+  <section class="painel{% if r.liquido < 0 %} prejuizo{% endif %}">
     <div class="destaque">
       <span class="rotulo">Sobrou de verdade</span>
       <span class="valor{% if r.liquido < 0 %} negativo{% endif %}">{{ r.liquido | reais }}</span>
       <span class="conta">{{ r.ganho | reais }} − {{ r.combustivel | reais }} combustível − {{ r.manutencao | reais }} manutenção</span>
     </div>
+
+    {% if (p.minimo_km is not none and r.rs_km_liquido is not none) or p.meta_hora is not none %}
+    <div class="medidores">
+      {% if p.minimo_km is not none and r.rs_km_liquido is not none %}
+      <div class="leitura">
+        <div class="leitura-texto"><span>Por km</span><strong>{{ r.rs_km_liquido | reais }}</strong><span class="alvo">mínimo {{ p.minimo_km | reais }}</span></div>
+        <meter class="medidor {{ r.veredito_km }}" min="0" max="{{ p.minimo_km | decimal_html }}" value="{{ r.rs_km_liquido | decimal_html }}" aria-label="R$ por km contra o mínimo"></meter>
+      </div>
+      {% endif %}
+      {% if p.meta_hora is not none %}
+      <div class="leitura">
+        <div class="leitura-texto"><span>Por hora</span><strong>{{ r.rs_hora_liquido | reais }}</strong><span class="alvo">meta {{ p.meta_hora | reais }}</span></div>
+        <meter class="medidor {{ r.veredito_hora }}" min="0" max="{{ p.meta_hora | decimal_html }}" value="{{ r.rs_hora_liquido | decimal_html }}" aria-label="R$ por hora contra a meta"></meter>
+      </div>
+      {% endif %}
+    </div>
+    {% endif %}
+
     <dl class="resumo">
       <div><dt>Rodados</dt><dd>{{ r.km | km_br }}</dd></div>
       <div><dt>Duração</dt><dd>{{ r.duracao | horas }}</dd></div>
@@ -33,16 +55,16 @@
         <tr><th>R$/hora</th><td>{{ r.rs_hora_bruto | reais }}</td><td class="liquido">{{ r.rs_hora_liquido | reais }}{{ selo(r.veredito_hora) }}</td></tr>
       </tbody>
     </table>
-    {% if turno.perfil.minimo_km is not none or turno.perfil.meta_hora is not none %}
+    {% if p.minimo_km is not none or p.meta_hora is not none %}
     <p class="sub">
-      {%- if turno.perfil.minimo_km is not none %}Seu mínimo: {{ turno.perfil.minimo_km | reais }}/km.{% endif %}
-      {%- if turno.perfil.meta_hora is not none %} Sua meta: {{ turno.perfil.meta_hora | reais }}/h.{% endif -%}
+      {%- if p.minimo_km is not none %}Seu mínimo: {{ p.minimo_km | reais }}/km.{% endif %}
+      {%- if p.meta_hora is not none %} Sua meta: {{ p.meta_hora | reais }}/h.{% endif -%}
     </p>
     {% endif %}
   </section>
 
   <section class="cartao">
-    <h2>Corridas</h2>
+    <h2>Corridas{% if turno.corridas %} <span class="contagem">{{ turno.corridas | length }}</span>{% endif %}</h2>
     {# CA5.3, CA5.4: avisos só informam; nada é bloqueado. #}
     {% for aviso in turno.avisos %}<p class="aviso">{{ aviso }}</p>{% endfor %}
     {% if turno.corridas %}
@@ -53,21 +75,21 @@
         {%- elif c.resultado.veredito_km == "atingiu" %} <span class="veredito atingiu">atingiu</span>{% endif %}</span></li>
       {% endfor %}
     </ul>
+    {% else %}
+    <p class="sub">Lance as corridas do turno para ver quais compensaram.</p>
     {% endif %}
 
-    <form method="post" action="/turnos/{{ turno.id }}/corridas">
-      <h2>Lançar corrida</h2>
+    <form class="lancar" method="post" action="/turnos/{{ turno.id }}/corridas">
       {% if erro %}<p class="erro">{{ erro }}</p>{% endif %}
       <div class="campos">
         <div class="campo"><label for="valor">Valor (R$)</label><input id="valor" name="valor" inputmode="decimal" value="{{ corrida.valor }}" placeholder="12,00" required></div>
         <div class="campo"><label for="km">Km</label><input id="km" name="km" inputmode="decimal" value="{{ corrida.km }}" placeholder="8" required></div>
       </div>
-      <div class="acoes"><button class="botao secundario" type="submit">Lançar corrida</button></div>
+      <button class="botao secundario" type="submit">{{ icone("plus") }}Lançar corrida</button>
     </form>
   </section>
 
   <div class="acoes">
     <a class="botao" href="/turnos/novo">Fechar outro turno</a>
-    <a class="botao secundario" href="/turnos">Ver histórico</a>
   </div>
 {% endblock %}

@@ -1,22 +1,29 @@
 {% extends "base.html" %}
+{% from "_icones.html" import icone %}
 {% set pagina = "perfil" %}
 {% block titulo %}Seu veículo{% endblock %}
 {% block conteudo %}
-  <div>
+  <div class="titulo-pagina">
     <h1>Seu veículo</h1>
     <p class="sub">Esses números entram no cálculo de cada turno.</p>
   </div>
 
-  <form class="cartao" method="post" action="/perfil">
+  <form class="formulario" method="post" action="/perfil">
     {% if erro %}<p class="erro">{{ erro }}</p>{% endif %}
-    <div class="campos">
+
+    <fieldset class="cartao grupo">
+      <legend>{{ icone("motorbike") }}Veículo</legend>
       <fieldset class="escolha">
         <legend>Tipo de veículo</legend>
-        {% for tipo, rotulo in (("moto", "Moto"), ("carro", "Carro")) %}
-        <label><input type="radio" name="tipo_veiculo" value="{{ tipo }}"{% if veiculo.tipo_veiculo == tipo %} checked{% endif %} required> {{ rotulo }}</label>
+        {% for tipo, rotulo, desenho in (("moto", "Moto", "motorbike"), ("carro", "Carro", "car")) %}
+        <label><input type="radio" name="tipo_veiculo" value="{{ tipo }}"{% if veiculo.tipo_veiculo == tipo %} checked{% endif %} required>{{ icone(desenho) }}{{ rotulo }}</label>
         {% endfor %}
       </fieldset>
-      <div class="campo inteiro"><label for="apelido">Apelido do veículo</label><input id="apelido" name="apelido" maxlength="40" value="{{ veiculo.apelido }}" placeholder="Ex.: Crosser 150"><small>Opcional, até 40 caracteres</small></div>
+      <div class="campo"><label for="apelido">Apelido do veículo</label><input id="apelido" name="apelido" maxlength="40" value="{{ veiculo.apelido }}" placeholder="Crosser 150"><small>Opcional, até 40 caracteres. Aparece no topo.</small></div>
+    </fieldset>
+
+    <fieldset class="cartao grupo">
+      <legend>{{ icone("gas-station") }}Combustível</legend>
       {# CA2.5: guia para medir o consumo; abre e fecha sem JavaScript. #}
       <details class="guia" id="guia-consumo">
         <summary>Não sei quanto meu veículo faz por litro</summary>
@@ -30,11 +37,26 @@
         </ol>
         <p class="sub">Repita duas ou três vezes e use a média.</p>
       </details>
-      <div class="campo"><label for="consumo">Consumo (km/l)</label><input id="consumo" name="consumo" inputmode="decimal" value="{{ valores.consumo }}" required></div>
-      <div class="campo"><label for="preco_combustivel">Combustível (R$/l)</label><input id="preco_combustivel" name="preco_combustivel" inputmode="decimal" value="{{ valores.preco_combustivel }}" required></div>
-      <div class="campo"><label for="minimo_km">Mínimo por km (R$)</label><input id="minimo_km" name="minimo_km" inputmode="decimal" value="{{ valores.minimo_km }}"><small>Opcional</small></div>
-      <div class="campo"><label for="meta_hora">Meta por hora (R$)</label><input id="meta_hora" name="meta_hora" inputmode="decimal" value="{{ valores.meta_hora }}"><small>Opcional</small></div>
-    </div>
-    <div class="acoes"><button class="botao" type="submit">Salvar perfil</button></div>
+      <div class="campos">
+        <div class="campo"><label for="consumo">Consumo (km/l)</label><input id="consumo" name="consumo" inputmode="decimal" value="{{ valores.consumo }}" required placeholder="40"></div>
+        <div class="campo"><label for="preco_combustivel">Preço do litro (R$)</label><input id="preco_combustivel" name="preco_combustivel" inputmode="decimal" value="{{ valores.preco_combustivel }}" required placeholder="6,00"></div>
+      </div>
+    </fieldset>
+
+    <fieldset class="cartao grupo">
+      <legend>{{ icone("road") }}Suas metas</legend>
+      <p class="dica">Opcionais. Com elas, o resultado mostra se o turno chegou lá.</p>
+      <div class="campos">
+        <div class="campo"><label for="minimo_km">Mínimo por km (R$)</label><input id="minimo_km" name="minimo_km" inputmode="decimal" value="{{ valores.minimo_km }}" placeholder="1,30"></div>
+        <div class="campo"><label for="meta_hora">Meta por hora (R$)</label><input id="meta_hora" name="meta_hora" inputmode="decimal" value="{{ valores.meta_hora }}" placeholder="25,00"></div>
+      </div>
+    </fieldset>
+
+    <div class="barra-acao"><button class="botao" type="submit">Salvar perfil</button></div>
   </form>
+
+  <section class="cartao conta-links">
+    <a href="/como-usar">{{ icone("help-circle") }}Como usar o FechaTurno{{ icone("chevron-right") }}</a>
+    <form method="post" action="/sair"><button type="submit">{{ icone("logout") }}Sair da conta</button></form>
+  </section>
 {% endblock %}
