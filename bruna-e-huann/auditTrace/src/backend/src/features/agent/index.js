@@ -13,4 +13,10 @@
  * @property {number} remaining
  */
 export { loadKnowledgeBase } from './knowledgeBase.js'
+export { createFakeLlmAdapter, createLlmAdapter } from './llmAdapter.js'
 export { retrieveKnowledge } from './retriever.js'
+export {
+  AGENT_ALLOWED_ROUTES,
+  DEFAULT_REFUSAL,
+  validateGeneratedResponse,
+} from './responseValidator.js'
