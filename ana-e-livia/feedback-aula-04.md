@@ -1,6 +1,6 @@
 # Feedback: Aula 04 (Protótipo com Claude Design)
 
-**Dupla:** Ana e Lívia · **Projeto:** Calculadora de Frete por Faixa de CEP e Peso · **Revisão:** 12/12/2026
+**Dupla:** Ana e Lívia · **Projeto:** Calculadora de Frete por Faixa de CEP e Peso · **Revisão:** 12/12/2026 · **Atualização:** 15/12/2026
 
 ## O que foi feito
 
@@ -38,3 +38,18 @@
 ## Resumo
 
 O protótipo é funcional e fiel ao PRD, com validações e regras de negócio bem simuladas. Faltam as alternativas lado a lado, os estados de carregamento e de falha da API, e a limpeza das pastas duplicadas.
+
+## Atualização: 15/12/2026
+
+As mudanças estão no **PR #5** (`liviadfsilva:aluno/ana-e-livia` → `aluno/ana-e-livia`), aberto em 14/12, sem conflitos e ainda **não mergeado**. Até o merge, nada disso está no branch da disciplina.
+
+**Atendido (no PR #5)**
+- **Alternativas lado a lado:** `prototipo/pranchetas.html` mostra a A (na linha) e a B (painel de revisão) juntas, com o mesmo cenário do critério 1.4 e prós e contras de cada uma. A alternativa agora vem da URL (`?sobreposicao=inline|painel`), e não mais de um atributo no `<body>`.
+- **Realimentar o PRD:** nova seção "Protótipo", com links e uma tabela que mostra onde ver cada história.
+- **Limpeza:** a pasta `prd-&-design/` foi removida.
+- **Integração com transportadoras:** a H5 saiu do escopo. O valor e o prazo vêm das tabelas do lojista, então os estados de falha da API deixam de existir. É uma resposta válida ao feedback.
+
+**Ainda falta**
+- Registrar **qual alternativa de sobreposição foi escolhida** e por quê, depois do teste de clique, e responder à pergunta em aberto correspondente no PRD.
+
+**Resumo da atualização:** quase tudo foi atendido. Falta registrar a alternativa escolhida e mergear o PR #5.
