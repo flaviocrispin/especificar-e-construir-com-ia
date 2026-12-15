@@ -261,6 +261,17 @@ Status possíveis: `pendente`, `em andamento`, `validada`.
 
 ## Registro: frontend (Julia)
 
+### 2026-12-14 · Estado do frontend e próxima etapa
+- **Quem:** Julia com Claude Code
+- **Estado:** F1 a F8 entregues e enviados (último commit `242e8e0` em `aluno/adriano-e-julia`); 172 testes, lint e build ok. O deploy está pendente: é feito pelo Adriano. As limitações do stub e as pendências do ambiente real estão nas entradas abaixo.
+- **Decisões aprovadas pela Julia:**
+  - o login com perfil de demonstração preenche os campos só na aparência, e a senha nunca chega ao navegador;
+  - o seletor do header mostra um só fornecedor e pede confirmação para sair de uma conta real;
+  - a frase da landing page foi definida pela Julia;
+  - os filtros usam só dados que as ações já entregam, sem status inventado.
+- **Restrições mantidas:** só frontend (`app/`, `components/`, `lib/ui/`, `tests/ui/`); sem `supabase` nem `vercel`; nenhuma mudança de contrato, backend ou regra de negócio; push só com autorização.
+- **Próxima etapa:** a definir pela Julia (nenhuma melhoria nova foi pedida depois dos filtros).
+
 ### 2026-12-14 · F4 e F5 · Filtros por cards, busca e limpar nas listas
 - **Quem:** Julia com Claude Code
 - **Histórias:** H4, H5, H8
