@@ -468,6 +468,54 @@ details.item[open] summary .icone { transform: rotate(180deg); }
   .barra-acao { margin: 0; border: 0; padding: var(--e3) 0; }
 }
 
+/* Computador: menu lateral fixo à esquerda, conteúdo mais largo e nada preso no rodapé */
+@media (min-width: 900px) {
+  body.com-abas {
+    display: grid;
+    grid-template-columns: 240px minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+    grid-template-areas: "topo topo" "abas conteudo";
+    min-height: 100vh;
+  }
+  body.com-abas .topo { grid-area: topo; }
+  body.com-abas main { grid-area: conteudo; max-width: 760px; margin: 0; padding: var(--e6) var(--e6) var(--e6) var(--e5); }
+  body.com-abas .abas {
+    grid-area: abas;
+    position: sticky;
+    top: 76px;
+    align-self: start;
+    display: flex;
+    flex-direction: column;
+    gap: var(--e1);
+    height: auto;
+    padding: var(--e5) var(--e3);
+    background: transparent;
+    border: 0;
+  }
+  body.com-abas .abas a {
+    flex-direction: row-reverse;      /* ícone à esquerda do texto */
+    justify-content: flex-end;
+    gap: var(--e3);
+    min-height: 48px;
+    padding: 0 var(--e3);
+    border-radius: var(--raio-campo);
+    font-size: var(--t-texto);
+  }
+  body.com-abas .abas .icone { width: 24px; height: 24px; padding: 0; background: none; }
+  body.com-abas .abas a:hover { background: var(--papel); color: var(--tinta); }
+  body.com-abas .abas a[aria-current=page] { background: var(--papel); box-shadow: inset 3px 0 0 var(--botao); }
+  body.com-abas .abas a[aria-current=page] .icone { background: none; }
+  body.com-abas .barra-acao { position: static; }
+  .botao { width: auto; justify-self: start; min-width: 220px; }
+  .acoes { grid-auto-flow: column; justify-content: start; }
+  .cartao .botao.fantasma { justify-self: stretch; width: 100%; }
+  .barra-acao { justify-items: start; }
+  .barra-acao .total { width: 100%; max-width: 480px; }
+  .campos { gap: var(--e4); }
+  .resumo { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  main:not(:has(.abas)) { max-width: 560px; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; }
   .botao:active { transform: none; }
