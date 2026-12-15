@@ -28,6 +28,9 @@ a{color:var(--orange-deep);font-weight:800}a:hover{color:var(--ink)}
 .btnlink{display:inline-flex;align-items:center;height:60px;padding:0 32px;border:2px solid var(--on-sun);border-radius:var(--radius-pill);background:var(--sun);color:var(--on-sun);font-weight:800;font-size:18px;text-decoration:none;box-shadow:var(--shadow-pop)}
 .pgrid{display:grid;grid-template-columns:repeat(auto-fill,min(264px,calc((100% - 72px) / 4)));gap:32px 24px;justify-content:start}.pgrid>div{min-width:0}.pgrid .cardbtn{width:100%;box-sizing:border-box}.pgrid x-import{display:block;width:100%}.pgrid .da-card{width:100%;box-sizing:border-box}
 html,body{overflow-x:hidden}
+/* tag de condição no canto inferior direito da foto */
+.da-card .da-card-media .da-card-cond{top:auto!important;left:auto!important;right:var(--space-2)!important;bottom:var(--space-2)!important}
+.da-card.da-card-sold .da-card-media .da-card-soldmark{right:auto!important;left:var(--space-2)!important}
 </style>
 </helmet>
 <div style="min-height: 100vh; background: var(--surface); display: flex; flex-direction: column;">
@@ -146,6 +149,7 @@ html,body{overflow-x:hidden}
 <sc-if value="{{loginErr}}" hint-placeholder-val="{{ false }}">
 <p class="err" role="alert" style="margin: 0; padding: 12px 16px; border: 2px solid var(--danger); border-radius: var(--radius-sm);">{{loginErr}}</p>
 </sc-if>
+<sc-if value="{{loginOk}}" hint-placeholder-val="{{ false }}"><p class="body" role="status" style="margin: 0; padding: 12px 16px; border: 2px solid var(--line); border-radius: var(--radius-sm); background: var(--sun);">Tudo certo! <a id="goAchados" href="Achados.dc.html">Ir para os achados</a></p></sc-if>
 <x-import component-from-global-scope="DesapegaAi.Button" type="submit" size="lg">Entrar</x-import>
 <p class="body" style="margin: 0; text-align: center;">Ainda não tem conta? <button type="button" class="linkbtn" onClick="{{goCadastro}}">Criar conta</button></p>
 </form>
@@ -204,10 +208,12 @@ class Component extends DCLogic {
       { title: 'Patinete infantil azul', price: 'Doação', cond: 'Com marcas de uso', loc: 'Boa Viagem, PE', tone: 'butter', cat: 'Infantil' },
       { title: 'Box Harry Potter, 7 livros', price: 'R$ 120', cond: 'Seminovo', loc: 'Savassi, BH', tone: 'pink', cat: 'Livros' },
       { title: 'Vestido midi floral, tam. P', price: 'R$ 60', cond: 'Novo com etiqueta', loc: 'Moema, SP', tone: 'butter', cat: 'Moda' },
-      { title: 'Cadeira de escritório', price: 'Doação', cond: 'Usado', loc: 'Asa Norte, DF', tone: 'lilac', cat: 'Casa' }
+      { title: 'Cadeira de escritório', price: 'Doação', cond: 'Usado', loc: 'Asa Norte, DF', tone: 'lilac', cat: 'Casa' },
+      { title: 'Bicicleta aro 26, 21 marchas', price: 'R$ 320', cond: 'Com marcas de uso', loc: 'Lapa, SP', tone: 'pink', cat: 'Esporte e lazer' },
+      { title: 'Fone bluetooth com case', price: 'R$ 150', cond: 'Seminovo', loc: 'Boa Viagem, PE', tone: 'lime', cat: 'Eletrônicos' }
     ];
     var cards = s.cat === 'Tudo' ? all.slice(0, 5) : all.filter(function (c) { return c.cat === s.cat; });
-    var chips = ['Tudo', 'Moda', 'Casa', 'Infantil', 'Livros', 'Eletrônicos'].map(function (c) {
+    var chips = ['Tudo', 'Moda', 'Casa', 'Infantil', 'Livros', 'Eletrônicos', 'Esporte e lazer'].map(function (c) {
       return { label: c, on: s.cat === c, pick: function () { self.setState({ cat: c }); } };
     });
     var red = 'var(--danger)', ok = 'var(--line)';
@@ -215,13 +221,13 @@ class Component extends DCLogic {
       isLanding: s.screen === 'landing', isLogin: s.screen === 'login', isCadastro: s.screen === 'cadastro', isSucesso: s.screen === 'sucesso',
       tilt: -8, chips: chips, cards: cards,
       goLanding: function () { self.go('landing'); }, goLogin: function () { self.go('login'); }, goCadastro: function () { self.go('cadastro'); },
-      loginEmail: s.loginEmail, loginPass: s.loginPass, loginErr: s.loginErr,
+      loginEmail: s.loginEmail, loginPass: s.loginPass, loginErr: s.loginErr, loginOk: !!s.loginOk,
       onLoginEmail: function (ev) { self.setState({ loginEmail: ev.target.value, loginErr: '' }); },
       onLoginPass: function (ev) { self.setState({ loginPass: ev.target.value, loginErr: '' }); },
       submitLogin: function (ev) {
         ev.preventDefault();
         if (!s.loginEmail || !s.loginPass) self.setState({ loginErr: 'Preencha e-mail e senha para entrar.' });
-        else self.setState({ loginErr: 'E-mail ou senha incorretos. Ainda não tem conta? Crie uma abaixo.' });
+        else self.setState({ loginErr: '', loginOk: true }, function () { var a = typeof document !== 'undefined' && document.getElementById('goAchados'); if (a) a.click(); });
       },
       f: s.f, e: s.e,
       bNome: s.e.nome ? red : ok, bEmail: s.e.email ? red : ok, bSenha: s.e.senha ? red : ok,

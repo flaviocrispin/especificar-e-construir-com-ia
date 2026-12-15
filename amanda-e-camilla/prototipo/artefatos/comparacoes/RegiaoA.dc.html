@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Q17 região · A — sem filtro de local</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="ds/desapegaai/tokens.css">
+<link rel="stylesheet" href="ds/desapegaai/components/bundle.css">
+<script src="ds/desapegaai/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800;900&amp;family=Titan+One&amp;display=swap">
+<style>
+body{margin:0;background:var(--surface);color:var(--ink);font-family:var(--font-sans)}
+html,body{overflow-x:hidden}
+*{scrollbar-width:thin;scrollbar-color:var(--orange) transparent}
+::-webkit-scrollbar{width:8px;height:8px;background:transparent}::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--orange);border-radius:var(--radius-pill)}::-webkit-scrollbar-corner{background:transparent}
+.navb{display:inline-flex;align-items:center;gap:8px;background:none;border:0;font:inherit;font-weight:800;font-size:16px;color:var(--ink);cursor:pointer;padding:8px 0;text-decoration:none}
+.navb:focus-visible,.pill:focus-visible,.linkb:focus-visible,.city:focus-visible,input:focus{outline:none;box-shadow:0 0 0 2px var(--surface),0 0 0 5px var(--focus)}
+.panel{background:var(--surface-raised);border:2px solid var(--line);border-radius:var(--radius-lg)}
+.hint{color:var(--ink-muted);font-size:14px;font-weight:600}
+.search{font:inherit;font-size:17px;height:52px;padding:0 24px;border:2px solid var(--line);border-radius:var(--radius-pill);background:var(--surface-raised);color:var(--ink);box-sizing:border-box}
+.pill{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;gap:8px;height:48px;padding:0 20px;border:2px solid var(--line);border-radius:var(--radius-pill);font-weight:800;font-size:15px;transition:transform 140ms ease}
+.pill:hover{transform:translateY(-2px)}
+.linkb{all:unset;cursor:pointer;font-weight:800;color:var(--orange-deep);text-decoration:underline;text-underline-offset:3px}
+.linkb:hover{color:var(--ink)}
+.range{-webkit-appearance:none;appearance:none;width:260px;height:10px;border-radius:var(--radius-pill);background:linear-gradient(90deg,var(--orange) var(--p),var(--line-soft) var(--p));cursor:pointer}
+.range::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;border-radius:var(--radius-pill);background:var(--pink);border:2px solid var(--line);box-shadow:var(--shadow-pop)}
+.range::-moz-range-thumb{width:22px;height:22px;border-radius:var(--radius-pill);background:var(--pink);border:2px solid var(--line)}
+.city{all:unset;box-sizing:border-box;cursor:pointer;padding:10px 18px;border:2px solid var(--line);border-radius:var(--radius-pill);background:var(--surface-raised);font-weight:800;font-size:15px}
+.city:hover{background:var(--sun)}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,min(264px,calc((100% - 72px) / 4)));gap:32px 24px;justify-content:start}.pgrid>div{min-width:0}.pgrid x-import{display:block;width:100%}.pgrid .da-card{width:100%;box-sizing:border-box}
+.dist{position:absolute;top:22px;right:22px;z-index:2;padding:4px 10px;border-radius:var(--radius-pill);background:var(--ink);color:var(--sun);font-weight:900;font-size:13px}
+/* tag de condição no canto inferior direito da foto */
+.da-card .da-card-media .da-card-cond{top:auto!important;left:auto!important;right:var(--space-2)!important;bottom:var(--space-2)!important}
+.da-card.da-card-sold .da-card-media .da-card-soldmark{right:auto!important;left:var(--space-2)!important}
+</style>
+</helmet>
+<div style="min-height: 100vh; background: var(--surface); display: flex; flex-direction: column;">
+<div data-escolha role="note" style="display: flex; align-items: center; gap: 12px; padding: 12px 32px; background: var(--line-soft); color: var(--ink); font-weight: 800; font-size: 16px; border-bottom: 2px dashed var(--ink-muted);"><span style="display: inline-flex; width: 28px; height: 28px; border-radius: 999px; border: 2px solid var(--ink-muted); color: var(--ink-muted); align-items: center; justify-content: center; font-size: 16px;">✕</span><span>Opção A — não escolhida · Sem filtro de local</span><span style="font-weight: 600; color: var(--ink-muted);">No protótipo final ficou a opção B (distância nos cards).</span></div>
+<header style="border-bottom: 2px solid var(--line-soft);">
+<div style="max-width: 1520px; margin: 0 auto; padding: 16px 32px; display: flex; align-items: center; gap: 32px;">
+<a href="Achados.dc.html" aria-label="Desapega Aí — página inicial" style="display: block; width: 236px; height: 40px; overflow: hidden;">
+<img src="/_blob/05eeac5748edb58ccf6fe61dd7849194" alt="Desapega Aí" style="height: 40px; margin-left: -24px; display: block;">
+</a>
+
+<nav style="display: flex; gap: 24px; flex-grow: 1; justify-content: flex-end; align-items: center;">
+<span class="navb" style="border-bottom: 3px solid var(--orange);">Achados</span>
+<a class="navb" href="Achados.dc.html">Favoritos</a>
+<a class="navb" href="Achados.dc.html">Carrinho</a>
+<a class="navb" href="Fluxo3.dc.html">Minha loja</a>
+<a href="Fluxo4.dc.html" aria-label="Meu perfil" style="width: 44px; height: 44px; border-radius: var(--radius-pill); background: var(--lilac); border: 2px solid var(--line); display: flex; align-items: center; justify-content: center; font-family: var(--font-display); font-size: 20px; color: var(--ink); text-decoration: none;">C</a>
+</nav>
+</div>
+</header>
+
+<section style="background: var(--sun);">
+<div style="max-width: 1520px; margin: 0 auto; padding: 24px 32px 20px; display: flex; align-items: center; gap: 20px;">
+<x-import component-from-global-scope="DesapegaAi.Sticker" tone="pink" size="md" rotate="-6">Versão A</x-import>
+<div style="display: flex; flex-direction: column; gap: 2px; flex-grow: 1;">
+<span class="caption">Teste de funcionalidade · Q17 região</span>
+<p class="body-strong" style="margin: 0; font-size: 18px;">Sem filtro de local: todos os produtos do Brasil, só com a cidade no card.</p>
+</div>
+<div class="panel" style="padding: 12px 18px; border-style: dashed; background: var(--surface); max-width: 420px;">
+<span class="caption" style="color: var(--orange-deep);">O que observar</span>
+<p class="small" style="margin: 2px 0 0;">• A pessoa percebe que muitos itens estão longe?</p>
+<p class="small" style="margin: 2px 0 0;">• Ela procura um jeito de filtrar por local?</p>
+<p class="small" style="margin: 2px 0 0;">• A cidade no card basta para decidir?</p>
+</div>
+</div>
+</section>
+<x-import component-from-global-scope="DesapegaAi.WaveDivider" above="sun" below="surface"></x-import>
+<main style="flex-grow: 1; max-width: 1520px; margin: 0 auto; padding: 16px 32px 80px; width: 100%; box-sizing: border-box; display: flex; flex-direction: column; gap: 20px;">
+<div>
+<span class="caption" style="color: var(--orange-deep);">Achados</span>
+<h1 class="h1" style="margin: 4px 0 0; color: var(--orange);">{{heading}}</h1>
+</div>
+<input class="search" placeholder="Busque por jaqueta, berço, livro…" value="{{search}}" onChange="{{onSearch}}" aria-label="Buscar produtos" style="max-width: 760px;">
+<p class="hint" style="margin: 0;">Mostrando {{count}} produtos de todo o Brasil.</p>
+<sc-if value="{{hasItems}}" hint-placeholder-val="{{ true }}">
+<div class="pgrid">
+<sc-for list="{{list}}" as="p" hint-placeholder-count="10">
+<div style="position: relative;">
+<x-import component-from-global-scope="DesapegaAi.ListingCard" title="{{p.title}}" price="{{p.priceLabel}}" condition="{{p.cond}}" location="{{p.loc}}" tone="{{p.tone}}"></x-import>
+
+</div>
+</sc-for>
+</div>
+</sc-if>
+<sc-if value="{{empty}}" hint-placeholder-val="{{ false }}">
+<div class="panel" style="padding: 48px; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 14px; border-style: dashed;">
+<x-import component-from-global-scope="DesapegaAi.Sticker" tone="sun" size="lg" rotate="-6">Opa!</x-import>
+<h2 class="h2" style="margin: 0;">{{emptyTitle}}</h2>
+<p class="body" style="margin: 0; max-width: 480px; color: var(--ink-muted);">{{emptyText}}</p>
+<x-import component-from-global-scope="DesapegaAi.Button" on-click="{{emptyAction}}">{{emptyCta}}</x-import>
+</div>
+</sc-if>
+</main>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1680,"height":1300}}'>
+var VARIANT = 'A';
+var ITEMS = [["Sofá 2 lugares cinza", 450, "Usado", "lilac", "Pinheiros", "São Paulo", "SP", 0.5], ["Jaqueta jeans oversized, tam. M", 89, "Seminovo", "butter", "Pinheiros", "São Paulo", "SP", 0.8], ["Luminária de mesa retrô", 45, "Usado", "lime", "Vila Madalena", "São Paulo", "SP", 1.9], ["Violão Giannini com capa", 200, "Seminovo", "pink", "Perdizes", "São Paulo", "SP", 3.2], ["Kit de livros infantis", 0, "Usado", "sun", "Butantã", "São Paulo", "SP", 4.1], ["Tênis de corrida, nº 38", 110, "Seminovo", "lime", "Vila Mariana", "São Paulo", "SP", 6.5], ["Vestido midi floral, tam. P", 60, "Novo com etiqueta", "butter", "Moema", "São Paulo", "SP", 8.2], ["Bicicleta aro 26", 320, "Com detalhes", "lilac", "Centro", "Santo André", "SP", 19], ["Cadeira de escritório", 0, "Com detalhes", "pink", "Vila Galvão", "Guarulhos", "SP", 24], ["Câmera digital compacta", 180, "Seminovo", "lime", "Botafogo", "Rio de Janeiro", "RJ", 360], ["Berço de madeira com colchão", 0, "Usado", "butter", "Tijuca", "Rio de Janeiro", "RJ", 365], ["Box Harry Potter, 7 livros", 95, "Seminovo", "pink", "Savassi", "Belo Horizonte", "MG", 490], ["Mesa de jantar 4 lugares", 380, "Usado", "lilac", "Asa Norte", "Brasília", "DF", 870], ["Patinete infantil azul", 70, "Com detalhes", "sun", "Moinhos de Vento", "Porto Alegre", "RS", 850], ["Fone bluetooth com case", 150, "Seminovo", "lime", "Boa Viagem", "Recife", "PE", 2130]];
+var CITIES = ["São Paulo", "Rio de Janeiro", "Belo Horizonte", "Brasília", "Porto Alegre", "Recife", "Santo André", "Guarulhos", "Curitiba", "Salvador"];
+function brl(n) { return 'R$ ' + n.toFixed(2).replace('.', ',').replace(',00', ''); }
+function inCity(c) { return c === 'Rio de Janeiro' ? 'no Rio de Janeiro' : 'em ' + c; }
+function fold(s) { return String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, ''); }
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { search: '', near: false, radius: 5, city: '', modal: VARIANT === 'C', q: '' }; }
+  renderVals() {
+    var s = this.state, self = this, q = fold(s.search.trim());
+    var all = ITEMS.map(function (it) { return {
+      title: it[0], price: it[1], cond: it[2], tone: it[3], bairro: it[4], city: it[5], uf: it[6], km: it[7],
+      priceLabel: it[1] ? brl(it[1]) : 'Doação',
+      kmLabel: it[7] < 10 ? String(it[7]).replace('.', ',') + ' km' : Math.round(it[7]) + ' km',
+      loc: (VARIANT === 'C' && s.city) ? it[4] : it[4] + ', ' + it[6]
+    }; });
+    var list = all.filter(function (p) { return !q || fold(p.title).indexOf(q) >= 0; });
+    if (VARIANT === 'B' && s.near) list = list.filter(function (p) { return p.km <= s.radius; }).sort(function (a, b) { return a.km - b.km; });
+    if (VARIANT === 'C' && s.city) list = list.filter(function (p) { return p.city === s.city; });
+    var nextR = Math.min(50, s.radius < 5 ? 5 : s.radius + 10);
+    var cq = fold(s.q.trim());
+    var cityOpts = CITIES.filter(function (c) { return !cq || fold(c).indexOf(cq) >= 0; }).map(function (c) { return {
+      label: c, bg: c === s.city ? 'var(--sun)' : 'var(--surface-raised)',
+      pick: function () { self.setState({ city: c, modal: false, q: '' }); } }; });
+    var empty = list.length === 0, emptyTitle = 'Nada por aqui', emptyText = 'Tente outra palavra na busca.', emptyCta = 'Limpar busca', emptyAction = function () { self.setState({ search: '' }); };
+    if (empty && VARIANT === 'B' && s.near && !q) { emptyTitle = 'Nada a até ' + s.radius + ' km'; emptyText = 'Aumente o raio para ver mais achados perto de você.'; emptyCta = 'Aumentar para ' + nextR + ' km'; emptyAction = function () { self.setState({ radius: nextR }); }; }
+    if (empty && VARIANT === 'C' && s.city && !q) { emptyTitle = 'Ainda não tem achados ' + inCity(s.city); emptyText = 'Seja a primeira pessoa a anunciar aqui, ou veja uma cidade perto.'; emptyCta = 'Trocar cidade'; emptyAction = function () { self.setState({ modal: true }); }; }
+    var heading = VARIANT === 'B' && s.near ? 'Achados perto de você' : VARIANT === 'C' && s.city ? 'Achados ' + inCity(s.city) : 'Achados pra você';
+    return {
+      heading: heading, search: s.search, onSearch: function (ev) { self.setState({ search: ev.target.value }); },
+      list: list, count: list.length, hasItems: !empty, empty: empty,
+      emptyTitle: emptyTitle, emptyText: emptyText, emptyCta: emptyCta, emptyAction: emptyAction,
+      near: s.near, far: !s.near, radius: s.radius, radiusPct: Math.round((s.radius - 1) / 49 * 100),
+      nearBg: s.near ? 'var(--ink)' : 'var(--surface-raised)', nearFg: s.near ? 'var(--sun)' : 'var(--ink)', nearShadow: s.near ? 'var(--shadow-pop)' : 'none',
+      toggleNear: function () { self.setState({ near: !self.state.near }); },
+      onRadius: function (ev) { self.setState({ radius: parseInt(ev.target.value, 10) || 1 }); },
+      city: s.city, cityIn: inCity(s.city), hasCity: !!s.city, noCity: !s.city && !s.modal, cityLabel: s.city || 'Todo o Brasil',
+      modal: s.modal, q: s.q, onQ: function (ev) { self.setState({ q: ev.target.value }); },
+      cityOpts: cityOpts, noCityMatch: cityOpts.length === 0,
+      openCity: function () { self.setState({ modal: true, q: '' }); },
+      skip: function () { self.setState({ modal: false, city: '', q: '' }); }
+    };
+  }
+}
+</script>
+</body>
+</html>
