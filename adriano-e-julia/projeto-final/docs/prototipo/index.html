@@ -140,7 +140,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     function addComparison() {
       if (!document.body || document.getElementById('bidshield-ab-comparison')) return;
       var bodyText = document.body.innerText || '';
-      if (!bodyText.includes('Versão A') || !bodyText.includes('Versão B')) return;
+      if ((!bodyText.includes('Versão A') || !bodyText.includes('Versão B')) && !window.location.search.includes('comparacao=ab')) return;
 
       var panel = document.createElement('section');
       panel.id = 'bidshield-ab-comparison';
