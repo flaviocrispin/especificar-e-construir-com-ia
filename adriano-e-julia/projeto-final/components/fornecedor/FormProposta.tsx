@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState, useTransition, type FormEvent } from "react";
+import { useRef, useState, useTransition, type FormEvent } from "react";
 import { salvarProposta } from "@/lib/servidor/acoes/fornecedor";
 import type { CotacaoDoFornecedor } from "@/lib/servidor/acoes/tipos";
 import { executar, mensagemGeral } from "@/lib/ui/acao";
@@ -20,15 +20,20 @@ const FORMATO = "Use o formato 1.234,56";
 export function FormProposta({ cotacaoId, cotacao }: { cotacaoId: string; cotacao: CotacaoDoFornecedor }) {
   const router = useRouter();
   const existente = cotacao.minhaProposta;
-  const [precos, setPrecos] = useState<Record<string, string>>(() =>
-    Object.fromEntries(
+  // Últimos valores salvos, para "Cancelar edição" voltar a eles.
+  const salvos = useRef({
+    precos: Object.fromEntries(
       cotacao.itens.map((it) => {
         const p = existente?.precos.find((x) => x.itemId === it.id);
         return [it.id, p ? centavosParaCampo(p.precoUnitarioCentavos) : ""];
       }),
-    ),
-  );
-  const [frete, setFrete] = useState(existente ? centavosParaCampo(existente.freteCentavos) : "");
+    ) as Record<string, string>,
+    frete: existente ? centavosParaCampo(existente.freteCentavos) : "",
+  });
+  const [precos, setPrecos] = useState<Record<string, string>>(() => salvos.current.precos);
+  const [frete, setFrete] = useState(() => salvos.current.frete);
+  // Proposta já enviada abre só para leitura; "Editar proposta" libera os campos enquanto a cotação estiver aberta.
+  const [editando, setEditando] = useState(!existente);
   const [registrada, setRegistrada] = useState(existente ? { total: existente.totalCentavos, em: existente.atualizadaEm } : null);
   const [erros, setErros] = useState<Record<string, string>>({});
   const [geral, setGeral] = useState<string | null>(null);
@@ -36,6 +41,22 @@ export function FormProposta({ cotacaoId, cotacao }: { cotacaoId: string; cotaca
   const [pendente, iniciar] = useTransition();
   const formRef = useFocoNoErro(erros, geral, pendente);
   const encerrada = cotacao.status === "encerrada";
+  const leitura = encerrada || !editando;
+
+  function editar() {
+    setAviso(null);
+    setEditando(true);
+    // Foco no primeiro preço depois que o fieldset é liberado.
+    requestAnimationFrame(() => formRef.current?.querySelector<HTMLInputElement>("input:not([disabled])")?.focus());
+  }
+
+  function cancelar() {
+    setPrecos(salvos.current.precos);
+    setFrete(salvos.current.frete);
+    setErros({});
+    setGeral(null);
+    setEditando(false);
+  }
 
   const centavosItens = cotacao.itens.map((it) => ({ it, c: reaisParaCentavos(precos[it.id] ?? "") }));
   const centavosFrete = reaisParaCentavos(frete);
@@ -73,6 +94,8 @@ export function FormProposta({ cotacaoId, cotacao }: { cotacaoId: string; cotaca
       setGeral(null);
       setAviso(registrada ? "Alteração salva. A proposta continua lacrada até o prazo." : "Proposta enviada. Ela fica lacrada até o prazo.");
       setRegistrada({ total: r.dados.totalCentavos, em: r.dados.atualizadaEm });
+      salvos.current = { precos, frete };
+      setEditando(false);
       router.refresh();
     });
   }
@@ -94,7 +117,7 @@ export function FormProposta({ cotacaoId, cotacao }: { cotacaoId: string; cotaca
           <p>{aviso}</p>
         </Aviso>
       )}
-      <fieldset disabled={encerrada || pendente} className="folha rolagem" style={{ margin: 0, padding: 0 }}>
+      <fieldset disabled={leitura || pendente} className="folha rolagem" style={{ margin: 0, padding: 0 }}>
         <legend className="so-leitor">Preços da proposta</legend>
         <table className="tbl">
           <thead>
@@ -157,7 +180,7 @@ export function FormProposta({ cotacaoId, cotacao }: { cotacaoId: string; cotaca
       </fieldset>
 
       <div className="linha-flex" style={{ justifyContent: "space-between", alignItems: "stretch" }}>
-        {!encerrada && (
+        {!leitura && (
           <div className="folha folha-pad" style={{ flex: "1 1 260px" }}>
             <p className="meta" style={{ fontSize: 14 }}>
               Prévia do total
@@ -181,11 +204,26 @@ export function FormProposta({ cotacaoId, cotacao }: { cotacaoId: string; cotaca
         )}
       </div>
 
-      {!encerrada && (
+      {!encerrada && !editando && (
+        <div className="acoes">
+          <button type="button" className="btn btn-p" onClick={editar}>
+            Editar proposta
+          </button>
+          <p className="ajuda" style={{ margin: 0 }}>
+            Você pode alterar os valores até o prazo, {formatarDataHora(cotacao.prazo)}.
+          </p>
+        </div>
+      )}
+      {!encerrada && editando && (
         <div className="acoes">
           <BotaoEnviar pendente={pendente} textoPendente={registrada ? "Salvando…" : "Enviando proposta…"}>
             {registrada ? "Salvar alteração" : "Enviar proposta"}
           </BotaoEnviar>
+          {registrada && (
+            <button type="button" className="btn btn-s" onClick={cancelar} disabled={pendente}>
+              Cancelar edição
+            </button>
+          )}
         </div>
       )}
     </form>
