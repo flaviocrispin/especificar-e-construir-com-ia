@@ -1,6 +1,6 @@
 # Feedback: Aula 04 (Protótipo com Claude Design)
 
-**Dupla:** Adriano e Júlia · **Projeto:** Detector de Conluio em Cotações · **Revisão:** 12/12/2026
+**Dupla:** Adriano e Júlia · **Projeto:** Detector de Conluio em Cotações · **Revisão:** 12/12/2026 · **Atualização:** 15/12/2026
 
 ## O que foi feito
 
@@ -32,3 +32,22 @@
 ## Resumo
 
 É a entrega mais robusta em engenharia, com especificação, contratos e motor testado. No protótipo, faltam as alternativas lado a lado e o estado de carregamento.
+
+## Atualização: 15/12/2026
+
+Revisão dos commits feitos depois do feedback, até `84d84dd` (14/12).
+
+**Atendido**
+- O `README.md` mostra o status de 14/12 e aponta para o protótipo.
+- O PRD (v0.2) ganhou a seção "Protótipo e decisões de interação", que aponta para `docs/prototipo/index.html` e lista as decisões que o protótipo tomou.
+- A pergunta em aberto 4 registra a decisão proposta (Versão A, só "venceu / não venceu") e o motivo.
+- **Correção desta revisão:** o protótipo já tinha as versões A e B do resultado do fornecedor desde 11/12, com a nota "Decisão proposta: Versão A". O item 1 de "O que falta" estava errado nesse ponto.
+
+**Parcial**
+- **Alternativas:** A e B são um seletor dentro da mesma tela, e não pranchetas lado a lado. No teste de clique, ver as duas juntas facilita a comparação.
+- **Carregamento:** o PRD marca o estado do protótipo como "a fazer". Na aplicação real ele já existe ("Carregando os alertas…", "Carregando os convites…" e "Enviando proposta…"). Desenhem o estado no protótipo ou registrem no PRD que ele foi resolvido direto no código.
+
+**Ponto de atenção**
+- O protótipo não muda desde 11/12, e as telas reais F1 a F8 já avançaram. Decidam se o protótipo fica congelado como referência ("as telas reais mandam") e registrem isso no PRD.
+
+**Resumo da atualização:** o PRD e o README foram realimentados. Falta fechar o estado de carregamento no protótipo ou no PRD.
