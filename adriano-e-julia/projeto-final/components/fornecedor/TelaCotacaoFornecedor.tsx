@@ -1,6 +1,7 @@
 import type { CotacaoDoFornecedor } from "@/lib/servidor/acoes/tipos";
 import { formatarDataHora } from "@/lib/ui/formatar";
 import { SeloCotacao } from "@/components/ui/Selo";
+import { EtapasCotacao } from "@/components/ui/EtapasCotacao";
 import { FormProposta } from "./FormProposta";
 import { ResultadoFornecedor } from "./ResultadoFornecedor";
 
@@ -19,6 +20,7 @@ export function TelaCotacaoFornecedor({ cotacaoId, cotacao: c }: { cotacaoId: st
           {c.status === "aberta" ? "Até lá, você pode alterar a proposta quantas vezes quiser." : "As propostas foram abertas."}
         </p>
       </div>
+      <EtapasCotacao status={c.status} />
       {c.status === "aberta" ? <FormProposta cotacaoId={cotacaoId} cotacao={c} /> : <ResultadoFornecedor cotacao={c} />}
     </div>
   );

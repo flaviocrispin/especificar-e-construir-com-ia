@@ -3,6 +3,7 @@ import type { CotacaoDoComprador, Item } from "@/lib/servidor/acoes/tipos";
 import { formatarCentavos, formatarDataHora, formatarDiferenca } from "@/lib/ui/formatar";
 import { Aviso } from "@/components/ui/Aviso";
 import { SeloCotacao } from "@/components/ui/Selo";
+import { EtapasCotacao } from "@/components/ui/EtapasCotacao";
 
 function Envelope({ cheio }: { cheio: boolean }) {
   return (
@@ -61,6 +62,7 @@ export function DetalheCotacao({ cotacao, avaliacao }: { cotacao: CotacaoDoCompr
           {c.categoria}. Prazo: {formatarDataHora(c.prazo)} (Brasília).
         </p>
       </div>
+      <EtapasCotacao status={c.status} />
 
       {c.status === "aberta" ? (
         <div className="linha-flex">

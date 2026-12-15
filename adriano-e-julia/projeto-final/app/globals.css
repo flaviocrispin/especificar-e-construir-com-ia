@@ -136,6 +136,20 @@ a:hover { color: var(--laranja-esc); }
 .indicador small { margin-top: auto; color: #c9beb6; font-size: 12px; }
 .indicador-destaque { border-color: var(--laranja); background: rgba(194,65,12,.32); }
 
+/* trilha visual do ciclo da cotação */
+.etapas-cotacao { padding: 18px 22px; border: 1px solid var(--linha); border-radius: var(--raio); background: #fff; }
+.etapas-cotacao ol { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; margin: 0; padding: 0; list-style: none; }
+.etapas-cotacao li { position: relative; display: flex; flex-direction: column; align-items: center; gap: 8px; color: var(--tinta-3); text-align: center; font-size: 13px; }
+.etapas-cotacao li:not(:last-child)::after { content: ""; position: absolute; top: 15px; left: calc(50% + 17px); width: calc(100% - 34px); height: 2px; background: var(--linha); }
+.etapas-cotacao li > span { position: relative; z-index: 1; display: grid; place-items: center; width: 32px; height: 32px; border: 2px solid var(--linha); border-radius: 50%; background: #fff; font-weight: 800; }
+.etapas-cotacao li > strong { font-size: 12px; line-height: 1.2; }
+.etapas-cotacao .etapa-concluida { color: var(--ok); }
+.etapas-cotacao .etapa-concluida > span { border-color: var(--ok); background: var(--ok-claro); }
+.etapas-cotacao .etapa-concluida::after { background: var(--ok); }
+.etapas-cotacao .etapa-atual { color: var(--laranja-esc); }
+.etapas-cotacao .etapa-atual > span { border-color: var(--laranja-acao); background: var(--laranja-acao); color: #fff; box-shadow: 0 0 0 4px var(--laranja-claro); }
+.etapas-cotacao p { margin: 16px 0 0; color: var(--tinta-2); font-size: 13px; text-align: center; }
+
 /* ações */
 .btn {
   display: inline-flex; align-items: center; justify-content: center; gap: 8px;
@@ -573,6 +587,9 @@ span.estrela { cursor: default; }
   .painel-indicadores-marca { display: none; }
   .painel-indicadores-grade { grid-template-columns: 1fr; }
   .indicador { min-height: 84px; }
+  .etapas-cotacao { padding: 16px 10px; }
+  .etapas-cotacao li > strong { font-size: 11px; }
+  .etapas-cotacao li:not(:last-child)::after { left: calc(50% + 15px); width: calc(100% - 30px); }
 }
 
 /* Linha inteira clicável: o link do título cobre a linha (teclado continua pelo link). */
