@@ -1,6 +1,6 @@
 # Feedback: Aula 04 (Protótipo com Claude Design)
 
-**Dupla:** Jéssica e Rebecca · **Projeto:** Classificador de chaves PIX · **Revisão:** 12/12/2026
+**Dupla:** Jéssica e Rebecca · **Projeto:** Classificador de chaves PIX · **Revisão:** 12/12/2026 · **Atualização:** 15/12/2026
 
 ## O que foi feito
 
@@ -32,3 +32,16 @@
 ## Resumo
 
 É o protótipo mais alinhado ao roteiro da aula (fluxo, estados e alternativas A/B nomeados). Falta corrigir o README, que promete código ausente, e registrar a alternativa escolhida.
+
+## Atualização: 15/12/2026
+
+Revisão dos commits feitos depois do feedback, até `98283d4` (14/12).
+
+**Atendido**
+- **README:** agora descreve o estado real. A CLI desta pasta valida CPF, CNPJ numérico e EVP (`node src/cli.js validar ...`), e o resto do PRD aparece como previsto.
+- **Estados extremos e carregamento:** novas pranchetas "Processando o lote" (com progresso e "Cancelar"), CSV vazio, lote com 1 chave e lote com 10.000 chaves. Os critérios 2.9 (CSV vazio) e 4.5 (carregamento) foram acrescentados ao PRD.
+- **Interação e design:** a seção do PRD aponta para `docs/prototipo/` e lista as pranchetas e as decisões.
+- **Fechar o ciclo:** a alternativa B ("Mascarar chaves no CSV", desligada por padrão) foi escolhida depois do teste de clique. A escolha está numa nota no protótipo e na seção "Perguntas respondidas" do PRD, com a tabela de máscara por tipo.
+- **Além do pedido:** o código da CLI começou (`src/core/`).
+
+**Resumo da atualização:** todos os itens do feedback foram atendidos. A pergunta das duplicadas continua em aberto de propósito, até a validação com quem usa.
