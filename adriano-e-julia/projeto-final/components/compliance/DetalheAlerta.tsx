@@ -3,6 +3,7 @@ import type { AlertaDetalhe } from "@/lib/servidor/acoes/tipos";
 import { formatarCentavos, formatarDataHora } from "@/lib/ui/formatar";
 import { ROTULO_ALERTA, SeloAlerta } from "@/components/ui/Selo";
 import { Evidencias } from "./Evidencias";
+import { LegendaStatus } from "./LegendaStatus";
 import { NOME_REGRA } from "./regras";
 
 /** H14 e H15: evidências, cotações envolvidas e histórico da triagem. `triagem` é o formulário (client). */
@@ -66,16 +67,22 @@ export function DetalheAlerta({ detalhe, triagem }: { detalhe: AlertaDetalhe; tr
 
         <div className="pilha" style={{ flex: "2 1 340px", minWidth: 0, gap: 24 }}>
           {triagem}
+          <LegendaStatus />
           <section className="folha folha-pad pilha" aria-label="Histórico" style={{ gap: 12 }}>
             <h2 className="sub">Histórico</h2>
             {historico.length === 0 ? (
               <p className="meta">Nenhuma mudança de status ainda. O alerta está como Novo desde que foi gerado.</p>
             ) : (
-              <ol className="pilha" style={{ margin: 0, padding: 0, listStyle: "none", gap: 14 }}>
+              <ol className="linha-tempo">
                 {historico.map((h, i) => (
-                  <li key={`${h.em}-${i}`} style={{ borderLeft: "3px solid var(--linha)", paddingLeft: 12 }}>
-                    <p style={{ margin: 0, fontWeight: 600 }}>
-                      {ROTULO_ALERTA[h.de]} → {ROTULO_ALERTA[h.para]}
+                  <li key={`${h.em}-${i}`} className={`lt-${h.para}`}>
+                    <p style={{ margin: 0, fontWeight: 600, display: "flex", flexWrap: "wrap", alignItems: "center", gap: 8 }}>
+                      <span className="so-leitor">
+                        {ROTULO_ALERTA[h.de]} → {ROTULO_ALERTA[h.para]}
+                      </span>
+                      <span aria-hidden="true" style={{ display: "contents" }}>
+                        <SeloAlerta status={h.de} /> → <SeloAlerta status={h.para} />
+                      </span>
                     </p>
                     <p className="meta" style={{ fontSize: 14 }}>
                       {h.autor}, {formatarDataHora(h.em)}

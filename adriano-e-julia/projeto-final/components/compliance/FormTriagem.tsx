@@ -23,14 +23,14 @@ export function FormTriagem({ alertaId, statusAtual }: { alertaId: string; statu
   const [justificativa, setJustificativa] = useState("");
   const [erros, setErros] = useState<Record<string, string>>({});
   const [geral, setGeral] = useState<string | null>(null);
-  const [salvo, setSalvo] = useState(false);
+  const [salvo, setSalvo] = useState<{ status: StatusAlerta; em: string } | null>(null);
   const [pendente, iniciar] = useTransition();
   const formRef = useFocoNoErro(erros, geral, pendente);
   const exige = para === "descartado" || para === "procedente";
 
   function enviar(e: FormEvent) {
     e.preventDefault();
-    setSalvo(false);
+    setSalvo(null);
     if (!para) {
       setErros({ para: "Escolha o novo status" });
       setGeral(null);
@@ -48,7 +48,7 @@ export function FormTriagem({ alertaId, statusAtual }: { alertaId: string; statu
       setGeral(null);
       setJustificativa("");
       setPara(null);
-      setSalvo(true);
+      setSalvo({ status: r.dados.status, em: new Intl.DateTimeFormat("pt-BR", { hour: "2-digit", minute: "2-digit", timeZone: "America/Sao_Paulo" }).format(new Date()) });
       router.refresh();
     });
   }
@@ -67,7 +67,9 @@ export function FormTriagem({ alertaId, statusAtual }: { alertaId: string; statu
       )}
       {salvo && (
         <Aviso tipo="ok">
-          <p>Decisão registrada no histórico.</p>
+          <p>
+            <strong>Decisão salva: {ROTULO_ALERTA[salvo.status]}.</strong> Ela foi registrada no histórico às {salvo.em}.
+          </p>
         </Aviso>
       )}
       <fieldset style={{ border: 0, margin: 0, padding: 0 }} className="pilha" aria-describedby={erros.para ? "para-erro" : undefined}>

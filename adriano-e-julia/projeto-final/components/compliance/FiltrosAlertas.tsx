@@ -13,8 +13,14 @@ function url(filtro: FiltroAlertas): string {
   return s ? `/compliance?${s}` : "/compliance";
 }
 
-/** Filtros da fila pela URL: dá para compartilhar e voltar com o navegador. */
-export function FiltrosAlertas({ filtro }: { filtro: FiltroAlertas }) {
+const plural = (n: number) => (n === 1 ? "1 alerta" : `${n} alertas`);
+
+/**
+ * Filtros da fila pela URL: dá para compartilhar e voltar com o navegador. Com `contagens`
+ * (alertas por status dentro da regra escolhida), cada aba de status mostra quantos há.
+ */
+export function FiltrosAlertas({ filtro, contagens }: { filtro: FiltroAlertas; contagens?: Record<StatusAlerta, number> }) {
+  const total = contagens ? Object.values(contagens).reduce((a, b) => a + b, 0) : null;
   return (
     <div className="folha folha-pad" style={{ display: "flex", flexWrap: "wrap", gap: "16px 32px" }}>
       <div className="pilha" style={{ gap: 8 }}>
@@ -23,8 +29,15 @@ export function FiltrosAlertas({ filtro }: { filtro: FiltroAlertas }) {
         </span>
         <div className="chips" role="group" aria-labelledby="filtro-status">
           {STATUS.map((s) => (
-            <Link key={s ?? "todos"} className="chip" href={url({ ...filtro, status: s })} aria-current={filtro.status === s ? "true" : undefined}>
+            <Link
+              key={s ?? "todos"}
+              className={`chip${s ? ` chip-${s}` : ""}`}
+              href={url({ ...filtro, status: s })}
+              aria-current={filtro.status === s ? "true" : undefined}
+              aria-label={contagens ? `${s ? ROTULO_ALERTA[s] : "Todos"}, ${plural(s ? contagens[s] : (total as number))}` : undefined}
+            >
               {s ? ROTULO_ALERTA[s] : "Todos"}
+              {contagens && <span className="chip-num">{s ? contagens[s] : total}</span>}
             </Link>
           ))}
         </div>

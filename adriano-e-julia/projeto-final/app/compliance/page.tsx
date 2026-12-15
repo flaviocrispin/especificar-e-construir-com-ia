@@ -5,6 +5,7 @@ import { listarAlertas } from "@/lib/servidor/acoes/compliance";
 import type { FiltroAlertas, Regra, StatusAlerta } from "@/lib/servidor/acoes/tipos";
 import { mensagemGeral } from "@/lib/ui/acao";
 import { FiltrosAlertas } from "@/components/compliance/FiltrosAlertas";
+import { LegendaStatus } from "@/components/compliance/LegendaStatus";
 import { TabelaAlertas } from "@/components/compliance/TabelaAlertas";
 import { Aviso } from "@/components/ui/Aviso";
 import { Esqueleto } from "@/components/ui/Esqueleto";
@@ -32,16 +33,20 @@ async function Fila({ searchParams }: { searchParams: Busca }) {
   const filtro = lerFiltro(await searchParams);
   // A leitura pode encerrar cotações pelo relógio: ela acontece na hora do pedido, nunca no pré-render.
   await connection();
-  const r = await listarAlertas(filtro);
+  // Uma leitura só, sem o status, para contar os alertas de cada aba; o status é aplicado na tela.
+  const r = await listarAlertas(filtro.regra ? { regra: filtro.regra } : {});
+  const contagens = Object.fromEntries(STATUS.map((s) => [s, r.ok ? r.dados.filter((a) => a.status === s).length : 0])) as Record<StatusAlerta, number>;
+  const alertas = r.ok ? r.dados.filter((a) => !filtro.status || a.status === filtro.status) : [];
   return (
     <>
-      <FiltrosAlertas filtro={filtro} />
+      <FiltrosAlertas filtro={filtro} contagens={r.ok ? contagens : undefined} />
+      <LegendaStatus />
       {r.ok ? (
         <>
           <p className="meta" aria-live="polite" style={{ fontWeight: 600 }}>
-            {r.dados.length === 1 ? "1 alerta" : `${r.dados.length} alertas`}
+            {alertas.length === 1 ? "1 alerta" : `${alertas.length} alertas`}
           </p>
-          <TabelaAlertas alertas={r.dados} />
+          <TabelaAlertas alertas={alertas} />
         </>
       ) : (
         <Aviso tipo="erro">
