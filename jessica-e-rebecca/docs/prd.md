@@ -137,7 +137,7 @@ Decisões registradas no protótipo:
 - **Planilha vazia:** um CSV vazio ou só com cabeçalho interrompe o lote com uma mensagem (critério 2.9).
 - **Duplicadas:** o protótipo marca todas as ocorrências, inclusive a primeira. A especificação confirma essa regra.
 
-A prancheta de 10.000 chaves mostra o tempo observado no protótipo. A entrega mede a aplicação nas duas interfaces pelo procedimento da [spec](spec.md#decisões-para-a-entrega).
+A prancheta de 10.000 chaves mostra o tempo observado no protótipo. A entrega mede a aplicação nas duas interfaces pelo procedimento da [spec](specs/001-lote-csv/spec.md#decisões-para-a-entrega).
 
 ## Normalização e base de referência
 
@@ -149,8 +149,8 @@ A prancheta de 10.000 chaves mostra o tempo observado no protótipo. A entrega m
 
 - Todas as ocorrências de uma chave válida duplicada são marcadas, inclusive a primeira.
 - O domínio de um e-mail DEVE ter pelo menos um ponto.
-- Telefones aceitam o formato compacto com `+55` e as máscaras de fixo e celular descritas na [spec](spec.md).
-- A seção [Decisões para a entrega](spec.md#decisões-para-a-entrega) define a entrada e a saída do lote, os separadores dentro da célula, o ambiente de referência e a manutenção dos DDDs.
+- Telefones aceitam o formato compacto com `+55` e as máscaras de fixo e celular descritas na [spec](specs/002-validacao-avulsa/spec.md).
+- A seção [Decisões para a entrega](specs/001-lote-csv/spec.md#decisões-para-a-entrega) define a entrada e a saída do lote, os separadores dentro da célula, o ambiente de referência e a manutenção dos DDDs.
 
 - **Qual formato de EVP é aceito?** O validador aceita o formato hexadecimal canônico `8-4-4-4-12`, com hífens, independentemente da versão do UUID. A normalização mantém os hífens e converte as letras para minúsculas.
 
