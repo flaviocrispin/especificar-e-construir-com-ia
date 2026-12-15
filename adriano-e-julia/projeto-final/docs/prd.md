@@ -178,7 +178,7 @@ Decisões que o protótipo tomou:
 - **Avaliação:** de 1 a 5 estrelas, só na cotação encerrada com vencedor (H16).
 - **Demonstração:** a tela de login tem a seção "Acesso de demonstração", com um botão por perfil fictício (H17).
 - **Acesso negado:** tela própria com a mensagem "Acesso negado", sem revelar se o item existe.
-- **Estado de carregamento:** a fazer, ao enviar a proposta e ao abrir a lista de alertas logo depois do encerramento (feedback da aula 04).
+- **Estado de carregamento:** a aplicação real exibe estados durante o envio da proposta e a leitura de alertas/convites. O protótipo histórico passa a representar essas esperas na documentação visual; a apresentação deve distinguir o comportamento do stub do ambiente real.
 
 ## Perguntas em aberto
 
