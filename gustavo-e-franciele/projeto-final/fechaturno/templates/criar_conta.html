@@ -11,6 +11,7 @@
     {% if erro %}<p class="erro">{{ erro }}</p>{% endif %}
     <div class="campos">
       <div class="campo inteiro"><label for="nome">Nome</label><input id="nome" name="nome" type="text" autocomplete="name" value="{{ nome }}" required></div>
+      {% if tutorial %}<input type="hidden" name="tutorial" value="1">{% endif %}
       <fieldset class="escolha campo inteiro">
         <legend>Você trabalha de</legend>
         {% for tipo, rotulo, desenho in (("moto", "Moto", "motorbike"), ("carro", "Carro", "car")) %}

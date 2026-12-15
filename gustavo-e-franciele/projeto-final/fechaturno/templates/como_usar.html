@@ -7,6 +7,13 @@
     <p class="sub">Seis passos, do cadastro ao histórico. O exemplo é o mesmo em todos: um turno de moto que rendeu R$ 180,00.</p>
   </div>
 
+  {# Revisão D22: o jeito mais rápido de aprender é usando. #}
+  <section class="cartao convite-tutorial">
+    <h2>Aprenda usando</h2>
+    <p class="sub">O tutorial guiado passa pelas telas de verdade e mostra o que fazer em cada uma, com os seus dados.</p>
+    <a class="botao" href="{{ '/perfil?tutorial=1' if session.usuario_id else '/criar-conta?tutorial=1' }}">Começar o tutorial</a>
+  </section>
+
   <section class="cartao passo">
     <h2><span class="numero">1</span> Crie sua conta</h2>
     <p>Em <a href="/criar-conta">Criar conta</a>, informe nome, e-mail e uma senha de pelo menos 8 caracteres. O telefone é opcional. Seus turnos ficam guardados só para você.</p>

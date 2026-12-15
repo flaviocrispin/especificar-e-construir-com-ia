@@ -507,6 +507,48 @@ details.corridas[open] > summary { margin-bottom: var(--e3); }
 .linha-periodo .campo > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 @media (min-width: 600px) { .periodos { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 
+/* Tutorial guiado (revisão D22) */
+.convite-tutorial[hidden] { display: none; }
+.convite-tutorial { display: grid; gap: var(--e2); border: 2px solid var(--botao); background: var(--sinal-fundo); }
+.convite-tutorial h2 { margin: 0; }
+.convite-tutorial .botao { margin-top: var(--e2); }
+.tutorial-alvo {
+  position: relative;
+  z-index: 30;
+  border-radius: var(--raio);
+  box-shadow: 0 0 0 4px var(--sinal), 0 0 0 100vmax rgba(8, 11, 15, 0.62);
+  scroll-margin: 120px 0 260px;
+}
+.barra-acao.tutorial-alvo { position: relative; bottom: auto; }
+.tutorial-caixa {
+  position: fixed;
+  left: var(--e3);
+  right: var(--e3);
+  bottom: calc(var(--altura-abas) + env(safe-area-inset-bottom, 0px) + var(--e3));
+  z-index: 40;
+  max-width: 520px;
+  margin: 0 auto;
+  padding: var(--e4);
+  border-radius: 18px;
+  background: var(--papel);
+  color: var(--tinta);
+  border: 2px solid var(--sinal);
+  display: grid;
+  gap: var(--e2);
+}
+body:not(.com-abas) .tutorial-caixa { bottom: var(--e3); }
+.tutorial-caixa[hidden] { display: none; }
+.tutorial-contagem { margin: 0; color: var(--sinal-texto); font-size: var(--t-mini); font-weight: 700; }
+.tutorial-titulo { margin: 0; }
+.tutorial-texto { margin: 0; }
+.tutorial-botoes { display: flex; align-items: center; justify-content: space-between; gap: var(--e3); margin-top: var(--e2); }
+.tutorial-botoes .botao { width: auto; min-width: 140px; }
+.tutorial-pular { background: none; border: 0; padding: var(--e2) 0; color: var(--suave); font: 600 var(--t-legenda) var(--fonte); cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+body.com-tutorial main { padding-bottom: 340px; }
+@media (min-width: 900px) {
+  .tutorial-caixa { left: auto; right: var(--e6); bottom: var(--e6); margin: 0; width: 400px; }
+}
+
 /* Perfil: links da conta */
 .conta-links { padding: var(--e1) var(--e4); }
 .conta-links > a, .conta-links button {

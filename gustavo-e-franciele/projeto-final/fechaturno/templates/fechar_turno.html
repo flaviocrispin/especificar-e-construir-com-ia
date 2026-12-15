@@ -35,7 +35,7 @@
     <button class="padrao" type="submit" tabindex="-1" aria-hidden="true">Fechar turno</button>
     {% if erro %}<p class="erro">{{ erro }}</p>{% endif %}
 
-    <fieldset class="cartao grupo">
+    <fieldset class="cartao grupo" data-tour="1" data-tour-titulo="Quando foi o turno" data-tour-texto="A data de hoje já vem preenchida. Toque no turno do dia para preencher início e fim, ou digite os horários.">
       <legend>{{ icone("clock") }}Quando</legend>
       {# Revisão D19: um toque preenche início e fim (sem JavaScript, a tela recarrega já preenchida). #}
       <div class="periodos" role="group" aria-label="Turno do dia">
@@ -51,7 +51,7 @@
       <p class="dica">Toque no turno do dia ou digite os horários. Passou da meia-noite? Ponha o horário do fim mesmo. Os horários de cada turno você muda no Perfil.</p>
     </fieldset>
 
-    <fieldset class="cartao grupo">
+    <fieldset class="cartao grupo" data-tour="2" data-tour-titulo="Quanto cada app pagou" data-tour-texto="Em vez de lançar corrida por corrida, informe o total de cada aplicativo e em quantas corridas. O app soma tudo para você.">
       <legend>{{ icone("gas-station") }}Quanto entrou</legend>
       {# Revisão D18: o total de cada aplicativo, em vez de cada corrida. A soma vira o ganho. #}
       <p class="dica dica-topo">Quanto cada aplicativo pagou no turno, como aparece no app, com gorjetas e bônus.</p>
@@ -73,7 +73,7 @@
       </details>
     </fieldset>
 
-    <fieldset class="cartao grupo">
+    <fieldset class="cartao grupo" data-tour="3" data-tour-titulo="Km do painel" data-tour-texto="Olhe o hodômetro no começo e no fim do turno. A diferença é quanto você rodou.">
       <legend>{{ icone("road") }}Painel do veículo</legend>
       <div class="campos">
         <div class="campo"><label for="km_inicial">Km no começo</label><input id="km_inicial" name="km_inicial" inputmode="decimal" value="{{ valores.km_inicial }}" placeholder="12000" required></div>
@@ -81,7 +81,7 @@
       </div>
     </fieldset>
 
-    <div class="barra-acao">
+    <div class="barra-acao" data-tour="4" data-tour-proxima="enviar" data-tour-titulo="Feche o turno" data-tour-texto="Toque em Fechar turno para ver quanto sobrou de verdade.">
       <button class="botao" type="submit">Fechar turno</button>
     </div>
   </form>

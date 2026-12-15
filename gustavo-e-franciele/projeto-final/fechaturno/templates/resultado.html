@@ -13,7 +13,7 @@
   </div>
 
   {# O painel: o líquido em destaque e, se houver mínimo ou meta, um medidor para cada. #}
-  <section class="painel{% if r.liquido < 0 %} prejuizo{% endif %}">
+  <section class="painel{% if r.liquido < 0 %} prejuizo{% endif %}" data-tour="1" data-tour-titulo="Quanto sobrou de verdade" data-tour-texto="O número grande é o que ficou depois de descontar combustível e manutenção. As barras comparam o seu R$ por km com o mínimo e o R$ por hora com a meta.">
     <div class="destaque">
       <span class="rotulo">Sobrou de verdade</span>
       <span class="valor{% if r.liquido < 0 %} negativo{% endif %}">{{ r.liquido | reais }}</span>
@@ -45,7 +45,7 @@
     </dl>
   </section>
 
-  <section class="cartao">
+  <section class="cartao" data-tour="2" data-tour-titulo="Bruto e líquido" data-tour-texto="Aqui dá para ver quanto o app mostrou (bruto) e quanto ficou para você (líquido), por km e por hora.">
     <h2>Valeu a pena?</h2>
     <table class="numeros">
       <thead><tr><th></th><th>Bruto</th><th>Líquido</th></tr></thead>
@@ -106,7 +106,7 @@
     </form>
   </details>
 
-  <div class="acoes">
+  <div class="acoes" data-tour="3" data-tour-fim data-tour-titulo="É isso" data-tour-texto="No fim de cada turno, feche aqui. No Histórico, a aba Aplicativos mostra onde vale mais a pena trabalhar. O tutorial fica sempre em Como usar.">
     <a class="botao" href="/turnos/novo">Fechar outro turno</a>
   </div>
 {% endblock %}

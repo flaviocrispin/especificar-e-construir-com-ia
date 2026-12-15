@@ -97,10 +97,13 @@ def criar_app(conn, secret_key=None):
                     tipo_veiculo=digitado["tipo_veiculo"],  # obrigatório na tela (revisão D17)
                 )
             except ValueError as erro:
-                return render_template("criar_conta.html", **digitado, erro=str(erro))
+                return render_template(
+                    "criar_conta.html", **digitado, erro=str(erro), tutorial=request.form.get("tutorial") == "1"
+                )
             _entrar_na_sessao(usuario_id)
-            return redirect("/perfil")
-        return render_template("criar_conta.html", **digitado)
+            # Revisão D22: quem veio pelo "Começar o tutorial" segue nele depois do cadastro.
+            return redirect("/perfil?tutorial=1" if request.form.get("tutorial") == "1" else "/perfil")
+        return render_template("criar_conta.html", **digitado, tutorial=request.args.get("tutorial") == "1")
 
     @app.route("/entrar", methods=["GET", "POST"])
     def entrar():
@@ -150,7 +153,7 @@ def criar_app(conn, secret_key=None):
         apps = repositorio.obter_apps(conn, usuario_id)
         outros = [app for app in apps if app not in aplicativos.APLICATIVOS]
         return render_template(
-            "perfil.html", valores=valores, veiculo=veiculo,
+            "perfil.html", valores=valores, veiculo=veiculo, perfil_novo=salvo is None,
             sugestoes=aplicativos.APLICATIVOS, apps=apps, outro_app=outros[0] if outros else "",
             periodos=_periodos_para_tela(repositorio.obter_periodos(conn, usuario_id)),
         )

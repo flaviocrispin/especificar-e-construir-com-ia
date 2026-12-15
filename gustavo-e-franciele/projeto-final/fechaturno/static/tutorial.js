@@ -29,6 +29,9 @@
   if (new URLSearchParams(location.search).get("tutorial") === "1") guardar(LIGADO, "1");
   if (ler(LIGADO) !== "1") return;
 
+  // Com o tutorial rodando, o convite para começá-lo não precisa aparecer.
+  document.querySelectorAll(".convite-tutorial").forEach(function (convite) { convite.hidden = true; });
+
   var passos = Array.prototype.slice.call(document.querySelectorAll("[data-tour]"))
     .sort(function (a, b) { return Number(a.dataset.tour) - Number(b.dataset.tour); });
   var temErro = document.querySelector("main .erro") !== null;

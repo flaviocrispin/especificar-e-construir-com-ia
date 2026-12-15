@@ -3,7 +3,7 @@
 {% set pagina = "manutencao" %}
 {% block titulo %}Manutenção{% endblock %}
 {% block conteudo %}
-  <div class="titulo-pagina">
+  <div class="titulo-pagina" data-tour="1" data-tour-titulo="Manutenção também é custo" data-tour-texto="Óleo, pneus e freio se gastam a cada km. O app divide o preço de cada troca pelos km que ela dura e desconta isso de cada turno.">
     <h1>Manutenção</h1>
     <p class="sub">Quanto cada peça custa a cada 100 km rodados. Um óleo de R$ 120,00 que dura 1.000 km custa R$ 12,00 a cada 100 km rodados. Esse custo é descontado em todo turno.</p>
   </div>
@@ -23,7 +23,7 @@
     {% endif %}
 
     {# Um item por linha; toque para editar. Itens novos ou com erro já vêm abertos. #}
-    <div class="cartao itens">
+    <div class="cartao itens" data-tour="2" data-tour-titulo="Confira os preços" data-tour-texto="A lista já vem pronta para o seu veículo. Toque num item para trocar o preço pelo da sua oficina e anotar a marca que você usa.">
       {% for linha in linhas %}
       {% set n = loop.index %}
       <details class="item"{% if erro or linha.custo_km is not defined %} open{% endif %}>
@@ -44,7 +44,7 @@
       <button class="botao fantasma" type="submit" name="acao" value="adicionar">{{ icone("plus") }}Adicionar item</button>
     </div>
 
-    <div class="barra-acao">
+    <div class="barra-acao" data-tour="3" data-tour-proxima="/turnos/novo" data-tour-titulo="Salve a lista" data-tour-texto="Toque em Salvar itens: só assim a manutenção entra na conta dos turnos. Depois vamos fechar um turno.">
       {% if total is defined %}
       <div class="total"><span>Manutenção total</span><span>{{ total | reais_a_cada_100_km }}</span></div>
       {% endif %}
