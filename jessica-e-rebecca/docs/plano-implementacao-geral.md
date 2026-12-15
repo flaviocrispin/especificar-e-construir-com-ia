@@ -250,7 +250,7 @@ O README já mostra como executar a CLI avulsa. Atualizar os arquivos à medida 
 | ----------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Jéssica** | Atualizar o design do leitor CSV e da integração do lote Web, incluindo Worker, progresso e cancelamento. Acrescentar ao README o passo a passo do lote na Web. |
 | **Rebecca** | Atualizar o design do processamento compartilhado, da exportação e da CLI de lote. Acrescentar ao README como abrir a Web e rodar o lote na CLI.                |
-| **As duas** | Conferir se a implementação segue as decisões registradas na especificação. Conferir o README seguindo seus comandos e exemplos a partir da pasta do projeto.               |
+| **As duas** | Conferir se a implementação segue as decisões registradas na especificação. Conferir o README seguindo seus comandos e exemplos a partir da pasta do projeto.   |
 
 ### Tarefas detalhadas
 
@@ -272,10 +272,10 @@ O README já mostra como executar a CLI avulsa. Atualizar os arquivos à medida 
 
 ## Decisões e evidências da entrega
 
-| Tema | Aplicação no plano |
-| --- | --- |
-| Múltiplas chaves | A tarefa 12 usa os separadores e as condições da [spec](spec.md#decisões-para-a-entrega). |
-| Entrada e saída do lote | As tarefas 16–19 usam arquivo como entrada e stdout ou `-o` como destino. Avisos e diagnósticos vão para stderr. |
-| Desempenho | A tarefa 24 mede as duas interfaces na mesma máquina e registra os tempos reais em `docs/revisao.md`. |
-| Lista de DDDs | Conferir a lista local antes da entrega e registrar a versão e a fonte se houver alteração. |
-| Documentação e revisão | Nas tarefas 24–26, registrar a saída de `node --test` e pelo menos três decisões reais de revisão. Completar no README o tutorial, o guia, a referência e a explicação. |
+| Tema                    | Aplicação no plano                                                                                                                                                      |
+| ----------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Múltiplas chaves        | A tarefa 12 usa os separadores e as condições da [spec](spec.md#decisões-para-a-entrega).                                                                               |
+| Entrada e saída do lote | As tarefas 16–19 usam arquivo como entrada e stdout ou `-o` como destino. Avisos e diagnósticos vão para stderr.                                                        |
+| Desempenho              | A tarefa 24 mede as duas interfaces na mesma máquina e registra os tempos reais em `docs/revisao.md`.                                                                   |
+| Lista de DDDs           | Conferir a lista local antes da entrega e registrar a versão e a fonte se houver alteração.                                                                             |
+| Documentação e revisão  | Nas tarefas 24–26, registrar a saída de `node --test` e pelo menos três decisões reais de revisão. Completar no README o tutorial, o guia, a referência e a explicação. |
