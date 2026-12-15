@@ -26,7 +26,7 @@ def html(resposta):
 def criar_e_entrar(cliente):
     cliente.post(
         "/criar-conta",
-        data={"nome": "Ana Souza", "email": "ana@exemplo.com", "senha": "senha1234"},
+        data={"nome": "Ana Souza", "tipo_veiculo": "moto", "email": "ana@exemplo.com", "senha": "senha1234"},
     )
 
 
@@ -44,7 +44,7 @@ def test_como_usar_abre_com_login_e_mostra_o_topo(cliente):
     pagina = html(cliente.get("/como-usar"))
 
     assert "<h1>Como usar</h1>" in pagina
-    assert '<p class="ola">Olá, Ana</p>' in pagina
+    assert '<p class="ola">Olá, Ana · Moto</p>' in pagina  # o veículo vem do cadastro (revisão D17)
 
 
 # CA8.1: link no topo de todas as páginas e na tela de entrar

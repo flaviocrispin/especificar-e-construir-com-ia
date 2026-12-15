@@ -73,7 +73,7 @@ def test_tela_de_criar_conta_tem_email_e_senha(cliente):
 
 def test_criar_conta_entra_e_vai_para_o_perfil(cliente, conn):
     resposta = cliente.post(
-        "/criar-conta", data={"nome": "Ana Souza", "email": "ana@exemplo.com", "senha": "senha1234"}
+        "/criar-conta", data={"nome": "Ana Souza", "tipo_veiculo": "moto", "email": "ana@exemplo.com", "senha": "senha1234"}
     )
 
     assert resposta.status_code == 302
@@ -86,7 +86,7 @@ def test_criar_conta_com_email_repetido_mostra_erro(cliente, conn):
     contas.criar_conta(conn, "ana@exemplo.com", "senha1234", "Ana Souza")
 
     resposta = cliente.post(
-        "/criar-conta", data={"nome": "Ana Souza", "email": "ana@exemplo.com", "senha": "outrasenha"}
+        "/criar-conta", data={"nome": "Ana Souza", "tipo_veiculo": "moto", "email": "ana@exemplo.com", "senha": "outrasenha"}
     )
 
     assert resposta.status_code == 200
@@ -97,7 +97,7 @@ def test_criar_conta_com_email_repetido_mostra_erro(cliente, conn):
 
 def test_criar_conta_com_senha_curta_mostra_erro_e_nao_cria(cliente, conn):
     resposta = cliente.post(
-        "/criar-conta", data={"nome": "Ana Souza", "email": "ana@exemplo.com", "senha": "1234567"}
+        "/criar-conta", data={"nome": "Ana Souza", "tipo_veiculo": "moto", "email": "ana@exemplo.com", "senha": "1234567"}
     )
 
     pagina = html(resposta)
@@ -120,7 +120,7 @@ def test_tela_de_criar_conta_tem_nome_e_telefone(cliente):
 def test_criar_conta_guarda_nome_e_telefone(cliente, conn):
     cliente.post(
         "/criar-conta",
-        data={"nome": "Ana Souza", "telefone": "(11) 91234-5678",
+        data={"nome": "Ana Souza", "telefone": "(11) 91234-5678", "tipo_veiculo": "moto",
               "email": "ana@exemplo.com", "senha": "senha1234"},
     )
 
@@ -367,7 +367,7 @@ def test_nome_com_html_aparece_como_texto(cliente):
     # Segurança: o nome é digitado pelo usuário e nunca vira HTML na página.
     cliente.post(
         "/criar-conta",
-        data={"nome": "<b>Zé</b> Silva", "email": "ze@exemplo.com", "senha": "senha1234"},
+        data={"nome": "<b>Zé</b> Silva", "tipo_veiculo": "moto", "email": "ze@exemplo.com", "senha": "senha1234"},
     )
 
     pagina = html(cliente.get("/perfil"))
