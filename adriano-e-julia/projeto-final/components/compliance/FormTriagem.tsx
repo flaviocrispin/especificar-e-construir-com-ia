@@ -84,7 +84,7 @@ export function FormTriagem({ alertaId, statusAtual }: { alertaId: string; statu
                 checked={para === s}
                 onChange={() => {
                   setPara(s);
-                  setSalvo(false);
+                  setSalvo(null);
                 }}
               />
               {ROTULO_ALERTA[s]}
