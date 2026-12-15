@@ -6,6 +6,7 @@ import { contarPorFiltro, filtrar, FILTROS_COTACAO } from "@/lib/ui/filtros";
 import { BarraFiltros } from "@/components/ui/BarraFiltros";
 import { Vazio } from "@/components/ui/Vazio";
 import { TabelaCotacoes } from "./TabelaCotacoes";
+import { PainelIndicadores } from "@/components/ui/PainelIndicadores";
 
 /** H4: lista do comprador com filtros por status (dados de listarCotacoesComprador) e busca por título ou categoria. */
 export function CotacoesFiltradas({ cotacoes }: { cotacoes: CotacaoResumoComprador[] }) {
@@ -22,6 +23,15 @@ export function CotacoesFiltradas({ cotacoes }: { cotacoes: CotacaoResumoComprad
 
   return (
     <>
+      <PainelIndicadores
+        titulo="O que precisa da sua atenção"
+        descricao="Acompanhe o ciclo das cotações sem perder de vista o que está aberto e o que já pode ser analisado."
+        indicadores={[
+          { rotulo: "Em andamento", valor: totais.abertas, detalhe: "aguardando o prazo", destaque: totais.abertas > 0 },
+          { rotulo: "Encerradas", valor: totais.encerradas, detalhe: "com resultado disponível" },
+          { rotulo: "Propostas recebidas", valor: cotacoes.reduce((soma, c) => soma + c.qtdPropostas, 0), detalhe: "somente a quantidade" },
+        ]}
+      />
       <BarraFiltros
         filtros={FILTROS_COTACAO.map((f) => ({ chave: f.chave, rotulo: f.rotulo, total: totais[f.chave] }))}
         ativo={ativo}

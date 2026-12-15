@@ -13,6 +13,7 @@ import { TopoPagina } from "@/components/ui/TopoPagina";
 import { ComoFunciona } from "@/components/ui/ComoFunciona";
 import { ALCANCE_PAPEL } from "@/lib/ui/perfisDemo";
 import { OrientacaoPapel } from "@/components/ui/OrientacaoPapel";
+import { PainelIndicadores } from "@/components/ui/PainelIndicadores";
 
 export const metadata: Metadata = { title: "Alertas" };
 
@@ -41,6 +42,15 @@ async function Fila({ searchParams }: { searchParams: Busca }) {
   const alertas = r.ok ? r.dados.filter((a) => !filtro.status || a.status === filtro.status) : [];
   return (
     <>
+      <PainelIndicadores
+        titulo="Fila de análise"
+        descricao="Use o status para organizar o trabalho. Cada número representa alertas retornados pelo servidor."
+        indicadores={[
+          { rotulo: "Novos", valor: contagens.novo, detalhe: "aguardando triagem", destaque: contagens.novo > 0 },
+          { rotulo: "Em análise", valor: contagens.em_analise, detalhe: "investigação em andamento" },
+          { rotulo: "Triados", valor: contagens.descartado + contagens.procedente, detalhe: "com decisão registrada" },
+        ]}
+      />
       <FiltrosAlertas filtro={filtro} contagens={r.ok ? contagens : undefined} />
       <LegendaStatus />
       {r.ok ? (

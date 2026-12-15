@@ -6,6 +6,7 @@ import { contarPorFiltro, filtrar, FILTROS_CONVITE } from "@/lib/ui/filtros";
 import { BarraFiltros } from "@/components/ui/BarraFiltros";
 import { Vazio } from "@/components/ui/Vazio";
 import { ListaConvites } from "./ListaConvites";
+import { PainelIndicadores } from "@/components/ui/PainelIndicadores";
 
 type Props = {
   convites: Convite[];
@@ -29,6 +30,15 @@ export function ConvitesFiltrados({ convites, resultados }: Props) {
 
   return (
     <>
+      <PainelIndicadores
+        titulo="Sua carteira de oportunidades"
+        descricao="Priorize os convites pendentes e acompanhe o que já foi enviado ou encerrado."
+        indicadores={[
+          { rotulo: "Aguardando proposta", valor: totais.pendentes, detalhe: "prazo ainda aberto", destaque: totais.pendentes > 0 },
+          { rotulo: "Lacradas", valor: totais.lacradas, detalhe: "enviadas e protegidas" },
+          { rotulo: "Vitórias", valor: totais.vencedoras, detalhe: "resultado da sua proposta" },
+        ]}
+      />
       <BarraFiltros
         filtros={FILTROS_CONVITE.map((f) => ({ chave: f.chave, rotulo: f.rotulo, total: totais[f.chave] }))}
         ativo={ativo}

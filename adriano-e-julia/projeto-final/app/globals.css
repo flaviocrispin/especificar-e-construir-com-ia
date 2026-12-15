@@ -115,6 +115,27 @@ a:hover { color: var(--laranja-esc); }
 .orientacao p:not(.sobretitulo) { margin: 6px 0 0; color: var(--tinta-2); font-size: 14px; }
 .orientacao-acao { justify-self: end; }
 
+/* dashboard: uma camada de orientação visual antes da operação da lista */
+.painel-indicadores {
+  position: relative; overflow: hidden; padding: 26px; border-radius: 18px;
+  background: var(--tinta); color: #fff; box-shadow: var(--sombra-alta);
+}
+.painel-indicadores::after {
+  content: ""; position: absolute; width: 250px; height: 250px; right: -90px; top: -120px;
+  border: 42px solid rgba(242, 107, 29, 0.28); border-radius: 50%; pointer-events: none;
+}
+.painel-indicadores-cabecalho { position: relative; z-index: 1; display: flex; justify-content: space-between; gap: 20px; }
+.painel-indicadores .sobretitulo { color: #ffb17e; }
+.painel-indicadores h2 { margin: 4px 0 4px; font: 800 24px/1.1 var(--fonte-titulo); letter-spacing: -0.03em; }
+.painel-indicadores-cabecalho p:not(.sobretitulo) { margin: 0; max-width: 650px; color: #ded4cc; font-size: 14px; }
+.painel-indicadores-marca { display: grid; place-items: center; flex: none; width: 48px; height: 48px; border: 1px solid rgba(255,255,255,.28); border-radius: 14px; color: #ffb17e; font: 800 13px var(--fonte-titulo); letter-spacing: .08em; }
+.painel-indicadores-grade { position: relative; z-index: 1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 24px; }
+.indicador { display: flex; flex-direction: column; gap: 4px; min-height: 112px; padding: 16px; border: 1px solid rgba(255,255,255,.14); border-radius: 12px; background: rgba(255,255,255,.07); }
+.indicador > span { color: #ded4cc; font-size: 13px; font-weight: 700; }
+.indicador strong { font: 800 32px/1 var(--fonte-titulo); font-variant-numeric: tabular-nums; }
+.indicador small { margin-top: auto; color: #c9beb6; font-size: 12px; }
+.indicador-destaque { border-color: var(--laranja); background: rgba(194,65,12,.32); }
+
 /* ações */
 .btn {
   display: inline-flex; align-items: center; justify-content: center; gap: 8px;
@@ -548,6 +569,10 @@ span.estrela { cursor: default; }
   .topo-pagina-acao .btn { width: 100%; }
   .orientacao { grid-template-columns: auto minmax(0, 1fr); padding: 18px; }
   .orientacao-acao { grid-column: 2; justify-self: start; }
+  .painel-indicadores { padding: 20px; }
+  .painel-indicadores-marca { display: none; }
+  .painel-indicadores-grade { grid-template-columns: 1fr; }
+  .indicador { min-height: 84px; }
 }
 
 /* Linha inteira clicável: o link do título cobre a linha (teclado continua pelo link). */
