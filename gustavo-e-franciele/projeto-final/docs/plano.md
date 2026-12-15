@@ -44,7 +44,7 @@ As cinco perguntas do laboratório, respondidas para este projeto:
 ## Front-end (Franciele): plano detalhado
 
 > Autoria: Franciele (Pessoa A). Revisão: Gustavo (Pessoa B).
-> Base: [`spec.md`](spec.md) (produto), [`spec-tecnica.md`](spec-tecnica.md) (rotas, decisões P1 a P8 e tabela critério → teste), [`design.md`](design.md), o protótipo em [`prototipo/`](prototipo/index.html) e [`revisao.md`](revisao.md).
+> Base: [`spec.md`](spec.md) (produto), [`spec-tecnica.md`](spec-tecnica.md) (rotas, formatos e decisões P1 a P8), [`design.md`](design.md), o protótipo em [`prototipo/`](prototipo/index.html) e [`revisao.md`](revisao.md).
 > O back-end já está pronto e testado no branch da dupla. Este plano cobre o que falta: `fechaturno/app.py`, `fechaturno/templates/` e `tests/test_rotas.py`, mais a única peça nova do back-end (P2 da spec).
 
 ### 1. Antes de começar
@@ -175,7 +175,7 @@ Cerca de 35 passos de A e 2 de B, com uns 75 commits. Depois do plano vêm a rev
 | # | Tarefa | Estado |
 |---|---|---|
 | D1 | `docs/prd.md` e `docs/design.md` (aula 3, com manutenção e guia de consumo) | ✅ |
-| D2 | `docs/spec.md` (produto: por quê, jornadas, critérios de sucesso e fora do escopo) e `docs/spec-tecnica.md` (telas, rotas e tabela critério → teste), separados em 15/12 (Franciele, com a parte do back-end) | ✅ |
+| D2 | `docs/spec.md` (produto: por quê, jornadas, critérios de sucesso e fora do escopo) e `docs/spec-tecnica.md` (rotas, formatos e decisões P1 a P8; a ligação critério → teste fica neste plano), separados e enxugados em 15/12 (Franciele, com a parte do back-end) | ✅ |
 | D3 | `docs/plano.md` (este arquivo) | ✅ |
 | D4 | `docs/revisao.md`: decisões do back-end, do protótipo e do front-end, com a saída do pytest | ✅ |
 | D5 | `README.md` nas quatro formas do Diátaxis (tutorial, guia, referência, explicação) | ⏳ depois das telas |
