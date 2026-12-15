@@ -54,6 +54,7 @@ Requisitos: `docs/prd.md`. Design: `docs/design.md`. Enunciado do professor: lab
 - Se o front precisar de uma função do back que ainda não existe, use um dublê no teste com esse mesmo formato.
 - App (`app.py`): `criar_app(conn, secret_key=None)` exige a chave (parâmetro ou variável de ambiente `SECRET_KEY`); sem ela levanta `RuntimeError`. Toda página logada recebe `ola` ("Olá, Gustavo · Moto · Crosser 150") pelo `context_processor`. `/como-usar` é pública, como `/entrar` e `/criar-conta`.
 - O guia de consumo (CA2.5) no `perfil.html` precisa ter `id="guia-consumo"`: a página "Como usar" aponta para `/perfil#guia-consumo`.
+- Visual (15/12, revisão D10 a D12): abas fixas embaixo (`<nav class="abas">`), "Como usar" no topo e "Sair" no perfil. Os ícones vêm de `templates/_icones.html` (`{% from "_icones.html" import icone %}` e depois `{{ icone("road") }}`), e a fonte Barlow fica em `static/fontes/`. A tela de fechar turno recebe `passos` ("Primeiros passos", ou `None` quando tudo foi feito), e o filtro `decimal_html` escreve os números dos medidores com ponto.
 
 ## Como trabalhar
 

@@ -95,6 +95,36 @@ Pontos que o PRD e o design não definem, com a decisão tomada e quem decidiu.
 - **Decisão:** o fundo do botão passou para `#c2410c` (5,2:1). O laranja vivo continua na marca, nos detalhes e no foco do topo.
 - **Decidido por:** proposto pelo Claude; a Franciele conferiu as telas nos dois temas e aceitou.
 
+### Redesenho para celular depois do uso real (Gustavo, 15/12/2026)
+
+Usando o app no navegador, o Gustavo achou o visual pouco agradável no celular. Os problemas encontrados foram:
+- o menu ocupava duas linhas no topo;
+- valores em dinheiro quebravam no meio, como "R$" numa linha e "36,00" na outra;
+- a manutenção era uma tela longa, com 18 campos abertos;
+- nada avisava que a lista de exemplo só conta depois de salvar.
+
+As telas e os testes da Franciele foram mantidos. As mudanças vieram por cima.
+
+#### D10 — Navegação de app e "Primeiros passos"
+
+- **Decisão:** abas fixas embaixo (Fechar turno, Histórico, Manutenção, Perfil), ao alcance do polegar. "Como usar" fica no topo, e "Sair" fica no perfil. O botão principal de cada formulário fica fixo acima das abas.
+- **Guia dentro do uso:** o cartão "Primeiros passos" na tela de fechar turno mostra o que falta (configurar o veículo, salvar a manutenção e fechar o primeiro turno) e some quando os três estão feitos. Ele só lê o que já está no banco.
+- **Data:** o campo de data já vem com o dia de hoje.
+- **Decidido por:** Gustavo, a partir de sugestão do Claude.
+
+#### D11 — O resultado como painel de instrumentos
+
+- **Decisão:** o líquido aparece num painel escuro, com números grandes, verde para lucro e vermelho para prejuízo. Abaixo dele, um medidor (`<meter>`) compara o R$/km com o mínimo e outro compara o R$/hora com a meta, só quando a pessoa definiu cada um.
+- **Fonte:** Barlow (licença OFL), desenhada a partir das placas de estrada, servida pelo próprio app em `static/fontes/`. Não usa CDN e não entra nada no `requirements.txt`. Os ícones são do Tabler (licença MIT), embutidos como SVG em `templates/_icones.html`.
+- **Testes:** os testes de tela da Franciele procuram trechos exatos de HTML, como a linha do histórico, a tabela bruto × líquido e o `<summary>` do guia. Nenhum desses testes mudou: o HTML conferido continua igual e o visual vem do CSS. Os testes novos estão em `tests/test_painel.py`.
+- **Decidido por:** Gustavo, a partir de sugestão do Claude.
+
+#### D12 — Manutenção em lista compacta
+
+- **Decisão:** cada item é uma linha com o nome, "R$ 120,00 a cada 1000 km" e o custo por km. Um toque abre a edição (`<details>`, sem JavaScript). Itens novos ou com erro já abrem. O aviso de exemplo ganhou a frase "A lista só entra na conta dos turnos depois que você toca em Salvar itens".
+- **Enter no formulário:** com "Adicionar item" antes de "Salvar itens" na tela, apertar Enter num campo acionaria "Adicionar". Um botão "Salvar itens" escondido no começo do formulário faz o Enter salvar.
+- **Decidido por:** Gustavo, a partir de sugestão do Claude.
+
 ### O que a IA errou e como corrigimos
 
 1. **Dublê diferente da função real.** Enquanto `para_horario` não existia, os testes de rota usavam um dublê com a mensagem "Início: informe um horário, como 18:00". A função real diz "Início: informe o horário como 18:30". Como nenhum teste conferia essa mensagem, a diferença passaria despercebida. Corrigido no `refactor(rotas)` (`e57e0f8`): o dublê saiu e o teste de turno inválido ganhou os casos de horário e data com as mensagens reais, conferidos por mutação.
