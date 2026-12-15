@@ -772,11 +772,35 @@ def test_manutencao_mostra_custo_por_km_de_cada_item(cliente, conn, logado):
         ItemManutencao("Pneu traseiro", Decimal("420"), Decimal("8000")),
     ]
     pagina = html(cliente.get("/manutencao"))
-    # CA7.1, com 4 casas (revisão D1): 120 ÷ 1.000 = 0,1200; 420 ÷ 8.000 = 0,0525; soma 0,1725.
-    assert "<span>R$ 0,1200 por km</span>" in pagina
-    assert "<span>R$ 0,0525 por km</span>" in pagina
-    assert '<div class="total"><span>Manutenção total</span><span>R$ 0,1725 por km</span></div>' in pagina
+    # CA7.1 mostrado a cada 100 km (revisão D16): 120 ÷ 1.000 × 100 = R$ 12,00;
+    # 420 ÷ 8.000 × 100 = R$ 5,25; soma R$ 17,25 a cada 100 km.
+    assert "<span>R$ 12,00 a cada 100 km</span>" in pagina
+    assert "<span>R$ 5,25 a cada 100 km</span>" in pagina
+    assert '<div class="total"><span>Manutenção total</span><span>R$ 17,25 a cada 100 km</span></div>' in pagina
     assert "Exemplo: confira" not in pagina  # itens salvos já não são exemplo
+
+
+def test_item_barato_aparece_em_centavos_a_cada_100_km(cliente, conn, logado):
+    # Revisão D16 (no lugar da D1): R$ 71,99 a cada 20.000 km = R$ 0,0036/km,
+    # que vira R$ 0,36 a cada 100 km, sem precisar de 4 casas decimais.
+    salvar_veiculo(conn, logado, "moto")
+    cliente.post(
+        "/manutencao",
+        data={"acao": "salvar", "nome": ["Fluido de freio"], "custo": ["71,99"], "km_intervalo": ["20000"]},
+    )
+
+    pagina = html(cliente.get("/manutencao"))
+
+    assert "<span>R$ 0,36 a cada 100 km</span>" in pagina
+    assert "por km</span>" not in pagina
+
+
+def test_manutencao_explica_o_que_e_o_custo_a_cada_100_km(cliente, conn, logado):
+    salvar_veiculo(conn, logado, "moto")
+
+    pagina = html(cliente.get("/manutencao"))
+
+    assert "a cada 100 km rodados" in pagina
 
 
 @pytest.mark.parametrize(
