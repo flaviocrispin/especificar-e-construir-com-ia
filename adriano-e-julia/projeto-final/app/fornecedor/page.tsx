@@ -7,6 +7,7 @@ import { ConvitesFiltrados } from "@/components/fornecedor/ConvitesFiltrados";
 import { Aviso } from "@/components/ui/Aviso";
 import { Esqueleto } from "@/components/ui/Esqueleto";
 import { TopoPagina } from "@/components/ui/TopoPagina";
+import { ComoFunciona } from "@/components/ui/ComoFunciona";
 import { ALCANCE_PAPEL } from "@/lib/ui/perfisDemo";
 
 export const metadata: Metadata = { title: "Convites" };
@@ -40,6 +41,7 @@ export default function Convites() {
       <TopoPagina area="Área do fornecedor" titulo="Convites recebidos" alcance={ALCANCE_PAPEL.fornecedor}>
         Sua proposta fica lacrada até o prazo. Ninguém vê os valores antes disso, nem os outros fornecedores.
       </TopoPagina>
+      <ComoFunciona />
       <Suspense fallback={<Esqueleto linhas={4} rotulo="Carregando os convites…" />}>
         <Lista />
       </Suspense>

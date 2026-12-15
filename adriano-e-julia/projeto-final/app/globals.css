@@ -555,3 +555,14 @@ tr.linha-link:focus-within td { background: var(--quente); }
 .linha-tempo li.lt-novo::before { border-color: #1d4ed8; }
 .linha-tempo li.lt-em_analise::before { border-color: var(--atencao); }
 .linha-tempo li.lt-procedente::before { border-color: #9f1239; }
+
+/* Painel "Como funciona a disputa" */
+.como summary { cursor: pointer; font-weight: 700; color: var(--laranja-acao); }
+.como h3 { margin: 0 0 4px; font-size: 15px; }
+.como p, .como li { font-size: 14px; color: var(--tinta-2); }
+.como-etapas { list-style: none; margin: 16px 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; }
+.como-etapas li { background: var(--quente); border-radius: 10px; padding: 14px; }
+.como-etapas p { margin: 0; }
+.como-num { display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--laranja-acao); color: #fff; font-weight: 700; font-size: 13px; margin-bottom: 8px; }
+.como-grade { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 18px; }
+.como-grade ul { margin: 0; padding-left: 18px; display: grid; gap: 6px; }

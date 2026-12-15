@@ -9,6 +9,7 @@ import { Aviso } from "@/components/ui/Aviso";
 import { Esqueleto } from "@/components/ui/Esqueleto";
 import { TopoPagina } from "@/components/ui/TopoPagina";
 import { AtualizacaoAutomatica } from "@/components/ui/AtualizacaoAutomatica";
+import { ComoFunciona } from "@/components/ui/ComoFunciona";
 import { ALCANCE_PAPEL } from "@/lib/ui/perfisDemo";
 
 export const metadata: Metadata = { title: "Minhas cotações" };
@@ -43,6 +44,7 @@ export default function CotacoesDoComprador() {
       >
         Horários de Brasília. As propostas ficam lacradas até o prazo.
       </TopoPagina>
+      <ComoFunciona />
       <AtualizacaoAutomatica />
       <Suspense fallback={<Esqueleto linhas={5} rotulo="Carregando as cotações…" />}>
         <Lista />

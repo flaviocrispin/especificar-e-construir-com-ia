@@ -10,6 +10,7 @@ import { TabelaAlertas } from "@/components/compliance/TabelaAlertas";
 import { Aviso } from "@/components/ui/Aviso";
 import { Esqueleto } from "@/components/ui/Esqueleto";
 import { TopoPagina } from "@/components/ui/TopoPagina";
+import { ComoFunciona } from "@/components/ui/ComoFunciona";
 import { ALCANCE_PAPEL } from "@/lib/ui/perfisDemo";
 
 export const metadata: Metadata = { title: "Alertas" };
@@ -63,6 +64,7 @@ export default function Alertas({ searchParams }: { searchParams: Busca }) {
       <TopoPagina area="Área de compliance" titulo="Alertas de possível conluio" alcance={ALCANCE_PAPEL.compliance}>
         Cada alerta é gerado quando uma cotação encerra e o histórico da categoria se encaixa numa regra. É um indício para analisar, não uma conclusão.
       </TopoPagina>
+      <ComoFunciona />
       <Suspense fallback={<Esqueleto linhas={6} rotulo="Carregando os alertas e a análise das cotações encerradas…" />}>
         <Fila searchParams={searchParams} />
       </Suspense>
