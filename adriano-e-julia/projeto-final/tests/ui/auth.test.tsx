@@ -129,9 +129,9 @@ describe("Perfis de demonstração no login", () => {
     render(<FormLogin acessos={acessos} />);
     abrir();
     fireEvent.click(screen.getByRole("button", { name: /Marina Souza/ }));
-    const email = screen.getByLabelText("Perfil");
+    const email = screen.getByLabelText("E-mail demonstrativo");
     const senha = screen.getByLabelText("Senha");
-    expect(email).toHaveValue("Marina Souza");
+    expect(email).toHaveValue("marina.souza@example.com");
     expect(email).toHaveAttribute("readonly");
     expect(senha).toHaveValue("••••••••");
     expect(senha).toHaveAttribute("readonly");

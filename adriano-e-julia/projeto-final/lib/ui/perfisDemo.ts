@@ -19,6 +19,18 @@ export function nomeDoRotulo(rotulo: string): string {
   return i >= 0 ? rotulo.slice(i + 2) : rotulo;
 }
 
+/** E-mail fictício exibido apenas como identificação visual do perfil demonstrativo. */
+export function emailVisualDemo(rotulo: string): string {
+  const slug = nomeDoRotulo(rotulo)
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .trim()
+    .replace(/[^a-z0-9]+/g, ".")
+    .replace(/^\.|\.$/g, "");
+  return `${slug || "perfil.demo"}@example.com`;
+}
+
 /** "Rafael Lima" → "RL". */
 export function iniciais(nome: string): string {
   const partes = nome.trim().split(/\s+/).filter(Boolean).slice(0, 2);

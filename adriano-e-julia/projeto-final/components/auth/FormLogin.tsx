@@ -8,7 +8,7 @@ import { entrar } from "@/lib/servidor/acoes/sessao";
 import type { AcessoDemo } from "@/lib/servidor/acoes/tipos";
 import { executar, mensagemGeral } from "@/lib/ui/acao";
 import { useFocoNoErro } from "@/lib/ui/foco";
-import { nomeDoRotulo, perfisParaTroca, ROTULO_PAPEL } from "@/lib/ui/perfisDemo";
+import { emailVisualDemo, perfisParaTroca, ROTULO_PAPEL } from "@/lib/ui/perfisDemo";
 import { Aviso } from "@/components/ui/Aviso";
 import { BotaoEnviar } from "@/components/ui/BotaoEnviar";
 import { Campo } from "@/components/ui/Campo";
@@ -84,10 +84,10 @@ export function FormLogin({ acessos }: { acessos: AcessoDemo[] }) {
       <Campo
         ref={emailRef}
         id="login-email"
-        rotulo={perfil ? "Perfil" : "E-mail"}
-        type={perfil ? "text" : "email"}
+        rotulo={perfil ? "E-mail demonstrativo" : "E-mail"}
+        type="email"
         autoComplete={perfil ? "off" : "username"}
-        value={perfil ? nomeDoRotulo(perfil.rotulo) : email}
+        value={perfil ? emailVisualDemo(perfil.rotulo) : email}
         readOnly={Boolean(perfil)}
         onChange={(e) => setEmail(e.target.value)}
         erro={erros.email}

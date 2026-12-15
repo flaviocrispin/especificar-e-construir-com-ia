@@ -1,6 +1,6 @@
 // Atalhos de demonstração: um perfil por papel de compra e um só fornecedor (os outros seguem no cenário).
 import { describe, expect, it } from "vitest";
-import { iniciais, nomeDoRotulo, perfisParaTroca } from "@/lib/ui/perfisDemo";
+import { emailVisualDemo, iniciais, nomeDoRotulo, perfisParaTroca } from "@/lib/ui/perfisDemo";
 
 const acessos = [
   { id: "x-f2", rotulo: "Fornecedor: Beta Fixadores", papel: "fornecedor" as const },
@@ -27,5 +27,12 @@ describe("nomeDoRotulo e iniciais", () => {
     expect(iniciais("Rafael Lima")).toBe("RL");
     expect(iniciais("alfa")).toBe("A");
     expect(iniciais("  ")).toBe("?");
+  });
+});
+
+describe("emailVisualDemo", () => {
+  it("gera um endereço fictício sem depender do contrato", () => {
+    expect(emailVisualDemo("Compliance: Marina Souza")).toBe("marina.souza@example.com");
+    expect(emailVisualDemo("Fornecedor: Alfa Fixadores Ltda")).toBe("alfa.fixadores.ltda@example.com");
   });
 });
