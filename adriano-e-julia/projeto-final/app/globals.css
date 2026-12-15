@@ -95,7 +95,25 @@ a:hover { color: var(--laranja-esc); }
   display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-end; justify-content: space-between;
   padding-bottom: 24px; border-bottom: 1px solid var(--linha);
 }
+.topo-pagina-conteudo { flex: 1 1 520px; }
+.topo-pagina-acao { flex: 0 0 auto; }
 .rolagem { overflow-x: auto; }
+
+/* orientação de entrada por papel */
+.orientacao {
+  display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 18px; align-items: center;
+  padding: 22px 24px; border: 1px solid var(--linha); border-left: 4px solid var(--laranja);
+  border-radius: var(--raio); background: linear-gradient(110deg, var(--quente), #fff);
+}
+.orientacao-sinal {
+  width: 44px; height: 44px; display: grid; place-items: center; border-radius: 14px;
+  background: var(--laranja-acao); color: #fff; font: 800 25px/1 var(--fonte-titulo);
+}
+.orientacao-corpo { min-width: 0; }
+.orientacao-corpo .sobretitulo { margin-bottom: 4px; }
+.orientacao h2 { margin: 0; font-size: 20px; line-height: 1.15; }
+.orientacao p:not(.sobretitulo) { margin: 6px 0 0; color: var(--tinta-2); font-size: 14px; }
+.orientacao-acao { justify-self: end; }
 
 /* ações */
 .btn {
@@ -170,7 +188,7 @@ fieldset { min-width: 0; }
 
 /* dados */
 .num { font-variant-numeric: tabular-nums; }
-.tbl { width: 100%; border-collapse: collapse; font-size: 15px; font-variant-numeric: tabular-nums; }
+.tbl { width: 100%; min-width: 760px; border-collapse: collapse; font-size: 15px; font-variant-numeric: tabular-nums; }
 .tbl th {
   text-align: left; font-size: 12px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase;
   color: var(--tinta-2); padding: 14px 20px; background: var(--quente); border-bottom: 1px solid var(--linha); white-space: nowrap;
@@ -526,6 +544,10 @@ span.estrela { cursor: default; }
   .lp-cf-1 { left: 0; }
   .lp-rodape { padding: 32px 16px 48px; }
   .auth-corpo { padding: 32px 16px; }
+  .topo-pagina-acao { width: 100%; }
+  .topo-pagina-acao .btn { width: 100%; }
+  .orientacao { grid-template-columns: auto minmax(0, 1fr); padding: 18px; }
+  .orientacao-acao { grid-column: 2; justify-self: start; }
 }
 
 /* Linha inteira clicável: o link do título cobre a linha (teclado continua pelo link). */

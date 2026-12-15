@@ -13,6 +13,7 @@ export function TabelaAlertas({ alertas }: { alertas: AlertaResumo[] }) {
   return (
     <div className="folha rolagem">
       <table className="tbl">
+        <caption className="so-leitor">Fila de alertas para análise de compliance</caption>
         <thead>
           <tr>
             <th scope="col">Regra</th>

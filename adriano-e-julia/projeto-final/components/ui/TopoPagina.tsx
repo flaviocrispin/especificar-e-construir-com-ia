@@ -17,7 +17,7 @@ export function TopoPagina({
 }) {
   return (
     <div className="topo-pagina">
-      <div className="pilha" style={{ gap: 10, maxWidth: 760 }}>
+      <div className="topo-pagina-conteudo pilha" style={{ gap: 10, maxWidth: 760 }}>
         <p className="sobretitulo">{area}</p>
         <h1 className="titulo">{titulo}</h1>
         {children && <p className="meta">{children}</p>}
@@ -31,7 +31,7 @@ export function TopoPagina({
           </p>
         )}
       </div>
-      {acao}
+      {acao && <div className="topo-pagina-acao">{acao}</div>}
     </div>
   );
 }

@@ -30,6 +30,7 @@ export function TabelaCotacoes({ cotacoes }: { cotacoes: CotacaoResumoComprador[
   return (
     <div className="folha rolagem">
       <table className="tbl">
+        <caption className="so-leitor">Cotações criadas pelo comprador</caption>
         <thead>
           <tr>
             <th scope="col">Cotação</th>

@@ -11,6 +11,7 @@ import { TopoPagina } from "@/components/ui/TopoPagina";
 import { AtualizacaoAutomatica } from "@/components/ui/AtualizacaoAutomatica";
 import { ComoFunciona } from "@/components/ui/ComoFunciona";
 import { ALCANCE_PAPEL } from "@/lib/ui/perfisDemo";
+import { OrientacaoPapel } from "@/components/ui/OrientacaoPapel";
 
 export const metadata: Metadata = { title: "Minhas cotações" };
 
@@ -44,6 +45,9 @@ export default function CotacoesDoComprador() {
       >
         Horários de Brasília. As propostas ficam lacradas até o prazo.
       </TopoPagina>
+      <OrientacaoPapel eyebrow="Seu próximo passo" titulo="Crie uma cotação quando já souber o que precisa comprar." acao={{ href: "/comprador/nova", rotulo: "Criar cotação" }}>
+        Defina itens, prazo e fornecedores convidados. Até o encerramento, você verá apenas a quantidade de propostas recebidas.
+      </OrientacaoPapel>
       <ComoFunciona />
       <AtualizacaoAutomatica />
       <Suspense fallback={<Esqueleto linhas={5} rotulo="Carregando as cotações…" />}>

@@ -19,6 +19,7 @@ export function ListaConvites({ convites }: { convites: Convite[] }) {
   return (
     <div className="folha rolagem">
       <table className="tbl">
+        <caption className="so-leitor">Convites recebidos pelo fornecedor</caption>
         <thead>
           <tr>
             <th scope="col">Cotação</th>

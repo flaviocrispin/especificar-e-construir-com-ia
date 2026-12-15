@@ -116,6 +116,7 @@ export function SeletorUsuario({ nome, papel, acessos }: Props) {
         aria-haspopup="menu"
         aria-expanded={aberto}
         aria-controls={aberto ? idMenu : undefined}
+        aria-label={`${exibido}, ${ROTULO_PAPEL[papel]}. Trocar de usuário`}
         onClick={() => {
           setErro(null);
           setPedido(null);
@@ -129,7 +130,6 @@ export function SeletorUsuario({ nome, papel, acessos }: Props) {
           <span className="seletor-nome">{exibido}</span>
           <span className="seletor-papel">{ROTULO_PAPEL[papel]}</span>
         </span>
-        <span className="so-leitor">, trocar de usuário</span>
         <svg className="seletor-seta" width="14" height="14" viewBox="0 0 14 14" aria-hidden="true">
           <path d="M3 5l4 4 4-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
         </svg>
@@ -147,7 +147,7 @@ export function SeletorUsuario({ nome, papel, acessos }: Props) {
           aria-busy={pendente}
         >
           {contaReal && (
-            <p id={idAviso} className="seletor-alerta" aria-hidden="true">
+            <p id={idAviso} className="seletor-alerta">
               Você está na sua conta. Entrar como um perfil de demonstração encerra a sua sessão atual.
             </p>
           )}

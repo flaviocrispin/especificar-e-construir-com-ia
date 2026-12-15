@@ -5,7 +5,8 @@ export default function Layout({ children }: { children: React.ReactNode }) {
   return (
     <>
       <Cabecalho papel="compliance" />
-      <main className="pagina">{children}</main>
+      <a href="#conteudo-area" className="pular">Pular para o conteúdo</a>
+      <main id="conteudo-area" className="pagina">{children}</main>
     </>
   );
 }
