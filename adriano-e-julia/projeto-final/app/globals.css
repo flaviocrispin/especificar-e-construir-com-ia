@@ -541,6 +541,12 @@ span.estrela { cursor: default; }
 .auth-caixa { width: 100%; max-width: 420px; display: flex; flex-direction: column; gap: 24px; }
 .auth-caixa .logo { display: none; }
 .auth-titulo { margin: 0; font: 800 34px/1.1 var(--fonte-titulo); letter-spacing: -0.03em; }
+.auth-principios { margin: -4px 0 0; padding: 16px 0 0; border-top: 1px solid var(--linha); list-style: none; display: grid; gap: 12px; }
+.auth-principios li { display: flex; gap: 10px; align-items: flex-start; color: var(--tinta-2); font-size: 13px; }
+.auth-principios li > span:first-child { flex: none; width: 24px; height: 24px; display: grid; place-items: center; border-radius: 8px; background: var(--laranja-claro); color: var(--laranja-esc); font-weight: 800; }
+.auth-principios strong, .auth-principios small { display: block; }
+.auth-principios strong { color: var(--tinta); font-size: 13px; }
+.auth-principios small { margin-top: 2px; color: var(--tinta-3); font-size: 12px; }
 .divisor-texto { display: flex; align-items: center; gap: 12px; color: var(--tinta-3); font-size: 13px; font-weight: 600; }
 .divisor-texto::before, .divisor-texto::after { content: ""; flex: 1; height: 1px; background: var(--linha); }
 .demo-lista { margin: 0; padding: 8px; list-style: none; border: 1px solid var(--linha); border-radius: var(--raio); box-shadow: var(--sombra); animation: surgir 0.14s ease-out; }

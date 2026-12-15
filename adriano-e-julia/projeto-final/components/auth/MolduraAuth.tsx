@@ -39,6 +39,11 @@ export function MolduraAuth({ titulo, descricao, children }: { titulo: string; d
             <p className="meta">{descricao}</p>
           </div>
           {children}
+          <ul className="auth-principios" aria-label="Princípios do Bid Shield">
+            <li><span aria-hidden="true">◈</span><span><strong>Propostas lacradas</strong><small>Valores protegidos até o prazo.</small></span></li>
+            <li><span aria-hidden="true">✓</span><span><strong>Decisões rastreáveis</strong><small>Resultados e triagens ficam registrados.</small></span></li>
+            <li><span aria-hidden="true">⌁</span><span><strong>Papéis bem separados</strong><small>Cada pessoa acessa apenas sua jornada.</small></span></li>
+          </ul>
         </div>
       </main>
     </div>
