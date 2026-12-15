@@ -1,6 +1,17 @@
 # PRD — Desapega Aí
 
-> **Versão 2.0 — revisada em 14/12/2026.** Esta versão alinha o PRD ao protótipo navegável (`prototipo/`) e incorpora as decisões de negócio sobre pagamento simulado, entrega, retirada e frete. O protótipo é a referência visual e de fluxo. Quando uma decisão aprovada ainda não aparece no protótipo, o item está marcado com **⚠ Ajustar protótipo**.
+> **Versão 2.1 — revisada em 15/12/2026.** Esta versão alinha o PRD ao protótipo atualizado (`prototipo/`). Todos os itens marcados como "⚠ Ajustar protótipo" na v2.0 já estão no protótipo. A v2.1 também registra as decisões tomadas durante a prototipação:
+>
+> - frete calculado automaticamente pela distância;
+> - conversa (chat) liberada depois do pedido, no lugar do WhatsApp público;
+> - perguntas e respostas públicas no anúncio;
+> - central de notificações (sininho);
+> - acompanhamento do pedido por etapas;
+> - ordenação, inclusive por distância;
+> - busca e filtros nos favoritos;
+> - escolha das variantes testadas (seção 12.2).
+>
+> As mudanças estão listadas na seção 14.
 
 ---
 
@@ -11,7 +22,7 @@
 | Projeto    | Desapega Aí                                                    |
 | Tipo       | Aplicação web (projeto acadêmico)                              |
 | Equipe     | Amanda e Camilla                                               |
-| Situação   | Em especificação, com protótipo navegável produzido na Aula 04 |
+| Situação   | Em especificação, com protótipo navegável atualizado           |
 | Protótipo  | `prototipo/` (ver seção 12)                                    |
 
 ---
@@ -19,9 +30,10 @@
 ## 2. Objetivo do produto
 
 - Permitir a publicação de produtos usados para venda ou doação.
-- Facilitar a busca por produtos disponíveis.
-- Conectar anunciantes e interessados.
-- Permitir que o comprador monte um pedido, escolha entre entrega e retirada e conclua o pedido com um **pagamento simulado**.
+- Facilitar a busca por produtos disponíveis, inclusive os mais próximos.
+- Conectar anunciantes e interessados: perguntas públicas antes do pedido e conversa privada depois dele.
+- Permitir que o comprador monte um pedido, escolha entre entrega e retirada, veja o frete calculado e conclua o pedido com um **pagamento simulado**.
+- Permitir que comprador e anunciante acompanhem o andamento de cada pedido.
 - Incentivar o consumo consciente e o reaproveitamento de produtos.
 
 ---
@@ -36,12 +48,12 @@ O Desapega Aí conecta essas pessoas em uma plataforma simples para anunciar, en
 
 ## 4. Público-alvo e usuários
 
-| **Perfil**                 | **Descrição**                                                                                                    |
-| -------------------------- | ---------------------------------------------------------------------------------------------------------------- |
-| Visitante                  | Pessoa sem conta ou sem sessão ativa. Vê a página inicial pública e pode criar conta ou entrar.                   |
-| Usuário cadastrado         | Pessoa autenticada. Uma mesma conta pode atuar como interessado (comprador) e como anunciante.                    |
-| Interessado / comprador    | Usuário que busca produtos, salva favoritos, faz perguntas, monta o carrinho, faz pedidos e pede doações.        |
-| Anunciante (vendedor/doador) | Usuário que publica, edita, exclui e gerencia a disponibilidade dos próprios anúncios e informa o frete.        |
+| **Perfil**                   | **Descrição**                                                                                                         |
+| ---------------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| Visitante                    | Pessoa sem conta ou sem sessão ativa. Vê a página inicial pública e pode criar conta ou entrar.                        |
+| Usuário cadastrado           | Pessoa autenticada. Uma mesma conta pode atuar como interessado (comprador) e como anunciante.                         |
+| Interessado / comprador      | Usuário que busca produtos, salva favoritos, faz perguntas, monta o carrinho, faz pedidos, pede doações e conversa com quem vendeu. |
+| Anunciante (vendedor/doador) | Usuário que publica, edita, exclui e gerencia a disponibilidade dos próprios anúncios, responde perguntas e conversa com quem comprou. |
 
 ---
 
@@ -49,11 +61,11 @@ O Desapega Aí conecta essas pessoas em uma plataforma simples para anunciar, en
 
 ### 5.1 Premissas
 
-- P01 — O usuário precisa criar uma conta para publicar anúncios, favoritar, perguntar, comprar e pedir doações.
+- P01 — O usuário precisa criar uma conta para publicar anúncios, favoritar, perguntar, comprar, pedir doações e conversar.
 - P02 — Os usuários são responsáveis pelas informações dos anúncios. Ao publicar, o anunciante confirma que as informações são verdadeiras.
 - P03 — A plataforma não cobra taxas dos usuários.
 - P04 — **O pagamento é apenas simulado.** Não há cobrança financeira real nem integração com bancos, cartões ou gateways de pagamento.
-- P05 — A organização da entrega ou da retirada é responsabilidade do comprador e do anunciante. Não há integração com transportadoras.
+- P05 — A entrega é feita pelo anunciante, e a retirada é combinada entre as partes pelo chat do pedido. Não há integração com transportadoras: o frete e o prazo são **estimados** pela plataforma, e o código de rastreio é informado pelo anunciante.
 
 ### 5.2 Regras de negócio
 
@@ -63,48 +75,67 @@ O Desapega Aí conecta essas pessoas em uma plataforma simples para anunciar, en
 - RN02 — Cada anúncio tem uma única modalidade: venda ou doação.
 - RN03 — Anúncios de venda devem ter preço maior que zero.
 - RN04 — Anúncios de doação não têm preço e são exibidos com a etiqueta "Grátis" (no detalhe) ou "Doação" (nos cards).
-- RN05 — Categorias disponíveis: Moda, Casa, Infantil, Livros, Eletrônicos e Esporte e lazer.
-- RN06 — Condições disponíveis: Novo com etiqueta, Seminovo, Usado e Com marcas de uso.
-- RN07 — Apenas o proprietário pode editar, excluir ou alterar a disponibilidade de um anúncio.
+- RN05 — Categorias disponíveis: Moda, Casa, Infantil, Livros, Eletrônicos e Esporte e lazer. A categoria é escolhida em chips (variante A, seção 12.2).
+- RN06 — Condições disponíveis: Novo com etiqueta, Seminovo, Usado e Com marcas de uso. Nos cards, a condição aparece como etiqueta no canto inferior direito da foto.
+- RN07 — Apenas o proprietário pode editar, excluir ou alterar a disponibilidade de um anúncio e responder às perguntas dele.
 - RN08 — Anúncios marcados como indisponíveis deixam de aparecer na listagem pública e continuam visíveis, sinalizados, em "Meus anúncios".
-- RN09 — A exclusão de um anúncio é definitiva e exige confirmação.
-- RN10 — Anúncios de venda devem informar o **valor do frete**, definido pelo vendedor. **⚠ Ajustar protótipo** (o formulário ainda não tem esse campo).
+- RN09 — A exclusão de um anúncio é definitiva e exige confirmação. As perguntas do anúncio excluído também deixam de aparecer.
+- RN10 — **O anunciante não informa o frete.** O formulário mostra o aviso "O frete é calculado sozinho, pela distância entre você e quem comprar. Na retirada não tem frete.", e o anúncio de venda é identificado com "frete pela distância".
 
 **Entrega, retirada e frete**
 
 - RN11 — Para cada produto do pedido, o comprador escolhe entre **entrega** e **retirada**.
-- RN12 — Entrega de produto vendido: o frete é o valor informado pelo vendedor no anúncio. O sistema não calcula o frete automaticamente.
+- RN12 — Entrega: a plataforma calcula o frete e o prazo estimado a partir do **CEP de entrega** do comprador e da localização do anunciante. Quanto maior a distância, maior o frete e o prazo.
 - RN13 — Retirada: não há cobrança de frete.
-- RN14 — Doação com entrega: o interessado paga **somente o frete**, de acordo com a distância. A forma de definir esse valor está pendente (Q26).
+- RN14 — Doação com entrega: o interessado paga **somente o frete**, calculado pela mesma regra da RN12, por meio do pagamento simulado.
 - RN15 — Doação com retirada: não há nenhum valor a pagar.
-- RN16 — Cada produto vem de um anunciante diferente, por isso os fretes são somados item a item.
+- RN16 — Cada produto vem de um anunciante diferente, por isso os fretes são calculados e somados item a item.
 - RN17 — O valor total (produtos + fretes) deve ser apresentado antes da finalização do pedido.
+- RN18 — O CEP informado em qualquer etapa (página do produto, carrinho ou finalização) é reaproveitado nas outras, para o comprador não digitar de novo. O CEP precisa ter 8 números.
 
 **Pedidos e pagamento**
 
-- RN18 — Somente produtos de venda entram no carrinho. Doações são pedidas diretamente na página do produto.
-- RN19 — O pagamento é simulado. O comprador escolhe uma das formas fictícias: Pix, cartão de crédito, cartão de débito ou boleto.
-- RN20 — Após uma simulação bem-sucedida, o sistema exibe a mensagem e o status **"Pagamento aprovado"**.
-- RN21 — Nenhuma simulação gera cobrança real nem envia dados a instituições financeiras.
-- RN22 — Para finalizar um pedido, o comprador informa um WhatsApp com DDD (mínimo de 10 dígitos).
-- RN23 — Após o pedido, o anunciante é avisado e combina a entrega ou a retirada diretamente com o comprador.
-- RN24 — Após o pedido, os anúncios envolvidos ficam reservados enquanto as partes conversam. A duração e as regras da reserva estão pendentes (Q14).
+- RN19 — Somente produtos de venda entram no carrinho. Doações são pedidas diretamente na página do produto.
+- RN20 — O pagamento é simulado. O comprador escolhe uma das formas fictícias: Pix, cartão de crédito, cartão de débito ou boleto. Nenhum dado de cartão, Pix ou boleto é pedido.
+- RN21 — Após uma simulação bem-sucedida, o sistema exibe "Pagamento aprovado!" e o pedido recebe o status **"Pagamento aprovado"**.
+- RN22 — Nenhuma simulação gera cobrança real nem envia dados a instituições financeiras.
+- RN23 — Para finalizar um pedido, o comprador informa um WhatsApp com DDD (mínimo de 10 dígitos). O WhatsApp fica visível só para os anunciantes do pedido.
+- RN24 — Após o pedido, cada anunciante é avisado e as partes passam a conversar pelo **chat do pedido** (RN32).
+- RN25 — Após o pedido, os anúncios envolvidos ficam reservados enquanto as partes conversam. A duração e as regras da reserva estão pendentes (Q14).
+- RN26 — Cada item do pedido tem seu próprio andamento:
+  - entrega: Pagamento aprovado → Preparando envio → Enviado → Entregue;
+  - retirada: Pagamento aprovado (ou Pedido de doação enviado) → Retirada combinada → Retirado.
+- RN27 — O status geral do pedido é o da etapa menos avançada entre os itens. Quando todos os itens chegam à última etapa, o pedido fica "Concluído".
+- RN28 — Quando o item é enviado, o pedido mostra o **código de rastreio** informado pelo anunciante.
+
+**Conversa, perguntas e notificações**
+
+- RN29 — **Perguntas são públicas:** qualquer usuário autenticado pode perguntar na página do produto. Perguntas e respostas ficam visíveis no anúncio, com o nome de quem perguntou e de quem anuncia.
+- RN30 — Somente o anunciante responde às perguntas do próprio anúncio. A resposta não pode ser vazia.
+- RN31 — O WhatsApp **não aparece nos anúncios**. Antes do pedido, o contato é feito só pelas perguntas públicas.
+- RN32 — **Chat do pedido:** a conversa privada entre comprador e anunciante só existe depois de um pedido. Há uma conversa por anunciante em cada pedido, e ela fica disponível para os dois lados.
+- RN33 — Na lista de mensagens, cada conversa é identificada como "Você comprou" (conversa com quem vendeu) ou "Você vendeu" (conversa com quem comprou).
+- RN34 — **Notificações dentro da plataforma (sininho):** o usuário recebe notificação de mensagem nova, de resposta a uma pergunta que fez e de pergunta nova em um anúncio seu. O contador de novas zera quando o usuário abre o sininho.
 
 **Conta e perfil**
 
-- RN25 — Cadastro: nome, e-mail e senha são obrigatórios. A senha deve ter no mínimo 8 caracteres.
-- RN26 — Não é permitido cadastrar um e-mail que já tenha conta.
-- RN27 — No perfil, nome, e-mail e WhatsApp são obrigatórios. Bairro/cidade e "Sobre você" são opcionais. "Sobre você" aceita até 160 caracteres.
-- RN28 — O WhatsApp só aparece publicamente nos anúncios se o usuário ativar a opção "Mostrar meu WhatsApp nos anúncios". Com a opção desligada, o contato só aparece depois de um pedido.
-- RN29 — Informações públicas do anunciante: nome, bairro/cidade, data de entrada na plataforma, quantidade de anúncios e, se autorizado, WhatsApp.
-- RN30 — Para trocar a senha, o usuário informa a senha atual e uma nova senha de no mínimo 8 caracteres.
-- RN31 — Ao excluir a conta, todos os anúncios do usuário saem do ar e os favoritos são apagados. A ação não pode ser desfeita.
+- RN35 — Cadastro: nome, e-mail e senha são obrigatórios. A senha deve ter no mínimo 8 caracteres.
+- RN36 — Não é permitido cadastrar um e-mail que já tenha conta.
+- RN37 — No perfil, nome, e-mail e WhatsApp são obrigatórios. Bairro/cidade e "Sobre você" são opcionais. "Sobre você" aceita até 160 caracteres.
+- RN38 — Informações públicas do anunciante: nome, bairro/cidade, data de entrada na plataforma e quantidade de anúncios. O WhatsApp **só aparece para quem fizer um pedido** com o usuário.
+- RN39 — Para trocar a senha, o usuário informa a senha atual e uma nova senha de no mínimo 8 caracteres.
+- RN40 — Ao excluir a conta, todos os anúncios do usuário saem do ar e os favoritos são apagados. A ação não pode ser desfeita.
+
+**Descoberta**
+
+- RN41 — A listagem pode ser ordenada por: Relevância (padrão), Mais perto de você, Mais recentes, Menor preço e Maior preço.
+- RN42 — Em "Mais perto de você", os cards mostram a distância aproximada até o produto (por exemplo, "Pinheiros, SP · 1,2 km"). A distância parte da localização do usuário (bairro/cidade do perfil ou CEP informado) e é aproximada (FS08).
 
 ---
 
 ## 6. Histórias de usuário e critérios de aceitação
 
-> As histórias US01 a US14 vêm da versão 1.0 e foram revisadas. As histórias US15 a US29 são novas e cobrem funcionalidades presentes no protótipo ou aprovadas como decisão de negócio.
+> As histórias US01 a US14 vêm da versão 1.0. As histórias US15 a US29 entraram na v2.0. As histórias US30 a US34 são novas na v2.1. Todas foram revisadas para refletir o protótipo atualizado.
 
 ### 6.1 Cadastro e autenticação
 
@@ -131,15 +162,26 @@ Como usuário cadastrado, quero entrar na minha conta, para usar minhas funciona
 - **Dado que** tenho uma conta, **quando** informo e-mail e senha corretos e clico em "Entrar", **então** acesso a página principal logada ("Achados").
 - Com e-mail ou senha vazios, o sistema exibe "Preencha e-mail e senha para entrar.".
 - Com credenciais inválidas, o sistema exibe "E-mail ou senha incorretos. Ainda não tem conta? Crie uma abaixo.".
-- A tela tem um link para "Criar conta".
+- A tela tem os links "Criar conta" e "Esqueci minha senha". O fluxo de recuperação de senha está pendente (Q31).
 
-#### US29 — Sair da conta *(nova)*
+#### US29 — Sair da conta
 
 Como usuário autenticado, quero sair da minha conta, para encerrar minha sessão com segurança.
 
 **Critérios de aceitação:**
 
-- **Dado que** estou autenticado, **quando** clico em "Sair" no menu, **então** minha sessão é encerrada e volto para a página inicial pública.
+- **Dado que** estou autenticado, **quando** clico em "Sair" no menu do avatar, **então** minha sessão é encerrada e volto para a página inicial pública.
+
+#### US33 — Menu do topo *(nova)*
+
+Como usuário autenticado, quero acessar minhas áreas pessoais pelo menu do topo, para navegar rápido entre carrinho, avisos e conta.
+
+**Critérios de aceitação:**
+
+- O menu do topo mostra "Achados", "Favoritos" (com contador), o sininho de notificações (US34), o ícone do carrinho e a foto de perfil.
+- O carrinho aparece só como ícone, com um contador da quantidade de produtos. Sem produtos, o contador não aparece e o rótulo acessível é "Carrinho vazio".
+- Clicar na foto de perfil abre um menu com nome e e-mail e os itens "Meu perfil", "Meus pedidos", "Mensagens" (com contador de não lidas), "Meus anúncios" e "Sair".
+- Clicar fora do menu ou abrir o sininho fecha o menu.
 
 ### 6.2 Publicação e gerenciamento de anúncios
 
@@ -150,11 +192,12 @@ Como anunciante, quero cadastrar um produto, para disponibilizá-lo a outras pes
 **Critérios de aceitação:**
 
 - **Dado que** estou autenticado, **quando** clico em "Anunciar produto", preencho os campos obrigatórios e clico em "Publicar anúncio", **então** o sistema abre a confirmação "Confirmar anúncio de venda" ou "Confirmar anúncio de doação".
-- A confirmação mostra o resumo (nome, categoria, condição, quantidade de fotos e preço) e as opções "Revisar" e "Publicar agora".
+- A confirmação mostra o resumo (nome, categoria, condição, quantidade de fotos, preço e "frete calculado pela distância", se for venda) e as opções "Revisar" e "Publicar agora".
 - Ao clicar em "Publicar agora", vejo "Produto publicado!" e o anúncio aparece na página inicial e em "Meus anúncios".
-- Os campos obrigatórios são marcados com * e são: fotos (1 a 5), nome, descrição, categoria, condição e modalidade.
+- Os campos obrigatórios são marcados com * e são: fotos (1 a 5), nome, descrição, categoria (chips), condição e modalidade.
 - Se faltar algum campo, o sistema mostra o resumo "Faltam N coisas para publicar." e destaca cada campo em vermelho com sua mensagem.
 - Durante o preenchimento, a "Prévia do anúncio" mostra como o card vai aparecer.
+- **Se a publicação falhar** (erro do servidor), o sistema mostra um aviso de erro, **mantém os dados preenchidos** e oferece "Tentar novamente".
 
 #### US04 — Definição da modalidade do anúncio
 
@@ -176,16 +219,19 @@ Como anunciante, quero informar o preço de um produto à venda, para comunicar 
 - Preço vazio exibe "Informe o preço."; preço igual ou menor que zero exibe "O preço precisa ser maior que zero.".
 - **Dado que** selecionei "Quero doar", **então** o campo de preço não é exibido e aparece o aviso "Doações não têm preço. O anúncio aparece com a etiqueta 'Grátis'.".
 
-#### US15 — Informação do frete no anúncio *(nova)* — ⚠ Ajustar protótipo
+#### US15 — Frete calculado pela distância *(revisada)*
 
-Como vendedor, quero informar o valor do frete no anúncio, para que o comprador saiba o custo total antes de fechar o pedido.
+Como comprador, quero ver o frete calculado para o meu CEP, para saber o custo e o prazo antes de fechar o pedido. Como anunciante, não quero precisar definir o frete.
 
 **Critérios de aceitação:**
 
-- **Dado que** selecionei "Quero vender", **então** o formulário exibe o campo "Valor do frete (R$)".
-- O valor informado aparece no detalhe do produto como "+ frete R$ X" e é usado no carrinho quando o comprador escolhe entrega.
+- O formulário de anúncio **não tem campo de frete**. Para venda, aparece o aviso de que o frete é calculado pela distância (RN10).
+- Na página do produto de venda, o bloco "Calcular frete" pede o CEP: "Informe o seu CEP para ver o valor do frete e o prazo até você. Na retirada não tem frete.".
+- Antes do CEP, o frete aparece como "a calcular".
+- CEP sem 8 números exibe "Digite um CEP com 8 números.".
+- Com o CEP válido, vejo o valor do frete e o prazo estimado (por exemplo, "2 a 5 dias úteis").
+- O mesmo CEP é usado no carrinho e na finalização (RN18).
 - O frete não é somado quando o comprador escolhe retirada.
-- A validação do campo (obrigatoriedade e valor mínimo) está pendente (Q25).
 
 #### US06 — Edição de anúncio
 
@@ -193,8 +239,9 @@ Como anunciante, quero editar meus anúncios, para corrigir ou atualizar suas in
 
 **Critérios de aceitação:**
 
-- **Dado que** tenho um anúncio, **quando** clico em "Editar" em "Meus anúncios", **então** o formulário abre preenchido com os dados atuais. **⚠ Ajustar protótipo** (hoje abre o formulário vazio, com o título "Novo anúncio").
-- Ao salvar, o anúncio é atualizado.
+- **Dado que** tenho um anúncio, **quando** clico no ícone de lápis ("Editar") em "Meus anúncios", **então** o formulário abre preenchido com os dados atuais.
+- Ao clicar em "Salvar alterações", volto a "Meus anúncios" e vejo "Anúncio atualizado!".
+- "Cancelar" descarta as alterações.
 - As mesmas validações da publicação continuam valendo.
 - Apenas o proprietário pode editar.
 
@@ -204,8 +251,8 @@ Como anunciante, quero excluir meus anúncios, para remover produtos que não qu
 
 **Critérios de aceitação:**
 
-- **Dado que** tenho um anúncio, **quando** clico em "Excluir", **então** o sistema pergunta "Excluir este anúncio?" e avisa que ele sai da página inicial e de "Meus anúncios" e que a ação não pode ser desfeita.
-- "Manter anúncio" cancela; "Excluir" remove o anúncio.
+- **Dado que** tenho um anúncio, **quando** clico no ícone de lixeira ("Excluir"), **então** o sistema pergunta "Excluir este anúncio?" e avisa que ele sai da página inicial e de "Meus anúncios" e que a ação não pode ser desfeita.
+- "Manter anúncio" cancela; "Excluir" remove o anúncio e as perguntas dele.
 - Apenas o proprietário pode excluir.
 
 #### US08 — Gerenciamento de disponibilidade
@@ -225,9 +272,28 @@ Como anunciante, quero ver todos os meus anúncios, para acompanhar e gerenciar 
 **Critérios de aceitação:**
 
 - **Dado que** estou autenticado, **quando** acesso "Meus anúncios", **então** vejo somente os anúncios publicados por mim.
-- O topo mostra um resumo (por exemplo, "1 anúncio · 1 disponível") e o botão "Anunciar produto".
-- Cada anúncio mostra foto, nome, categoria, condição, modalidade, preço, status ("Disponível" ou "Indisponível") e as ações "Editar", "Marcar como indisponível/disponível" e "Excluir".
+- O topo mostra um resumo (por exemplo, "2 anúncios · 1 disponível") e o botão "Anunciar produto".
+- Cada anúncio mostra foto, nome, categoria, condição, modalidade, "frete pela distância" (venda), preço e status ("Disponível" ou "Indisponível").
+- As ações aparecem como ícones de **lápis** (editar) e **lixeira** (excluir), na mesma linha do status. "Marcar como indisponível/disponível" fica na linha de baixo.
+- Abaixo da lista fica a área "Perguntas sobre seus anúncios" (US30).
 - Sem anúncios, vejo "Você ainda não anunciou nada" e o botão "Anunciar meu primeiro produto".
+
+#### US30 — Perguntas sobre meus anúncios *(nova)*
+
+Como anunciante, quero ver e responder as perguntas pendentes sobre meus anúncios, para tirar as dúvidas de quem tem interesse.
+
+**Critérios de aceitação:**
+
+- Em "Meus anúncios", a área "Perguntas sobre seus anúncios" mostra **somente as perguntas ainda sem resposta**, com o contador "N sem resposta".
+- Cada pergunta mostra:
+  - um resumo do anúncio (miniatura, nome, categoria, condição, modalidade, preço e status);
+  - quem perguntou, com foto (ou inicial), a etiqueta "Comprador(a)" e quando perguntou;
+  - o texto da pergunta e o campo "Responder {nome}".
+- Ao clicar em "Responder" com o campo vazio, vejo "Escreva a resposta antes de enviar.".
+- Ao responder, vejo "Resposta enviada! Ela já aparece no anúncio.", a pergunta sai da lista e a resposta passa a aparecer na página do produto.
+- Quem perguntou recebe uma notificação no sininho (US34).
+- Sem perguntas pendentes, vejo "Tudo respondido! Quando chegar outra pergunta, ela aparece aqui."; sem nenhuma pergunta, vejo uma orientação sobre como a área funciona.
+- Uma pergunta nova gera notificação no sininho, que leva direto a essa área.
 
 ### 6.3 Descoberta de produtos
 
@@ -238,8 +304,9 @@ Como visitante ou usuário, quero ver os produtos disponíveis, para encontrar i
 **Critérios de aceitação:**
 
 - **Dado que** acesso a página inicial sem login, **então** vejo a seção "Achados da semana" com cards de produtos e posso filtrar por categoria.
-- **Dado que** estou autenticado, **então** a página "Achados" mostra a listagem completa com busca e filtros.
-- Cada card mostra foto, nome, preço (ou "Doação"), preço anterior riscado quando houver redução, condição e localização.
+- **Dado que** estou autenticado, **então** a página "Achados" mostra a listagem completa com busca, filtros e ordenação.
+- Enquanto a listagem carrega, vejo "Carregando produtos..." com cards de esqueleto no lugar dos produtos.
+- Cada card mostra foto, nome, preço (ou "Doação"), preço anterior riscado quando houver redução, condição (etiqueta no canto inferior direito da foto) e localização.
 - Apenas anúncios disponíveis aparecem.
 
 #### US10 — Busca de produtos
@@ -256,11 +323,25 @@ Como interessado, quero buscar produtos por palavras-chave, para encontrar itens
 
 Como interessado, quero filtrar produtos por categoria, condição e modalidade, para encontrar itens adequados às minhas necessidades.
 
+**Critérios de aceitação** (variante A, seção 12.2):
+
+- **Dado que** estou em "Achados", **quando** clico em "Filtros", **então** abre um menu lateral com os grupos "Tipo", "Condição" e "Venda ou doação".
+- O rodapé do menu mostra a quantidade de resultados da seleção e o botão "Aplicar filtros". Os filtros só valem ao clicar nele. "Limpar tudo" desmarca a seleção.
+- Os filtros aplicados aparecem como etiquetas removíveis acima da lista, e o botão "Filtros" mostra quantos estão ativos.
+- Os filtros podem ser combinados entre si, com a busca e com a ordenação.
+- Com algum filtro ativo, aparece "Limpar filtros", que remove busca e filtros.
+
+#### US31 — Ordenação dos produtos *(nova)*
+
+Como interessado, quero ordenar os produtos, para ver primeiro o que é mais perto, mais novo ou mais barato.
+
 **Critérios de aceitação:**
 
-- **Dado que** estou em "Achados", **quando** seleciono uma categoria (chips), uma condição e/ou a modalidade ("Só venda", "Só doação"), **então** vejo apenas os produtos que atendem a todos os filtros.
-- Os filtros podem ser combinados entre si e com a busca.
-- Com algum filtro ativo, aparece o botão "Limpar filtros", que remove busca e filtros.
+- Ao lado da busca, o botão "Ordenar: {opção}" abre a lista: Relevância, Mais perto de você, Mais recentes, Menor preço e Maior preço (RN41).
+- A opção escolhida fica marcada com um ✓; as outras não têm marca.
+- "Mais perto de você" ordena do mais próximo para o mais distante e mostra a distância em cada card (RN42).
+- "Mais recentes" usa a data de publicação, que aparece na página do produto ("Publicado há N dias").
+- A ordenação existe em "Achados" e em "Meus favoritos", de forma independente.
 
 #### US12 — Visualização dos detalhes de um produto
 
@@ -269,11 +350,17 @@ Como interessado, quero ver os detalhes de um produto, para avaliar se tenho int
 **Critérios de aceitação:**
 
 - **Dado que** estou em "Achados", **quando** clico em um card, **então** vejo a página do produto.
-- A página mostra: fotos, modalidade, condição, categoria, nome, preço (ou "Grátis"), preço anterior quando houver, frete ("+ frete R$ X") para venda, descrição, localização, tempo de publicação e dados públicos do anunciante (nome, data de entrada e quantidade de anúncios).
+- A página mostra:
+  - fotos, modalidade, condição, categoria e nome;
+  - preço (ou "Grátis") e preço anterior, quando houver;
+  - o bloco "Calcular frete" (US15), para venda;
+  - descrição, localização e tempo de publicação;
+  - dados públicos do anunciante (nome, bairro/cidade, data de entrada e quantidade de anúncios), com o aviso "Depois do pedido, vocês conversam pelo chat".
 - Para venda, há o botão "Adicionar ao carrinho"; para doação, o botão "Quero a doação".
+- A página mostra o botão "Fazer uma pergunta" e a seção "Perguntas sobre este produto" (US13).
 - Há o atalho de navegação "Achados / categoria / produto".
 
-#### US16 — Favoritos *(nova)*
+#### US16 — Favoritos
 
 Como interessado, quero salvar produtos nos favoritos, para encontrá-los depois e acompanhar mudanças de preço.
 
@@ -282,48 +369,95 @@ Como interessado, quero salvar produtos nos favoritos, para encontrá-los depois
 - **Dado que** estou autenticado, **quando** clico no coração de um card ou da página do produto, **então** o produto é salvo nos favoritos e o coração fica preenchido.
 - Clicar novamente remove o produto dos favoritos.
 - O menu "Favoritos" mostra a quantidade de favoritos.
-- A página "Meus favoritos" lista os produtos salvos. Sem favoritos, vejo "Nenhum favorito ainda" e o botão "Ver achados".
+- A página "Meus favoritos" lista os produtos salvos, com **busca, filtros e ordenação próprios** (os mesmos de "Achados"), a contagem "N favoritos" e etiquetas removíveis.
+- Se a busca ou os filtros não encontrarem nada, vejo "Nenhum favorito com essa busca" e o botão "Limpar filtros".
+- Sem favoritos, vejo "Nenhum favorito ainda" e o botão "Ver achados".
 
-#### US17 — Imperdíveis: aviso de baixa de preço nos favoritos *(nova)*
+#### US17 — Imperdíveis: aviso de baixa de preço nos favoritos
 
 Como interessado, quero ser avisado quando um produto favorito baixar de preço, para aproveitar a oportunidade.
 
 **Critérios de aceitação:**
 
-- **Dado que** tenho favoritos que ficaram mais baratos, **quando** acesso "Achados", **então** vejo a seção "Imperdíveis pra você — Baixou o preço do que você salvou!" com esses produtos.
+- **Dado que** tenho favoritos que ficaram mais baratos, **quando** acesso "Achados", **então** vejo a seção "Imperdíveis pra você" com esses produtos.
 - Cada item mostra o preço atual, o preço anterior riscado e o percentual de desconto.
 - A seção pode ser percorrida lateralmente e tem o link "Ver todos os favoritos".
-- O aviso é exibido dentro da plataforma (seção Imperdíveis e página de favoritos). Não há alerta fora da plataforma.
+- O aviso é exibido dentro da plataforma. Não há alerta fora dela.
 
-#### US18 — Sugestões de produtos *(nova)*
+#### US18 — Sugestões de produtos
 
 Como interessado, quero ver sugestões de produtos, para descobrir itens relacionados ao meu interesse.
 
 **Critérios de aceitação:**
 
 - **Dado que** estou autenticado, **quando** acesso "Achados", **então** vejo a seção "Sugeridos pra você — Com base no que você viu e comprou".
-- A seção indica as categorias que embasam a sugestão (por exemplo, "Você olhou bastante Moda e Infantil por aqui.").
-- Busca e filtros se aplicam às sugestões.
+- Busca, filtros e ordenação se aplicam às sugestões.
 - O critério de sugestão está pendente (Q27).
 
-### 6.4 Contato com o anunciante
+### 6.4 Perguntas, conversa e notificações
 
-#### US13 — Contato com o anunciante
+#### US13 — Perguntas públicas no anúncio *(revisada)*
 
-Como interessado, quero falar com o anunciante, para tirar dúvidas antes de comprar ou pedir uma doação.
+Como interessado, quero perguntar sobre um produto e ver as respostas no próprio anúncio, para tirar dúvidas antes de comprar ou pedir uma doação.
 
 **Critérios de aceitação:**
 
 - **Dado que** estou na página de um produto, **quando** clico em "Fazer uma pergunta", **então** abre a janela "Pergunte para {anunciante}" com o produto indicado.
 - Posso usar perguntas rápidas ("Ainda está disponível?", "Aceita oferta?", "Pode enviar mais fotos?") ou escrever a minha.
 - Ao enviar sem texto, vejo "Escreva sua pergunta antes de enviar.".
-- Ao enviar, vejo "Pergunta enviada! {anunciante} vai responder no seu e-mail.".
-- A comunicação é feita em uma única mensagem, sem conversa em tempo real dentro da plataforma.
-- Se o anunciante autorizou, o WhatsApp dele aparece nos anúncios. Caso contrário, o contato só é liberado depois de um pedido. **⚠ Ajustar protótipo** (a página do produto ainda não mostra o WhatsApp).
+- Ao enviar, vejo "Pergunta enviada! {anunciante} vai responder aqui e você recebe um aviso no sininho.".
+- A seção "Perguntas sobre este produto" mostra cada pergunta com foto (ou inicial) e nome de quem perguntou e, logo abaixo, a resposta com o nome de quem anuncia e a indicação "vendedor(a)".
+- Enquanto não há resposta, aparece "Aguardando resposta de {anunciante}…".
+- Quando o anunciante responde, recebo uma notificação no sininho que leva à página do produto.
+- O WhatsApp do anunciante não aparece no anúncio (RN31).
+
+#### US32 — Conversa do pedido e Mensagens *(nova)*
+
+Como comprador ou anunciante, quero conversar com a outra pessoa depois do pedido, para combinar a entrega ou a retirada.
+
+**Critérios de aceitação:**
+
+- **Dado que** fiz um pedido, **então** é aberta uma conversa com cada anunciante do pedido, iniciada por uma mensagem do sistema.
+- Em "Meus pedidos", cada item tem o botão "Falar com {anunciante}", que abre a conversa.
+- A tela "Mensagens" (menu do avatar) mostra a lista de conversas e a conversa aberta.
+- Cada conversa da lista mostra nome, pedido, trecho da última mensagem, horário, contador de não lidas e a etiqueta "Você comprou" ou "Você vendeu" (RN33). A etiqueta também aparece no topo da conversa.
+- Em conversas de compra, há o atalho "Ver pedido".
+- Ao enviar uma mensagem vazia, vejo "Escreva uma mensagem antes de enviar.".
+- Quando a outra pessoa está escrevendo, aparece "está digitando…".
+- Sem pedidos, não há conversa: "As conversas abrem depois de um pedido: com quem vendeu para você ou com quem comprou de você.".
+- Mensagens novas aparecem no contador de "Mensagens" do menu, na foto de perfil e no sininho.
+
+#### US34 — Notificações (sininho) *(nova)*
+
+Como usuário, quero ver em um só lugar o que aconteceu na minha conta, para não perder mensagens, respostas e perguntas.
+
+**Critérios de aceitação:**
+
+- O menu do topo tem um sininho ao lado do carrinho, com o número de notificações novas.
+- Os tipos de notificação são:
+  - mensagem nova no chat de um pedido;
+  - resposta a uma pergunta que fiz;
+  - pergunta nova em um anúncio meu.
+- Ao abrir o sininho, vejo o título "Notificações", um resumo das novas (por exemplo, "2 mensagens novas · 1 resposta nova") e a lista, da mais recente para a mais antiga. Cada item mostra ícone do tipo, texto, trecho e horário.
+- Ao abrir o sininho, o número some. As notificações que eram novas continuam destacadas na lista até o próximo acesso.
+- Clicar em uma notificação leva ao lugar certo:
+  - mensagem → conversa;
+  - resposta → página do produto;
+  - pergunta → "Perguntas sobre seus anúncios".
+- Sem notificações, vejo "Nada por aqui ainda.".
+
+#### US25 — Aviso de pedido ao anunciante *(revisada)*
+
+Como anunciante, quero ser avisado quando alguém fizer um pedido de um anúncio meu, para combinar a negociação.
+
+**Critérios de aceitação:**
+
+- **Dado que** um interessado conclui um pedido ou um pedido de doação, **então** cada anunciante envolvido é avisado na plataforma (sininho e nova conversa em "Mensagens", com a etiqueta "Você vendeu").
+- O aviso inclui o pedido, o WhatsApp do interessado e o recado, se houver.
 
 ### 6.5 Carrinho, pedido e pagamento
 
-#### US19 — Carrinho *(nova)*
+#### US19 — Carrinho
 
 Como comprador, quero adicionar produtos de venda ao carrinho, para fechar um pedido com vários itens.
 
@@ -331,118 +465,109 @@ Como comprador, quero adicionar produtos de venda ao carrinho, para fechar um pe
 
 - **Dado que** estou em um produto de venda, **quando** clico em "Adicionar ao carrinho", **então** o produto é incluído e vejo o aviso "Adicionado ao carrinho!" com o atalho "Ver carrinho".
 - Se o produto já está no carrinho, o botão mostra "Já está no carrinho" e leva ao carrinho.
-- O menu "Carrinho" mostra a quantidade de itens.
-- Cada item mostra anunciante, localização, nome, preço, frete, subtotal e a ação "Remover".
+- O ícone do carrinho no menu mostra a quantidade de itens.
+- O carrinho mostra o bloco "Entregar em" com o CEP de entrega. Sem CEP, aparece "Para onde vamos entregar?".
+- Cada item mostra anunciante, localização, nome, preço, frete (ou "a calcular"), subtotal, a escolha entre "Entrega" e "Retirada" e um ícone de **lixeira** para remover o item.
 - O resumo mostra a soma dos produtos, a soma dos fretes e o total, com os botões "Enviar pedido" e "Continuar procurando".
 - Com o carrinho vazio, vejo "Seu carrinho está vazio" e o botão "Ver achados".
 - Produtos de doação não entram no carrinho.
 
-#### US20 — Escolha entre entrega e retirada *(nova)* — ⚠ Ajustar protótipo
+#### US20 — Escolha entre entrega e retirada
 
 Como comprador, quero escolher entre entrega e retirada para cada produto, para decidir como vou receber o item.
 
 **Critérios de aceitação:**
 
 - **Dado que** tenho produtos no carrinho, **então** cada item oferece as opções "Entrega" e "Retirada".
-- Com "Entrega", o frete informado pelo vendedor é somado ao subtotal do item.
+- Com "Entrega", o frete calculado pela distância (RN12) é somado ao subtotal do item.
 - Com "Retirada", o frete do item é R$ 0 e não é somado.
 - O resumo e o total são atualizados a cada mudança.
-- O CEP para entrega é solicitado somente quando pelo menos um item tiver "Entrega".
-- A combinação de dia, horário e local é feita entre comprador e anunciante, fora do fluxo da plataforma.
+- Se algum item tiver "Entrega" e não houver CEP, "Enviar pedido" não avança e o sistema pede o CEP de entrega.
+- Dia, horário e local são combinados entre comprador e anunciante pelo chat do pedido (US32).
 
-#### US21 — Finalização do pedido *(nova; revisa o fluxo "Enviar pedido" do protótipo)*
+#### US21 — Finalização do pedido
 
 Como comprador, quero revisar e confirmar meu pedido, para garantir que os dados e o valor total estão corretos.
 
 **Critérios de aceitação:**
 
 - **Dado que** clico em "Enviar pedido" no carrinho, **então** vejo a tela de finalização com o resumo dos itens (nome, anunciante, forma de recebimento, frete e subtotal) e o total.
-- Informo "Seu WhatsApp para contato" (obrigatório), o CEP para entrega (quando houver entrega) e, se quiser, um "Recado para quem anuncia".
+- Informo "Seu WhatsApp para contato" (obrigatório), o CEP para entrega (já preenchido, quando informado antes, e pedido só se houver entrega) e, se quiser, um "Recado para quem anuncia".
 - WhatsApp com menos de 10 dígitos exibe "Informe um WhatsApp com DDD, por exemplo (11) 91234-5678.".
+- CEP inválido exibe "Informe o CEP com 8 números para a entrega.".
 - O botão "Voltar" retorna ao carrinho sem perder os itens.
-- O total é exibido antes da confirmação.
-- Ao confirmar, sigo para o pagamento simulado (US22).
-- **⚠ Ajustar protótipo:** remover o texto "O pagamento é combinado direto com cada pessoa que anuncia. O Desapega Aí não cobra taxas nem processa pagamentos.", que contradiz a decisão de pagamento simulado.
+- O total é exibido antes da confirmação, com o aviso "Na próxima etapa você escolhe como pagar. É uma simulação: não há cobrança real.".
+- Ao clicar em "Continuar para o pagamento", sigo para o pagamento simulado (US22).
 
-#### US22 — Simulação de pagamento *(nova)* — ⚠ Ajustar protótipo
+#### US22 — Simulação de pagamento
 
 Como comprador, quero simular o pagamento dentro da plataforma, para concluir o pedido sem sair do fluxo.
 
 **Critérios de aceitação:**
 
-- **Dado que** confirmei o pedido, **então** escolho uma forma de pagamento: Pix, cartão de crédito, cartão de débito ou boleto.
-- A tela informa claramente que o pagamento é uma simulação e que não haverá cobrança real.
-- **Quando** concluo a simulação com sucesso, **então** vejo a mensagem "Pagamento aprovado" e o pedido recebe o status "Pagamento aprovado".
-- A tela de conclusão informa que os anunciantes foram avisados e vão chamar o comprador no WhatsApp informado para combinar a entrega ou a retirada.
+- **Dado que** confirmei o pedido, **então** vejo a tela "Pagamento", com a etiqueta "Simulação" e o aviso "Este pagamento é uma simulação. Não há cobrança real e nenhum dado é enviado a banco, cartão ou boleto.".
+- Escolho uma forma de pagamento: Pix, Cartão de crédito, Cartão de débito ou Boleto. Sem escolha, o sistema pede uma forma de pagamento.
+- Cada forma mostra uma dica, por exemplo: "Na simulação, não pedimos número, validade nem código do cartão." e "Na simulação, o QR Code do Pix é só ilustrativo: nada é cobrado.".
+- O resumo do pedido mostra os itens, o "Total a pagar" e o WhatsApp de contato.
+- O botão "Simular pagamento de R$ X" conclui a simulação. Vejo "Pagamento aprovado!", o status do pedido "Pagamento aprovado" e o aviso de que os anúncios ficam reservados enquanto as partes conversam.
+- A tela de conclusão oferece "Ver meus pedidos" e "Ver mais achados".
 - O carrinho é esvaziado após a conclusão.
-- Os campos de cada forma de pagamento simulada e o comportamento em caso de falha estão pendentes (Q28).
+- A simulação de pagamento recusado não faz parte desta versão (Q28).
 
-#### US23 — Pedido de doação *(nova)*
+#### US23 — Pedido de doação
 
 Como interessado, quero pedir um produto em doação, para recebê-lo sem pagar pelo item.
 
 **Critérios de aceitação:**
 
-- **Dado que** estou em um produto de doação, **quando** clico em "Quero a doação", **então** vejo a tela "Pedir esta doação" com o resumo do produto.
-- Escolho entre "Entrega" e "Retirada". **⚠ Ajustar protótipo**.
-- Com "Retirada", o total é "Grátis".
-- Com "Entrega", o valor a pagar é somente o frete, de acordo com a distância (RN14; forma de cálculo pendente em Q26).
+- **Dado que** estou em um produto de doação, **quando** clico em "Quero a doação", **então** vejo a tela "Pedir esta doação" com o resumo do produto e o texto "O item é grátis. Na retirada você não paga nada; na entrega, paga só o frete, calculado pela distância.".
+- Escolho entre "Retirada (grátis)" e "Entrega (só o frete)".
+- Com "Retirada", o total é "Grátis", aparece "Doação com retirada: nenhum valor a pagar." e o botão "Confirmar pedido de doação" conclui o pedido com "Pedido de doação enviado!".
+- Com "Entrega", informo o CEP e o botão "Continuar para o pagamento do frete" leva ao pagamento simulado (US22) só do frete.
 - Informo meu WhatsApp (obrigatório, com DDD) e, se quiser, um recado.
-- Ao clicar em "Confirmar pedido de doação", vejo "Pedido de doação enviado!" e o aviso de que o doador vai me chamar no WhatsApp.
 
-#### US24 — Meus pedidos e status *(nova)* — ⚠ Ajustar protótipo
+#### US24 — Meus pedidos e acompanhamento *(revisada)*
 
-Como comprador, quero ver meus pedidos e o status de cada um, para acompanhar o que comprei ou pedi em doação.
+Como comprador, quero ver meus pedidos e acompanhar cada etapa, para saber quando vou receber o que comprei ou pedi em doação.
 
 **Critérios de aceitação:**
 
 - **Dado que** estou autenticado, **quando** acesso "Meus pedidos", **então** vejo a lista dos meus pedidos de compra e de doação.
-- Cada pedido mostra data, produtos, anunciante, forma de recebimento (entrega ou retirada), valor total e status.
-- Pedidos com pagamento simulado concluído mostram o status "Pagamento aprovado".
-- Os demais status (por exemplo, para doação com retirada ou para pedido concluído) estão pendentes (Q29).
+- Cada pedido mostra número, tipo (Compra ou Doação), data, produtos, anunciantes, total e status geral (RN27), com o botão "Ver detalhes".
+- O detalhe do pedido mostra, para cada item, uma linha do tempo com as etapas da RN26 e as datas das etapas já concluídas.
+- Para entrega, o detalhe mostra o CEP de entrega e, depois de "Enviado", o código de rastreio. Para retirada, mostra quando o item foi retirado.
+- Cada item tem o botão "Falar com {anunciante}" (US32).
 - Sem pedidos, o sistema mostra um estado vazio com atalho para "Achados".
+- No protótipo, o botão "Simular próxima etapa (protótipo)" avança o item. No produto, quem avança as etapas é o anunciante (Q29).
 
-### 6.6 Avisos (notificações)
+### 6.6 Perfil e conta
 
-#### US25 — Avisos de pedidos e perguntas *(nova)*
-
-Como anunciante, quero ser avisado quando alguém fizer um pedido ou uma pergunta sobre meu anúncio, para responder e combinar a negociação.
-
-**Critérios de aceitação:**
-
-- **Dado que** um interessado conclui um pedido ou um pedido de doação, **então** o anunciante é avisado com o WhatsApp do interessado e o recado, se houver.
-- **Dado que** um interessado envia uma pergunta, **então** o anunciante recebe a pergunta e a resposta chega ao interessado por e-mail.
-- O canal do aviso ao anunciante está pendente (Q03).
-
-> O aviso de baixa de preço dos favoritos está na US17. A confirmação de cadastro por e-mail está na US01.
-
-### 6.7 Perfil e conta
-
-#### US26 — Visualização do perfil *(nova)*
+#### US26 — Visualização do perfil
 
 Como usuário, quero ver meu perfil, para conferir meus dados e o que aparece nos anúncios.
 
 **Critérios de aceitação:**
 
-- **Dado que** clico no meu avatar no menu, **então** vejo "Meu perfil" com foto, nome, cidade, data de entrada e "Sobre você".
+- **Dado que** escolho "Meu perfil" no menu do avatar, **então** vejo foto, nome, cidade, data de entrada e "Sobre você".
 - O bloco "Dados da conta" mostra e-mail, WhatsApp e senha mascarada.
-- O bloco "O que aparece nos anúncios" mostra nome, cidade e WhatsApp, ou "Oculto — só aparece após um pedido".
+- O bloco "O que aparece nos anúncios" mostra nome e cidade. O WhatsApp aparece com a indicação "só aparece para quem fizer um pedido com você".
 - O bloco "Resumo" mostra a quantidade de produtos anunciados, favoritos salvos e compras combinadas, com o link "Ir para meus anúncios".
 
-#### US27 — Edição do perfil e da senha *(nova)*
+#### US27 — Edição do perfil e da senha
 
 Como usuário, quero editar meu perfil e minha senha, para manter meus dados atualizados.
 
 **Critérios de aceitação:**
 
-- **Dado que** clico em "Editar perfil", **então** posso trocar a foto (JPG ou PNG, até 5 MB) e editar nome*, e-mail*, WhatsApp*, bairro e cidade, "Sobre você" (até 160 caracteres, com contador) e a opção "Mostrar meu WhatsApp nos anúncios".
+- **Dado que** clico em "Editar perfil", **então** posso trocar a foto (JPG ou PNG, até 5 MB) e editar nome*, e-mail*, WhatsApp*, bairro e cidade e "Sobre você" (até 160 caracteres, com contador).
+- Não existe mais a opção "Mostrar meu WhatsApp nos anúncios" (RN31 e RN38).
 - Em "Alterar senha", deixar os campos em branco mantém a senha atual.
 - Erros: "Informe seu nome.", "Informe seu e-mail.", "Esse e-mail parece incompleto.", "Informe o WhatsApp com DDD.", "Informe a senha atual para trocar.", "Senha atual incorreta.", "Informe a nova senha." e "A nova senha precisa de pelo menos 8 caracteres.".
 - Com erros, o sistema mostra "Falta corrigir N campos." e destaca os campos.
 - Ao salvar com sucesso, volto ao perfil e vejo "Perfil atualizado!".
 - "Cancelar" descarta as alterações.
 
-#### US28 — Exclusão de conta *(nova)*
+#### US28 — Exclusão de conta
 
 Como usuário, quero excluir minha conta, para deixar de usar a plataforma.
 
@@ -455,7 +580,7 @@ Como usuário, quero excluir minha conta, para deixar de usar a plataforma.
 
 ## 7. Requisitos funcionais
 
-> Identificação por módulo. A coluna "Protótipo" indica se o comportamento já está no protótipo (Sim), está parcialmente (Parcial) ou é uma decisão aprovada que ainda precisa ser prototipada (Não).
+> Identificação por módulo. A coluna "Protótipo" indica se o comportamento está no protótipo (Sim), parcialmente (Parcial) ou ainda não (Não).
 
 ### 7.1 Conta e acesso (RF-CON)
 
@@ -466,23 +591,27 @@ Como usuário, quero excluir minha conta, para deixar de usar a plataforma.
 | RF-CON-03 | Permitir login com e-mail e senha e exibir mensagens para campos vazios e credenciais inválidas.                               | US02   | Parcial (protótipo aceita qualquer credencial) |
 | RF-CON-04 | Permitir encerrar a sessão pela opção "Sair".                                                                                  | US29   | Sim           |
 | RF-CON-05 | Exibir o perfil do usuário com dados da conta, dados públicos e resumo de atividade.                                           | US26   | Sim           |
-| RF-CON-06 | Permitir editar foto, nome, e-mail, WhatsApp, bairro/cidade, "Sobre você" e a exibição do WhatsApp, com validação.             | US27   | Sim           |
+| RF-CON-06 | Permitir editar foto, nome, e-mail, WhatsApp, bairro/cidade e "Sobre você", com validação.                                     | US27   | Sim           |
 | RF-CON-07 | Permitir trocar a senha mediante a senha atual.                                                                                | US27   | Sim           |
 | RF-CON-08 | Permitir excluir a conta com confirmação, retirando do ar os anúncios e apagando os favoritos.                                  | US28   | Sim           |
+| RF-CON-09 | Exibir o menu do topo com favoritos, sininho, ícone do carrinho com contador e menu do avatar.                                 | US33   | Sim           |
+| RF-CON-10 | Recuperar a senha a partir de "Esqueci minha senha".                                                                           | US02   | Não (pendente Q31) |
 
 ### 7.2 Anúncios (RF-ANU)
 
 | **ID**    | **Requisito**                                                                                                         | **US**       | **Protótipo** |
 | --------- | --------------------------------------------------------------------------------------------------------------------- | ------------ | ------------- |
-| RF-ANU-01 | Permitir publicar anúncio com fotos (1 a 5), nome, descrição, categoria, condição e modalidade.                       | US03, US04   | Sim           |
+| RF-ANU-01 | Permitir publicar anúncio com fotos (1 a 5), nome, descrição, categoria (chips), condição e modalidade.               | US03, US04   | Sim           |
 | RF-ANU-02 | Exibir o campo de preço obrigatório (maior que zero) apenas para venda e ocultá-lo para doação.                       | US05         | Sim           |
-| RF-ANU-03 | Exibir o campo de valor do frete para anúncios de venda.                                                              | US15         | Não           |
+| RF-ANU-03 | Não pedir frete no anúncio e informar que ele é calculado pela distância.                                             | US15         | Sim           |
 | RF-ANU-04 | Exibir a prévia do card durante o preenchimento.                                                                      | US03         | Sim           |
 | RF-ANU-05 | Pedir confirmação antes da publicação, com resumo do anúncio e as opções "Revisar" e "Publicar agora".                | US03         | Sim           |
-| RF-ANU-06 | Listar em "Meus anúncios" apenas os anúncios do usuário, com status e ações.                                          | US14         | Sim           |
-| RF-ANU-07 | Permitir editar o anúncio com o formulário preenchido.                                                                | US06         | Parcial (formulário abre vazio) |
+| RF-ANU-06 | Listar em "Meus anúncios" apenas os anúncios do usuário, com status e ações (lápis, lixeira e disponibilidade).       | US14         | Sim           |
+| RF-ANU-07 | Permitir editar o anúncio com o formulário preenchido.                                                                | US06         | Sim           |
 | RF-ANU-08 | Permitir excluir o anúncio com confirmação.                                                                           | US07         | Sim           |
 | RF-ANU-09 | Permitir alternar entre "Disponível" e "Indisponível", retirando o anúncio indisponível da listagem pública.          | US08         | Sim           |
+| RF-ANU-10 | Em caso de erro ao publicar, manter os dados e oferecer "Tentar novamente".                                            | US03         | Sim (simulado) |
+| RF-ANU-11 | Listar as perguntas pendentes dos anúncios do usuário, com resumo do anúncio, e permitir respondê-las.                 | US30         | Sim           |
 
 ### 7.3 Descoberta (RF-DES)
 
@@ -491,37 +620,48 @@ Como usuário, quero excluir minha conta, para deixar de usar a plataforma.
 | RF-DES-01 | Exibir a vitrine "Achados da semana" na página inicial pública, com filtro por categoria.             | US09   | Sim           |
 | RF-DES-02 | Exibir a listagem "Achados" para usuários autenticados, somente com anúncios disponíveis.             | US09   | Sim           |
 | RF-DES-03 | Buscar por termo no nome e na descrição e exibir a quantidade de resultados.                          | US10   | Sim           |
-| RF-DES-04 | Filtrar por categoria, condição e modalidade, de forma combinada, com opção de limpar.                | US11   | Sim           |
+| RF-DES-04 | Filtrar por categoria, condição e modalidade em um menu lateral, aplicado pelo botão "Aplicar filtros". | US11   | Sim           |
 | RF-DES-05 | Exibir estado vazio quando a busca ou os filtros não tiverem resultados.                              | US10   | Sim           |
 | RF-DES-06 | Exibir a página de detalhes do produto com todas as informações previstas na US12.                    | US12   | Sim           |
 | RF-DES-07 | Permitir adicionar e remover favoritos e listar os favoritos, com contador no menu.                   | US16   | Sim           |
 | RF-DES-08 | Exibir a seção "Imperdíveis" com favoritos que baixaram de preço, mostrando preço anterior e desconto. | US17   | Sim           |
 | RF-DES-09 | Exibir a seção "Sugeridos pra você" com produtos sugeridos.                                           | US18   | Sim           |
+| RF-DES-10 | Ordenar por relevância, distância, data de publicação e preço (menor e maior).                        | US31   | Sim           |
+| RF-DES-11 | Exibir a distância aproximada nos cards ao ordenar por "Mais perto de você".                          | US31   | Sim (distâncias simuladas) |
+| RF-DES-12 | Oferecer busca, filtros e ordenação em "Meus favoritos".                                              | US16   | Sim           |
+| RF-DES-13 | Exibir estado de carregamento ("Carregando produtos...") na listagem.                                 | US09   | Sim           |
 
-### 7.4 Contato e avisos (RF-COM)
+### 7.4 Perguntas, conversa e notificações (RF-COM)
 
-| **ID**    | **Requisito**                                                                                               | **US** | **Protótipo** |
-| --------- | ----------------------------------------------------------------------------------------------------------- | ------ | ------------- |
-| RF-COM-01 | Permitir enviar uma pergunta ao anunciante a partir do produto, com perguntas rápidas e validação de texto. | US13   | Sim           |
-| RF-COM-02 | Encaminhar a pergunta ao anunciante e informar que a resposta chega por e-mail.                             | US13, US25 | Sim (mensagem) |
-| RF-COM-03 | Exibir o WhatsApp do anunciante nos anúncios somente quando ele autorizar.                                  | US13   | Parcial (só no perfil) |
-| RF-COM-04 | Avisar o anunciante a cada pedido ou pedido de doação, com o WhatsApp e o recado do interessado.            | US25   | Sim (mensagem) |
+| **ID**    | **Requisito**                                                                                                   | **US**     | **Protótipo** |
+| --------- | --------------------------------------------------------------------------------------------------------------- | ---------- | ------------- |
+| RF-COM-01 | Permitir enviar uma pergunta ao anunciante a partir do produto, com perguntas rápidas e validação de texto.     | US13       | Sim           |
+| RF-COM-02 | Exibir perguntas e respostas na página do produto, com quem perguntou e quem respondeu.                         | US13       | Sim           |
+| RF-COM-03 | Não exibir o WhatsApp do anunciante nos anúncios; liberá-lo só para as partes de um pedido.                      | US13, US26 | Sim           |
+| RF-COM-04 | Avisar o anunciante a cada pedido ou pedido de doação, com o WhatsApp e o recado do interessado.                | US25       | Sim (sininho e conversa) |
+| RF-COM-05 | Criar uma conversa por anunciante a cada pedido e permitir trocar mensagens, com validação de mensagem vazia.   | US32       | Sim (respostas automáticas) |
+| RF-COM-06 | Exibir "Mensagens" com lista de conversas, não lidas e etiqueta "Você comprou" ou "Você vendeu".                | US32       | Sim           |
+| RF-COM-07 | Exibir o sininho com contador de novas, resumo por tipo e lista de notificações com link para o destino.        | US34       | Sim           |
+| RF-COM-08 | Zerar o contador ao abrir o sininho, mantendo destacadas as notificações que eram novas.                         | US34       | Sim           |
 
 ### 7.5 Carrinho, pedido e pagamento (RF-PED)
 
 | **ID**    | **Requisito**                                                                                                     | **US**     | **Protótipo** |
 | --------- | ----------------------------------------------------------------------------------------------------------------- | ---------- | ------------- |
 | RF-PED-01 | Permitir adicionar produtos de venda ao carrinho, sem duplicar, com aviso de confirmação.                         | US19       | Sim           |
-| RF-PED-02 | Exibir o carrinho com itens, frete por item, subtotais, totais e a opção de remover itens.                        | US19       | Sim           |
-| RF-PED-03 | Permitir escolher "Entrega" ou "Retirada" para cada item e recalcular frete e total.                              | US20       | Não           |
-| RF-PED-04 | Exibir a tela de finalização com resumo, total, WhatsApp obrigatório, CEP (apenas com entrega) e recado opcional. | US21       | Parcial (CEP sempre visível; sem escolha) |
-| RF-PED-05 | Exibir a etapa de pagamento simulado com escolha entre Pix, cartão de crédito, cartão de débito e boleto.         | US22       | Não           |
-| RF-PED-06 | Exibir "Pagamento aprovado" após a simulação bem-sucedida e registrar esse status no pedido.                      | US22, US24 | Não           |
+| RF-PED-02 | Exibir o carrinho com CEP de entrega, itens, frete por item, subtotais, totais e remoção pelo ícone de lixeira.   | US19       | Sim           |
+| RF-PED-03 | Permitir escolher "Entrega" ou "Retirada" para cada item e recalcular frete e total.                              | US20       | Sim           |
+| RF-PED-04 | Exibir a tela de finalização com resumo, total, WhatsApp obrigatório, CEP (apenas com entrega) e recado opcional. | US21       | Sim           |
+| RF-PED-05 | Exibir a etapa de pagamento simulado com escolha entre Pix, cartão de crédito, cartão de débito e boleto.         | US22       | Sim           |
+| RF-PED-06 | Exibir "Pagamento aprovado" após a simulação bem-sucedida e registrar esse status no pedido.                      | US22, US24 | Sim           |
 | RF-PED-07 | Esvaziar o carrinho e exibir a tela de conclusão do pedido.                                                       | US22       | Sim           |
-| RF-PED-08 | Permitir pedir doação direto da página do produto, com escolha de entrega ou retirada.                            | US23       | Parcial (sem escolha) |
-| RF-PED-09 | Cobrar apenas o frete em doação com entrega e nenhum valor em doação com retirada.                                | US23       | Não           |
+| RF-PED-08 | Permitir pedir doação direto da página do produto, com escolha de entrega ou retirada.                            | US23       | Sim           |
+| RF-PED-09 | Cobrar apenas o frete em doação com entrega e nenhum valor em doação com retirada.                                | US23       | Sim           |
 | RF-PED-10 | Reservar os anúncios envolvidos após o pedido.                                                                    | US21       | Sim (mensagem) |
-| RF-PED-11 | Exibir "Meus pedidos" com a lista de pedidos e o status de cada um.                                               | US24       | Não           |
+| RF-PED-11 | Exibir "Meus pedidos" com a lista de pedidos e o status geral de cada um.                                         | US24       | Sim           |
+| RF-PED-12 | Calcular frete e prazo pela distância entre o CEP de entrega e a localização do anunciante.                       | US15, US20 | Sim (estimativa simulada por região) |
+| RF-PED-13 | Exibir o detalhe do pedido com linha do tempo por item, CEP de entrega e código de rastreio.                      | US24       | Sim           |
+| RF-PED-14 | Permitir ao anunciante avançar as etapas do item e informar o código de rastreio.                                 | US24       | Não (no protótipo, botão de simulação) |
 
 ---
 
@@ -530,13 +670,14 @@ Como usuário, quero excluir minha conta, para deixar de usar a plataforma.
 | **ID**  | **Requisito**                                                                                                                                     |
 | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
 | RNF01 | **Plataforma:** aplicação web acessada pelo navegador, com layout para desktop (formato do protótipo).                                               |
-| RNF02 | **Simulação de pagamento:** nenhuma tela ou integração pode gerar cobrança real. Os dados informados na simulação não são enviados a instituições financeiras. |
-| RNF03 | **Acessibilidade:** campos com rótulo, foco visível, mensagens de erro anunciadas a leitores de tela e janelas de confirmação identificadas como diálogos. |
+| RNF02 | **Simulação de pagamento:** nenhuma tela ou integração pode gerar cobrança real. Nenhum dado de cartão, Pix ou boleto é pedido ou enviado a instituições financeiras. |
+| RNF03 | **Acessibilidade:** campos com rótulo, foco visível, mensagens de erro anunciadas a leitores de tela, janelas de confirmação identificadas como diálogos, botões só com ícone (carrinho, sininho, lápis, lixeira) com rótulo acessível e contadores anunciados no rótulo (por exemplo, "Notificações, 3 novas"). |
 | RNF04 | **Usabilidade:** campos obrigatórios marcados com *, mensagens de erro junto ao campo, resumo da quantidade de erros no topo do formulário e confirmação antes de ações irreversíveis. |
-| RNF05 | **Estados de tela:** listagens e áreas pessoais devem ter estado vazio com orientação e atalho (carrinho, favoritos, meus anúncios, meus pedidos e busca sem resultado). |
-| RNF06 | **Privacidade:** e-mail e WhatsApp não aparecem publicamente, exceto o WhatsApp autorizado pelo usuário (RN28).                                         |
-| RNF07 | **Segurança de acesso:** áreas pessoais (favoritos, carrinho, pedidos, meus anúncios e perfil) exigem autenticação. A senha é sempre exibida mascarada. |
-| RNF08 | **Identidade visual:** a interface segue o design system "Desapega Aí" (`prototipo/ds/desapegaai/tokens.css`).                                        |
+| RNF05 | **Estados de tela:** listagens e áreas pessoais têm estado vazio com orientação e atalho (carrinho, favoritos, meus anúncios, perguntas, mensagens, notificações, meus pedidos e busca sem resultado). A listagem tem estado de carregamento e a publicação tem estado de erro com "Tentar novamente". |
+| RNF06 | **Privacidade:** e-mail, WhatsApp e CEP nunca aparecem publicamente. O WhatsApp só é visto pelas partes de um pedido. As conversas são visíveis só para os participantes. |
+| RNF07 | **Segurança de acesso:** áreas pessoais (favoritos, carrinho, pedidos, mensagens, notificações, meus anúncios e perfil) exigem autenticação. A senha é sempre exibida mascarada. |
+| RNF08 | **Identidade visual:** a interface segue o design system "Desapega Aí" (`prototipo/artefatos/ds/desapegaai/tokens.css`).                           |
+| RNF09 | **Atualização das notificações e mensagens:** novas mensagens e notificações aparecem em até alguns segundos com a página aberta, sem recarregar. Não é necessário tempo real. |
 
 ---
 
@@ -546,24 +687,28 @@ Como usuário, quero excluir minha conta, para deixar de usar a plataforma.
 Página inicial → "Criar conta" → preencher nome, e-mail e senha → "Conta criada" → "Entrar na minha conta" → login → "Achados".
 
 **F2 — Descoberta**
-"Achados" → busca e/ou filtros → card do produto → página do produto → favoritar (opcional) → "Fazer uma pergunta" (opcional).
+"Achados" → busca, "Filtros" e/ou "Ordenar" → card do produto → página do produto → "Calcular frete" (opcional) → favoritar (opcional) → "Fazer uma pergunta" (opcional) → resposta no anúncio e aviso no sininho.
 
 **F3 — Compra (venda)**
-Página do produto → "Adicionar ao carrinho" → "Carrinho" → escolher entrega ou retirada por item ⚠ → conferir total → "Enviar pedido" → WhatsApp, CEP (se entrega) e recado → confirmar → escolher forma de pagamento simulado ⚠ → "Pagamento aprovado" ⚠ → conclusão do pedido → "Meus pedidos" ⚠.
+Página do produto → "Adicionar ao carrinho" → carrinho → CEP em "Entregar em" → entrega ou retirada por item → conferir total → "Enviar pedido" → WhatsApp, CEP e recado → "Continuar para o pagamento" → forma de pagamento simulado → "Simular pagamento de R$ X" → "Pagamento aprovado!" → "Meus pedidos".
 
 **F4 — Doação**
-Página do produto de doação → "Quero a doação" → escolher entrega ou retirada ⚠ → (entrega: pagar somente o frete ⚠) → WhatsApp e recado → "Confirmar pedido de doação" → "Pedido de doação enviado!".
+Página do produto de doação → "Quero a doação" → retirada (grátis) ou entrega (só o frete) → WhatsApp e recado → retirada: "Confirmar pedido de doação" → "Pedido de doação enviado!" | entrega: "Continuar para o pagamento do frete" → pagamento simulado → "Pagamento aprovado!".
 
-**F5 — Anunciar**
-"Meus anúncios" → "Anunciar produto" → preencher o formulário (com frete, se venda ⚠) → "Publicar anúncio" → confirmação → "Publicar agora" → "Produto publicado!".
+**F5 — Depois do pedido**
+"Meus pedidos" → "Ver detalhes" → linha do tempo por item → "Falar com {anunciante}" → conversa em "Mensagens".
 
-**F6 — Gerenciar anúncios**
-"Meus anúncios" → "Editar" | "Marcar como indisponível/disponível" | "Excluir" (com confirmação).
+**F6 — Anunciar**
+"Meus anúncios" → "Anunciar produto" → preencher o formulário (sem frete) → "Publicar anúncio" → confirmação → "Publicar agora" → "Produto publicado!" (ou erro → "Tentar novamente").
 
-**F7 — Perfil**
+**F7 — Gerenciar anúncios e perguntas**
+"Meus anúncios" → lápis | lixeira (com confirmação) | "Marcar como indisponível/disponível" → "Perguntas sobre seus anúncios" → "Responder".
+
+**F8 — Notificações**
+Sininho → lista de notificações → mensagem (conversa) | resposta (produto) | pergunta (perguntas pendentes).
+
+**F9 — Perfil**
 Avatar → "Meu perfil" → "Editar perfil" → salvar → "Perfil atualizado!" | "Excluir minha conta" → confirmação → "Conta excluída".
-
-> ⚠ = etapa aprovada que ainda precisa ser incluída no protótipo.
 
 ---
 
@@ -571,20 +716,20 @@ Avatar → "Meu perfil" → "Editar perfil" → salvar → "Perfil atualizado!" 
 
 | **ID** | **Item**                                    | **Situação nesta versão**                                                                                                                       |
 | ------ | ------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
-| FS01   | Pagamentos reais                            | **Revisado.** Fora do escopo: cobrança real e integração com bancos, cartões ou gateways. O pagamento simulado está **no escopo** (US22).        |
-| FS02   | Logística de entrega                        | **Revisado.** Fora do escopo: integração com transportadoras, cálculo automático de frete para vendas e rastreamento. A escolha entre entrega e retirada e o frete informado pelo vendedor estão **no escopo** (US15, US20). |
-| FS03   | Chat interno                                | **Mantido e esclarecido.** Não há conversa em tempo real dentro da plataforma. O envio de uma pergunta com resposta por e-mail está **no escopo** (US13). |
+| FS01   | Pagamentos reais                            | Fora do escopo: cobrança real e integração com bancos, cartões ou gateways. O pagamento simulado está **no escopo** (US22).                    |
+| FS02   | Logística de entrega                        | **Revisado na v2.1.** Fora do escopo: integração com transportadoras, cotação real de frete e rastreamento automático. Estão **no escopo**: estimativa de frete e prazo pela distância (US15) e código de rastreio informado pelo anunciante (US24). |
+| FS03   | Chat interno                                | **Revisado na v2.1.** A conversa privada **depois do pedido** está no escopo (US32). Continuam fora do escopo: chat antes do pedido (o contato prévio é pelas perguntas públicas), envio de arquivos e chamadas de voz ou vídeo. |
 | FS04   | Avaliações e reputação                      | Mantido.                                                                                                                                        |
 | FS05   | Aplicativo mobile nativo                    | Mantido.                                                                                                                                        |
-| FS06   | Recomendações personalizadas                | **Revisado.** A seção "Sugeridos pra você" está **no escopo** (US18). Continua fora do escopo o uso de inteligência artificial para recomendar (ver FS07). |
+| FS06   | Recomendações personalizadas                | A seção "Sugeridos pra você" está **no escopo** (US18). Continua fora do escopo o uso de inteligência artificial para recomendar (ver FS07).     |
 | FS07   | Inteligência artificial                     | Mantido: não haverá geração automática de descrições, classificação de produtos, sugestão de preços ou recomendações por IA.                    |
-| FS08   | Geolocalização avançada                     | Mantido: não haverá rastreamento em tempo real nem cálculo de rotas.                                                                            |
+| FS08   | Geolocalização avançada                     | **Revisado na v2.1.** A distância aproximada a partir do CEP ou do bairro/cidade está **no escopo** (RN12, RN42). Continuam fora do escopo: localização pelo GPS do aparelho, rastreamento em tempo real, rotas e mapa. |
 | FS09   | Integração com redes sociais                | Mantido.                                                                                                                                        |
 | FS10   | Anúncios patrocinados                       | Mantido.                                                                                                                                        |
 | FS11   | Leilões                                     | Mantido.                                                                                                                                        |
 | FS12   | Troca de produtos                           | Mantido: apenas venda e doação.                                                                                                                 |
 | FS13   | Mediação de conflitos                       | Mantido.                                                                                                                                        |
-| FS14   | Notificações avançadas                      | **Revisado.** O aviso de baixa de preço dos favoritos dentro da plataforma está **no escopo** (US17). Continuam fora do escopo: alertas sobre novos produtos, notificações push e central de notificações. |
+| FS14   | Notificações avançadas                      | **Revisado na v2.1.** A central de notificações dentro da plataforma (sininho) está **no escopo** (US34). Continuam fora do escopo: notificações push, alertas por e-mail ou WhatsApp e alertas sobre produtos novos. |
 | FS15   | Relatórios e indicadores avançados          | Mantido. O resumo simples do perfil (US26) não é considerado relatório.                                                                         |
 
 ---
@@ -595,98 +740,143 @@ Avatar → "Meu perfil" → "Editar perfil" → salvar → "Perfil atualizado!" 
 
 | **ID** | **Pergunta**                                                         | **Decisão**                                                                                                  | **Fonte**            |
 | ------ | -------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ | -------------------- |
-| Q01    | O interessado precisa estar autenticado para contatar o anunciante?  | Sim. A pergunta e os pedidos só existem na área logada.                                                     | Protótipo            |
+| Q01    | O interessado precisa estar autenticado para contatar o anunciante?  | Sim. Perguntas, pedidos e conversas só existem na área logada.                                               | Protótipo            |
 | Q02    | Quais dados são obrigatórios para criar conta?                       | Nome, e-mail e senha (mínimo de 8 caracteres).                                                              | Protótipo            |
-| Q05    | Quais categorias estarão disponíveis?                                | Moda, Casa, Infantil, Livros, Eletrônicos e Esporte e lazer.                                                | Protótipo            |
+| Q03    | Como será o contato entre anunciante e interessado?                  | **v2.1:** antes do pedido, perguntas públicas no anúncio; depois, chat do pedido. Os avisos são dados no sininho da plataforma. O e-mail fica só para a confirmação de cadastro. | Protótipo |
+| Q05    | Quais categorias estarão disponíveis?                                | Moda, Casa, Infantil, Livros, Eletrônicos e Esporte e lazer, escolhidas em chips.                            | Protótipo e teste de variantes |
 | Q06    | Quais condições do produto?                                          | Novo com etiqueta, Seminovo, Usado e Com marcas de uso.                                                     | Protótipo            |
 | Q07    | Quantidade máxima de fotos por anúncio?                              | De 1 a 5 fotos.                                                                                             | Protótipo            |
 | Q09    | Produtos vendidos ou doados devem ser ocultados ou sinalizados?      | Saem da listagem pública e aparecem como "Indisponível" em "Meus anúncios".                                 | Protótipo            |
-| Q15    | Quais informações do anunciante são públicas?                        | Nome, bairro/cidade, data de entrada, quantidade de anúncios e WhatsApp, se autorizado.                     | Protótipo            |
+| Q15    | Quais informações do anunciante são públicas?                        | **v2.1:** nome, bairro/cidade, data de entrada e quantidade de anúncios. O WhatsApp só é visto pelas partes de um pedido. | Protótipo |
 | Q19    | O usuário pode excluir a conta? O que acontece com os anúncios?      | Sim. Os anúncios saem do ar e os favoritos são apagados, sem possibilidade de desfazer.                     | Protótipo            |
+| Q20    | Como os anúncios serão ordenados na listagem?                        | **v2.1:** "Relevância" por padrão, com as opções Mais perto de você, Mais recentes, Menor preço e Maior preço (RN41). | Protótipo |
 | Q21    | Haverá pagamento dentro da plataforma?                               | Sim, apenas simulado, com Pix, cartão de crédito, cartão de débito ou boleto e status "Pagamento aprovado". | Decisão da equipe    |
-| Q22    | Como o frete é definido na venda?                                    | Informado pelo vendedor no anúncio. Na retirada, não há frete.                                              | Decisão da equipe    |
+| Q22    | Como o frete é definido na venda?                                    | **v2.1:** calculado pela plataforma pela distância entre o CEP de entrega e o anunciante. Na retirada, não há frete. | Decisão da equipe |
 | Q23    | A escolha entre entrega e retirada é por produto ou por pedido?      | Por produto.                                                                                                | Decisão da equipe    |
-| Q24    | Haverá tela de acompanhamento de pedidos?                            | Sim, "Meus pedidos", com status.                                                                            | Decisão da equipe    |
+| Q24    | Haverá tela de acompanhamento de pedidos?                            | Sim, "Meus pedidos", com status geral e linha do tempo por item.                                             | Decisão da equipe    |
+| Q25    | Validação do campo de frete no anúncio.                              | **v2.1:** não há campo de frete no anúncio (RN10).                                                          | Decisão da equipe    |
+| Q26    | Frete de doação com entrega: quem define e como é pago?              | **v2.1:** a plataforma calcula pela mesma regra da venda, e o interessado paga pela simulação de pagamento.  | Protótipo            |
+| Q34    | Quais estados de carregamento e de erro serão exibidos?              | **v2.1:** carregamento da listagem ("Carregando produtos..." com esqueletos) e erro ao publicar, com "Tentar novamente" e dados mantidos. | Protótipo |
 
 ### 11.2 Parcialmente resolvidas
 
 | **ID** | **Pergunta**                                       | **O que já está definido**                                              | **O que falta decidir**                                                        |
 | ------ | -------------------------------------------------- | ----------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
-| Q03    | Como será o contato entre anunciante e interessado? | Pergunta pela plataforma com resposta por e-mail; negociação por WhatsApp. | Por qual canal o anunciante é avisado de pedidos e perguntas (e-mail, WhatsApp ou outro)? |
-| Q04    | Os anúncios devem apresentar a localização?        | Sim, bairro e cidade aparecem nos cards e no detalhe.                   | O formulário de anúncio não pede localização: ela vem do perfil do anunciante? |
-| Q14    | É possível reservar um produto durante a negociação? | O protótipo informa: "Os anúncios ficam reservados enquanto vocês conversam." | Por quanto tempo dura a reserva? Como é liberada? Após "Pagamento aprovado", o anúncio fica indisponível automaticamente? |
+| Q04    | Os anúncios devem apresentar a localização?        | Sim, bairro e cidade aparecem nos cards e no detalhe, e são a base do cálculo de distância e frete. | O formulário de anúncio não pede localização: ela vem do perfil do anunciante? É preciso pedir o CEP do anunciante? |
+| Q14    | É possível reservar um produto durante a negociação? | O protótipo informa: "Os anúncios ficam reservados enquanto vocês conversam." | Por quanto tempo dura a reserva? Como é liberada? Após "Entregue" ou "Retirado", o anúncio fica indisponível automaticamente? |
+| Q17    | A plataforma atenderá uma região específica ou todo o território nacional? | Todo o território, com distância nos cards e ordenação "Mais perto de você" (variante B adaptada, seção 12.2). | Haverá filtro por raio (por exemplo, até 5 km), como na variante B original? |
+| Q28    | Quais campos cada forma de pagamento simulado exibe? | Nenhum dado de pagamento é pedido; cada forma mostra uma dica. Não há simulação de recusa. | Será preciso simular um pagamento recusado em algum momento? |
+| Q29    | Quais status um pedido pode ter e quem os altera?  | Etapas por item (RN26), status geral (RN27) e "Concluído".              | Quem avança cada etapa no produto real (anunciante, comprador ou os dois)? Haverá cancelamento? |
+| Q30    | O anunciante terá uma visão dos pedidos recebidos? | Recebe aviso no sininho e conversa marcada "Você vendeu"; responde perguntas em "Meus anúncios". | Haverá uma tela "Pedidos recebidos" para avançar as etapas e informar o rastreio? |
 
 ### 11.3 Pendentes
 
 - Q08 — Haverá limite de anúncios por usuário?
 - Q10 — Os anúncios precisarão de aprovação antes de serem publicados?
 - Q11 — Quais tipos de produto serão proibidos na plataforma?
-- Q12 — Os usuários poderão denunciar anúncios ou outros usuários?
+- Q12 — Os usuários poderão denunciar anúncios, perguntas, mensagens ou outros usuários?
 - Q13 — Os anúncios terão prazo de validade?
 - Q16 — A plataforma será apenas para pessoas físicas ou também para empresas e instituições?
-- Q17 — A plataforma atenderá uma região específica ou todo o território nacional?
 - Q18 — A plataforma terá alguma forma de monetização no futuro?
-- Q20 — Como os anúncios serão ordenados na listagem inicial?
-- Q25 — Validação do campo de frete: é obrigatório? Pode ser R$ 0 (frete grátis)?
-- Q26 — **Frete de doação com entrega:** a regra é cobrar somente o frete "de acordo com a distância". Quem define esse valor (o doador no anúncio, o doador após o pedido ou o sistema)? Se for o sistema, isso altera a decisão "sem cálculo automático de frete" e exige uma fórmula. Esse frete é pago pela simulação de pagamento?
-- Q27 — Qual é o critério da seção "Sugeridos pra você" (categorias vistas, compras anteriores ou outro)?
-- Q28 — Quais campos cada forma de pagamento simulado exibe? O protótipo deve simular também um pagamento recusado?
-- Q29 — Quais status, além de "Pagamento aprovado", um pedido pode ter (por exemplo, doação com retirada sem pagamento ou pedido concluído)? Quem altera o status?
-- Q30 — O anunciante terá uma visão dos pedidos recebidos na plataforma, ou apenas o aviso?
+- Q27 — Qual é o critério da seção "Sugeridos pra você" e da ordenação "Relevância"?
 - Q31 — "Esqueci minha senha": o link existe no protótipo, mas sem fluxo. Haverá recuperação de senha?
-- Q32 — O WhatsApp é obrigatório no perfil, mas não é pedido no cadastro. Ele deve ser solicitado no cadastro ou apenas no primeiro pedido?
+- Q32 — O WhatsApp é obrigatório no perfil, mas não é pedido no cadastro. Ele deve ser solicitado no cadastro ou apenas no primeiro pedido? Com o chat, o WhatsApp ainda é necessário no pedido?
 - Q33 — Visitantes podem abrir o detalhe dos produtos e usar a busca sem login? No protótipo, a vitrine pública não abre detalhes.
-- Q34 — Quais estados de carregamento e de erro do servidor serão exibidos (por exemplo, carregamento da listagem e erro ao publicar)?
+- Q35 — *(nova)* Perguntas e respostas públicas precisam de moderação? O anunciante pode apagar uma pergunta?
+- Q36 — *(nova)* Por quanto tempo as conversas ficam guardadas depois que o pedido é concluído?
+- Q37 — *(nova)* Quanto tempo as notificações ficam na lista do sininho? Haverá opção de marcar como lida uma a uma?
 
 ---
 
 ## 12. Referência ao protótipo
 
-Protótipo navegável produzido no Claude Design (Aula 04), em `prototipo/`:
+### 12.1 Pranchetas e arquivos
+
+Protótipo navegável produzido no Claude Design, em `prototipo/`:
 
 | **Prancheta**                                         | **Arquivo**                       | **Conteúdo**                                                                 |
 | ----------------------------------------------------- | --------------------------------- | ---------------------------------------------------------------------------- |
 | Fluxo 1 — Início, entrar e criar conta                | `artefatos/Main.dc.html`          | Página inicial pública, login, cadastro e conta criada.                      |
-| Fluxo 2 — Login, achados, carrinho e compra           | `artefatos/Fluxo2.dc.html`        | Achados, Imperdíveis, sugestões, busca, filtros, favoritos, detalhe, pergunta, carrinho, finalização e pedido de doação. |
-| Fluxo 3 — Meus anúncios e novo anúncio                | `artefatos/Fluxo3.dc.html`        | Meus anúncios, novo anúncio, confirmação, publicação, disponibilidade e exclusão. |
+| Fluxo 2 — Login, achados, carrinho e compra           | `artefatos/Fluxo2.dc.html`        | Achados (carregamento, busca, filtros, ordenação), Imperdíveis, sugestões, favoritos, detalhe com frete e perguntas, carrinho, finalização, pagamento simulado, doação, Meus pedidos, detalhe do pedido, Mensagens e sininho. |
+| Fluxo 3 — Meus anúncios e novo anúncio                | `artefatos/Fluxo3.dc.html`        | Meus anúncios (com anúncio e perguntas de exemplo), perguntas pendentes, novo anúncio, edição, confirmação, erro ao publicar, disponibilidade e exclusão. |
 | Fluxo 4 — Meu perfil e edição                         | `artefatos/Fluxo4.dc.html`        | Perfil, edição, troca de senha e exclusão de conta.                          |
 | Achados — página principal logada                     | `artefatos/Achados.dc.html`       | Mesma lógica do Fluxo 2, aberta direto em "Achados".                         |
-| Exportação navegável (versão mais recente)            | `html/desapega-ai-prototipo.html` | Reúne as pranchetas e inclui a opção "Sair".                                 |
+| Teste de variantes                                    | `artefatos/comparacoes/`          | As 9 pranchetas comparadas (seção 12.2), cada uma marcada como escolhida ou não. |
+| Exportação navegável (versão mais recente)            | `html/desapega-ai-prototipo.html` | Reúne as pranchetas dos fluxos em uma página.                                |
 
-**Ajustes necessários no protótipo para refletir este PRD:** campo de frete no anúncio (US15); escolha entre entrega e retirada por item (US20, US23); remoção do texto "não processa pagamentos" (US21); etapa de pagamento simulado com "Pagamento aprovado" (US22); tela "Meus pedidos" (US24); edição com formulário preenchido (US06); WhatsApp autorizado visível no anúncio (US13); chip "Esporte e lazer" no filtro de categorias (RN05).
+**Limitações conhecidas do protótipo** (não são regras do produto):
+
+- Os dados são de exemplo. Distâncias, fretes, respostas do chat e respostas às perguntas são simulados.
+- Cada prancheta guarda o próprio estado, então notificações e mensagens não são compartilhadas entre os fluxos.
+- Em Meus anúncios, o "Patins inline, tam. 38" e as perguntas dele são exemplos, marcados com "Exemplo".
+
+### 12.2 Teste de variantes (funcionalidades comparadas)
+
+| **Funcionalidade**                     | **Opção A**                                | **Opção B**                                  | **Opção C**                              | **Escolhida**                               |
+| -------------------------------------- | ------------------------------------------ | -------------------------------------------- | ---------------------------------------- | ------------------------------------------- |
+| Categoria no novo anúncio              | Categorias em chips                        | Categorias com ícones                        | Sem categoria, só busca                  | **A** — usada no Fluxo 3 (RN05)             |
+| Região (Q17)                           | Sem filtro de local                        | "Perto de mim" com raio                      | Cidade no primeiro acesso                | **B, adaptada** — distância nos cards e "Mais perto de você" no Ordenar, sem o raio (RN42) |
+| Busca em "Com base no que você viu e comprou" | Botão "Filtros" com menu lateral    | Filtros junto com a busca                    | Controle (como estava)                   | **A** — usada em Achados e Favoritos (US11) |
+
+Os arquivos ficam em `prototipo/artefatos/comparacoes/` (`AnuncioA/B/C`, `RegiaoA/B/C` e `BuscaA/B/C`).
 
 ---
 
 ## 13. Rastreabilidade: protótipo × histórias × requisitos
 
-| **Funcionalidade**                         | **Tela no protótipo**           | **História** | **Requisitos**             | **Situação no protótipo** |
-| ------------------------------------------ | ------------------------------- | ------------ | -------------------------- | ------------------------- |
-| Cadastro com validações                    | Fluxo 1 — Criar conta           | US01         | RF-CON-01, RF-CON-02       | Presente                  |
-| Login                                      | Fluxo 1 / Fluxo 2 — Entrar      | US02         | RF-CON-03                  | Parcial                   |
-| Sair                                       | Menu (exportação)               | US29         | RF-CON-04                  | Presente                  |
-| Vitrine pública com categorias             | Fluxo 1 — Achados da semana     | US09         | RF-DES-01                  | Presente                  |
-| Listagem logada                            | Fluxo 2 — Achados               | US09         | RF-DES-02                  | Presente                  |
-| Busca                                      | Fluxo 2 — Achados               | US10         | RF-DES-03, RF-DES-05       | Presente                  |
-| Filtros (categoria, condição, modalidade)  | Fluxo 2 — Achados               | US11         | RF-DES-04                  | Presente                  |
-| Detalhe do produto                         | Fluxo 2 — Produto               | US12         | RF-DES-06                  | Presente                  |
-| Favoritos                                  | Fluxo 2 — Coração / Favoritos   | US16         | RF-DES-07                  | Presente                  |
-| Imperdíveis (baixa de preço)               | Fluxo 2 — Achados               | US17         | RF-DES-08                  | Presente                  |
-| Sugeridos pra você                         | Fluxo 2 — Achados               | US18         | RF-DES-09                  | Presente                  |
-| Pergunta ao anunciante                     | Fluxo 2 — Fazer uma pergunta    | US13         | RF-COM-01, RF-COM-02       | Presente                  |
-| WhatsApp do anunciante no anúncio          | Fluxo 4 (configuração)          | US13         | RF-COM-03                  | Parcial                   |
-| Aviso ao anunciante                        | Fluxo 2 — Conclusão             | US25         | RF-COM-04                  | Presente (mensagem)       |
-| Carrinho                                   | Fluxo 2 — Carrinho              | US19         | RF-PED-01, RF-PED-02       | Presente                  |
-| Entrega ou retirada por item               | —                               | US20         | RF-PED-03                  | Ausente (aprovado)        |
-| Frete informado pelo vendedor              | Fluxo 2 (exibe) / Fluxo 3 (sem campo) | US15   | RF-ANU-03                  | Parcial                   |
-| Finalização do pedido                      | Fluxo 2 — Enviar pedido         | US21         | RF-PED-04, RF-PED-10       | Parcial                   |
-| Pagamento simulado e "Pagamento aprovado"  | —                               | US22         | RF-PED-05, RF-PED-06, RF-PED-07 | Ausente (aprovado)   |
-| Pedido de doação                           | Fluxo 2 — Quero a doação        | US23         | RF-PED-08, RF-PED-09       | Parcial                   |
-| Meus pedidos e status                      | —                               | US24         | RF-PED-11                  | Ausente (aprovado)        |
-| Publicar anúncio                           | Fluxo 3 — Novo anúncio          | US03, US04, US05 | RF-ANU-01, 02, 04, 05  | Presente                  |
-| Meus anúncios                              | Fluxo 3 — Meus anúncios         | US14         | RF-ANU-06                  | Presente                  |
-| Editar anúncio                             | Fluxo 3 — Editar                | US06         | RF-ANU-07                  | Parcial                   |
-| Excluir anúncio                            | Fluxo 3 — Excluir               | US07         | RF-ANU-08                  | Presente                  |
-| Disponibilidade                            | Fluxo 3 — Marcar como indisponível | US08      | RF-ANU-09                  | Presente                  |
-| Perfil                                     | Fluxo 4 — Meu perfil            | US26         | RF-CON-05                  | Presente                  |
-| Editar perfil e senha                      | Fluxo 4 — Editar perfil         | US27         | RF-CON-06, RF-CON-07       | Presente                  |
-| Excluir conta                              | Fluxo 4 — Excluir minha conta   | US28         | RF-CON-08                  | Presente                  |
+| **Funcionalidade**                         | **Tela no protótipo**                       | **História** | **Requisitos**                   | **Situação no protótipo** |
+| ------------------------------------------ | ------------------------------------------- | ------------ | -------------------------------- | ------------------------- |
+| Cadastro com validações                    | Fluxo 1 — Criar conta                       | US01         | RF-CON-01, RF-CON-02             | Presente                  |
+| Login                                      | Fluxo 1 / Fluxo 2 — Entrar                  | US02         | RF-CON-03                        | Parcial                   |
+| Recuperação de senha                       | Fluxo 2 — link "Esqueci minha senha"        | US02         | RF-CON-10                        | Ausente (pendente Q31)    |
+| Sair                                       | Menu do avatar                              | US29         | RF-CON-04                        | Presente                  |
+| Menu do topo                               | Todos os fluxos logados                     | US33         | RF-CON-09                        | Presente                  |
+| Vitrine pública com categorias             | Fluxo 1 — Achados da semana                 | US09         | RF-DES-01                        | Presente                  |
+| Listagem logada e carregamento             | Fluxo 2 — Achados                           | US09         | RF-DES-02, RF-DES-13             | Presente                  |
+| Busca                                      | Fluxo 2 — Achados                           | US10         | RF-DES-03, RF-DES-05             | Presente                  |
+| Filtros em menu lateral                    | Fluxo 2 — Filtros                           | US11         | RF-DES-04                        | Presente                  |
+| Ordenação e distância                      | Fluxo 2 — Ordenar                           | US31         | RF-DES-10, RF-DES-11             | Presente                  |
+| Detalhe do produto                         | Fluxo 2 — Produto                           | US12         | RF-DES-06                        | Presente                  |
+| Favoritos com busca, filtros e ordenação   | Fluxo 2 — Meus favoritos                    | US16         | RF-DES-07, RF-DES-12             | Presente                  |
+| Imperdíveis (baixa de preço)               | Fluxo 2 — Achados                           | US17         | RF-DES-08                        | Presente                  |
+| Sugeridos pra você                         | Fluxo 2 — Achados                           | US18         | RF-DES-09                        | Presente                  |
+| Perguntas e respostas no anúncio           | Fluxo 2 — Produto                           | US13         | RF-COM-01, RF-COM-02, RF-COM-03  | Presente                  |
+| Perguntas pendentes do anunciante          | Fluxo 3 — Meus anúncios                     | US30         | RF-ANU-11                        | Presente                  |
+| Conversa do pedido e Mensagens             | Fluxo 2 — Mensagens                         | US32         | RF-COM-05, RF-COM-06             | Presente (simulado)       |
+| Sininho de notificações                    | Todos os fluxos logados                     | US34         | RF-COM-07, RF-COM-08             | Presente                  |
+| Aviso de pedido ao anunciante              | Sininho e Mensagens ("Você vendeu")         | US25         | RF-COM-04                        | Presente                  |
+| Carrinho                                   | Fluxo 2 — Carrinho                          | US19         | RF-PED-01, RF-PED-02             | Presente                  |
+| Entrega ou retirada por item               | Fluxo 2 — Carrinho                          | US20         | RF-PED-03                        | Presente                  |
+| Frete pela distância                       | Fluxo 2 — Calcular frete / Carrinho; Fluxo 3 — aviso | US15 | RF-ANU-03, RF-PED-12             | Presente (simulado)       |
+| Finalização do pedido                      | Fluxo 2 — Enviar pedido                     | US21         | RF-PED-04, RF-PED-10             | Presente                  |
+| Pagamento simulado e "Pagamento aprovado"  | Fluxo 2 — Pagamento                         | US22         | RF-PED-05, RF-PED-06, RF-PED-07  | Presente                  |
+| Pedido de doação                           | Fluxo 2 — Quero a doação                    | US23         | RF-PED-08, RF-PED-09             | Presente                  |
+| Meus pedidos e acompanhamento              | Fluxo 2 — Meus pedidos / Detalhe            | US24         | RF-PED-11, RF-PED-13, RF-PED-14  | Presente (etapas avançadas por simulação) |
+| Publicar anúncio e erro ao publicar        | Fluxo 3 — Novo anúncio                      | US03, US04, US05 | RF-ANU-01, 02, 04, 05, 10    | Presente                  |
+| Meus anúncios                              | Fluxo 3 — Meus anúncios                     | US14         | RF-ANU-06                        | Presente                  |
+| Editar anúncio                             | Fluxo 3 — lápis                             | US06         | RF-ANU-07                        | Presente                  |
+| Excluir anúncio                            | Fluxo 3 — lixeira                           | US07         | RF-ANU-08                        | Presente                  |
+| Disponibilidade                            | Fluxo 3 — Marcar como indisponível          | US08         | RF-ANU-09                        | Presente                  |
+| Perfil                                     | Fluxo 4 — Meu perfil                        | US26         | RF-CON-05                        | Presente                  |
+| Editar perfil e senha                      | Fluxo 4 — Editar perfil                     | US27         | RF-CON-06, RF-CON-07             | Presente                  |
+| Excluir conta                              | Fluxo 4 — Excluir minha conta               | US28         | RF-CON-08                        | Presente                  |
+
+---
+
+## 14. Histórico de versões
+
+- **v1.0:** histórias US01 a US14; contato apenas por canal externo.
+- **v2.0 (14/12/2026):** carrinho, entrega ou retirada, pagamento simulado, pedidos, favoritos, Imperdíveis, sugestões, perfil e conta (US15 a US29).
+- **v2.1 (15/12/2026):** alinhamento ao protótipo atualizado.
+  - **Frete:** calculado pela distância; o anunciante não informa mais o frete (RN10, RN12, RN14 e RN18; US15 reescrita; Q22, Q25 e Q26 resolvidas).
+  - **Contato:** WhatsApp fora dos anúncios e da opção do perfil (RN31 e RN38; US13, US26 e US27 revisadas).
+  - **Perguntas:** perguntas e respostas públicas no anúncio (RN29 e RN30; US13) e área de perguntas pendentes em "Meus anúncios" (US30).
+  - **Conversa:** chat do pedido e tela "Mensagens" com etiquetas "Você comprou" e "Você vendeu" (RN32 e RN33; US32).
+  - **Notificações:** sininho com mensagens, respostas e perguntas (RN34; US34; Q03 resolvida).
+  - **Pedidos:** acompanhamento por item com linha do tempo e código de rastreio (RN26 a RN28; US24 revisada).
+  - **Descoberta:** ordenação, inclusive por distância (RN41 e RN42; US31; Q20 resolvida). Busca, filtros e ordenação em "Meus favoritos" (US16). Filtros em menu lateral (US11).
+  - **Navegação:** menu do topo com ícone do carrinho, sininho e menu do avatar (US33).
+  - **Anúncios:** ações por ícone (lápis e lixeira), edição com formulário preenchido, erro ao publicar com "Tentar novamente" e estado de carregamento (Q34 resolvida).
+  - **Variantes:** registro das opções escolhidas (seção 12.2).
+  - **Escopo e questões:** FS02, FS03, FS08 e FS14 revisados. Novas questões Q35 a Q37.
+  - **Renumeração:** as regras RN19 a RN40 foram renumeradas por causa das novas regras.
