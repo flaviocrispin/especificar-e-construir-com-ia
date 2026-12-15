@@ -1,6 +1,6 @@
 # Feedback: Aula 04 (Protótipo com Claude Design)
 
-**Dupla:** Sabinnie e Briehant · **Revisão:** 12/12/2026
+**Dupla:** Sabinnie e Briehant · **Revisão:** 12/12/2026 · **Atualização:** 15/12/2026
 
 ## O que foi feito
 
@@ -37,3 +37,22 @@ Não encontramos entregas. O branch `aluno/sabinnie-briehant` está igual à `ma
 ## Resumo
 
 Nenhuma entrega no repositório até agora. Comecem pelo PRD curto e usem o mapeamento da Aula 04 para chegar ao protótipo.
+
+## Atualização: 15/12/2026
+
+Revisão dos commits feitos depois do feedback, até `d84f574` (14/12).
+
+**Atendido**
+- **Aula 03:** o PRD do Radar de Aderência de Prospects com IA traz objetivos, contexto, regra de pontuação, 10 histórias com critérios de aceite, perguntas em aberto e fora do escopo. Há também um design doc em `sabinnie-briehant/docs/`.
+- **Aula 04, protótipo:** link do Claude Design, `Main.dc.html`, `canvas.json` e o HTML exportado (`prototipo.html`), além de um README com o fluxo e CNPJs de teste.
+  - **fluxo:** prospecção (H1) → qualificação (H2 a H7) → ranking (H8 a H10);
+  - **estados:** nenhuma empresa encontrada, consulta de CNPJ em andamento, falha na consulta (preenchimento manual e "dados incompletos a revisar"), CNPJ inapto, dígito verificador inválido e IA indisponível (justificativa gerada pela regra);
+  - os valores provisórios das perguntas em aberto aparecem no README do protótipo.
+- A organização está correta: tudo em `sabinnie-briehant/docs/` e neste branch.
+
+**Ainda falta**
+- **Duas alternativas lado a lado** para uma pergunta em aberto, cada uma em uma prancheta. Boas candidatas: a 5 (opções da faixa de volume) ou a forma de mostrar o score base e o score atual no ranking.
+- **Nota de decisão** na prancheta com a alternativa escolhida, também registrada no PRD.
+- **Registro do teste de clique.** Por exemplo, a tarefa "qualifique a empresa 11.222.333/0001-81 e encontre-a no ranking".
+
+**Resumo da atualização:** a dupla saiu do zero e entregou PRD, design e um protótipo com bons estados. Faltam as alternativas, a nota de decisão e o teste de clique.
