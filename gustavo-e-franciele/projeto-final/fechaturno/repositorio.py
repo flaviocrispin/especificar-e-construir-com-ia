@@ -25,7 +25,9 @@ CREATE TABLE IF NOT EXISTS usuarios (
     email TEXT NOT NULL UNIQUE,
     hash_senha TEXT NOT NULL,
     nome TEXT NOT NULL DEFAULT '',
-    telefone TEXT NOT NULL DEFAULT ''
+    telefone TEXT NOT NULL DEFAULT '',
+    tipo_veiculo TEXT NOT NULL DEFAULT '',
+    apelido TEXT NOT NULL DEFAULT ''
 );
 
 -- Um perfil por usuário. Dinheiro e medidas como texto ("5.89") para virar Decimal exato.
@@ -86,7 +88,12 @@ def conectar(caminho="fechaturno.db"):
 
 # Colunas que entraram depois da primeira versão do banco (CA1.6 e CA1.7).
 _COLUNAS_NOVAS = {
-    "usuarios": {"nome": "TEXT NOT NULL DEFAULT ''", "telefone": "TEXT NOT NULL DEFAULT ''"},
+    "usuarios": {
+        "nome": "TEXT NOT NULL DEFAULT ''",
+        "telefone": "TEXT NOT NULL DEFAULT ''",
+        "tipo_veiculo": "TEXT NOT NULL DEFAULT ''",  # revisão D17: o veículo é da conta
+        "apelido": "TEXT NOT NULL DEFAULT ''",
+    },
     "perfis": {"tipo_veiculo": "TEXT NOT NULL DEFAULT ''", "apelido": "TEXT NOT NULL DEFAULT ''"},
 }
 
@@ -100,14 +107,25 @@ def _acrescentar_colunas_novas(conn):
                 if nome not in existentes:
                     # Nomes fixos do código, não vêm do usuário: pode montar o texto.
                     conn.execute(f"ALTER TABLE {tabela} ADD COLUMN {nome} {tipo}")
+        # Revisão D17: o veículo saiu de perfis e foi para usuarios. Quem já tinha
+        # escolhido no perfil (bancos entre o N3 e a D17) leva a escolha para a conta.
+        conn.execute(
+            """
+            UPDATE usuarios SET
+                tipo_veiculo = (SELECT p.tipo_veiculo FROM perfis p WHERE p.usuario_id = usuarios.id),
+                apelido = (SELECT p.apelido FROM perfis p WHERE p.usuario_id = usuarios.id)
+            WHERE tipo_veiculo = ''
+              AND EXISTS (SELECT 1 FROM perfis p WHERE p.usuario_id = usuarios.id AND p.tipo_veiculo <> '')
+            """
+        )
 
 
-def inserir_usuario(conn, email, hash_senha, nome="", telefone=""):
+def inserir_usuario(conn, email, hash_senha, nome="", telefone="", tipo_veiculo=""):
     """Grava um usuário e devolve o id. E-mail repetido levanta sqlite3.IntegrityError."""
     with conn:  # confirma a gravação (commit) ou desfaz se der erro
         cursor = conn.execute(
-            "INSERT INTO usuarios (email, hash_senha, nome, telefone) VALUES (?, ?, ?, ?)",
-            (email, hash_senha, nome, telefone),
+            "INSERT INTO usuarios (email, hash_senha, nome, telefone, tipo_veiculo) VALUES (?, ?, ?, ?, ?)",
+            (email, hash_senha, nome, telefone, tipo_veiculo),
         )
     return cursor.lastrowid
 
@@ -162,15 +180,18 @@ def salvar_perfil(conn, usuario_id, perfil, veiculo=None):
         )
         if veiculo is not None:  # mesma transação: perfil e veículo juntos, ou nada
             conn.execute(
-                "UPDATE perfis SET tipo_veiculo = ?, apelido = ? WHERE usuario_id = ?",
+                "UPDATE usuarios SET tipo_veiculo = ?, apelido = ? WHERE id = ?",
                 (veiculo.tipo, veiculo.apelido, usuario_id),
             )
 
 
 def obter_veiculo(conn, usuario_id):
-    """Devolve o Veiculo do usuário, ou None se ainda não escolheu o tipo (CA2.6)."""
+    """Devolve o Veiculo do usuário, ou None se ainda não escolheu o tipo (CA2.6).
+
+    O veículo é da conta (revisão D17): existe desde o cadastro, antes do perfil.
+    """
     linha = conn.execute(
-        "SELECT tipo_veiculo, apelido FROM perfis WHERE usuario_id = ?", (usuario_id,)
+        "SELECT tipo_veiculo, apelido FROM usuarios WHERE id = ?", (usuario_id,)
     ).fetchone()
     if linha is None or not linha["tipo_veiculo"]:
         return None

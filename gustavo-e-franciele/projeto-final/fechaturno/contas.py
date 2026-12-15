@@ -29,9 +29,10 @@ def _email_valido(email):
     return bool(arroba and usuario and dominio and "@" not in dominio)
 
 
-def criar_conta(conn, email, senha, nome, telefone=""):
+def criar_conta(conn, email, senha, nome, telefone="", tipo_veiculo=None):
     """Cria a conta e devolve o id do usuário (CA1.1 a CA1.3, CA1.6 e CA1.7).
 
+    Com tipo_veiculo ("moto" ou "carro"), o veículo já nasce com a conta (revisão D17).
     Nome e telefone nunca vão para o log (design, Privacidade).
     """
     nome = validacao.validar_nome(nome)
@@ -41,9 +42,10 @@ def criar_conta(conn, email, senha, nome, telefone=""):
         raise ValueError("Informe um e-mail válido")
     if len(senha) < TAMANHO_MINIMO_SENHA:
         raise ValueError("A senha precisa ter pelo menos 8 caracteres")
+    tipo = validacao.validar_veiculo(tipo_veiculo, "").tipo if tipo_veiculo is not None else ""
     try:
         usuario_id = repositorio.inserir_usuario(
-            conn, email, generate_password_hash(senha), nome, telefone
+            conn, email, generate_password_hash(senha), nome, telefone, tipo
         )
     except sqlite3.IntegrityError:
         raise ValueError("E-mail já cadastrado") from None

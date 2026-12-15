@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from "_icones.html" import icone %}
 {% block titulo %}Criar conta{% endblock %}
 {% block conteudo %}
   <div class="boas-vindas">
@@ -10,6 +11,12 @@
     {% if erro %}<p class="erro">{{ erro }}</p>{% endif %}
     <div class="campos">
       <div class="campo inteiro"><label for="nome">Nome</label><input id="nome" name="nome" type="text" autocomplete="name" value="{{ nome }}" required></div>
+      <fieldset class="escolha campo inteiro">
+        <legend>Você trabalha de</legend>
+        {% for tipo, rotulo, desenho in (("moto", "Moto", "motorbike"), ("carro", "Carro", "car")) %}
+        <label><input type="radio" name="tipo_veiculo" value="{{ tipo }}"{% if tipo_veiculo == tipo %} checked{% endif %} required>{{ icone(desenho) }}{{ rotulo }}</label>
+        {% endfor %}
+      </fieldset>
       <div class="campo inteiro"><label for="telefone">Telefone (opcional)</label><input id="telefone" name="telefone" type="tel" autocomplete="tel" inputmode="tel" placeholder="(11) 91234-5678" value="{{ telefone }}"><small>Com DDD</small></div>
       <div class="campo inteiro"><label for="email">E-mail</label><input id="email" name="email" type="email" autocomplete="email" value="{{ email }}" required></div>
       <div class="campo inteiro"><label for="senha">Senha</label><input id="senha" name="senha" type="password" autocomplete="new-password" minlength="8" required><small>Pelo menos 8 caracteres</small></div>

@@ -83,7 +83,9 @@ def criar_app(conn, secret_key=None):
     @app.route("/criar-conta", methods=["GET", "POST"])
     def criar_conta():
         # A senha nunca volta para a tela; o resto volta preenchido se der erro.
-        digitado = {campo: request.form.get(campo, "") for campo in ("nome", "telefone", "email")}
+        digitado = {
+            campo: request.form.get(campo, "") for campo in ("nome", "telefone", "tipo_veiculo", "email")
+        }
         if request.method == "POST":
             try:
                 usuario_id = contas.criar_conta(
@@ -92,6 +94,7 @@ def criar_app(conn, secret_key=None):
                     request.form.get("senha", ""),
                     digitado["nome"],
                     digitado["telefone"],
+                    tipo_veiculo=digitado["tipo_veiculo"],  # obrigatório na tela (revisão D17)
                 )
             except ValueError as erro:
                 return render_template("criar_conta.html", **digitado, erro=str(erro))
