@@ -38,7 +38,7 @@ Requisitos: `docs/prd.md`. Design: `docs/design.md`. Enunciado do professor: lab
 - `validacao.para_horario(texto, campo) -> time`: converte o "18:30" do campo de horário.
 - `validacao.para_data(texto, campo) -> date`: aceita "2026-12-11" (campo de data) e "11/12/2026" (digitado).
 - Log: `contas` e `repositorio` já registram conta criada, login com falha (e-mail mascarado) e turno fechado. O `app.py` deve ligar o log (`logging.basicConfig(level=logging.INFO)`) e registrar erros inesperados com stack trace (`log.exception`), como pede o design.
-- `contas.criar_conta(conn, email, senha, nome, telefone="") -> int` e `contas.autenticar(conn, email, senha) -> int | None`. Nome e telefone nunca vão para o log.
+- `contas.criar_conta(conn, email, senha, nome, telefone="", tipo_veiculo=None) -> int` (a tela de cadastro sempre manda o tipo; revisão D17) e `contas.autenticar(conn, email, senha) -> int | None`. Nome e telefone nunca vão para o log.
 - `repositorio.obter_usuario(conn, usuario_id)`: linha com `id`, `email`, `nome`, `telefone` (sem o hash), ou `None`.
 - `repositorio.conectar(caminho="fechaturno.db")`: abre o SQLite e cria as tabelas; nos testes use a fixture `conn` de `tests/conftest.py` (banco em memória).
 - `repositorio.obter_perfil(conn, usuario_id) -> Perfil | None` (None: mandar para a tela de perfil, CA3.7) e `repositorio.salvar_perfil(conn, usuario_id, perfil, veiculo=None)`: com `veiculo`, grava perfil e veículo juntos; sem ele, mantém o veículo que já tinha.
@@ -55,6 +55,13 @@ Requisitos: `docs/prd.md`. Design: `docs/design.md`. Enunciado do professor: lab
 - App (`app.py`): `criar_app(conn, secret_key=None)` exige a chave (parâmetro ou variável de ambiente `SECRET_KEY`); sem ela levanta `RuntimeError`. Toda página logada recebe `ola` ("Olá, Gustavo · Moto · Crosser 150") pelo `context_processor`. `/como-usar` é pública, como `/entrar` e `/criar-conta`.
 - O guia de consumo (CA2.5) no `perfil.html` precisa ter `id="guia-consumo"`: a página "Como usar" aponta para `/perfil#guia-consumo`.
 - Visual (15/12, revisão D10 a D12): abas fixas embaixo (`<nav class="abas">`), "Como usar" no topo e "Sair" no perfil. Os ícones vêm de `templates/_icones.html` (`{% from "_icones.html" import icone %}` e depois `{{ icone("road") }}`), e a fonte Barlow fica em `static/fontes/`. A tela de fechar turno recebe `passos` ("Primeiros passos", ou `None` quando tudo foi feito), e o filtro `decimal_html` escreve os números dos medidores com ponto.
+- Melhorias de 15/12 (revisão D16 a D22):
+  - o veículo é da conta: `obter_veiculo` lê de `usuarios`, e `salvar_perfil(..., veiculo)` grava lá;
+  - `aplicativos.GanhoApp(app, valor, corridas)`, `aplicativos.resumir(listas)`, `validacao.validar_ganhos_app(apps, valores, corridas)`, `validacao.validar_lista_apps(marcados, outro)`, `repositorio.salvar_turno(..., apps=[...])` (a soma precisa ser igual ao ganho), `TurnoSalvo.apps`, `repositorio.salvar_apps/obter_apps/resumo_por_app`;
+  - `validacao.validar_periodos(textos)`, `validacao.PERIODOS`, `repositorio.salvar_periodos/obter_periodos` (horários-padrão em `PERIODOS_PADRAO`);
+  - `ItemManutencao(..., marca="")` e `validar_item(nome, custo, km_intervalo, marca="")`;
+  - filtro `reais_a_cada_100_km` no lugar de `reais_por_km`;
+  - JavaScript só como extra (`static/fechar_turno.js`, `static/tutorial.js`); o tutorial lê `data-tour`, `data-tour-titulo`, `data-tour-texto`, `data-tour-proxima` e `data-tour-fim` nas telas.
 
 ## Como trabalhar
 

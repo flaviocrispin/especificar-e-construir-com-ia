@@ -137,7 +137,7 @@ As telas e os testes da Franciele foram mantidos. As mudanças vieram por cima.
 #### D14 — Redesenho de 15/12 na spec antes de estar no PRD
 
 - **Dúvida:** os primeiros passos, a data de hoje, os medidores e as abas (D10 a D12) estão implementados e testados (`tests/test_painel.py`), mas não têm critério de aceite no PRD.
-- **Decisão:** entram na spec marcados como **(novo)** (S2.2, S2.8, S3.8 e seção 6). **Pendência:** escrever os critérios correspondentes no PRD (H3 e H4).
+- **Decisão:** entram na spec marcados como **(novo)** (S2.2, S2.8, S3.8 e seção 6). **Pendência:** escrever os critérios correspondentes no PRD (H3 e H4). *Resolvida em 15/12 pelo Gustavo: CA3.9 (primeiros passos), CA4.6 (medidores) e CA10.3 (data de hoje).*
 - **Decidido por:** Franciele.
 
 #### D15 — Meta de R$ 25,00 por hora nas jornadas
@@ -145,6 +145,48 @@ As telas e os testes da Franciele foram mantidos. As mudanças vieram por cima.
 - **Dúvida:** com a meta do PRD (R$ 30,00/h), o turno da jornada J2 fica "abaixo" nos dois vereditos.
 - **Decisão:** as jornadas usam a mesma meta do protótipo (R$ 25,00/h, revisão D2), para mostrar um "atingiu" e um "abaixo" no mesmo turno. Os critérios de sucesso usam os números do PRD.
 - **Decidido por:** Franciele, a partir de sugestão do Claude.
+
+### Pedidos do Gustavo depois de usar o app (15/12/2026)
+
+Usando o app no celular e no computador, o Gustavo pediu sete mudanças. Fizemos todas com TDD (um commit de teste e outro de implementação para cada uma), mantendo os testes da Franciele. Quando um teste dela conferia algo que mudou de propósito, a mudança está registrada abaixo.
+
+#### D16 — Custo da manutenção a cada 100 km
+
+- **Problema:** "R$ 0,1200 por km" não dizia nada para quem usa. Ninguém pensa em centavos por km.
+- **Decisão:** mostrar "R$ 12,00 a cada 100 km" e explicar com o exemplo do óleo no topo da tela. Isso também resolve a D1: um item barato aparece como "R$ 0,36 a cada 100 km", sem precisar de 4 casas decimais.
+- **Teste mudado:** `test_manutencao_mostra_custo_por_km_de_cada_item` passou a conferir o formato novo (os mesmos valores × 100).
+
+#### D17 — Tipo de veículo no cadastro
+
+- **Decisão:** moto ou carro passou a ser escolhido no cadastro (CA1.9). O veículo saiu da tabela `perfis` e foi para `usuarios`, porque o perfil só existe depois que a pessoa informa consumo e preço. Quem já tinha o veículo no perfil o leva para a conta ao abrir o banco.
+- **Testes mudados:** os cadastros em `test_rotas.py` e `test_como_usar.py` passaram a mandar `tipo_veiculo`, e o topo de quem acabou de se cadastrar já mostra "Olá, Ana · Moto".
+
+#### D18 — Ganho por aplicativo no lugar de corrida por corrida
+
+- **Problema:** lançar 30 corridas uma a uma é inviável, e iFood, 99 e Uber não dão acesso aos dados do entregador para importar.
+- **Decisão:** o turno recebe o total de cada aplicativo e o número de corridas (H9). A soma vira o ganho. Quem quiser ainda informa só o total, e as corridas uma a uma continuam, recolhidas, como opção. A tela Aplicativos (no Histórico) compara valor por corrida e a parte de cada app no ganho.
+- **O que não dá para comparar:** R$ por hora por aplicativo, porque a pessoa alterna entre apps no mesmo turno e o app não sabe quantas horas foram de cada um.
+
+#### D19 — Turnos do dia
+
+- **Decisão:** manhã, almoço, janta e madrugada, com horários-padrão que a pessoa troca no perfil (H10). Na tela de fechar turno, um toque preenche início e fim. Sem JavaScript, o toque recarrega a tela já preenchida, sem salvar nada.
+- **Detalhe:** o primeiro botão do formulário passou a ser um "Fechar turno" escondido, para que o Enter num campo feche o turno em vez de escolher um período.
+
+#### D20 — Marca da peça
+
+- **Decisão:** um campo livre por item de manutenção, só para anotar. Não busca preço em nenhuma loja.
+
+#### D21 — Guia de consumo com desenhos, para moto e para carro
+
+- **Decisão:** seis passos, cada um com um desenho SVG próprio (bomba, painel com o trip, estrada, visor da bomba, conta). O exemplo muda conforme o veículo: 312 km ÷ 7,8 l para moto e 420 km ÷ 35 l para carro.
+- **Testes:** `test_perfil_tem_guia_de_consumo` (da Franciele) continua igual. As frases dos passos são as mesmas dela, agora com desenho.
+
+#### D22 — Tutorial guiado e JavaScript como extra
+
+- **Decisão:** um tutorial que passa pelas telas de verdade (perfil → manutenção → fechar turno → resultado), destacando um ponto por vez (CA8.3). Ele começa em "Como usar" ou no convite do perfil novo.
+- **JavaScript:** isso mudou a decisão "sem JavaScript" do design. O JavaScript entrou só como extra, em arquivos do próprio app, e o app funciona igual sem ele.
+- **Teste mudado:** `test_pagina_nao_tem_javascript` virou `test_javascript_so_do_proprio_app_e_como_extra`: só scripts de `/static/`, com `defer`, e nenhum código escrito dentro da página.
+- **Como conferimos o JavaScript:** o pytest não roda JavaScript. O tutorial foi percorrido do cadastro ao resultado num Chrome automatizado (Playwright), sem nenhum erro no console.
 
 ### O que a IA errou e como corrigimos
 

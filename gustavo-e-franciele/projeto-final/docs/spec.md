@@ -68,10 +68,10 @@ A numeração entre parênteses é a dos critérios de aceite do PRD (ex.: CA3.1
   5. anotar os litros e os km do parcial;
   6. dividir km ÷ litros. Exemplo: 312 km ÷ 7,8 l = 40 km/l.
 
-  O guia termina com a dica de repetir duas ou três vezes e usar a média.
+  O guia termina com a dica de repetir duas ou três vezes e usar a média. Cada passo tem um desenho, com versão de moto e de carro (revisão D21).
 - **S1.6 (CA7.2, CA2.7, D5)** — **Dado** que ainda não salvei itens de manutenção, **quando** abro a manutenção, **então** vejo a lista pronta do tipo do meu veículo, com o aviso "Exemplo: confira no manual e na sua oficina". A lista de moto tem óleo e filtro, pneu dianteiro, pneu traseiro, pastilhas de freio, relação e fluido de freio. A de carro tem óleo e filtro, filtro de ar, jogo de pneus, pastilhas de freio, alinhamento e balanceamento, correia dentada e fluido de freio. Enquanto a lista é de exemplo, posso trocar para a do outro tipo.
 - **S1.7 (spec técnica P6, D12)** — **Dado** que a lista pronta está na tela, **quando** ainda não toquei em "Salvar itens", **então** ela não entra na conta dos turnos (manutenção R$ 0,00), e o aviso diz isso: "A lista só entra na conta dos turnos depois que você toca em Salvar itens".
-- **S1.8 (CA7.1)** — **Dado** um item "Óleo e filtro" de R$ 120,00 a cada 1.000 km, **quando** salvo, **então** vejo o custo do item: R$ 0,1200 por km. O custo por km aparece com 4 casas (revisão D1), e o total de todos os itens aparece no fim.
+- **S1.8 (CA7.1)** — **Dado** um item "Óleo e filtro" de R$ 120,00 a cada 1.000 km, **quando** salvo, **então** vejo o custo do item: R$ 12,00 a cada 100 km (revisão D16). O custo por km aparece com 4 casas (revisão D1), e o total de todos os itens aparece no fim.
 - **S1.9 (CA7.3, spec técnica P5)** — **Dado** um item com custo negativo, ou km entre trocas igual a zero, negativo ou que não é número, **quando** salvo a lista, **então** vejo qual item e qual campo estão inválidos (ex.: "Item 2: Km entre trocas: precisa ser maior que zero"), **nenhum** item é salvo e a lista volta como eu digitei.
 - **S1.10 (spec técnica P4, D6)** — **Dado** a lista de manutenção, **quando** toco em "Adicionar item", **então** aparece uma linha em branco e nada é salvo.
   - **Item marcado em "Remover":** sai da lista quando salvo.
@@ -159,5 +159,15 @@ A numeração entre parênteses é a dos critérios de aceite do PRD (ex.: CA3.1
 - importar ganhos e km das plataformas automaticamente;
 - gráficos, exportação para planilha e app instalável no celular;
 - vários veículos por usuário.
+
+### 7. Melhorias de 15/12 (Gustavo, depois de usar o app)
+
+Critérios no PRD: CA1.9, CA7.8, CA8.3, H9 e H10. Resumo para quem lê a spec:
+
+- **S7.1 (CA9.1, CA9.3)** — **Dado** que trabalho no iFood e no 99Food, **quando** fecho o turno, **então** informo o total de cada aplicativo e em quantas corridas, sem lançar corrida por corrida; a soma vira o ganho.
+- **S7.2 (CA9.4)** — **Dado** turnos separados por aplicativo, **quando** abro Histórico → Aplicativos, **então** vejo qual aplicativo rendeu mais, com valor por corrida e parte do ganho.
+- **S7.3 (CA10.1, CA10.2)** — **Dado** que trabalho na janta, **quando** toco em "Janta", **então** início e fim são preenchidos com os horários que defini no perfil.
+- **S7.4 (CA1.9)** — **Dado** que estou criando a conta, **quando** escolho moto ou carro, **então** a lista de manutenção e o guia de consumo já vêm do meu tipo.
+- **S7.5 (CA8.3)** — **Dado** que nunca usei o app, **quando** começo o tutorial, **então** ele me leva pelas telas de verdade, destacando o que fazer em cada uma.
 
 **Fora desta spec, mas no PRD:** criar conta, entrar, sair, nome e telefone (H1) e a página "Como usar" (H8).

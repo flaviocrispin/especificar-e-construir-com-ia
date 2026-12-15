@@ -43,7 +43,8 @@ A ideia nasceu da experiência de um integrante da dupla, que trabalha como entr
 - **CA1.5** — **Dado** que não estou logado, **quando** abro qualquer página que não seja entrar, criar conta ou "Como usar", **então** sou levado para a tela de entrar.
 - **CA1.6** — **Dado** que deixo o nome em branco (ou só com espaços), **quando** crio a conta, **então** vejo "Nome: informe seu nome" e nenhuma conta é criada. O nome é guardado sem os espaços das pontas.
 - **CA1.7** — **Dado** um telefone opcional, **quando** crio a conta, **então** ele é aceito em branco ou com DDD e 10 ou 11 dígitos, digitado com ou sem parênteses, espaços e hífen (ex.: "(11) 91234-5678"), e é guardado só com os dígitos; qualquer outra coisa mostra "Telefone: informe com DDD, como (11) 91234-5678" e nenhuma conta é criada.
-- **CA1.8** — **Dado** que estou logado, **quando** abro qualquer página, **então** o topo mostra "Olá," com o meu primeiro nome e, se eu já configurei o perfil, o meu veículo (ex.: "Moto · Crosser 150").
+- **CA1.8** — **Dado** que estou logado, **quando** abro qualquer página, **então** o topo mostra "Olá," com o meu primeiro nome e o meu veículo (ex.: "Moto · Crosser 150").
+- **CA1.9** — **Dado** que estou criando a conta, **quando** preencho o cadastro, **então** escolho se trabalho de **moto** ou de **carro**; sem essa escolha vejo "Tipo de veículo: escolha moto ou carro" e nenhuma conta é criada. A lista pronta da manutenção e o guia de consumo já seguem essa escolha, que posso trocar depois no perfil.
 
 ### H2 — Configurar o perfil do veículo
 
@@ -55,7 +56,7 @@ A ideia nasceu da experiência de um integrante da dupla, que trabalha como entr
 - **CA2.4** — **Dado** que deixo o mínimo de R$/km e a meta de R$/hora em branco, **quando** salvo, **então** o perfil é salvo, porque esses dois campos são opcionais.
 - **CA2.6** — **Dado** que salvo o perfil, **quando** escolho o tipo de veículo, **então** ele precisa ser **moto** ou **carro** (sem tipo, vejo "Tipo de veículo: escolha moto ou carro" e nada é salvo); o apelido (ex.: "Crosser 150") é opcional, com até 40 caracteres, e volta preenchido na próxima vez.
 - **CA2.7** — **Dado** que meu perfil é de uma moto, **quando** abro a manutenção pela primeira vez, **então** a lista pronta já vem a de moto (e a de carro, para carro), e ainda posso trocar.
-- **CA2.5** — **Dado** que não sei o consumo do meu veículo, **quando** clico em "Não sei quanto meu veículo faz por litro", **então** vejo um guia passo a passo para medir: encher o tanque até o automático da bomba, zerar o hodômetro parcial (trip), rodar normalmente até precisar abastecer (de preferência mais de meio tanque), encher de novo no mesmo posto e, se possível, na mesma bomba, anotar os litros e os km do parcial, dividir km ÷ litros, com um exemplo numérico (ex.: 312 km ÷ 7,8 l = 40 km/l) e a dica de repetir duas ou três vezes e usar a média.
+- **CA2.5** — **Dado** que não sei o consumo do meu veículo, **quando** clico em "Não sei quanto meu veículo faz por litro", **então** vejo um guia passo a passo para medir: encher o tanque até o automático da bomba, zerar o hodômetro parcial (trip), rodar normalmente até precisar abastecer (de preferência mais de meio tanque), encher de novo no mesmo posto e, se possível, na mesma bomba, anotar os litros e os km do parcial, dividir km ÷ litros, com um exemplo numérico (ex.: 312 km ÷ 7,8 l = 40 km/l) e a dica de repetir duas ou três vezes e usar a média. Cada passo tem um desenho, e o guia tem uma versão para **moto** e outra para **carro** (exemplo do carro: 420 km ÷ 35 l = 12 km/l), conforme o meu veículo.
 
 ### H3 — Fechar um turno
 
@@ -69,6 +70,7 @@ A ideia nasceu da experiência de um integrante da dupla, que trabalha como entr
 - **CA3.6** — **Dado** que o combustível custou mais do que o ganho, **quando** fecho o turno, **então** o líquido aparece negativo (ex.: −R$ 4,50) e os vereditos são "abaixo".
 - **CA3.7** — **Dado** que ainda não configurei o perfil, **quando** tento fechar um turno, **então** sou levado para a tela de perfil com o aviso "Configure seu veículo antes de fechar um turno".
 - **CA3.8** — **Dado** ganho negativo ou que não é número, **quando** fecho o turno, **então** vejo qual campo está inválido e nada é salvo. Ganho igual a zero é aceito.
+- **CA3.9** — **Dado** que ainda não configurei o veículo, não salvei a manutenção ou não fechei nenhum turno, **quando** abro a tela de fechar turno, **então** vejo o cartão "Primeiros passos" com o que já fiz e o que falta (ex.: "1 de 3"), com link para cada tela; ele some quando os três estão feitos.
 
 ### H4 — Veredito do turno
 
@@ -79,8 +81,9 @@ A ideia nasceu da experiência de um integrante da dupla, que trabalha como entr
 - **CA4.3** — **Dado** meta de R$ 30,00/h, **quando** o turno tem R$ 32,40/h líquido, **então** o veredito de hora é "atingiu"; com R$ 29,99/h, é "abaixo".
 - **CA4.4** — **Dado** perfil sem mínimo por km (ou sem meta por hora), **quando** fecho o turno, **então** os números aparecem normalmente e aquele veredito não aparece.
 - **CA4.5** — **Dado** que o veredito sempre usa o valor **líquido**, **quando** vejo o resultado, **então** bruto e líquido aparecem lado a lado, e o veredito fica ao lado do líquido.
+- **CA4.6** — **Dado** mínimo de R$ 1,40/km e meta de R$ 30,00/h, **quando** vejo um turno com R$ 1,35/km e R$ 32,40/h líquidos, **então** um medidor mostra o R$/km contra o mínimo (abaixo) e outro o R$/hora contra a meta (atingiu); sem mínimo ou sem meta, aquele medidor não aparece.
 
-### H5 — Lançar corridas do turno (opcional)
+### H5 — Lançar corridas do turno (opcional; o comum é o total por aplicativo, H9)
 
 **Como** trabalhador de app, **quero** lançar valor e km de cada corrida **para** descobrir quais corridas não compensaram.
 
@@ -104,13 +107,14 @@ A ideia nasceu da experiência de um integrante da dupla, que trabalha como entr
 
 **Como** trabalhador de app, **quero** informar o que gasto com manutenção do veículo **para** que o lucro do turno desconte também o desgaste.
 
-- **CA7.1** — **Dado** um item "Óleo e filtro" de R$ 120,00 a cada 1.000 km, **quando** salvo, **então** vejo o custo do item: R$ 0,12 por km.
+- **CA7.1** — **Dado** um item "Óleo e filtro" de R$ 120,00 a cada 1.000 km, **quando** salvo, **então** vejo o custo do item como "R$ 12,00 a cada 100 km" (R$ 0,12 por km; a tela usa 100 km porque valores por km ficam pequenos demais para ler).
 - **CA7.2** — **Dado** que ainda não cadastrei itens, **quando** abro a tela de manutenção, **então** escolho se meu veículo é **moto** ou **carro** e vejo a lista pronta daquele tipo, com itens comuns (moto: óleo e filtro, pneu dianteiro, pneu traseiro, pastilhas de freio, relação, fluido de freio; carro: óleo e filtro, filtro de ar, jogo de pneus, pastilhas de freio, alinhamento e balanceamento, correia dentada, fluido de freio) e valores de exemplo marcados como "exemplo: confira no manual e na sua oficina", que posso editar, remover ou completar com itens meus.
 - **CA7.3** — **Dado** custo negativo, ou km entre trocas igual a zero, negativo ou que não é número, **quando** salvo o item, **então** vejo qual campo está inválido e nada é salvo.
 - **CA7.4** — **Dado** perfil de 40 km/l a R$ 6,00 e manutenção de R$ 0,15 por km, **quando** fecho um turno de R$ 180,00 com 120 km, **então** vejo combustível R$ 18,00, manutenção R$ 18,00 e líquido R$ 144,00.
 - **CA7.5** — **Dado** que não tenho itens de manutenção, **quando** fecho um turno, **então** a manutenção é R$ 0,00 e o resultado é o mesmo do CA3.1.
 - **CA7.6** — **Dado** que mudei meus itens de manutenção, **quando** abro um turno antigo, **então** ele continua com o custo de manutenção da época (premissa 6).
 - **CA7.7** — **Dado** manutenção de R$ 0,15 por km, **quando** lanço uma corrida de R$ 12,00 com 8 km, **então** a corrida desconta combustível R$ 1,20 e manutenção R$ 1,20, com líquido R$ 9,60.
+- **CA7.8** — **Dado** um item de manutenção, **quando** edito, **então** posso anotar a marca ou a peça que uso (ex.: "Levorin"), com até 40 caracteres; ela aparece junto do item e não entra em nenhuma conta.
 
 ### H8 — Como usar o site
 
@@ -118,6 +122,24 @@ A ideia nasceu da experiência de um integrante da dupla, que trabalha como entr
 
 - **CA8.1** — **Dado** que estou ou não logado, **quando** abro "Como usar" (link no topo de todas as páginas e na tela de entrar), **então** vejo os passos na ordem: criar a conta, configurar o veículo (com o link para o guia de consumo), ajustar a manutenção, fechar o turno no fim do dia, ler o resultado (o que é líquido, R$/km, R$/hora e "atingiu"/"abaixo") e consultar o histórico.
 - **CA8.2** — **Dado** que leio o guia, **quando** chego em cada passo, **então** há um exemplo com os números do CA3.1 e do CA7.4 (R$ 180,00 de ganho, 120 km, R$ 18,00 de combustível, R$ 18,00 de manutenção, R$ 144,00 de líquido).
+- **CA8.3** — **Dado** que toco em "Começar o tutorial" (em "Como usar" ou no convite do perfil novo), **quando** ele começa, **então** passo pelas telas de verdade (perfil, manutenção, fechar turno e resultado) com um ponto destacado por vez e uma explicação do que fazer ali, posso sair a qualquer momento e, ao concluir, ele não aparece mais.
+
+### H9 — Ganho por aplicativo
+
+**Como** quem trabalha em mais de um aplicativo, **quero** informar quanto cada um pagou no turno **para** não lançar corrida por corrida e saber em qual vale mais a pena trabalhar.
+
+- **CA9.1** — **Dado** que fecho um turno com iFood R$ 120,00 em 14 corridas e 99Food R$ 60,00 em 6, **quando** salvo, **então** o ganho do turno é R$ 180,00 e o resultado mostra, por aplicativo, o ganho, as corridas, o valor por corrida (R$ 8,57 e R$ 10,00) e a parte de cada um no ganho (67% e 33%).
+- **CA9.2** — **Dado** uma linha com ganho e sem aplicativo, ganho que não é número ou é negativo, corridas que não são número inteiro, ou o mesmo aplicativo duas vezes, **quando** salvo, **então** vejo o erro com o número da linha (ex.: "Aplicativo 2: escolha o aplicativo") e nada é salvo.
+- **CA9.3** — **Dado** que marquei no perfil os aplicativos em que trabalho, **quando** abro a tela de fechar turno, **então** eles já aparecem em linhas prontas para preencher. Quem preferir pode informar só o total do turno, como antes.
+- **CA9.4** — **Dado** turnos separados por aplicativo (iFood R$ 200,00 em 24 corridas; 99Food R$ 60,00 em 6), **quando** abro Histórico → Aplicativos, **então** vejo os aplicativos do que mais rendeu ao que menos rendeu, com total, corridas, valor por corrida (R$ 8,33 e R$ 10,00) e parte do ganho (77% e 23%).
+
+### H10 — Turnos do dia
+
+**Como** trabalhador de app, **quero** escolher manhã, almoço, janta ou madrugada **para** não digitar os mesmos horários todo dia.
+
+- **CA10.1** — **Dado** os horários-padrão (manhã 06:00–11:00, almoço 11:00–15:00, janta 18:00–23:00, madrugada 23:00–03:00), **quando** toco em "Janta" ao fechar o turno, **então** início e fim viram 18:00 e 23:00, e posso editá-los.
+- **CA10.2** — **Dado** que troquei no perfil os horários da janta para 17:30–22:00, **quando** fecho um turno, **então** o botão "Janta" usa 17:30–22:00. Horário inválido ou fim igual ao início mostra o erro (ex.: "Manhã: o fim precisa ser diferente do início") e nada é salvo.
+- **CA10.3** — **Dado** que abro a tela de fechar turno, **quando** ela aparece, **então** a data já vem com o dia de hoje.
 
 ## Perguntas em aberto
 
@@ -132,7 +154,7 @@ A ideia nasceu da experiência de um integrante da dupla, que trabalha como entr
 - Manutenção com intervalo por tempo (ex.: "toda semana"); só por km.
 - Sugestão de consumo ou de intervalos de manutenção pelo modelo do veículo (base de dados ou API de veículos).
 - Regras de caminhoneiros (frete por tonelada, diesel com Arla, pedágio por eixo).
-- Integração com as plataformas para importar ganhos e km automaticamente.
+- Integração com as plataformas para importar ganhos e km automaticamente: iFood, 99 e Uber não oferecem acesso aberto aos dados do entregador. O H9 (total por aplicativo) resolve a parte de não lançar corrida por corrida.
 - Recuperar senha, login com Google, exclusão de conta pelo próprio usuário.
 - Usar o telefone para qualquer coisa (SMS, WhatsApp, recuperar senha) e confirmar que o número existe: ele só fica guardado.
 - Editar nome ou telefone depois de criar a conta.

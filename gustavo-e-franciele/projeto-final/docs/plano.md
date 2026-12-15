@@ -166,6 +166,19 @@ Commits de B: `test(validacao): ...` e `feat(validacao): ...`, mais `docs: adici
 - Passos marcados com ⚠ que passaram de primeira (D7, D8, E3, E4) foram conferidos por mutação, como combinado; o C3 estava marcado com ⚠, mas falhou antes, porque o guia ainda não existia no perfil.
 - `test_turno_de_outra_pessoa_responde_404` cobre também um id que não existe e confere que o turno da outra pessoa não aparece no histórico.
 
+#### Melhorias de 15/12 (Gustavo, depois de usar o app)
+
+| Pedido | Revisão | Commits |
+|---|---|---|
+| Visual no computador (menu lateral) | — | `style(ui)` |
+| Custo a cada 100 km | D16 | `test`/`feat(manutencao)` |
+| Tipo de veículo no cadastro | D17 | `test`/`feat(contas)` |
+| Ganho por aplicativo e comparação | D18 | `test`/`feat(aplicativos)` |
+| Turnos do dia | D19 | `test`/`feat(periodos)` |
+| Marca da peça | D20 | `test`/`feat(manutencao)` |
+| Guia de consumo com desenhos | D21 | `test`/`feat(perfil)` |
+| Tutorial guiado | D22 | `test`/`feat(tutorial)` |
+
 ### 5. Tamanho
 
 Cerca de 35 passos de A e 2 de B, com uns 75 commits. Depois do plano vêm a revisão (no branch da dupla; não há PR para o `main` do professor) e o README.

@@ -12,7 +12,7 @@
 
 ## Telas e rotas
 
-As páginas são HTML gerado no servidor, sem JavaScript, com um único `estilo.css`. As rotas só leem o formulário, chamam `validacao`, `calculos`, `manutencao`, `contas` e `repositorio`, e escolhem a tela ou o redirecionamento.
+As páginas são HTML gerado no servidor, com um único `estilo.css`. JavaScript só como extra, em `static/fechar_turno.js` e `static/tutorial.js` (revisão D22): sem ele, tudo funciona. As rotas só leem o formulário, chamam `validacao`, `calculos`, `manutencao`, `contas` e `repositorio`, e escolhem a tela ou o redirecionamento.
 
 Fora as páginas públicas, todas exigem login e, sem ele, levam a `/entrar` (CA1.5). As públicas são entrar, criar conta e "Como usar".
 
@@ -22,13 +22,15 @@ Fora as páginas públicas, todas exigem login e, sem ele, levam a `/entrar` (CA
 | Criar conta | `/criar-conta` | GET, POST | Pública. Com sucesso, entra e vai para `/perfil` |
 | Como usar | `/como-usar` | GET | Pública (H8) |
 | Início | `/` | GET | Redireciona para `/turnos/novo` |
-| Perfil | `/perfil` | GET, POST | Veículo, consumo, combustível, mínimo e meta. Tem o guia de consumo (`#guia-consumo`, CA2.5) e os botões "Como usar" e "Sair" (D10) |
+| Perfil | `/perfil` | GET, POST | Veículo, consumo, combustível, aplicativos (D18), turnos do dia (D19), mínimo e meta. Perfil novo mostra o convite do tutorial (D22). Tem o guia de consumo (`#guia-consumo`, CA2.5) e os botões "Como usar" e "Sair" (D10) |
 | Sair | `/sair` | POST | Limpa a sessão e vai para `/entrar` |
 | Manutenção | `/manutencao` | GET, POST | Itens salvos ou lista pronta (`itens_para_editar`). O `?tipo=` troca entre moto e carro enquanto a lista é de exemplo (D5). O botão enviado (`acao=salvar` ou `acao=adicionar`) e as caixas "Remover" decidem o que acontece (P4) |
-| Fechar turno | `/turnos/novo` | GET, POST | Seis campos, com a data de hoje já preenchida, e o cartão "Primeiros passos" (D10). Sem perfil, vai para `/perfil` com aviso (CA3.7). Com sucesso, vai para `/turnos/<id>` |
-| Resultado | `/turnos/<id>` | GET | Painel com o líquido, o resumo, bruto × líquido com vereditos, os medidores (D11), as corridas e os avisos |
+| Fechar turno | `/turnos/novo` | GET, POST | Data (hoje já preenchida), início e fim com os botões de turno do dia (D19), uma linha por aplicativo com ganho e corridas, ou só o total (D18), e km. Cartão "Primeiros passos" (D10). Um POST com `periodo` só preenche os horários e volta, sem salvar. Sem perfil, vai para `/perfil` com aviso (CA3.7). Com sucesso, vai para `/turnos/<id>` |
+| Resultado | `/turnos/<id>` | GET | Painel com o líquido, o resumo, bruto × líquido com vereditos, os medidores (D11), o ganho por aplicativo (D18), as corridas (recolhidas) e os avisos |
 | Lançar corrida | `/turnos/<id>/corridas` | POST | Salva a corrida e volta para `/turnos/<id>`. Com erro, mostra o resultado com o erro no cartão de corridas |
-| Histórico | `/turnos` | GET | Do mais recente ao mais antigo. Vazio mostra o botão do primeiro turno |
+| Histórico | `/turnos` | GET | Do mais recente ao mais antigo. Vazio mostra o botão do primeiro turno. Abas "Turnos" e "Aplicativos" |
+| Aplicativos | `/aplicativos` | GET | Comparação entre aplicativos em todos os turnos (D18) |
+| Criar conta | `/criar-conta` | GET, POST | Inclui moto ou carro (D17). Com `?tutorial=1`, segue no tutorial depois do cadastro (D22) |
 
 **Respostas de erro**
 - **Turno de outra pessoa ou que não existe:** 404 com "Turno não encontrado", na página e no POST de corrida (P7).
@@ -47,7 +49,7 @@ Fora as páginas públicas, todas exigem login e, sem ele, levam a `/entrar` (CA
 | Horário | `HH:MM` |
 | Duração | `5h` ou `6h30` |
 | Km | Sem casas quando inteiro (`120 km`) |
-| Custo por km de manutenção | 4 casas (`R$ 0,1200 por km`, revisão D1) |
+| Custo de manutenção | A cada 100 km (`R$ 12,00 a cada 100 km`, revisão D16, no lugar da D1) |
 | Campos de formulário | Os números voltam com vírgula (`6,00`) |
 | Medidores (`<meter>`) | Os números vão com ponto, porque é o que o HTML exige (filtro `decimal_html`) |
 

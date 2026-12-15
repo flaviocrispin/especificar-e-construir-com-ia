@@ -65,6 +65,13 @@ def conferir_corridas(turno, corridas) -> list[str]     # avisos de CA5.3 e CA5.
 
 SQLite pelo módulo `sqlite3` da biblioteca padrão, em um arquivo `fechaturno.db` (fora do Git). Tabelas: `usuarios` (id, email único, hash_senha), `perfis` (usuario_id, consumo, preco_combustivel, minimo_km, meta_hora), `turnos` (id, usuario_id, data, ganho, km_inicial, km_final, inicio, fim **e a cópia do perfil usado, com o custo de manutenção por km**, premissa 6, CA6.2 e CA7.6), `corridas` (id, turno_id, valor, km) e `manutencoes` (id, usuario_id, nome, custo, km_intervalo). Valores em dinheiro são gravados como texto (`"5.89"`) e lidos de volta como `Decimal`. Toda consulta de turno filtra por `usuario_id` da sessão (CA6.3). Os testes usam um banco em memória (`:memory:`).
 
+### Dados acrescentados em 15/12 (revisões D17 a D20)
+
+- `usuarios` ganhou `tipo_veiculo` e `apelido` (o veículo passou do perfil para a conta, para existir desde o cadastro), `apps` (aplicativos em que a pessoa trabalha) e `periodos` (horários de manhã, almoço, janta e madrugada).
+- Tabela nova `turno_apps (turno_id, app, valor, corridas)`: quanto cada aplicativo pagou no turno. Se houver linhas, a soma é igual ao ganho do turno.
+- `manutencoes` ganhou `marca`, só para anotar.
+- Bancos antigos recebem as colunas novas ao abrir (`ALTER TABLE`), sem perder dados; quem tinha o veículo no perfil o leva para a conta.
+
 ### Login
 
 A tabela `usuarios` guarda também `nome` e `telefone` (só dígitos, ou vazio), e a `perfis` guarda `tipo_veiculo` (`moto`/`carro`) e `apelido`; colunas novas entram com `ALTER TABLE` quando faltam, para não perder bancos já criados. Senhas guardadas com `werkzeug.security.generate_password_hash` (o Werkzeug já vem com o Flask). Depois de entrar, a sessão do Flask guarda só o `usuario_id`. Um decorador `login_obrigatorio` protege as rotas (CA1.5).
@@ -94,6 +101,8 @@ Cobrar a manutenção como valor fixo por semana é o jeito que a pessoa pensa (
 ### 4. Onde calcular: servidor (Python) × navegador (JavaScript)
 
 Calcular no navegador mostraria o resultado sem recarregar a página, mas duplicaria a regra em duas linguagens e tiraria o cálculo do alcance do pytest. Fica no servidor.
+
+**Atualização de 15/12 (revisão D22):** o JavaScript entrou, mas só como extra, em dois arquivos do próprio app (`static/fechar_turno.js` e `static/tutorial.js`), carregados com `defer` e sem nada de fora. Ele não calcula nada que vá para o banco: preenche os horários do turno do dia, cria mais linhas de aplicativo, mostra a soma enquanto a pessoa digita e roda o tutorial guiado. Sem JavaScript, o app funciona igual, porque o servidor valida e soma tudo.
 
 ## Preocupações transversais
 
