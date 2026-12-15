@@ -180,3 +180,68 @@ Cerca de 35 passos de A e 2 de B, com uns 75 commits. Depois do plano vêm a rev
 | D4 | `docs/revisao.md`: decisões do back-end, do protótipo e do front-end, com a saída do pytest | ✅ |
 | D5 | `README.md` nas quatro formas do Diátaxis (tutorial, guia, referência, explicação) | ⏳ depois das telas |
 | D6 | Checklist de entrega do laboratório e ensaio da apresentação com `pytest` ao vivo | ⏳ antes de 18/12 |
+
+## Tarefas finais (15/12/2026)
+
+O que falta para concluir, organizado em 15/12. Não há código pendente: a suíte está verde (348 passed, nenhum teste pulado), e os testes do redesenho (`tests/test_painel.py`) vieram antes da implementação (`f5714e6` → `eec49e2`). Por isso todas as tarefas são de documentação: o teste que falha antes **não se aplica**, e a coluna *Verificação* diz como conferir cada uma.
+
+Se o teste de clique (F8) achar um problema de tela, a correção vira uma tarefa nova com TDD:
+1. teste em `tests/test_rotas.py`;
+2. `python -m pytest -q tests/test_rotas.py -k <nome>` mostrando a falha;
+3. commit `test(rotas): ...`;
+4. implementação mínima;
+5. `python -m pytest -q` todo verde;
+6. commit `feat(rotas): ...` ou `fix(rotas): ...`.
+
+Comandos no PowerShell, na pasta `gustavo-e-franciele\projeto-final`, depois de `git pull --no-rebase`.
+
+### Franciele
+
+| # | Tarefa | Arquivos | Verificação | Commit | Depende de | Estado |
+|---|---|---|---|---|---|---|
+| F1 | Critérios do redesenho no PRD, parte da H3: **CA3.9** (data de hoje, que volta como foi digitada se houver erro) e **CA3.10** (Primeiros passos, "N de 3", some quando tudo está feito). O texto vem da S2.2 e da S2.8 da spec. Revisão do Gustavo. | `docs/prd.md` | `python -m pytest -q tests/test_painel.py -k "passos or data"` dá 5 passed; cada CA corresponde a um desses testes | `docs(prd): critérios da data de hoje e dos primeiros passos (CA3.9, CA3.10)` | — | ⏳ |
+| F2 | Critérios do redesenho no PRD: **CA4.6** (medidores contra o mínimo e a meta, só quando definidos) e **CA1.9** (abas embaixo e "Sair" só no perfil) | `docs/prd.md` | `python -m pytest -q tests/test_painel.py -k "medidor or abas or sair"` dá 4 passed; o texto bate com a S3.8 e a seção 6 da spec | `docs(prd): critérios dos medidores e da navegação (CA4.6, CA1.9)` | F1 | ⏳ |
+| F3 | A spec troca os "(novo)" pelos CAs novos, e a pendência da D14 fica marcada como resolvida | `docs/spec.md`, `docs/revisao.md` | `Select-String -Path docs\spec.md -Pattern "\(novo"` não encontra nada; todo CA citado existe no PRD | `docs(spec): liga os critérios do redesenho ao PRD` | F1, F2 | ⏳ |
+| F4 | Grupo H: os 9 testes de `tests/test_painel.py`, com o CA de cada um | `docs/plano.md` | o comando de conferência dos nomes de teste (abaixo) imprime `ok` | `docs(plano): grupo H com os testes do redesenho de 15/12` | F1, F2 | ⏳ |
+| F5 | Aula 4: duas alternativas lado a lado para a pergunta em aberto 1 do PRD (resumo da semana no histórico): A, só a lista; B, com o cartão da semana. Só protótipo. | `docs/prototipo/historico-alternativa-a.html`, `historico-alternativa-b.html`, `index.html` | `index.html` leva às duas a 375 px; as duas usam o `estilo.css`; nada fora do escopo | `docs(prototipo): duas alternativas para o resumo da semana no histórico` | — | ⏳ |
+| F6 | Decisão **D16**: a pergunta, as alternativas, os prós e contras, a escolha e quem decidiu | `docs/revisao.md` | a D16 cita os arquivos da F5; o fora do escopo da spec continua coerente | `docs(revisao): escolha entre as alternativas do histórico (D16)` | F5 | ⏳ |
+| F7 | Aula 4: roteiro e modelo do teste de clique ("feche o turno de hoje", no celular, sem ajuda) | `docs/teste-de-clique.md` | alguém de fora consegue aplicar o teste só com o documento | `docs: roteiro e modelo do teste de clique` | — | ⏳ |
+| F8 | Aplicar o teste com outra dupla e registrar; cada problema vira uma decisão | `docs/teste-de-clique.md`, `docs/revisao.md` | pelo menos um participante registrado; todo problema tem decisão | `docs(revisao): resultado do teste de clique` | F7 | ⏳ |
+
+Conferência dos nomes de teste citados neste plano (F4):
+
+```
+python -c "import re,pathlib; n=set(re.findall(r'`(test_\w+)`', pathlib.Path('docs/plano.md').read_text(encoding='utf-8'))); d=set(re.findall(r'def (test_\w+)\(', ''.join(p.read_text(encoding='utf-8') for p in pathlib.Path('tests').glob('*.py')))); print(sorted(n-d) or 'ok')"
+```
+
+### Gustavo
+
+README (D5) nas quatro formas do Diátaxis, em `README.md` na raiz do projeto, e o roteiro da apresentação.
+
+| # | Tarefa | Arquivos | Verificação | Commit | Depende de | Estado |
+|---|---|---|---|---|---|---|
+| G1 | Tutorial: do clone ao primeiro turno, com `.venv`, `requirements.txt`, `SECRET_KEY` e `python -m fechaturno.app`, seguindo a J1 e a J2 | `README.md` | seguir numa pasta nova, copiando os comandos sem adaptar, até ver os R$ 144,00 da J2 | `docs(readme): tutorial do primeiro turno` | — | ⏳ |
+| G2 | Guias práticos: rodar os testes, medir o consumo, ajustar a manutenção, lançar corridas e resolver o erro de `SECRET_KEY` ausente | `README.md` | cada comando roda como está escrito | `docs(readme): guias práticos` | — | ⏳ |
+| G3 | Referência: pastas, fórmulas e comandos, com links para o `spec-tecnica.md` e o `CLAUDE.md`, sem repetir o que está neles | `README.md` | as fórmulas batem com as premissas 3 e 5 do PRD; o verificador de links (abaixo) não aponta nada | `docs(readme): referência` | — | ⏳ |
+| G4 | Explicação: Decimal, manutenção por km, cálculo no servidor, fechamento em vez de aviso na hora | `README.md` | cada afirmação tem fonte no `design.md` ou no `revisao.md` | `docs(readme): explicação das escolhas` | — | ⏳ |
+| G5 | Roteiro da apresentação: ordem, quem fala, demonstração da J2 e da J3, `pytest` ao vivo | a definir (sugestão: `docs/apresentacao.md`) | ensaio cronometrado (T3) dentro do tempo | `docs: roteiro da apresentação` | G1–G4, F1–F6 | ⏳ |
+
+Verificador de links relativos dos `.md` (G3):
+
+```
+python -c "import re,pathlib; [print(f,l) for f in pathlib.Path('.').rglob('*.md') if not any(x.startswith('.') for x in f.parts) for l in re.findall(r'\]\(([^)#:]+)\)', f.read_text(encoding='utf-8')) if not (f.parent/l).exists()]"
+```
+
+### Dupla (17/12)
+
+| # | Tarefa | Arquivos | Verificação | Commit | Depende de | Estado |
+|---|---|---|---|---|---|---|
+| T1 | Evidência final: trocar o "339 passed" pela saída do dia, com o hash do último commit, depois que nenhum código mudar mais | `docs/revisao.md` | o número é igual ao de `python -m pytest -q` naquela hora; o hash é o de `git log -1 --format=%h` | `docs(revisao): evidência final do pytest` | todas as outras | ⏳ |
+| T2 | Checklist de entrega e as linhas D5 e D6 acima marcadas com ✅. O enunciado da aula 10 não está no repositório: trazer a lista do professor. | `docs/plano.md` | `git ls-files \| Select-String -Pattern "\.db$\|\.env\|\.venv"` não encontra nada; `python -m pytest -q` verde | `docs(plano): marca README e entrega como concluídos` | T1, G1–G4 | ⏳ |
+| T3 | Ensaio com `pytest` ao vivo num clone limpo (hoje leva cerca de 35 s) e demonstração da J2 | — | ensaio dentro do tempo, sem comando improvisado | sem commit | T2 | ⏳ |
+
+**Ordem:**
+- **15 e 16/12:**
+  - Franciele: F1 → F2 → (F3, F4); F5 → F6; F7 → F8. Combinar o horário da outra dupla logo.
+  - Gustavo: G1 a G4, em qualquer ordem.
+- **17/12:** G5, depois T1 → T2 → T3.
