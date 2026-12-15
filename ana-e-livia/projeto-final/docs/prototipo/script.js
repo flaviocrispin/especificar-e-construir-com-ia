@@ -48,11 +48,19 @@
     table: '<svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2"></rect><path d="M3 9h18M3 15h18M9 3v18"></path></svg>'
   };
 
-  function overlaps(rows) {
+  // Faixas que valem na data (sem data: todas, inclusive as agendadas).
+  // r.fim: data em que a faixa deixa de valer porque uma faixa igual a substitui (substituição agendada).
+  const vale = (r, date) => (!r.start || r.start <= date) && (!r.fim || date < r.fim);
+  const vigentes = (rows, date) => date ? rows.filter(r => vale(r, date)) : rows;
+  const cruzam = (a, b) => cepN(a.cepIni) <= cepN(b.cepFim) && cepN(b.cepIni) <= cepN(a.cepFim) && a.pIni < b.pFim && b.pIni < a.pFim;
+  const mesmaFaixa = (a, b) => cepN(a.cepIni) === cepN(b.cepIni) && cepN(a.cepFim) === cepN(b.cepFim) && a.pIni === b.pIni && a.pFim === b.pFim;
+
+  function overlaps(rows, date) {
+    rows = vigentes(rows, date);
     const out = [];
     for (let i = 0; i < rows.length; i++) for (let j = i + 1; j < rows.length; j++) {
       const a = rows[i], b = rows[j];
-      if (cepN(a.cepIni) <= cepN(b.cepFim) && cepN(b.cepIni) <= cepN(a.cepFim) && a.pIni < b.pFim && b.pIni < a.pFim) {
+      if (cruzam(a, b)) {
         const [w, l] = a.ts > b.ts ? [a, b] : [b, a];
         out.push({ w, l, trecho: cepFmt(Math.max(cepN(a.cepIni), cepN(b.cepIni))) + ' – ' + cepFmt(Math.min(cepN(a.cepFim), cepN(b.cepFim))) + ' · ' + pesoTxt({ pIni: Math.max(a.pIni, b.pIni), pFim: Math.min(a.pFim, b.pFim) }) });
       }
@@ -60,8 +68,26 @@
     return out;
   }
 
-  function validateForm(f) {
+  // r.ts é a ordem de cadastro (uma substituição conta como cadastro novo); edição e reajuste
+  // não a mudam. A faixa r fica sem efeito quando faixas cadastradas depois cobrem, juntas, todo o
+  // seu intervalo de CEP e de peso. Divide r em células pelos limites dessas
+  // faixas e verifica se cada célula está coberta por alguma delas.
+  function semEfeito(r, rows) {
+    const ws = rows.filter(o => o.id !== r.id && o.ts > r.ts && cruzam(o, r));
+    if (!ws.length) return false;
+    const c0 = cepN(r.cepIni), c1 = cepN(r.cepFim) + 1;
+    const cs = [...new Set([c0, c1, ...ws.flatMap(o => [cepN(o.cepIni), cepN(o.cepFim) + 1])])].filter(x => x >= c0 && x <= c1).sort((x, y) => x - y);
+    const ps = [...new Set([r.pIni, r.pFim, ...ws.flatMap(o => [o.pIni, o.pFim])])].filter(x => x >= r.pIni && x <= r.pFim).sort((x, y) => x - y);
+    for (let i = 0; i < cs.length - 1; i++) for (let j = 0; j < ps.length - 1; j++) {
+      const c = cs[i], p = (ps[j] + ps[j + 1]) / 2;
+      if (!ws.some(o => cepN(o.cepIni) <= c && c <= cepN(o.cepFim) && o.pIni < p && p <= o.pFim)) return false;
+    }
+    return true;
+  }
+
+  function validateForm(f, rows) {
     const e = {};
+    if (f.editId) return validateEdit(f, rows);
     if (!cepOk(f.cepIni)) e.cepIni = 'CEP inválido. Use o formato 00000-000';
     if (!cepOk(f.cepFim)) e.cepFim = 'CEP inválido. Use o formato 00000-000';
     else if (!e.cepIni && cepN(f.cepFim) < cepN(f.cepIni)) e.cepFim = 'O CEP final não pode ser menor que o inicial';
@@ -69,11 +95,33 @@
     if (isNaN(pi) || pi < 0) e.pIni = 'Informe um peso válido';
     if (isNaN(pf) || pf < 0) e.pFim = 'Informe um peso válido';
     else if (!e.pIni && pf <= pi) e.pFim = 'O peso final deve ser maior que o inicial';
+    if (f.date && f.date < TODAY) e.date = 'A data de início não pode estar no passado';
+    Object.assign(e, validateValores(f));
+    return e;
+  }
+
+  // Faixa igual (mesmo CEP e mesmo peso) já cadastrada na modalidade: a mais recente que ainda não
+  // tem substituição marcada.
+  function faixaIgual(f, rows) {
+    const alvo = { cepIni: f.cepIni, cepFim: f.cepFim, pIni: num(f.pIni), pFim: num(f.pFim) };
+    return rows.filter(r => mesmaFaixa(r, alvo) && !r.fim).sort((a, b) => b.ts - a.ts)[0] || null;
+  }
+
+  function validateValores(f) {
+    const e = {};
     const v = num(f.valor);
     if (isNaN(v)) e.valor = 'Informe o valor'; else if (v < 0) e.valor = 'O valor não pode ser negativo';
     const p = num(f.prazo);
     if (isNaN(p) || !Number.isInteger(p)) e.prazo = 'Informe o prazo em dias úteis inteiros'; else if (p < 0) e.prazo = 'O prazo não pode ser negativo';
+    return e;
+  }
+
+  // Edição: só valor, prazo e início da vigência. Os limites de CEP e de peso não mudam.
+  function validateEdit(f, rows) {
+    const e = validateValores(f), r = rows.find(x => x.id === f.editId);
     if (f.date && f.date < TODAY) e.date = 'A data de início não pode estar no passado';
+    if (!Object.keys(e).length && r && r2(num(f.valor)) === r.valor && num(f.prazo) === r.prazo && !r.pending)
+      e.geral = 'Nada foi alterado. Mude o valor ou o prazo antes de salvar.';
     return e;
   }
 
@@ -86,14 +134,14 @@
     const pc = Math.max(peso, cub), date = q.date || TODAY, cn = cepN(q.cep);
     const res = [];
     ['eco', 'exp'].forEach(m => {
-      const cands = rows[m].filter(r => cn >= cepN(r.cepIni) && cn <= cepN(r.cepFim) && pc > r.pIni && pc <= r.pFim && (!r.start || r.start <= date));
+      const cands = rows[m].filter(r => cn >= cepN(r.cepIni) && cn <= cepN(r.cepFim) && pc > r.pIni && pc <= r.pFim && vale(r, date));
       if (!cands.length) return;
       const r = cands.reduce((x, y) => y.ts > x.ts ? y : x);
       const pend = r.pending && r.pending.date <= date;
       res.push({
         mod: MODS[m], valor: money(pend ? r.pending.valor : r.valor), prazo: dias(pend ? r.pending.prazo : r.prazo),
         faixa: cepTxt(r) + ' · ' + pesoTxt(r),
-        note: pend ? 'Valor agendado, vigente a partir de ' + fmtD(r.pending.date) : (cands.length > 1 ? 'Sobreposição: vale a faixa mais recente' : '')
+        note: pend ? 'Valor agendado, vigente a partir de ' + fmtD(r.pending.date) : (cands.length > 1 ? 'Sobreposição: vale a faixa cadastrada por último' : '')
       });
     });
     return { kind: res.length ? 'ok' : 'none', res, cep: q.cep, pesoTxt: kgs(pc) + ' kg', pesoBase: pc === peso ? 'peso real' : 'peso cubado', detail: 'Real ' + kgs(peso) + ' kg · cubado ' + kgs(cub) + ' kg' };
@@ -138,14 +186,20 @@
     </div>`;
 
   function viewTabela() {
-    const rows = curRows(), ov = overlaps(rows), n = selCount();
+    // As etiquetas refletem o que vale hoje: uma faixa agendada ainda não substitui nenhuma.
+    const rows = curRows(), ov = overlaps(rows, TODAY), n = selCount();
+    const vig = vigentes(rows, TODAY), full = new Set(vig.filter(r => semEfeito(r, vig)).map(r => r.id));
     const win = new Set(ov.map(o => o.w.id)), lose = new Set(ov.map(o => o.l.id));
     const rowsHtml = rows.map(r => {
       const tags = [];
       if (!r.start) tags.push(['Vigente', 'tag-accent-2']);
-      if (!panelMode && win.has(r.id)) tags.push(['Vale no trecho em comum', 'tag-accent']);
-      if (!panelMode && lose.has(r.id)) tags.push(['Substituída em parte', 'tag-neutral']);
+      if (!panelMode && full.has(r.id)) tags.push(['Substituída (sem efeito)', 'tag-neutral']);
+      else if (!panelMode) {
+        if (win.has(r.id)) tags.push(['Vale no trecho em comum', 'tag-accent']);
+        if (lose.has(r.id)) tags.push(['Substituída em parte', 'tag-neutral']);
+      }
       if (r.start) tags.push(['Vale a partir de ' + fmtD(r.start), 'tag-outline']);
+      if (r.fim) tags.push(['Substituída em ' + fmtD(r.fim), 'tag-outline']);
       if (r.pending) tags.push(['Agendado ' + money(r.pending.valor) + ' em ' + fmtD(r.pending.date).slice(0, 5), 'tag-accent']);
       return `<label class="grid-row${S.sel[r.id] ? ' is-sel' : ''}">
         <input type="checkbox" class="check" data-change="row" data-id="${r.id}"${S.sel[r.id] ? ' checked' : ''} aria-label="Selecionar faixa">
@@ -154,6 +208,7 @@
         <span class="c-valor"><span class="cell-label">Valor</span><strong>${money(r.valor)}</strong></span>
         <span class="c-prazo"><span class="cell-label">Prazo</span>${dias(r.prazo)}</span>
         <span class="c-status tags">${tags.map(([l, c]) => `<span class="tag ${c}">${l}</span>`).join('')}</span>
+        <span class="c-acao"><button type="button" class="btn btn-ghost" data-action="editRow" data-id="${r.id}" aria-label="Editar faixa ${cepTxt(r)} · ${pesoTxt(r)}">Editar</button></span>
       </label>`;
     }).join('');
     return `
@@ -170,18 +225,18 @@
           <button class="btn btn-ghost" data-action="clearSel">Limpar</button>
           <button class="btn btn-primary" data-action="openBulk">Reajustar selecionadas</button></div>` : ''}
       </div>
-      ${panelMode && ov.length ? `<div class="banner">${ICON.alert}<span>${ov.length} ${ov.length === 1 ? 'sobreposição' : 'sobreposições'} nesta tabela. No trecho em comum, vale a faixa mais recente.</span>
+      ${panelMode && ov.length ? `<div class="banner">${ICON.alert}<span>${ov.length} ${ov.length === 1 ? 'sobreposição' : 'sobreposições'} nesta tabela. No trecho em comum, vale a faixa cadastrada por último.</span>
         <button class="btn btn-secondary" data-action="ovToggle">Revisar sobreposições</button></div>` : ''}
       ${rows.length ? `
         <div class="table-card">
           <div class="grid-row grid-head">
             <input type="checkbox" class="check" data-change="all"${n === rows.length ? ' checked' : ''} aria-label="Selecionar todas">
-            <span>Faixa de CEP</span><span>Peso</span><span>Valor</span><span>Prazo</span><span>Situação</span>
+            <span>Faixa de CEP</span><span>Peso</span><span>Valor</span><span>Prazo</span><span class="h-status">Situação</span><span class="h-acao"><span class="sr-only">Ações</span></span>
           </div>
           <div class="mobile-all"><label><input type="checkbox" class="check" data-change="all"${n === rows.length ? ' checked' : ''}> Selecionar todas</label></div>
           ${rowsHtml}
         </div>
-        <p class="footnote">Peso: acima do inicial até o final, inclusive (1 kg cai na faixa até 1 kg). Faixas que se sobrepõem: vale a cadastrada ou alterada por último.</p>`
+        <p class="footnote">Peso: acima do inicial até o final, inclusive (1 kg cai na faixa até 1 kg). Faixas que se sobrepõem: vale a cadastrada por último. Editar ou reajustar uma faixa não muda qual vale.</p>`
       : `<div class="empty">
           <div class="empty-mark">${ICON.table}</div>
           <div class="empty-text">
@@ -254,22 +309,36 @@
   }
 
   function viewForm() {
-    const fe = S.fe;
+    const fe = S.fe, r = S.form.editId ? curRows().find(x => x.id === S.form.editId) : null;
+    const igual = !r && S.form.substituiId ? curRows().find(x => x.id === S.form.substituiId) : null;
+    const notas = r ? [
+      r.start ? 'Esta faixa começa a valer em ' + fmtD(r.start) + '. O valor e o prazo novos valem a partir dessa data.' : '',
+      r.pending ? 'Há uma alteração agendada para ' + fmtD(r.pending.date) + ' (' + short(r.pending.valor, r.pending.prazo) + '). Ao salvar, ela é substituída por esta.' : ''
+    ].filter(Boolean) : [];
     return `<div class="overlay" data-action="backdrop"><div class="dialog wide" role="dialog" aria-modal="true" aria-labelledby="form-title">
-      <div class="dialog-head"><div><span class="card-kicker">${MODS[S.mod]}</span><span class="dialog-title" id="form-title">Nova faixa</span></div>
+      <div class="dialog-head"><div><span class="card-kicker">${MODS[S.mod]}</span><span class="dialog-title" id="form-title">${r ? 'Editar faixa' : 'Nova faixa'}</span></div>
         <button class="btn btn-icon btn-secondary" data-action="closeForm" aria-label="Fechar">${ICON.x}</button></div>
+      ${r ? `<div class="stack" style="margin-bottom:16px"><strong>${cepTxt(r)} · ${pesoTxt(r)}</strong>
+        <span class="field-help">Atual: ${short(r.valor, r.prazo)}. A faixa de CEP e de peso não muda na edição; para outra faixa, use Nova faixa.</span></div>` : ''}
       <div class="form-grid">
-        ${field('form', 'cepIni', 'CEP inicial', fe.cepIni, { placeholder: '00000-000' })}
+        ${r ? '' : `${field('form', 'cepIni', 'CEP inicial', fe.cepIni, { placeholder: '00000-000' })}
         ${field('form', 'cepFim', 'CEP final', fe.cepFim, { placeholder: '00000-000' })}
         ${field('form', 'pIni', 'Peso inicial (kg)', fe.pIni)}
-        ${field('form', 'pFim', 'Peso final (kg)', fe.pFim)}
+        ${field('form', 'pFim', 'Peso final (kg)', fe.pFim)}`}
         ${field('form', 'valor', 'Valor (R$)', fe.valor)}
         ${field('form', 'prazo', 'Prazo (dias úteis)', fe.prazo)}
-        ${field('form', 'date', 'Início da vigência (opcional)', fe.date, { type: 'date', help: 'Em branco: vale imediatamente.' })}
+        ${r && r.start ? '' : field('form', 'date', 'Início da vigência (opcional)', fe.date, { type: 'date', help: r ? 'Em branco: a alteração vale imediatamente. Com data futura, o valor atual vale até lá.' : 'Em branco: vale imediatamente.' })}
       </div>
+      ${notas.map(t => `<div class="alert" style="margin-top:16px">${ICON.alert}<span>${esc(t)}</span></div>`).join('')}
+      ${fe.geral ? `<div class="alert" role="alert" style="margin-top:16px">${ICON.alert}<span>${esc(fe.geral)}</span></div>` : ''}
+      ${igual ? `<div class="alert" role="alert" style="margin-top:16px">${ICON.alert}<div class="stack">
+          <span>Já existe no ${MODS[S.mod]} uma faixa com esse CEP e esse peso: ${cepTxt(igual)} · ${pesoTxt(igual)} · ${short(igual.valor, igual.prazo)}.
+          Ao salvar, ela é excluída e substituída por esta${S.form.date && S.form.date > TODAY ? ' a partir de ' + fmtD(S.form.date) + '; até lá, ela continua valendo' : ''}.</span>
+          <button type="button" class="btn btn-ghost" style="align-self:flex-start" data-action="editRow" data-id="${igual.id}">Prefiro editar a faixa existente</button>
+        </div></div>` : ''}
       <div class="dialog-actions">
         <button class="btn btn-secondary" data-action="closeForm">Cancelar</button>
-        <button class="btn btn-primary" data-action="saveForm">Salvar faixa</button>
+        <button class="btn btn-primary" data-action="saveForm">${r ? 'Salvar alteração' : igual ? 'Substituir faixa' : 'Salvar faixa'}</button>
       </div>
     </div></div>`;
   }
@@ -317,11 +386,11 @@
   }
 
   function viewPanel() {
-    const ov = overlaps(curRows());
+    const ov = overlaps(curRows(), TODAY);
     return `<aside class="panel">
       <div class="dialog-head"><div><span class="card-kicker">${MODS[S.mod]}</span><span class="panel-title">Sobreposições</span></div>
         <button class="btn btn-icon btn-secondary" data-action="ovToggle" aria-label="Fechar">${ICON.x}</button></div>
-      <p class="panel-text">No trecho em comum, vale a faixa cadastrada ou alterada por último. Revise se é isso que você quer.</p>
+      <p class="panel-text">No trecho em comum, vale a faixa cadastrada por último. Revise se é isso que você quer.</p>
       ${ov.map(o => `<div class="ov-item">
         <div class="stack"><span class="mini-kicker">Trecho em comum</span><strong>${o.trecho}</strong></div>
         <div class="inline-row"><span class="tag tag-accent-2">Vale</span><span>${cepTxt(o.w)} · ${pesoTxt(o.w)} · ${money(o.w.valor)}</span></div>
@@ -351,19 +420,60 @@
     tab: el => { S.tab = el.dataset.tab; render(); main.scrollTop = 0; },
     openForm: () => { S.fe = {}; S.form = { cepIni: '30000-000', cepFim: '39999-999', pIni: '0', pFim: '1', valor: '26,90', prazo: '6', date: '' }; renderLayer(); },
     closeForm: () => { S.form = null; S.fe = {}; renderLayer(); },
+    editRow: el => {
+      const r = curRows().find(x => x.id === Number(el.dataset.id)); if (!r) return;
+      S.fe = {}; S.form = { editId: r.id, valor: r.valor.toFixed(2).replace('.', ','), prazo: String(r.prazo), date: '' }; renderLayer();
+    },
+    saveEdit: () => {
+      const f = S.form, rows = curRows(), r = rows.find(x => x.id === f.editId);
+      const valor = r2(num(f.valor)), prazo = num(f.prazo), date = !r.start && f.date && f.date > TODAY ? f.date : '';
+      const antes = short(r.valor, r.prazo), depois = short(valor, prazo);
+      // Agendada: o valor atual vale até a data. Imediata: vale já. Nos dois casos, substitui um
+      // agendamento anterior. A edição não muda r.ts: na sobreposição vale a cadastrada por último.
+      const novo = date ? { ...r, pending: { valor, prazo, date } } : { ...r, valor, prazo, pending: null };
+      S.rows[S.mod] = rows.map(x => x.id === r.id ? novo : x);
+      S.hist.unshift({ when: nowTxt(), who: 'Marina Alves', mod: MODS[S.mod], op: 'Faixa alterada', detail: cepTxt(r) + ' · ' + pesoTxt(r), before: antes, after: depois,
+        vig: date ? fmtD(date) : r.start ? fmtD(r.start) : 'Imediata' });
+      S.form = null; S.fe = {};
+      setToast({ tone: 'ok', text: date
+        ? 'Alteração agendada: ' + cepTxt(r) + ' · ' + pesoTxt(r) + ' passa a ' + depois + ' em ' + fmtD(date) + '. Até lá, vale ' + antes + '.'
+        : 'Faixa alterada: ' + cepTxt(r) + ' · ' + pesoTxt(r) + ' agora é ' + depois + (r.start ? ', a partir de ' + fmtD(r.start) : '') + '.' });
+      render();
+    },
     saveForm: () => {
-      const f = S.form, fe = validateForm(f);
+      const f = S.form, fe = validateForm(f, curRows());
       if (Object.keys(fe).length) { S.fe = fe; return renderLayer(); }
+      if (f.editId) return actions.saveEdit();
+      // Faixa igual: o primeiro clique só avisa; o segundo ("Substituir faixa") confirma.
+      const igual = faixaIgual(f, curRows());
+      if (igual && f.substituiId !== igual.id) { f.substituiId = igual.id; S.fe = {}; return renderLayer(); }
       const seq = ++S.seq;
-      const row = { id: seq, cepIni: f.cepIni.trim(), cepFim: f.cepFim.trim(), pIni: num(f.pIni), pFim: num(f.pFim), valor: r2(num(f.valor)), prazo: num(f.prazo), ts: seq };
+      // CEP gravado sempre como 00000-000, mesmo se digitado sem hífen.
+      const row = { id: seq, cepIni: cepFmt(cepN(f.cepIni)), cepFim: cepFmt(cepN(f.cepFim)), pIni: num(f.pIni), pFim: num(f.pFim), valor: r2(num(f.valor)), prazo: num(f.prazo), ts: seq };
       if (f.date && f.date > TODAY) row.start = f.date;
-      S.rows[S.mod] = [...curRows(), row];
-      const ov = overlaps(curRows()).filter(o => o.w.id === seq);
+      // Substituição: imediata exclui a faixa antiga já; agendada a mantém valendo até a data de início.
+      // Uma faixa igual agendada para depois da nova data deixa de existir.
+      S.rows[S.mod] = [...curRows().flatMap(r => {
+        if (!igual || !mesmaFaixa(r, row) || r.fim) return [r];
+        if (!row.start || (r.start && r.start >= row.start)) return [];
+        return [{ ...r, fim: row.start }];
+      }), row];
+      const naData = vigentes(curRows(), row.start || TODAY), ov = overlaps(naData).filter(o => o.w.id === seq);
       let t = { tone: 'ok', text: 'Faixa salva em ' + MODS[S.mod] + '.' };
-      if (ov.length) t = panelMode
-        ? { tone: 'warn', text: 'Faixa salva. Há sobreposições nesta tabela para revisar.' }
-        : { tone: 'warn', text: 'Faixa salva. Ela se sobrepõe a ' + cepTxt(ov[0].l) + ' · ' + pesoTxt(ov[0].l) + ' e passa a valer no trecho em comum.' };
-      S.hist.unshift({ when: nowTxt(), who: 'Marina Alves', mod: MODS[S.mod], op: 'Faixa criada', detail: cepTxt(row) + ' · ' + pesoTxt(row), before: '—', after: short(row.valor, row.prazo), vig: row.start ? fmtD(row.start) : 'Imediata' });
+      if (igual) t = { tone: 'ok', text: row.start
+        ? 'Substituição agendada: a partir de ' + fmtD(row.start) + ', ' + cepTxt(row) + ' · ' + pesoTxt(row) + ' passa a ' + short(row.valor, row.prazo) + '. Até lá, vale a faixa atual (' + short(igual.valor, igual.prazo) + ').'
+        : 'Faixa substituída: a faixa antiga (' + short(igual.valor, igual.prazo) + ') foi excluída, e ' + cepTxt(row) + ' · ' + pesoTxt(row) + ' agora é ' + short(row.valor, row.prazo) + '.' };
+      if (ov.length && panelMode) t = { tone: 'warn', text: t.text + ' Há sobreposições nesta tabela para revisar.' };
+      else if (ov.length) {
+        const nomes = ov.map(o => cepTxt(o.l) + ' · ' + pesoTxt(o.l));
+        const lista = nomes.length === 1 ? nomes[0] : nomes.slice(0, -1).join('; ') + ' e ' + nomes[nomes.length - 1];
+        const quando = row.start ? ' a partir de ' + fmtD(row.start) : '';
+        const anuladas = ov.filter(o => semEfeito(o.l, naData)).map(o => cepTxt(o.l) + ' · ' + pesoTxt(o.l));
+        t = { tone: 'warn', text: t.text.replace(/\.$/, '') + '. Ela se sobrepõe a ' + lista + ' e passa a valer no trecho em comum' + quando + '.' +
+          (anuladas.length ? ' ' + (anuladas.length === 1 ? 'A faixa ' + anuladas[0] + ' fica' : 'As faixas ' + anuladas.join('; ') + ' ficam') + ' sem efeito' + quando + ', porque a nova cobre todo o seu intervalo.' : '') };
+      }
+      S.hist.unshift({ when: nowTxt(), who: 'Marina Alves', mod: MODS[S.mod], op: igual ? 'Faixa substituída' : 'Faixa criada', detail: cepTxt(row) + ' · ' + pesoTxt(row),
+        before: igual ? short(igual.valor, igual.prazo) : '—', after: short(row.valor, row.prazo), vig: row.start ? fmtD(row.start) : 'Imediata' });
       S.form = null; S.fe = {}; setToast(t); render();
     },
     clearSel: () => { S.sel = {}; renderMain(); },
@@ -385,8 +495,8 @@
       const map = {}; pv.forEach(p => map[p.r.id] = p);
       S.rows[S.mod] = curRows().map(r => {
         const p = map[r.id]; if (!p) return r;
-        const seq = ++S.seq;
-        return date ? { ...r, pending: { valor: p.nv, prazo: p.np, date } } : { ...r, valor: p.nv, prazo: p.np, ts: seq, pending: null };
+        // O reajuste não muda r.ts: na sobreposição vale a cadastrada por último.
+        return date ? { ...r, pending: { valor: p.nv, prazo: p.np, date } } : { ...r, valor: p.nv, prazo: p.np, pending: null };
       });
       S.hist.unshift({ when: nowTxt(), who: 'Marina Alves', mod: MODS[S.mod], op: 'Reajuste em lote', detail: ruleText() + ' · ' + pv.length + ' faixas', vig: date ? fmtD(date) : 'Imediata',
         items: pv.map(p => ({ faixa: cepTxt(p.r) + ' · ' + pesoTxt(p.r), before: short(p.r.valor, p.r.prazo), after: short(p.nv, p.np) })) });

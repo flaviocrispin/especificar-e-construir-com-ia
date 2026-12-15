@@ -50,7 +50,9 @@ faixa_versao(
   valor_centavos INT, prazo_dias_uteis INT,
   vigente_desde TIMESTAMP,                 -- "agora" se não informado
   registrado_em TIMESTAMP, seq BIGINT,     -- ordem global de escrita
+  prioridade BIGINT,                       -- seq do cadastro da faixa: decide a sobreposição
   excluida BOOL,                           -- versão de exclusão
+  operacao,                                -- CRIACAO|ALTERACAO|SUBSTITUICAO|EXCLUSAO, para o histórico
   autor_id, lote_id NULL                   -- preenchido se veio de reajuste em lote
 )
 
@@ -66,6 +68,45 @@ lote_reajuste(
 A `faixa_chave` identifica a faixa entre versões e é gerada na criação pelo
 formulário. Alterações posteriores, individuais ou em lote, inserem versões
 novas com a mesma chave.
+
+**Faixa igual a uma existente.** Numa modalidade, nunca valem ao mesmo
+tempo duas faixas com os mesmos `(cep_ini, cep_fim, peso_ini_g,
+peso_fim_g)`. Cadastrar uma faixa igual a outra substitui a antiga
+(critérios 1.5 e 1.6 do PRD). A substituição é gravada como uma versão
+nova da `faixa_chave` existente, com os valores novos e o `vigente_desde`
+informado, e não como uma chave nova. O efeito é o de excluir a antiga e
+pôr a nova no lugar, sem tratamento especial:
+
+- sem data, a versão nova vale já e a antiga deixa de valer;
+- com data futura, a regra de vigência mantém a versão antiga até a data e
+  usa a nova a partir dela;
+- o histórico da faixa fica contínuo, e a entrada é marcada como
+  substituição (`operacao = SUBSTITUICAO` na versão), com o antes e o
+  depois.
+
+O cadastro tem duas etapas, como o reajuste em lote. `cadastrar` verifica
+se existe faixa igual (comparando com a versão mais recente de cada
+`faixa_chave` da modalidade, incluídas as agendadas) e, se existir, não
+grava: devolve a faixa encontrada para o aviso. O cadastro só grava a
+substituição quando recebe a confirmação com o id dessa faixa. Se, entre o
+aviso e a confirmação, a faixa igual mudar, a confirmação é recusada e o
+aviso é mostrado de novo. Para que dois cadastros simultâneos não criem
+duas chaves para a mesma faixa, a transação trava antes a linha da
+`modalidade` (`SELECT ... FOR UPDATE`), o que serializa as escritas de uma
+mesma modalidade. Os valores comparados são os já normalizados (CEP com 8
+dígitos, peso em gramas), de modo que "01000000" e "01000-000" ou "1" e
+"1,0" kg contam como iguais. Uma faixa excluída não conta. Hoje nenhuma
+operação muda os limites de uma faixa existente; se uma passar a mudar, a
+mesma verificação vale para ela.
+
+**Prioridade na sobreposição.** Vale a faixa cadastrada por último (decisão
+no PRD). Cada versão guarda a `prioridade` da faixa: na criação e na
+substituição por faixa igual, ela recebe o `seq` da própria versão; numa
+alteração (edição, agendamento ou reajuste em lote), ela é copiada da versão
+anterior da mesma `faixa_chave`. Assim, mudar valor, prazo ou vigência nunca
+muda qual faixa vale num trecho em comum (critério 4.8). O `seq` continua
+decidindo qual versão de uma mesma faixa vale; a `prioridade` decide entre
+faixas diferentes.
 
 **Faixa vigente na data D** = para cada `faixa_chave`, a versão de maior `seq`
 com `vigente_desde <= D`, descartada se `excluida`. Isso cobre ao mesmo tempo
@@ -83,13 +124,40 @@ o agendamento (versão futura ainda não aparece), a simulação em data futura
    "fator único" quanto "um por modalidade".
 3. Uma consulta por modalidade busca as faixas vigentes
    com `cep_ini <= cep <= cep_fim` e `peso_ini < peso <= peso_fim`; na
-   sobreposição vence a de maior `seq`. Índice em
+   sobreposição vence a de maior `prioridade`. Índice em
    `(modalidade_id, cep_ini, cep_fim)`.
 4. Retorna cada cotação com `faixa_versao_id` e o peso usado, que a simulação
    exibe e o checkout grava no pedido (rastreabilidade do valor cobrado).
 
 As faixas vigentes de cada modalidade ficam em cache em memória, invalidado
 a cada escrita e na virada de `vigente_desde` da próxima versão agendada.
+
+### Indicação de sobreposição
+
+A interface mostra a sobreposição na própria linha da tabela (alternativa A,
+escolhida no PRD). Para isso, a listagem das faixas vigentes de uma
+modalidade marca, para cada faixa, uma de três situações:
+
+- **vale no trecho em comum:** ela se cruza com outra e é a de maior
+  `prioridade`;
+- **substituída em parte:** outra de maior `prioridade` cobre parte dela, e
+  ela ainda vale no restante;
+- **substituída (sem efeito):** faixas de maior `prioridade` cobrem, juntas, todo o
+  seu intervalo de CEP e de peso, e ela não é usada em nenhum cálculo. Para
+  saber isso, o intervalo da faixa é dividido em células pelos limites das
+  faixas de maior `prioridade` que se cruzam com ela, e cada célula precisa estar
+  coberta por alguma delas.
+
+Duas faixas se sobrepõem quando os intervalos de CEP e os de peso se cruzam.
+Só entram as faixas vigentes na data da consulta: uma versão com
+`vigente_desde` futuro não substitui nenhuma faixa antes dessa data.
+
+A verificação é feita na leitura, sobre as faixas já em cache, e não é
+gravada: o resultado muda sozinho quando uma faixa é
+alterada, excluída ou quando uma versão agendada entra em vigor. Ao salvar
+uma faixa, a resposta traz as faixas com que ela se sobrepõe e quais delas
+ficam sem efeito, para o aviso nomeá-las (critérios 1.4 e 1.7). Como não há
+painel de revisão, não existe consulta separada de sobreposições.
 
 ### Reajuste em lote
 

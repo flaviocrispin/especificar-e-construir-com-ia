@@ -30,9 +30,9 @@ de vigência e histórico de alterações.
 
 | História | Onde ver no protótipo |
 | --- | --- |
-| 1. Cadastrar faixas | Tabelas → Nova faixa. Sobreposição (critério 1.4): pranchetas A (na linha) e B (painel de revisão), lado a lado |
+| 1. Cadastrar faixas | Tabelas → Nova faixa. Faixa igual a uma existente (critérios 1.5 e 1.6): aviso no formulário, com "Substituir faixa" ou "Prefiro editar a faixa existente". Editar fica na linha de cada faixa. Sobreposição (critérios 1.4 e 1.7): alternativa A, na linha (escolhida; ver [Decisões](#decisões)). As pranchetas mantêm A e B lado a lado como registro |
 | 2. Reajuste em lote | Tabelas → selecionar faixas → Reajustar selecionadas |
-| 3. Agendar vigência | Campo "Início da vigência" no cadastro e no reajuste |
+| 3. Agendar vigência | Tabelas → Editar (na linha da faixa): valor, prazo e "Início da vigência". O mesmo campo existe no cadastro e no reajuste |
 | 4. Calcular o frete | Simulação (o mesmo cálculo do checkout) |
 | 6. Simular | Simulação |
 | 7. Histórico | Histórico |
@@ -52,8 +52,14 @@ de vigência e histórico de alterações.
   cubado do pedido.
 - Um reajuste em lote vale para uma modalidade por vez e atua sobre faixas
   já cadastradas: não cria faixas novas.
-- Quando duas faixas vigentes se sobrepõem, vale a cadastrada ou alterada
-  por último.
+- Numa mesma modalidade, não valem ao mesmo tempo duas faixas com a mesma
+  faixa de CEP e a mesma faixa de peso. Cadastrar uma faixa igual a uma
+  existente exclui a antiga e a substitui pela nova. Para mudar só o valor,
+  o prazo ou a vigência, o lojista também pode editar a faixa existente.
+- Quando duas faixas vigentes se sobrepõem, vale a cadastrada por último.
+  Editar o valor, o prazo ou a vigência de uma faixa, individualmente ou
+  por reajuste em lote, não muda qual faixa vale. Substituir uma faixa por
+  outra igual conta como cadastro novo.
 - Os produtos já têm peso e dimensões cadastrados.
 
 ## Histórias e critérios de aceite
@@ -83,8 +89,30 @@ E a faixa não é salva
 **Critério 1.4**
 Dado que já existe uma faixa de CEP 01000-000 a 09999-999 até 1 kg
 Quando cadastro uma faixa de CEP 05000-000 a 05999-999 até 1 kg
-Então vejo um aviso de que a nova faixa se sobrepõe a outra e passa a valer para o trecho em comum
+Então vejo um aviso de que a nova faixa se sobrepõe à faixa 01000-000 a 09999-999 até 1 kg e passa a valer para o trecho em comum
 E a faixa é salva
+
+**Critério 1.5**
+Dado que já existe na modalidade Econômico uma faixa de CEP 01000-000 a 09999-999 até 1 kg, de R$ 15,90 e 3 dias úteis
+Quando cadastro outra faixa de CEP 01000-000 a 09999-999 até 1 kg no Econômico, de R$ 18,00 e 3 dias úteis, sem data de início
+Então, antes de salvar, vejo um aviso de que já existe uma faixa igual, com o valor e o prazo dela, e de que ela será excluída e substituída pela nova
+E posso confirmar a substituição ou escolher editar a faixa existente
+E, se eu confirmar, a faixa antiga sai da tabela e a nova passa a valer imediatamente
+E o histórico registra a substituição, com o valor e o prazo anteriores e os novos
+
+**Critério 1.6**
+Dado que já existe uma faixa igual à que estou cadastrando
+Quando informo uma data de início futura e confirmo a substituição
+Então a faixa antiga continua valendo até a data de início, com a etiqueta "Substituída em" seguida da data
+E a nova passa a valer a partir dessa data
+
+**Critério 1.7**
+Dado que duas faixas vigentes da mesma modalidade se sobrepõem
+Quando vejo a tabela da modalidade
+Então a faixa que vale no trecho em comum aparece com a etiqueta "Vale no trecho em comum"
+E a faixa que ainda vale fora do trecho em comum aparece com a etiqueta "Substituída em parte"
+E a faixa cujo intervalo inteiro é coberto por faixas cadastradas depois dela aparece com a etiqueta "Substituída (sem efeito)"
+E uma faixa com início de vigência futuro não substitui nenhuma outra antes dessa data
 
 ### História 2 — Reajustar várias faixas de uma vez
 
@@ -175,7 +203,7 @@ Então é usada a faixa de 0 a 1 kg
 **Critério 4.4**
 Dado que duas faixas vigentes cobrem o mesmo CEP e o mesmo peso na mesma modalidade
 Quando o frete é calculado
-Então é usada a faixa cadastrada ou alterada por último
+Então é usada a faixa cadastrada por último
 
 **Critério 4.5**
 Dado que uma modalidade não tem faixa para o CEP ou o peso do pedido
@@ -192,6 +220,11 @@ Então aparece a mensagem "Não entregamos nessa região"
 Dado que o CEP informado não existe ou tem formato inválido
 Quando o frete é calculado
 Então aparece uma mensagem pedindo um CEP válido
+
+**Critério 4.8**
+Dado que a faixa de CEP 01000-000 a 09999-999 até 1 kg foi cadastrada antes da faixa de CEP 05000-000 a 05999-999 até 1 kg
+Quando altero o valor da faixa 01000-000 a 09999-999, pela edição ou por reajuste em lote
+Então, para um CEP entre 05000-000 e 05999-999, continua sendo usada a faixa 05000-000 a 05999-999
 
 ### História 6 — Simular o frete antes de valer
 
@@ -220,7 +253,7 @@ Como equipe de operações, quero ver quem alterou cada faixa e quando,
 para entender mudanças de valor e corrigir erros.
 
 **Critério 7.1**
-Dado que uma faixa foi criada, alterada ou excluída
+Dado que uma faixa foi criada, alterada, substituída ou excluída
 Quando consulto o histórico
 Então vejo quem fez a alteração, quando, a modalidade, os valores anteriores e os novos, e a data de início de vigência
 
@@ -235,14 +268,97 @@ Dado que quero investigar uma faixa específica
 Quando filtro o histórico por modalidade, faixa de CEP ou período
 Então vejo apenas as alterações correspondentes
 
+## Decisões
+
+### Sobreposição de faixas: alternativa A, na linha
+
+Prototipamos duas formas de mostrar ao lojista que uma faixa se sobrepõe a
+outra (ver [pranchetas](prototipo/pranchetas.html)):
+
+- **A · Na linha:** as linhas envolvidas recebem etiquetas na própria tabela,
+  e o aviso ao salvar diz com qual faixa a nova conflita.
+- **B · Painel de revisão:** um banner conta as sobreposições e abre um
+  painel lateral que lista cada trecho em comum.
+
+Depois do teste de clique, escolhemos a **alternativa A**. A avaliação foi
+qualitativa, sem métricas formais. Os motivos:
+
+- O conflito aparece onde o lojista já está olhando, no momento em que
+  cadastra a faixa, sem um clique a mais para descobrir o que aconteceu.
+- O aviso ao salvar nomeia a faixa sobreposta; na B ele é genérico e o
+  lojista precisa abrir o painel para saber qual é.
+- Com a regra "vale a cadastrada por último", o lojista não precisa resolver a
+  sobreposição: basta entender qual faixa vale. Isso cabe numa etiqueta e
+  não exige uma tela de revisão.
+
+Riscos aceitos: a A não mostra o trecho exato em comum, e a tabela pode
+ficar carregada se uma modalidade tiver muitas sobreposições. Se isso
+aparecer no uso, o painel da alternativa B volta a ser considerado.
+
+Com isso, fica respondida a pergunta em aberto "A regra 'vale a mais
+recente' na sobreposição é suficiente, ou o lojista precisa ver uma lista
+das sobreposições para revisar?". Uma regra simples de prioridade é
+suficiente, e a regra adotada é **vale a cadastrada por último**: editar
+ou reajustar uma faixa não muda qual faixa vale (ver
+[Prioridade na sobreposição](#prioridade-na-sobreposição-vale-a-cadastrada-por-último)).
+Nesta versão não há lista de sobreposições; elas são indicadas na própria
+tabela (critérios 1.4 e 1.7).
+
+### Prioridade na sobreposição: vale a cadastrada por último
+
+A regra original era "vale a cadastrada ou alterada por último". Com ela,
+editar só o preço de uma faixa ampla (por exemplo, 01000-000 a 09999-999)
+fazia essa faixa passar a valer também no trecho de uma faixa específica
+cadastrada depois (05000-000 a 05999-999), que ficava sem efeito sem que
+ninguém tivesse mexido nela. O reajuste em lote tinha o mesmo efeito.
+
+Consideramos três caminhos: manter a regra e só avisar ao salvar; contar
+apenas o cadastro; ou fazer valer a faixa mais específica. Escolhemos
+**vale a cadastrada por último**:
+
+- é a regra mais previsível: mudar valor, prazo ou vigência nunca muda qual
+  faixa vale num trecho (critério 4.8);
+- o que decide a sobreposição é um ato explícito do lojista, cadastrar uma
+  faixa, e esse ato já vem com o aviso de sobreposição (critério 1.4);
+- muda pouco em relação à regra anterior e não exige comparar tamanhos de
+  intervalo.
+
+Substituir uma faixa por outra igual (critérios 1.5 e 1.6) conta como
+cadastro novo: a faixa substituta vale no trecho em comum com outras
+faixas, e o aviso ao salvar diz quais ficam sem efeito ou substituídas em
+parte.
+
+### Faixa igual a uma existente: substitui a antiga
+
+Quando o lojista cadastra uma faixa com a mesma faixa de CEP e a mesma faixa
+de peso de outra da mesma modalidade, a faixa antiga é excluída e a nova
+fica no lugar dela (critérios 1.5 e 1.6). Quem cadastra uma faixa igual
+quer trocar o valor ou o prazo daquele trecho; manter as duas deixaria a
+antiga na tabela sem efeito e confundiria quem lê a tabela.
+
+Como a exclusão não pode ser desfeita pelo formulário, o formulário avisa
+antes de salvar: mostra a faixa que será substituída, com valor e prazo, e
+o botão de salvar passa a ser "Substituir faixa". No mesmo aviso, o lojista
+pode escolher editar a faixa existente. A edição continua disponível na
+linha de cada faixa.
+
+Com data de início futura, a substituição é agendada: a faixa antiga vale
+até a véspera e a nova a partir da data, sem intervalo em que o trecho
+fique sem frete.
+
+A substituição vale só para faixas idênticas. Uma faixa diferente que cobre
+outra por inteiro (por exemplo, 00500-000 a 09999-999 cadastrada sobre
+01000-000 a 09999-999) não exclui nada: ela também cobre CEPs que a antiga
+não cobria. Nesse caso, a faixa antiga continua na tabela com a etiqueta
+"Substituída (sem efeito)", e o aviso ao salvar diz que ela fica sem efeito
+(critério 1.7).
+
 ## Perguntas em aberto
 
 - Qual fator de cubagem usar para o peso cubado? É o mesmo para todas as
   modalidades ou cada modalidade tem o seu?
 - O peso cubado é calculado sobre as dimensões de cada item somadas ou
   sobre uma embalagem padrão do pedido?
-- A regra "vale a mais recente" na sobreposição é suficiente, ou o lojista
-  precisa ver uma lista das sobreposições para revisar?
 - Onde e como o cliente final vê o frete calculado (página do produto,
   carrinho, checkout)? O formato dessa tela fica com outro PRD?
 - Quem pode cadastrar e alterar tabelas: todo usuário do painel ou só
@@ -264,5 +380,8 @@ Então vejo apenas as alterações correspondentes
 - Integração com transportadoras por API (antiga História 5): nesta versão,
   o valor e o prazo de todas as modalidades vêm das tabelas cadastradas. A
   numeração das histórias foi mantida para não quebrar referências.
+- Lista ou painel para revisar sobreposições de faixas (alternativa B do
+  protótipo): as sobreposições são indicadas na própria tabela. Ver
+  [Decisões](#decisões).
 - Importação de faixas por planilha (CSV, XLSX ou outro formato): o cadastro
   e a alteração das faixas são feitos apenas pelo formulário.
