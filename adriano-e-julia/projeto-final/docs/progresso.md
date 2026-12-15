@@ -261,6 +261,30 @@ Status possíveis: `pendente`, `em andamento`, `validada`.
 
 ## Registro: frontend (Julia)
 
+### 2026-12-14 · Melhorias de UI/UX nos três perfis
+- **Quem:** Julia com Claude Code
+- **O que mudou:**
+  - Marca: nova logo (escudo com três propostas e o lacre do vencedor), `app/icon.svg` e `app/favicon.ico` trocados.
+  - Fornecedor: a proposta enviada abre só para leitura, com "Editar proposta" e "Cancelar edição" enquanto a cotação estiver aberta.
+  - Comprador:
+    - a linha inteira da cotação é clicável;
+    - o resultado mostra a posição de cada proposta;
+    - as cotações abertas, e as encerradas com o vencedor ainda em análise, são relidas a cada 30 s. A releitura pula enquanto há campo em foco, menu aberto ou aba escondida, e o estado dos formulários é preservado.
+  - Compliance:
+    - abas por status com contagem (uma só leitura de `listarAlertas`, com o status aplicado na tela);
+    - legenda do significado de cada status;
+    - cor e forma distintas por status (procedente em vinho, não no vermelho de erro);
+    - aviso "Decisão salva: <status>" com a hora;
+    - histórico em linha do tempo.
+  - Geral: painel "Como funciona a disputa" nas três áreas (fluxo, critério do vencedor, R1 a R3 e resultado da triagem, em linguagem neutra).
+  - Login: explicação de que a senha de demonstração não é exibida; o olho vale para a senha digitada.
+- **Testes:** `npm test` → 22 arquivos, 184 passed; lint e build ok; telas conferidas no modo stub.
+- **Pendências para o Adriano:**
+  - Mostrar o e-mail nos acessos de demonstração exige incluir `email` em `listarAcessosDemo` (mudança de contrato, a combinar).
+  - Conferir no modo real o custo da releitura a cada 30 s: cada leitura pode disparar o encerramento e esperar o motor.
+  - A lista do fornecedor faz uma leitura de `obterCotacaoFornecedor` por cotação encerrada com proposta (já registrado).
+  - Publicar com `npx vercel deploy --prod` depois do push.
+
 ### 2026-12-14 · Estado do frontend e próxima etapa
 - **Quem:** Julia com Claude Code
 - **Estado:** F1 a F8 entregues e enviados (último commit `242e8e0` em `aluno/adriano-e-julia`); 172 testes, lint e build ok. O deploy está pendente: é feito pelo Adriano. As limitações do stub e as pendências do ambiente real estão nas entradas abaixo.
@@ -270,7 +294,14 @@ Status possíveis: `pendente`, `em andamento`, `validada`.
   - a frase da landing page foi definida pela Julia;
   - os filtros usam só dados que as ações já entregam, sem status inventado.
 - **Restrições mantidas:** só frontend (`app/`, `components/`, `lib/ui/`, `tests/ui/`); sem `supabase` nem `vercel`; nenhuma mudança de contrato, backend ou regra de negócio; push só com autorização.
-- **Próxima etapa:** a definir pela Julia (nenhuma melhoria nova foi pedida depois dos filtros).
+- **Melhorias pedidas pela Julia (implementadas em 2026-12-14, ver a entrada acima):**
+  - Fornecedor: botão explícito "Editar proposta" enquanto a cotação estiver aberta.
+  - Comprador: linha inteira da cotação clicável; resultado e vencedor mais claros; acompanhamento com atualização automática das cotações abertas.
+  - Compliance: navegação por status, retorno visível depois de salvar a decisão, legenda do significado de cada status com cores semânticas e histórico mais fácil de consultar.
+  - Geral: explicar visualmente o fluxo da disputa, o critério do vencedor, as regras R1, R2 e R3 e o resultado da triagem.
+  - Identidade: nova logo e novo favicon.
+  - Login: mostrar o e-mail nos acessos de demonstração e permitir mostrar e ocultar a senha.
+  - **Limitações:** o contrato (`listarAcessosDemo`) só entrega `id`, `rotulo` e `papel`, e diz que e-mail e senha de demonstração ficam no servidor. Mostrar o e-mail exige mudar o contrato (tarefa do Adriano), e a senha de demonstração nunca pode ser exibida. O olho continua funcionando para a senha digitada. A atualização automática é feita relendo a página de tempos em tempos, porque não há canal em tempo real no contrato.
 
 ### 2026-12-14 · F4 e F5 · Filtros por cards, busca e limpar nas listas
 - **Quem:** Julia com Claude Code
