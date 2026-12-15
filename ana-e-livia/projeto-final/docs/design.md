@@ -6,13 +6,12 @@ Requisitos e critérios de aceite: ver [prd.md](prd.md).
 
 O frete hoje é um valor fixo configurado na loja, sem modelo de dados próprio.
 Este documento descreve como armazenar as tabelas de frete com vigência e
-histórico, como calcular o frete a partir delas e das APIs de transportadoras,
-e como o reajuste em lote e a simulação usam esse mesmo núcleo. O cadastro e a
+histórico, como calcular o frete a partir delas e como o reajuste em lote e a simulação usam esse mesmo núcleo. O cadastro e a
 alteração de faixas são feitos apenas pelo formulário do painel; não há
 importação de arquivos.
 
-Escopo: modelo de dados, serviço de cálculo, reajuste em lote, adaptadores de
-API e trilha de auditoria. A tela em que o cliente final vê o frete fica fora; ela
+Escopo: modelo de dados, serviço de cálculo, reajuste em lote e trilha de
+auditoria. A tela em que o cliente final vê o frete fica fora; ela
 consome o serviço de cálculo descrito aqui.
 
 ## Objetivos
@@ -23,8 +22,7 @@ consome o serviço de cálculo descrito aqui.
   reprocessar dados.
 - Histórico obtido como consequência do modelo, não como um log paralelo que
   pode ficar fora de sincronia.
-- Cálculo com p95 abaixo de 200 ms para modalidades de tabela; uma
-  transportadora lenta não pode atrasar as demais além do seu timeout.
+- Cálculo com p95 abaixo de 200 ms.
 
 ## Não objetivos
 
@@ -32,6 +30,8 @@ consome o serviço de cálculo descrito aqui.
   decisão; o design só exige que toda escrita tenha um autor identificado).
 - Cotação de frete com múltiplos volumes ou otimização de embalagem.
 - Conciliação entre o frete cobrado e a fatura da transportadora.
+- Integração com transportadoras por API (fora do escopo no PRD): todas as
+  modalidades são calculadas pelas tabelas cadastradas.
 
 ## Design
 
@@ -41,7 +41,7 @@ Uma faixa não é editada no lugar. Cada criação, alteração ou exclusão ins
 uma **versão** nova:
 
 ```
-modalidade(id, nome, tipo: TABELA|API, fator_cubagem, config_api, ativa)
+modalidade(id, nome, fator_cubagem, ativa)
 
 faixa_versao(
   id, modalidade_id, faixa_chave,          -- chave estável da faixa
@@ -80,15 +80,12 @@ o agendamento (versão futura ainda não aparece), a simulação em data futura
    CEPs local (atualizada periodicamente), não em serviço externo por chamada.
 2. Calcula o peso considerado por modalidade: `max(peso_real, peso_cubado)`,
    com `fator_cubagem` na modalidade — assim o design atende tanto a resposta
-   "fator único" quanto "um por transportadora".
-3. Modalidades de tabela: uma consulta por modalidade busca as faixas vigentes
+   "fator único" quanto "um por modalidade".
+3. Uma consulta por modalidade busca as faixas vigentes
    com `cep_ini <= cep <= cep_fim` e `peso_ini < peso <= peso_fim`; na
    sobreposição vence a de maior `seq`. Índice em
    `(modalidade_id, cep_ini, cep_fim)`.
-4. Modalidades de API: chamadas em paralelo com timeout configurável por
-   modalidade e *circuit breaker*; falha ou timeout remove a modalidade do
-   resultado e emite evento de falha.
-5. Retorna cada cotação com `faixa_versao_id` e o peso usado, que a simulação
+4. Retorna cada cotação com `faixa_versao_id` e o peso usado, que a simulação
    exibe e o checkout grava no pedido (rastreabilidade do valor cobrado).
 
 As faixas vigentes de cada modalidade ficam em cache em memória, invalidado
@@ -147,7 +144,7 @@ faixas numa tabela `(modalidade, prefixo_cep_5, faixa_peso) -> valor, prazo`.
   vigência; reconstrução cara a cada reajuste em lote; perde a ligação direta com a
   faixa cadastrada, que a simulação e o histórico precisam mostrar.
 
-**C. Plataforma terceirizada de cotação de frete.** Delegar tabelas e APIs a um
+**C. Plataforma terceirizada de cotação de frete.** Delegar as tabelas a um
 agregador externo.
 - Prós: integrações com transportadoras prontas; menos código próprio.
 - Contras: custo por cotação; dependência de disponibilidade externa também
@@ -164,26 +161,19 @@ não justifica a pré-computação da alternativa B.
 `autor_id`; o modelo comporta perfis e aprovação depois sem migração.
 O reajuste em lote valida no servidor a regra e a seleção (a modalidade e as
 faixas precisam existir), e não confia na prévia enviada pelo navegador: os
-valores novos são recalculados em `aplicar`. Credenciais das transportadoras ficam no
-cofre de segredos, nunca em `config_api` em texto claro. O endpoint público de
-cálculo tem *rate limit* para evitar raspagem da tabela de preços e abuso das
-cotas pagas das APIs.
+valores novos são recalculados em `aplicar`. O endpoint público de cálculo
+tem *rate limit* para evitar raspagem da tabela de preços.
 
 **Privacidade.** O CEP do cliente, combinado ao pedido, é dado pessoal (LGPD).
 Logs e métricas guardam apenas os 5 primeiros dígitos; o CEP completo fica só
-no pedido. Para as transportadoras enviamos apenas o necessário à cotação
-(CEPs, peso, dimensões), sem nome ou documento do cliente. O histórico guarda o
-identificador do usuário do painel; a política de retenção fica pendente.
+no pedido. O histórico guarda o identificador do usuário do painel; a política de retenção fica pendente.
 
 **Observabilidade.**
 - Métricas: latência do cálculo (p50/p95) por modalidade; taxa de "Não
   entregamos nessa região" por prefixo de CEP (aponta buracos na tabela);
-  taxa de erro e timeout por transportadora; estado do *circuit breaker*;
   faixas alteradas por reajuste em lote e reajustes recusados por escrita
   concorrente.
 - Logs estruturados com `trace_id` por cálculo, listando as
   `faixa_versao_id` escolhidas e o peso considerado.
-- Alertas: falha de transportadora acima de um limiar em 5 minutos (para a
-  equipe de operações); salto de "Não entregamos" logo após uma alteração de
-  faixas ou na virada de uma vigência agendada; variação do frete médio
+- Alertas: salto de "Não entregamos" logo após uma alteração de faixas ou na virada de uma vigência agendada; variação do frete médio
   cobrado acima de um limiar logo após um reajuste em lote entrar em vigor.

@@ -17,17 +17,33 @@ calcula à mão numa planilha. O frete cobrado se distancia do custo real, e
 a manutenção da tabela depende de trabalho manual sujeito a erro.
 
 A calculadora permite que o lojista e a equipe de operações cadastrem, para
-cada modalidade ou transportadora, uma tabela de faixas de CEP × faixas de
-peso, com valor e prazo. O cadastro é feito por formulário, faixa a faixa,
-com data de início de vigência e histórico de alterações. Modalidades de transportadoras integradas por API convivem com
-as tabelas cadastradas manualmente.
+cada modalidade, uma tabela de faixas de CEP × faixas de peso, com valor e
+prazo. O cadastro é feito por formulário, faixa a faixa, com data de início
+de vigência e histórico de alterações.
+
+## Protótipo
+
+- Protótipo navegável: [prototipo/index.html](prototipo/index.html).
+- Pranchetas com os estados lado a lado:
+  [prototipo/pranchetas.html](prototipo/pranchetas.html).
+- Design técnico: [design.md](design.md).
+
+| História | Onde ver no protótipo |
+| --- | --- |
+| 1. Cadastrar faixas | Tabelas → Nova faixa. Sobreposição (critério 1.4): pranchetas A (na linha) e B (painel de revisão), lado a lado |
+| 2. Reajuste em lote | Tabelas → selecionar faixas → Reajustar selecionadas |
+| 3. Agendar vigência | Campo "Início da vigência" no cadastro e no reajuste |
+| 4. Calcular o frete | Simulação (o mesmo cálculo do checkout) |
+| 6. Simular | Simulação |
+| 7. Histórico | Histórico |
 
 ## Premissas
 
 - Os usuários desta funcionalidade são o lojista e a equipe de operações,
   que cadastram e mantêm as tabelas de frete.
-- Cada modalidade ou transportadora (por exemplo, Econômico e Expresso) tem
-  a sua própria tabela.
+- Cada modalidade (por exemplo, Econômico e Expresso) tem a sua própria
+  tabela, cadastrada pelo lojista. Nesta versão, nenhum valor vem de
+  consulta à transportadora.
 - Cada linha da tabela combina uma faixa de CEP, uma faixa de peso, um
   valor em reais e um prazo em dias úteis.
 - As faixas de peso são "acima de X até Y, inclusive": 1 kg cai na faixa
@@ -177,23 +193,6 @@ Dado que o CEP informado não existe ou tem formato inválido
 Quando o frete é calculado
 Então aparece uma mensagem pedindo um CEP válido
 
-### História 5 — Integrar transportadoras por API
-
-Como lojista, quero usar o valor e o prazo informados pela transportadora,
-para não precisar manter a tabela dessas modalidades à mão.
-
-**Critério 5.1**
-Dado que uma modalidade está configurada para consultar a API de uma transportadora
-Quando o frete é calculado
-Então essa modalidade aparece com o valor e o prazo retornados pela transportadora
-
-**Critério 5.2**
-Dado que a API da transportadora não responde ou retorna erro
-Quando o frete é calculado
-Então essa modalidade não aparece
-E as outras modalidades continuam aparecendo
-E a falha fica registrada para a equipe de operações
-
 ### História 6 — Simular o frete antes de valer
 
 Como lojista, quero simular o frete para um CEP e um peso, para conferir a
@@ -239,12 +238,9 @@ Então vejo apenas as alterações correspondentes
 ## Perguntas em aberto
 
 - Qual fator de cubagem usar para o peso cubado? É o mesmo para todas as
-  modalidades ou cada transportadora tem o seu?
+  modalidades ou cada modalidade tem o seu?
 - O peso cubado é calculado sobre as dimensões de cada item somadas ou
   sobre uma embalagem padrão do pedido?
-- Quais transportadoras entram na primeira versão da integração por API?
-- Em quanto tempo sem resposta a API de uma transportadora é considerada
-  falha?
 - A regra "vale a mais recente" na sobreposição é suficiente, ou o lojista
   precisa ver uma lista das sobreposições para revisar?
 - Onde e como o cliente final vê o frete calculado (página do produto,
@@ -265,5 +261,8 @@ Então vejo apenas as alterações correspondentes
 
 - Frete grátis, seja por valor mínimo, região ou promoção.
 - Adicional de frete por produto específico (frágil, volumoso etc.).
+- Integração com transportadoras por API (antiga História 5): nesta versão,
+  o valor e o prazo de todas as modalidades vêm das tabelas cadastradas. A
+  numeração das histórias foi mantida para não quebrar referências.
 - Importação de faixas por planilha (CSV, XLSX ou outro formato): o cadastro
   e a alteração das faixas são feitos apenas pelo formulário.
