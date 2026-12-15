@@ -8,7 +8,7 @@
  *
  * @typedef {object} AgentMessageResponse
  * @property {string} answer
- * @property {{id: string, title: string, route: string, excerpt: string}[]} sources
+ * @property {{id: string, title: string, route: string}[]} sources
  * @property {'full' | 'partial' | 'none'} coverage
  * @property {number} remaining
  */

@@ -14,7 +14,6 @@
  * @property {string} id
  * @property {string} title
  * @property {string} route
- * @property {string} excerpt
  *
  * @typedef {object} AgentMessageResponse
  * @property {string} answer
