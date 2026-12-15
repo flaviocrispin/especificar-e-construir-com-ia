@@ -6,6 +6,7 @@ import { obterCotacaoComprador } from "@/lib/servidor/acoes/comprador";
 import { mensagemGeral } from "@/lib/ui/acao";
 import { AvaliacaoFornecedor } from "@/components/comprador/AvaliacaoFornecedor";
 import { DetalheCotacao } from "@/components/comprador/DetalheCotacao";
+import { AtualizacaoAutomatica } from "@/components/ui/AtualizacaoAutomatica";
 import { Aviso } from "@/components/ui/Aviso";
 import { Esqueleto } from "@/components/ui/Esqueleto";
 
@@ -24,7 +25,14 @@ async function Detalhe({ params }: { params: Promise<{ id: string }> }) {
       </Aviso>
     );
   }
-  return <DetalheCotacao cotacao={r.dados} avaliacao={<AvaliacaoFornecedor cotacao={r.dados} />} />;
+  // Aberta, ou encerrada com o vencedor ainda em análise: acompanha sozinha até o resultado.
+  const acompanhar = r.dados.status === "aberta" || (r.dados.propostas.length > 0 && r.dados.vencedorId === null);
+  return (
+    <>
+      {acompanhar && <AtualizacaoAutomatica />}
+      <DetalheCotacao cotacao={r.dados} avaliacao={<AvaliacaoFornecedor cotacao={r.dados} />} />
+    </>
+  );
 }
 
 export default function CotacaoDoComprador({ params }: { params: Promise<{ id: string }> }) {

@@ -150,6 +150,7 @@ function Encerrada({ cotacao: c, avaliacao }: { cotacao: Extract<CotacaoDoCompra
         <table className="tbl">
           <thead>
             <tr>
+              <th scope="col">Posição</th>
               <th scope="col">Fornecedor</th>
               {c.itens.map((it) => (
                 <th key={it.id} scope="col" className="dir">
@@ -162,10 +163,11 @@ function Encerrada({ cotacao: c, avaliacao }: { cotacao: Extract<CotacaoDoCompra
             </tr>
           </thead>
           <tbody>
-            {c.propostas.map((p) => {
+            {c.propostas.map((p, i) => {
               const venceu = p.fornecedor.id === c.vencedorId;
               return (
                 <tr key={p.fornecedor.id} className={venceu ? "venc" : undefined}>
+                  <td className="num" style={{ fontWeight: 700 }}>{i + 1}º</td>
                   <td>{p.fornecedor.razaoSocial}</td>
                   {c.itens.map((it) => {
                     const preco = p.precos.find((x) => x.itemId === it.id);

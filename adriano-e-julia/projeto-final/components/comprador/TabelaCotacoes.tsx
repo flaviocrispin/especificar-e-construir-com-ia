@@ -41,7 +41,7 @@ export function TabelaCotacoes({ cotacoes }: { cotacoes: CotacaoResumoComprador[
         </thead>
         <tbody>
           {cotacoes.map((c) => (
-            <tr key={c.id}>
+            <tr key={c.id} className="linha-link">
               <td>
                 <Link href={`/comprador/cotacoes/${c.id}`} style={{ fontWeight: 600 }}>
                   {c.titulo}
