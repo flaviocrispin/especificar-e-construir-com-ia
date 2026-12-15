@@ -125,6 +125,26 @@ As telas e os testes da Franciele foram mantidos. As mudanças vieram por cima.
 - **Enter no formulário:** com "Adicionar item" antes de "Salvar itens" na tela, apertar Enter num campo acionaria "Adicionar". Um botão "Salvar itens" escondido no começo do formulário faz o Enter salvar.
 - **Decidido por:** Gustavo, a partir de sugestão do Claude.
 
+### Spec de produto (15/12/2026)
+
+#### D13 — Spec só de produto, e a parte técnica em arquivo próprio
+
+- **Dúvida:** o pedido da spec proíbe decisões técnicas, mas o `spec.md` tinha rotas, templates, a tabela critério → teste e as decisões P1 a P8, citadas no plano, nesta revisão e em comentários do código.
+- **Decisão:** o `spec.md` ficou só com produto: por quê, jornadas, critérios de sucesso em Dado/Quando/Então e fora do escopo. A parte técnica foi para o `spec-tecnica.md`, com `git mv` para manter o histórico. As referências "spec P2", "spec P4" e outras viraram "spec técnica P2", "spec técnica P4" e assim por diante.
+- **Decidido por:** Franciele, a partir de sugestão do Claude.
+
+#### D14 — Redesenho de 15/12 na spec antes de estar no PRD
+
+- **Dúvida:** os primeiros passos, a data de hoje, os medidores e as abas (D10 a D12) estão implementados e testados (`tests/test_painel.py`), mas não têm critério de aceite no PRD.
+- **Decisão:** entram na spec marcados como **(novo)** (S2.2, S2.8, S3.8 e seção 6). **Pendência:** escrever os critérios correspondentes no PRD (H3 e H4).
+- **Decidido por:** Franciele.
+
+#### D15 — Meta de R$ 25,00 por hora nas jornadas
+
+- **Dúvida:** com a meta do PRD (R$ 30,00/h), o turno da jornada J2 fica "abaixo" nos dois vereditos.
+- **Decisão:** as jornadas usam a mesma meta do protótipo (R$ 25,00/h, revisão D2), para mostrar um "atingiu" e um "abaixo" no mesmo turno. Os critérios de sucesso usam os números do PRD.
+- **Decidido por:** Franciele, a partir de sugestão do Claude.
+
 ### O que a IA errou e como corrigimos
 
 1. **Dublê diferente da função real.** Enquanto `para_horario` não existia, os testes de rota usavam um dublê com a mensagem "Início: informe um horário, como 18:00". A função real diz "Início: informe o horário como 18:30". Como nenhum teste conferia essa mensagem, a diferença passaria despercebida. Corrigido no `refactor(rotas)` (`e57e0f8`): o dublê saiu e o teste de turno inválido ganhou os casos de horário e data com as mensagens reais, conferidos por mutação.
