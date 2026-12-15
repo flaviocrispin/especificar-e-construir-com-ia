@@ -1,6 +1,6 @@
 # Feedback: Aula 04 (Protótipo com Claude Design)
 
-**Dupla:** Bruna e Huann · **Projeto:** AuditTrace / Chatbot de consulta às regras (`/agent`) · **Revisão:** 12/12/2026
+**Dupla:** Bruna e Huann · **Projeto:** AuditTrace / Chatbot de consulta às regras (`/agent`) · **Revisão:** 12/12/2026 · **Atualização:** 15/12/2026
 
 ## O que foi feito
 
@@ -40,3 +40,23 @@
 ## Resumo
 
 O PRD e o design do chatbot são bons, mas falta o protótipo da Aula 04 e a organização do repositório quebra as regras da disciplina. Movam os arquivos para a pasta da dupla e prototipem o `/agent` com seus estados.
+
+## Atualização: 15/12/2026
+
+Revisão dos commits feitos depois do feedback, até `4127237` (14/12).
+
+**Atendido**
+- **Organização:** `auditTrace/` e `docs/` foram movidos para `bruna-e-huann/`, e a raiz do repositório voltou a ficar como a `main`.
+- **Aula 03 recuperada:** PRD, design e protótipo do carrinho estão em `bruna-e-huann/aula-03/`.
+- **Protótipo do chatbot `/agent`**, feito no Claude Design e descrito em `docs/prototipo/especificacao-interface-agent.md`:
+  - 13 pranchetas de desktop com o fluxo principal: pergunta sobre a R01, resposta com a fonte e pergunta de acompanhamento;
+  - os 7 estados pedidos (vazio, carregando, erro com nova tentativa, timeout, fora da base, limite de 500 caracteres e limite de 30 mensagens) e mais 2;
+  - alternativas A (fonte no rodapé) e B (trecho expansível) para a pergunta em aberto 5, com a B escolhida e o motivo registrado;
+  - **design system:** o protótipo usa a identidade e os componentes reais do AuditTrace. É exatamente o uso recomendado.
+- O README foi atualizado.
+
+**Ainda falta**
+- **Exportar o protótipo para o repositório.** Hoje ele existe só como um link `claude.ai/artifact/...`, que quem não tem acesso não consegue abrir. Coloquem o HTML exportado (Share › Export) em `docs/prototipo/`.
+- **Registrar o teste de clique:** onde a outra dupla travou e o que mudou por causa disso.
+
+**Resumo da atualização:** a entrega da Aula 04 está feita, bem documentada e no lugar certo. Falta exportar o HTML e registrar o teste de clique.
