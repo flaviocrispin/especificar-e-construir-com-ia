@@ -163,7 +163,7 @@ def criar_app(conn, secret_key=None):
             removidos = request.form.getlist("remover")
             if request.form.get("acao") == "adicionar":
                 # Spec P4: sem JavaScript, "Adicionar item" volta com uma linha vazia, sem salvar.
-                linhas.append({"nome": "", "custo": "", "km_intervalo": ""})
+                linhas.append({"nome": "", "marca": "", "custo": "", "km_intervalo": ""})
                 return render_template("manutencao.html", linhas=linhas, removidos=removidos)
             itens = []
             # CA7.3: valida a lista inteira antes de salvar; com um erro, nada é salvo.
@@ -172,7 +172,7 @@ def criar_app(conn, secret_key=None):
                     continue
                 try:
                     itens.append(validacao.validar_item(
-                        linha["nome"], linha["custo"], linha["km_intervalo"]))
+                        linha["nome"], linha["custo"], linha["km_intervalo"], linha["marca"]))
                 except ValueError as erro:
                     return render_template(
                         "manutencao.html", linhas=linhas, removidos=removidos,
@@ -188,7 +188,7 @@ def criar_app(conn, secret_key=None):
             tipo = request.args["tipo"]
             itens = manutencao.itens_exemplo(tipo)
         linhas = [
-            {"nome": item.nome, "custo": numero_br(item.custo),
+            {"nome": item.nome, "marca": item.marca, "custo": numero_br(item.custo),
              "km_intervalo": numero_br(item.km_intervalo),
              "custo_km": manutencao.custo_do_item(item)}
             for item in itens
@@ -312,12 +312,12 @@ def reais_a_cada_100_km(valor):
 
 def _linhas_do_formulario():
     """Itens de manutenção como vieram do formulário, na ordem da tela."""
+    nomes = request.form.getlist("nome")
+    marcas = request.form.getlist("marca") + [""] * len(nomes)  # sem o campo, marca em branco
     return [
-        {"nome": nome, "custo": custo, "km_intervalo": km}
-        for nome, custo, km in zip(
-            request.form.getlist("nome"),
-            request.form.getlist("custo"),
-            request.form.getlist("km_intervalo"),
+        {"nome": nome, "marca": marca, "custo": custo, "km_intervalo": km}
+        for nome, marca, custo, km in zip(
+            nomes, marcas, request.form.getlist("custo"), request.form.getlist("km_intervalo"),
         )
     ]
 

@@ -82,7 +82,8 @@ CREATE TABLE IF NOT EXISTS manutencoes (
     usuario_id INTEGER NOT NULL REFERENCES usuarios (id),
     nome TEXT NOT NULL,
     custo TEXT NOT NULL,
-    km_intervalo TEXT NOT NULL
+    km_intervalo TEXT NOT NULL,
+    marca TEXT NOT NULL DEFAULT ''
 );
 """
 
@@ -107,6 +108,7 @@ _COLUNAS_NOVAS = {
         "apps": "TEXT NOT NULL DEFAULT ''",  # revisão D18: aplicativos em que a pessoa trabalha
         "periodos": "TEXT NOT NULL DEFAULT ''",  # revisão D19: horários de manhã, almoço, janta e madrugada
     },
+    "manutencoes": {"marca": "TEXT NOT NULL DEFAULT ''"},  # revisão D20
     "perfis": {"tipo_veiculo": "TEXT NOT NULL DEFAULT ''", "apelido": "TEXT NOT NULL DEFAULT ''"},
 }
 
@@ -234,9 +236,9 @@ def salvar_itens_manutencao(conn, usuario_id, itens):
     with conn:  # apagar e inserir na mesma transação: ou faz tudo, ou nada
         conn.execute("DELETE FROM manutencoes WHERE usuario_id = ?", (usuario_id,))
         conn.executemany(
-            "INSERT INTO manutencoes (usuario_id, nome, custo, km_intervalo) VALUES (?, ?, ?, ?)",
+            "INSERT INTO manutencoes (usuario_id, nome, custo, km_intervalo, marca) VALUES (?, ?, ?, ?, ?)",
             [
-                (usuario_id, item.nome, _texto(item.custo), _texto(item.km_intervalo))
+                (usuario_id, item.nome, _texto(item.custo), _texto(item.km_intervalo), item.marca)
                 for item in itens
             ],
         )
@@ -245,11 +247,11 @@ def salvar_itens_manutencao(conn, usuario_id, itens):
 def listar_itens_manutencao(conn, usuario_id):
     """Itens de manutenção do usuário, na ordem em que foram cadastrados."""
     linhas = conn.execute(
-        "SELECT nome, custo, km_intervalo FROM manutencoes WHERE usuario_id = ? ORDER BY id",
+        "SELECT nome, custo, km_intervalo, marca FROM manutencoes WHERE usuario_id = ? ORDER BY id",
         (usuario_id,),
     ).fetchall()
     return [
-        ItemManutencao(linha["nome"], _decimal(linha["custo"]), _decimal(linha["km_intervalo"]))
+        ItemManutencao(linha["nome"], _decimal(linha["custo"]), _decimal(linha["km_intervalo"]), linha["marca"])
         for linha in linhas
     ]
 

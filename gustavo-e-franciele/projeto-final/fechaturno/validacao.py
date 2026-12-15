@@ -134,15 +134,22 @@ def _nao_negativo(texto, campo):
     return valor
 
 
-def validar_item(nome, custo, km_intervalo):
-    """Valida o formulário de um item de manutenção (CA7.3)."""
+TAMANHO_MAXIMO_MARCA = 40
+
+
+def validar_item(nome, custo, km_intervalo, marca=""):
+    """Valida o formulário de um item de manutenção (CA7.3); a marca é opcional (revisão D20)."""
     nome = (nome or "").strip()
     if not nome:
         raise ValueError("Nome do item: informe o que é trocado, como Óleo e filtro")
+    marca = (marca or "").strip()
+    if len(marca) > TAMANHO_MAXIMO_MARCA:
+        raise ValueError(f"Marca: use até {TAMANHO_MAXIMO_MARCA} caracteres")
     return ItemManutencao(
         nome=nome,
         custo=_nao_negativo(custo, "Custo da troca"),
         km_intervalo=_positivo(km_intervalo, "Km entre trocas"),
+        marca=marca,
     )
 
 

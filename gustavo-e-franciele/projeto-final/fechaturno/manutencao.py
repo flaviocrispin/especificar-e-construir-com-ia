@@ -11,6 +11,7 @@ class ItemManutencao:
     nome: str
     custo: Decimal
     km_intervalo: Decimal
+    marca: str = ""  # revisão D20: só para anotar ("Levorin"); não entra na conta
 
 
 def custo_do_item(item: ItemManutencao) -> Decimal:

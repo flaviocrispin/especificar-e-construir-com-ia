@@ -28,12 +28,13 @@
       {% set n = loop.index %}
       <details class="item"{% if erro or linha.custo_km is not defined %} open{% endif %}>
         <summary>
-          <span class="item-nome">{{ linha.nome or "Item novo" }}{% if linha.custo and linha.km_intervalo %}<small>Troca de R$ {{ linha.custo }} a cada {{ linha.km_intervalo }} km</small>{% endif %}</span>
+          <span class="item-nome">{{ linha.nome or "Item novo" }}{% if linha.custo and linha.km_intervalo %}<small>{% if linha.marca %}{{ linha.marca }} · t{% else %}T{% endif %}roca de R$ {{ linha.custo }} a cada {{ linha.km_intervalo }} km</small>{% endif %}</span>
           {%- if linha.custo_km is defined %}<span>{{ linha.custo_km | reais_a_cada_100_km }}</span>{% endif %}
           {{ icone("chevron-down") }}
         </summary>
         <div class="item-campos">
           <div class="campo inteiro"><label for="nome{{ n }}">Item</label><input id="nome{{ n }}" name="nome" value="{{ linha.nome }}"></div>
+          <div class="campo inteiro"><label for="marca{{ n }}">Marca ou peça que você usa</label><input id="marca{{ n }}" name="marca" value="{{ linha.marca }}" maxlength="40" placeholder="Levorin, Pirelli, Mobil 20W-50…"><small>Opcional, só para você lembrar</small></div>
           <div class="campo"><label for="custo{{ n }}">Custo da troca (R$)</label><input id="custo{{ n }}" name="custo" inputmode="decimal" value="{{ linha.custo }}"></div>
           <div class="campo"><label for="km{{ n }}">A cada (km)</label><input id="km{{ n }}" name="km_intervalo" inputmode="decimal" value="{{ linha.km_intervalo }}"></div>
           <label class="remover"><input type="checkbox" name="remover" value="{{ n }}"{% if n | string in removidos | default([]) %} checked{% endif %}>{{ icone("trash") }}Remover este item</label>
