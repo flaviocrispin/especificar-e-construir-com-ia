@@ -6,6 +6,7 @@ conferidos no HTML da resposta. O back-end real só prepara os dados
 """
 
 import logging
+import re
 from datetime import date, time
 from decimal import Decimal
 
@@ -56,8 +57,15 @@ def test_estilo_css_e_servido(cliente):
     resposta.close()
 
 
-def test_pagina_nao_tem_javascript(cliente):
-    assert "<script" not in html(cliente.get("/entrar"))
+def test_javascript_so_do_proprio_app_e_como_extra(cliente):
+    # Revisão D22 (no lugar de "sem JavaScript"): scripts só como extra, todos do próprio
+    # app (nada de fora), carregados com defer e nunca escritos dentro da página.
+    pagina = html(cliente.get("/entrar"))
+    scripts = re.findall(r"<script[^>]*>", pagina)
+    assert scripts, "a página deveria carregar o tutorial"
+    for script in scripts:
+        assert 'src="/static/' in script and " defer" in script, script
+    assert "</script>" not in pagina.replace("></script>", "")
 
 
 # F2: criar conta e entrar (CA1.1 a CA1.4)
