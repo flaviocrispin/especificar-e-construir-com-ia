@@ -92,7 +92,22 @@ describe("FormProposta", () => {
     );
     expect(screen.getByLabelText("Preço unitário de Parafuso sextavado M8")).toHaveValue("13,00");
     expect(within(screen.getByRole("region", { name: "Proposta registrada" })).getByText("R$ 2.930,00")).toBeInTheDocument();
+    // Proposta já enviada abre só para leitura, com o botão explícito de edição.
+    expect(screen.getByLabelText("Preço unitário de Parafuso sextavado M8")).toBeDisabled();
+    expect(screen.queryByRole("button", { name: "Salvar alteração" })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Editar proposta" }));
+    expect(screen.getByLabelText("Preço unitário de Parafuso sextavado M8")).toBeEnabled();
     expect(screen.getByRole("button", { name: "Salvar alteração" })).toBeInTheDocument();
+  });
+
+  it("cancelar a edição devolve os valores registrados e volta à leitura", () => {
+    const minha = { precos: [{ itemId: "i1", precoUnitarioCentavos: 1300 }, { itemId: "i2", precoUnitarioCentavos: 7900 }], freteCentavos: 5000, totalCentavos: 293000, atualizadaEm: "2026-12-13T12:00:00Z" };
+    render(<FormProposta cotacaoId="c-20" cotacao={{ ...aberta, minhaProposta: minha }} />);
+    fireEvent.click(screen.getByRole("button", { name: "Editar proposta" }));
+    mudar("Preço unitário de Parafuso sextavado M8", "99,00");
+    fireEvent.click(screen.getByRole("button", { name: "Cancelar edição" }));
+    expect(screen.getByLabelText("Preço unitário de Parafuso sextavado M8")).toHaveValue("13,00");
+    expect(screen.getByLabelText("Preço unitário de Parafuso sextavado M8")).toBeDisabled();
   });
 
   it("formato inválido é avisado no campo sem chamar a ação; erros do servidor aparecem por campo e no topo", async () => {
