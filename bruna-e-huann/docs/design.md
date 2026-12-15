@@ -113,4 +113,5 @@ Interface única `generate({ system, messages, signal }) → { text, usage }`. A
    - desfecho (`ok`, `out_of_scope`, `rejected_no_source`, `timeout`, `limit`, `provider_error`)
 - **Sinais de qualidade:** uma taxa alta de `rejected_no_source` indica alucinação ou recuperação fraca; muitos `out_of_scope` em perguntas válidas indicam lacuna na base.
 - **Conjunto de avaliação:** cerca de 30 perguntas com fonte e `coverage` esperados, incluindo casos de H3 e de injeção de H8. Ele roda sob demanda contra o provedor real e no CI contra o adaptador `fake`, para cobrir validação e roteamento.
+- A avaliação determinística do CI está em `auditTrace/src/backend/src/features/agent/evaluation.test.js`. A tabela CA → teste e o roteiro manual da interface estão em [`agent-acceptance-traceability.md`](./agent-acceptance-traceability.md).
 - **Endpoint de status:** `GET /api/agent/health` informa o provedor configurado, o número de documentos carregados e se o teto global foi atingido.

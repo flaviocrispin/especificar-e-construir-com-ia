@@ -72,9 +72,10 @@ function normalizeText(value) {
 }
 
 function getFakeResponse({ system, messages }) {
-  const question = [...messages]
-    .reverse()
-    .find(({ role }) => role === 'user')?.content
+  const userMessages = messages.filter(
+    ({ role, content }) => role === 'user' && typeof content === 'string',
+  )
+  const question = userMessages.at(-1)?.content
   if (typeof question !== 'string') return FAKE_RESPONSE
 
   const normalizedQuestion = normalizeText(question)
@@ -97,6 +98,7 @@ function getFakeResponse({ system, messages }) {
     return FAKE_RESPONSE
   }
 
+  const isReferenceQuestion = /\b(?:referencia|iso)\b/.test(normalizedQuestion)
   const requestedReference = question.match(/\bA\.\d+(?:\.\d+)?\b/i)?.[0]
   if (requestedReference) {
     const availableReferences = new Set(
@@ -110,7 +112,15 @@ function getFakeResponse({ system, messages }) {
     }
   }
 
-  const requestedRule = question.match(/\bR0?[1-4]\b/i)?.[0].toUpperCase()
+  const requestedRule =
+    question.match(/\bR0?[1-4]\b/i)?.[0].toUpperCase() ??
+    (isReferenceQuestion
+      ? [...userMessages]
+          .slice(0, -1)
+          .reverse()
+          .map(({ content }) => content.match(/\bR0?[1-4]\b/i)?.[0].toUpperCase())
+          .find(Boolean)
+      : undefined)
   const chunk =
     chunks.find(({ id }) => id.toUpperCase() === requestedRule) ?? chunks[0]
   if (!chunk) return FAKE_RESPONSE
@@ -120,7 +130,9 @@ function getFakeResponse({ system, messages }) {
     normalizedQuestion,
   )
   return {
-    answer: `${chunk.title} (${chunk.id})\n\n${excerpt}`,
+    answer: isReferenceQuestion
+      ? `A referência de ${chunk.id} é ${chunk.refs.join(', ')}.`
+      : `${chunk.title} (${chunk.id})\n\n${excerpt}`,
     sourceIds: [chunk.id],
     coverage: isPartial ? 'partial' : 'full',
   }

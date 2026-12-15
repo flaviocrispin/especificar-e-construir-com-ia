@@ -48,6 +48,7 @@ let identityStore
 let demoActors
 let AgentMessage
 let getInternalDestination
+let getConversationHistory
 
 before(async () => {
   process.env.VITE_API_BASE_URL = '/api'
@@ -70,6 +71,9 @@ before(async () => {
   )
   ;({ AgentMessage, getInternalDestination } = await vite.ssrLoadModule(
     '/src/features/agent/components/AgentMessage.jsx',
+  ))
+  ;({ getConversationHistory } = await vite.ssrLoadModule(
+    '/src/features/agent/pages/AgentPage.jsx',
   ))
   ;({ useAgentStore: agentStore } = await vite.ssrLoadModule(
     '/src/features/agent/index.js',
@@ -247,7 +251,7 @@ test('agent message renders markdown without raw HTML and restricts links to int
           id: 'answer-1',
           role: 'assistant',
           content:
-            'Resposta **fundamentada**.\n\n<script>alert(1)</script>\n\n[Políticas](/politicas-e-padroes) · [Externo](https://outside.example)',
+            'Resposta **fundamentada**.\n\n<script>alert(1)</script>\n<img src=x onerror=alert(1)>\n\n[Políticas](/politicas-e-padroes) · [Externo](https://outside.example) · [Perigoso](javascript:alert%281%29)',
           sources: [
             {
               id: 'R01',
@@ -271,8 +275,10 @@ test('agent message renders markdown without raw HTML and restricts links to int
 
   assert.match(markup, /<strong class="font-semibold">fundamentada<\/strong>/)
   assert.doesNotMatch(markup, /<script>/)
+  assert.doesNotMatch(markup, /<img\b|<[^>]+\bonerror=/i)
   assert.match(markup, /href="\/politicas-e-padroes"/)
   assert.doesNotMatch(markup, /href="https:\/\/outside\.example"/)
+  assert.doesNotMatch(markup, /href="javascript:/i)
   assert.equal((markup.match(/<details open=""/g) ?? []).length, 1)
   assert.equal(getInternalDestination('/compras?fonte=api'), '/compras?fonte=api')
   assert.equal(getInternalDestination('https://outside.example'), null)
@@ -332,6 +338,30 @@ test('agent store caps conversations at five and reuses an empty conversation', 
 
   assert.equal(useTestAgentStore.getState().conversations.length, 5)
   assert.equal(useTestAgentStore.getState().createConversation(), null)
+})
+
+test('a question in conversation B only receives conversation B history', () => {
+  const conversations = [
+    {
+      id: 'conversation-A',
+      messages: [
+        { role: 'user', content: 'Context exclusivo da conversa A' },
+        { role: 'assistant', content: 'Resposta da conversa A' },
+      ],
+    },
+    {
+      id: 'conversation-B',
+      messages: [
+        { role: 'user', content: 'O que é R02?' },
+        { role: 'assistant', content: 'Segregação de funções.' },
+      ],
+    },
+  ]
+
+  assert.deepEqual(getConversationHistory(conversations, 'conversation-B'), [
+    { role: 'user', content: 'O que é R02?' },
+    { role: 'assistant', content: 'Segregação de funções.' },
+  ])
 })
 
 test('agent store resets its session when the selected identity changes', () => {

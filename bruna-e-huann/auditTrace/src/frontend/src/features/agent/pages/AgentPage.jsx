@@ -33,6 +33,13 @@ const suggestedQuestions = [
   'Como a R04 encontra riscos indiretos?',
 ]
 
+function getConversationHistory(conversations, conversationId) {
+  const conversation = conversations.find(({ id }) => id === conversationId)
+  return (conversation?.messages ?? [])
+    .map(({ role, content }) => ({ role, content }))
+    .slice(-20)
+}
+
 function getRefusalKind(question, suggestedRoute) {
   if (suggestedRoute === '/compras') return 'operational'
   if (/\b(?:iso|norma|controle\s+a\.\d)/i.test(question)) return 'standard'
@@ -326,12 +333,7 @@ function AgentPage() {
         return
       }
 
-      const currentConversation = useAgentStore
-        .getState()
-        .conversations.find(({ id }) => id === conversationId)
-      const history = (currentConversation?.messages ?? [])
-        .map(({ role, content }) => ({ role, content }))
-        .slice(-20)
+      const history = getConversationHistory(store.conversations, conversationId)
       payload = { conversationId, question: trimmedQuestion, history }
       store.addMessage(conversationId, {
         role: 'user',
@@ -678,4 +680,9 @@ function AgentPage() {
   )
 }
 
-export { AgentPage, getRefusalKind, suggestedQuestions }
+export {
+  AgentPage,
+  getConversationHistory,
+  getRefusalKind,
+  suggestedQuestions,
+}
