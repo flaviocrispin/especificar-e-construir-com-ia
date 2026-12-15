@@ -13,7 +13,7 @@ Uma aplicação web de cotações B2B em que compradores convidam fornecedores, 
 
 **Publicado em:** https://bid-shield-cotacoes.vercel.app (por enquanto só a página inicial; as telas entram com a trilha do frontend).
 
-### Status (atualizado em 14/12/2026)
+### Status (atualizado em 15/12/2026)
 
 | Parte | Responsável | Situação |
 |---|---|---|
@@ -22,8 +22,8 @@ Uma aplicação web de cotações B2B em que compradores convidam fornecedores, 
 | Server Actions reais (S2 a S7): sessão, cadastro, cotação, proposta, encerramento com o motor, compliance e avaliação, com troca automática para os stubs sem as chaves | Adriano | Pronto |
 | Cenário de demonstração (X1): `npm run demo:restaurar` gera exatamente um R1, um R2 e um R3 | Adriano | Pronto, criado na nuvem |
 | Deploy (0.2 e 0.3): Supabase `bid-shield` e Vercel `bid-shield` | Adriano | Pronto |
-| Telas (F1 a F8): login, cotações, propostas, painel do compliance e avaliação | Julia | Em andamento ([protótipo](projeto-final/docs/prototipo/index.html)) |
-| Fase final (X2 a X5): teste ponta a ponta, revisão, README Diátaxis e checklist | Os dois | A fazer |
+| Telas (F1 a F8): login, cotações, propostas, painel do compliance e avaliação | Julia | Pronto no modo stub ([protótipo](projeto-final/docs/prototipo/index.html)) |
+| Fase final (X2 a X5): teste ponta a ponta, revisão, README Diátaxis e checklist | Os dois | Em preparação; X2, X3 e X5 dependem de validação conjunta/real |
 
 Testes do backend: 152 no `pytest` (motor), 71 no `npm test` (servidor, sem Docker) e 95 no `npm run test:integracao` (RLS e ações reais contra um Supabase local no Docker). O detalhe de cada entrega está no [registro de progresso](projeto-final/docs/progresso.md).
 
@@ -42,6 +42,36 @@ Testes do backend: 152 no `pytest` (motor), 71 no `npm test` (servidor, sem Dock
 | [Enunciado](projeto-final/docs/referencia/10_Laboratorio_miniaplicacao.md) | Enunciado do laboratório (material do curso) |
 
 **Stack:** Next.js 16 e TypeScript na Vercel, motor de regras em Python (Vercel Python Function), Supabase (Postgres, Auth e RLS).
+
+## Comece aqui — tutorial
+
+1. Entre em `adriano-e-julia/projeto-final/`.
+2. Instale as dependências com `npm install`.
+3. Inicie o modo stub com `npm run dev` e abra `http://localhost:3000`.
+4. Na tela de login, use um acesso de demonstração para explorar comprador, fornecedor ou Compliance.
+
+## Como fazer — guias práticos
+
+- Executar testes frontend e server-side: `npm test`.
+- Conferir lint: `npm run lint`.
+- Validar build de produção: `npm run build`.
+- Navegar pelos três perfis: use os botões de demonstração no login; o modo stub não grava no banco compartilhado.
+- Consultar o protótipo histórico: abra `projeto-final/docs/prototipo/index.html` diretamente no navegador.
+
+## Referência
+
+- O app usa Next.js 16, React 19, TypeScript e Vitest.
+- Sem `.env.local`, o app utiliza stubs e dados fictícios em memória.
+- Com as variáveis reais, as Server Actions usam o ambiente Supabase compartilhado; não crie dados reais sem combinar com Adriano.
+- Datas são exibidas em `America/Sao_Paulo`; valores monetários trafegam em centavos inteiros.
+- A Versão A do resultado do fornecedor mostra apenas vitória ou não vitória, preservando o sigilo das propostas.
+- O protótipo contém as alternativas A/B lado a lado como registro histórico; a aplicação funcional segue a Versão A.
+
+## Por que funciona assim — explicação
+
+O BidShield separa comprador, fornecedor e Compliance. O comprador cria cotações, o fornecedor envia propostas lacradas e o Compliance analisa indícios neutros gerados pelas regras R1, R2 e R3 após o encerramento. O vencedor é calculado no servidor/motor, e o frontend não recalcula totais nem controla permissões.
+
+Consulte o [PRD](projeto-final/docs/prd.md), o [design técnico](projeto-final/docs/design.md), os [contratos](projeto-final/docs/contrato-acoes.md), o [registro de progresso](projeto-final/docs/progresso.md), a [revisão crítica](projeto-final/docs/revisao.md) e a [transferência final](projeto-final/docs/transferencia-final.md).
 
 ## Como trabalhar com os agentes
 

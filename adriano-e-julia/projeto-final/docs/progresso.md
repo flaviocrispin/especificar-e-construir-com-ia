@@ -18,7 +18,7 @@ Status possíveis: `pendente`, `em andamento`, `validada`.
 | X1 Cenário de demonstração e usuários fictícios | validada | Adriano | 2026-12-13 |
 | X2 Teste ponta a ponta manual | pendente | Julia | |
 | X3 Revisão cruzada e `revisao.md` | pendente | Os dois | |
-| X4 README Diátaxis | pendente | Julia | |
+| X4 README Diátaxis | validada | Julia | 2026-12-15 |
 | X5 Checklist de entrega | pendente | Os dois | |
 
 ## Status: backend (Adriano, Claude Code)
@@ -260,6 +260,14 @@ Status possíveis: `pendente`, `em andamento`, `validada`.
 - **Impacto na outra trilha:** nenhum
 
 ## Registro: frontend (Julia)
+
+### 2026-12-15 · Estabilização final, protótipo A/B e e-mail demonstrativo
+- **Quem:** Julia com Codex
+- **Histórias:** H8, H17
+- **O que mudou:** o protótipo histórico passou a exibir as alternativas A e B lado a lado, identificando a Versão A como decisão adotada e a Versão B como alternativa explorada. A aplicação funcional continua exibindo apenas vitória ou não vitória ao fornecedor. O login passou a exibir, apenas visualmente, o e-mail fictício `example.com` do perfil demonstrativo, sem enviá-lo ao backend. O estado de carregamento foi alinhado entre protótipo e aplicação.
+- **Arquivos principais:** `docs/prototipo/index.html`, `docs/prd.md`, `components/auth/FormLogin.tsx`, `lib/ui/perfisDemo.ts`, `tests/ui/auth.test.tsx`, `tests/ui/perfis-demo.test.ts`
+- **Testes:** `npm.cmd test` → baseline desta etapa: 26 arquivos, 190 testes passando; `npm.cmd run lint` e `npm.cmd run build` concluídos sem erros.
+- **Impacto na outra trilha:** nenhum contrato, Server Action, backend, banco, permissão ou regra de negócio foi alterado. Permanece pendente a validação do comportamento real do polling, encerramento e motor com Adriano.
 
 ### 2026-12-14 · Melhorias de UI/UX nos três perfis
 - **Quem:** Julia com Claude Code
