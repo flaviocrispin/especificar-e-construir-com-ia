@@ -80,7 +80,7 @@ Pontos que o PRD e o design não definem, com a decisão tomada e quem decidiu.
 
 #### D7 — Turno que não existe e turno de outra pessoa
 
-- **Decisão:** as duas situações respondem igual, **404** com "Turno não encontrado" e o botão "Voltar ao histórico", também no POST de corrida. Assim a tela não revela que o turno existe (design, *Segurança*; spec P7).
+- **Decisão:** as duas situações respondem igual, **404** com "Turno não encontrado" e o botão "Voltar ao histórico", também no POST de corrida. Assim a tela não revela que o turno existe (design, *Segurança*; spec técnica P7).
 - **Decidido por:** spec e design; implementado como estava escrito.
 
 #### D8 — Handler de erro para `Exception`, e não para o código 500

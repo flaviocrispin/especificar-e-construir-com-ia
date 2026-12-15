@@ -1,7 +1,10 @@
-# Especificação: FechaTurno
+# Especificação técnica: FechaTurno
 
 > Autoria: Franciele (Pessoa A). Revisão: Gustavo (Pessoa B).
 > Base: [`prd.md`](prd.md) (H1 a H7), [`design.md`](design.md), o protótipo aprovado em [`prototipo/`](prototipo/index.html) e as decisões em [`revisao.md`](revisao.md).
+
+> **O que é este arquivo:** como as telas foram construídas (rotas, formatos, requisitos de tela, decisões P1 a P8 e a tabela critério → teste). O **porquê**, as **jornadas**, os **critérios de sucesso** e o que fica **fora do escopo** estão em [`spec.md`](spec.md), que é só de produto. Separado em 15/12/2026 (revisão D13).
+> O visual de 15/12 (abas, painel de resultado, primeiros passos e manutenção compacta) está nas decisões D10 a D12 do [`revisao.md`](revisao.md).
 
 ## O quê
 
@@ -14,12 +17,6 @@ Uma miniaplicação web em Flask, pensada para o celular, em que o trabalhador d
 5. consulta o histórico de turnos.
 
 As páginas são HTML gerado no servidor (templates Jinja), com um único `estilo.css` e sem JavaScript. Toda regra fica em `validacao`, `calculos`, `manutencao`, `contas` e `repositorio` (back-end, já implementado e testado). As rotas só recebem o formulário, chamam essas funções e mostram o resultado.
-
-## Por quê
-
-O aplicativo de entrega ou de transporte mostra só o ganho bruto. Ficam de fora o km rodado vazio, o combustível e o desgaste do veículo. Fechar o turno com calma, em casa, mostra o resultado real e ensina, com o tempo, quais horários e corridas valem a pena (PRD, *Contexto*).
-
-Na moto de um integrante da dupla (Yamaha Crosser 150, uso de motoboy), a lista pronta estima cerca de **R$ 0,27 por km de manutenção contra R$ 0,15 por km de gasolina**: o desgaste custa quase o dobro do combustível e não aparece em lugar nenhum.
 
 ## Glossário
 
@@ -51,18 +48,6 @@ Cada tela corresponde a uma página do protótipo. Todas, exceto entrar e criar 
 | Histórico (`historico.html`) | `/turnos` | GET | Lista do mais recente ao mais antigo; vazio mostra o botão do primeiro turno |
 
 Formatos na tela: dinheiro sempre com `calculos.formatar_reais` (`R$ 1.234,56`, `−R$ 4,50`); data `DD/MM/AAAA`; horário `HH:MM`; duração `5h` ou `6h30`; km sem casas quando inteiro (`120 km`); R$/km de item de manutenção com 4 casas (revisão D1).
-
-## Jornadas
-
-**J1. Primeiro acesso.** Ana cria a conta, cai na tela de perfil, não sabe o consumo da moto, abre o guia, calcula 40 km/l e salva o perfil com combustível a R$ 6,00, mínimo de R$ 1,30/km e meta de R$ 25,00/h. Depois abre Manutenção, escolhe "moto", ajusta o preço do óleo e salva a lista.
-
-**J2. Fechar o turno da noite.** Ana trabalhou das 18:00 às 23:00, ganhou R$ 180,00 e rodou de 12.000 a 12.120 km. Preenche os seis campos e vê que sobraram R$ 144,00, com o R$/km líquido abaixo do mínimo e o R$/hora acima da meta.
-
-**J3. Descobrir a corrida ruim.** No mesmo turno, Ana lança três corridas. Uma de R$ 12,00 com 8 km aparece como "abaixo do mínimo". Um aviso mostra que as corridas lançadas somam menos que o ganho do turno.
-
-**J4. Errar um campo.** Ana troca o km inicial pelo final. O turno não é salvo, ela vê "O km final não pode ser menor que o inicial" e os campos continuam preenchidos para corrigir.
-
-**J5. Comparar dias.** No fim da semana, Ana abre o histórico e compara o líquido, o R$/km e o R$/hora de cada turno.
 
 ## Critérios de aceite
 
@@ -149,15 +134,6 @@ A numeração é a do PRD. O texto completo de cada critério está lá; aqui fi
 - **Dinheiro exato:** valores em `Decimal`, arredondados a centavos só no resultado, meio centavo para cima (`test_fechar_turno.py::test_meio_centavo_de_combustivel_arredonda_para_cima`, `test_validacao.py::test_devolve_decimal_exato_sem_erro_de_float`).
 - **Senha só como hash** (`test_contas.py::test_senha_e_guardada_so_como_hash`).
 - **Log sem dados sensíveis:** conta criada, login com falha com e-mail mascarado e turno fechado; nunca a senha (`tests/test_log.py`).
-
-## Fora do escopo
-
-O que o PRD e o CLAUDE.md já listam (overlay durante a corrida, lembretes de manutenção, outros custos, integração com plataformas, recuperar senha, gráficos, exportação, vários veículos etc.) e mais:
-
-- editar ou excluir turno e corrida (pergunta em aberto 2 do PRD);
-- resumo da semana no histórico (pergunta em aberto 1 do PRD);
-- JavaScript no navegador;
-- proteção CSRF completa (design, *Segurança*).
 
 ## Perguntas em aberto e decisões propostas
 

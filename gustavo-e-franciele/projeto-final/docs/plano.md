@@ -39,12 +39,12 @@ As cinco perguntas do laboratório, respondidas para este projeto:
 | M4 | Listas prontas de moto e carro (peça + mão de obra) | CA7.2 | `test_itens_exemplo.py` | ✅ |
 | B1 | Converter horário digitado (`para_horario`) | apoio a CA3.2, CA3.3 | `test_horario.py` | ✅ |
 | B2 | Registro de eventos (log) sem dados sensíveis | design: observabilidade | `test_log.py` | ✅ |
-| B3 | Converter a data digitada (`para_data`), usada pela rota de fechar turno | spec P2 | `test_data.py` | ✅ |
+| B3 | Converter a data digitada (`para_data`), usada pela rota de fechar turno | spec técnica P2 | `test_data.py` | ✅ |
 
 ## Front-end (Franciele): plano detalhado
 
 > Autoria: Franciele (Pessoa A). Revisão: Gustavo (Pessoa B).
-> Base: [`spec.md`](spec.md), [`design.md`](design.md), o protótipo em [`prototipo/`](prototipo/index.html) e [`revisao.md`](revisao.md).
+> Base: [`spec.md`](spec.md) (produto), [`spec-tecnica.md`](spec-tecnica.md) (rotas, decisões P1 a P8 e tabela critério → teste), [`design.md`](design.md), o protótipo em [`prototipo/`](prototipo/index.html) e [`revisao.md`](revisao.md).
 > O back-end já está pronto e testado no branch da dupla. Este plano cobre o que falta: `fechaturno/app.py`, `fechaturno/templates/` e `tests/test_rotas.py`, mais a única peça nova do back-end (P2 da spec).
 
 ### 1. Antes de começar
@@ -73,7 +73,7 @@ O último comando tem de mostrar a suíte do back-end toda verde antes do passo 
 - **Ciclo TDD:** escrever o teste; rodar `python -m pytest -q` e **mostrar a falha**; commit `test(rotas): ...`; implementar o mínimo; rodar e **mostrar tudo passando**; commit `feat(rotas): ...` (ou `feat(templates): ...` quando a mudança for só de template).
 - **Valores esperados** escritos à mão no teste, a partir dos exemplos do PRD, e conferidos no HTML da resposta (`resposta.get_data(as_text=True)`), nunca chamando `calculos` dentro do teste.
 - **Nenhuma regra nas rotas:** cada rota só lê o formulário, chama `validacao`, `calculos`, `manutencao`, `contas` e `repositorio`, e escolhe o template ou o redirecionamento. Formatar data, horário, duração e km na tela é apresentação e fica em filtros Jinja registrados no `app.py`.
-- **Erros:** toda rota que recebe formulário captura `ValueError`, mostra `str(erro)` no topo do formulário (`.erro`) e devolve o formulário com o que foi digitado, menos senhas (spec P3). Código de resposta 200 no formulário com erro; 302 depois de salvar (padrão POST → redirecionar → GET).
+- **Erros:** toda rota que recebe formulário captura `ValueError`, mostra `str(erro)` no topo do formulário (`.erro`) e devolve o formulário com o que foi digitado, menos senhas (spec técnica P3). Código de resposta 200 no formulário com erro; 302 depois de salvar (padrão POST → redirecionar → GET).
 - **Falhas seguidas:** depois de 3 falhas seguidas no mesmo teste, paro e aviso.
 - **Teste que passa de primeira** (marcado com ⚠): registro no commit e faço uma **verificação por mutação**, sem commit: altero de propósito a linha que o teste protege, mostro o teste falhando e desfaço. **[Aprovar]**
 - Um passo por vez; ao fim de cada grupo (A, B, C...) paro e mostro o resultado.
@@ -120,7 +120,7 @@ Commits de B: `test(validacao): ...` e `feat(validacao): ...`, mais `docs: adici
 | C3 ⚠ ✅ | 2.5 | `test_perfil_tem_guia_de_consumo` | `<details>` do protótipo no template |
 | C4 ✅ | 7.2 | `test_manutencao_vazia_mostra_lista_pronta_do_tipo_do_veiculo` (parametrizado `moto`/`carro`) e `test_manutencao_troca_para_a_lista_do_outro_tipo` | `GET /manutencao` com `repositorio.itens_para_editar` (tipo do perfil, CA2.7); `?tipo=` só para trocar enquanto a lista é de exemplo; aviso de exemplo |
 | C5 ✅ | 7.1 | `test_manutencao_mostra_custo_por_km_de_cada_item` (óleo R$ 120,00 a cada 1.000 km → "R$ 0,1200 por km") | `POST /manutencao` com `validar_item` e `salvar_itens_manutencao`; filtro de 4 casas |
-| C6 ✅ | 7.3 | `test_item_invalido_mostra_erro_e_nao_salva_nenhum` | Valida a lista inteira antes de salvar; erro "Item N: ..." (spec P5) |
+| C6 ✅ | 7.3 | `test_item_invalido_mostra_erro_e_nao_salva_nenhum` | Valida a lista inteira antes de salvar; erro "Item N: ..." (spec técnica P5) |
 | C7 ✅ | P4 | `test_adicionar_item_nao_salva_e_mostra_linha_vazia`, `test_remover_item_ao_salvar` | Botão `acao=adicionar`; caixa `remover` |
 
 #### Grupo D: fechar turno e resultado (H3, H4, H7)
@@ -175,7 +175,7 @@ Cerca de 35 passos de A e 2 de B, com uns 75 commits. Depois do plano vêm a rev
 | # | Tarefa | Estado |
 |---|---|---|
 | D1 | `docs/prd.md` e `docs/design.md` (aula 3, com manutenção e guia de consumo) | ✅ |
-| D2 | `docs/spec.md` com telas, rotas, jornadas e tabela critério → teste (Franciele, com a parte do back-end) | ✅ |
+| D2 | `docs/spec.md` (produto: por quê, jornadas, critérios de sucesso e fora do escopo) e `docs/spec-tecnica.md` (telas, rotas e tabela critério → teste), separados em 15/12 (Franciele, com a parte do back-end) | ✅ |
 | D3 | `docs/plano.md` (este arquivo) | ✅ |
 | D4 | `docs/revisao.md`: decisões do back-end, do protótipo e do front-end, com a saída do pytest | ✅ |
 | D5 | `README.md` nas quatro formas do Diátaxis (tutorial, guia, referência, explicação) | ⏳ depois das telas |

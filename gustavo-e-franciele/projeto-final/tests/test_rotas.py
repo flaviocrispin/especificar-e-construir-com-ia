@@ -448,8 +448,8 @@ def test_ganho_zero_e_aceito(cliente, conn, com_perfil):
         ({"km_inicial": "12120", "km_final": "12000"}, "O km final não pode ser menor que o inicial"),  # CA3.4
         ({"ganho": "-10,00"}, "Ganho: não pode ser negativo"),  # CA3.8
         ({"ganho": "abc"}, "Ganho: informe um número, como 12,50"),  # CA3.8
-        ({"inicio": "abc"}, "Início: informe o horário como 18:30"),  # spec P2
-        ({"data": "abc"}, "Data: informe uma data, como 11/12/2026"),  # spec P2
+        ({"inicio": "abc"}, "Início: informe o horário como 18:30"),  # spec técnica P2
+        ({"data": "abc"}, "Data: informe uma data, como 11/12/2026"),  # spec técnica P2
     ],
 )
 def test_turno_invalido_mostra_erro_e_nao_salva(cliente, conn, com_perfil, mudanca, mensagem):
@@ -531,7 +531,7 @@ def test_liquido_negativo_aparece_com_sinal(cliente, com_perfil):
 
     # CA3.6: 100 km ÷ 40 km/l = 2,5 l × R$ 6,00 = R$ 15,00; 10,50 − 15,00 = −4,50.
     assert "<dt>Combustível</dt><dd>R$ 15,00</dd>" in pagina
-    assert '<span class="valor negativo">−R$ 4,50</span>' in pagina  # em vermelho (spec 3.6)
+    assert '<span class="valor negativo">−R$ 4,50</span>' in pagina  # em vermelho (spec técnica 3.6)
     assert '<span class="veredito abaixo">abaixo</span>' in linha(pagina, "R$/km")
     assert '<span class="veredito abaixo">abaixo</span>' in linha(pagina, "R$/hora")
 
@@ -798,7 +798,7 @@ def test_item_invalido_mostra_erro_e_nao_salva_nenhum(cliente, conn, logado, cus
 
     pagina = html(resposta)
     assert resposta.status_code == 200
-    assert f'<p class="erro">{mensagem}</p>' in pagina  # CA7.3, spec P5
+    assert f'<p class="erro">{mensagem}</p>' in pagina  # CA7.3, spec técnica P5
     assert repositorio.listar_itens_manutencao(conn, logado) == []  # nenhum item salvo
     for custo, km in zip(custos, kms):  # a lista volta como foi digitada
         assert f'name="custo" inputmode="decimal" value="{custo}"' in pagina
@@ -816,7 +816,7 @@ def test_adicionar_item_nao_salva_e_mostra_linha_vazia(cliente, conn, logado):
 
     pagina = html(resposta)
     assert resposta.status_code == 200
-    assert repositorio.listar_itens_manutencao(conn, logado) == []  # spec P4: não salva
+    assert repositorio.listar_itens_manutencao(conn, logado) == []  # spec técnica P4: não salva
     assert pagina.count('name="nome"') == 3
     assert 'name="nome" value="Pneu traseiro"' in pagina  # o que foi digitado continua
     assert 'id="nome3" name="nome" value=""' in pagina  # linha nova em branco

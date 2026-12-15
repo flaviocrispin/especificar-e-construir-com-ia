@@ -155,7 +155,7 @@ def criar_app(conn, secret_key=None):
                 except ValueError as erro:
                     return render_template(
                         "manutencao.html", linhas=linhas, removidos=removidos,
-                        erro=f"Item {numero}: {erro}",  # spec P5
+                        erro=f"Item {numero}: {erro}",  # spec técnica P5
                     )
             repositorio.salvar_itens_manutencao(conn, usuario_id, itens)
             return redirect("/manutencao")
