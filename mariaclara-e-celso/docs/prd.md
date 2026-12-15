@@ -172,7 +172,7 @@ Em todos os critérios, **agora = 08/12/2026 às 10:00** (horário da Bahia), sa
 
 ## Perguntas em aberto
 
-1. **Telas:** a interface é a linha de comando (decidida no `docs/design.md`). Falta decidir como mostrar o desenho dela: telas no Claude Design ou um desenho em ASCII da saída do terminal.
+1. ~~**Telas:** como mostrar o desenho da linha de comando?~~ Resolvida: exemplos de entrada e saída em `docs/prototipo/exemplos.md`.
 
 ## Fora do escopo
 
