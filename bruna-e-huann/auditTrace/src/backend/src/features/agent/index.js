@@ -13,8 +13,22 @@
  * @property {number} remaining
  */
 export { loadKnowledgeBase } from './knowledgeBase.js'
-export { createFakeLlmAdapter, createLlmAdapter } from './llmAdapter.js'
+export {
+  createFakeLlmAdapter,
+  createLlmAdapter,
+  getLlmProviderName,
+  LlmAdapterConfigurationError,
+} from './llmAdapter.js'
 export { retrieveKnowledge } from './retriever.js'
+export {
+  AgentRateLimitError,
+  createAgentLimiter,
+  DEFAULT_GLOBAL_DAILY_LIMIT,
+  DEFAULT_IP_LIMIT_PER_HOUR,
+  IP_WINDOW_MS,
+  SESSION_LIMIT,
+} from './limiter.js'
+export { createAgentRoutes } from './agentRoutes.js'
 export {
   AGENT_ALLOWED_ROUTES,
   DEFAULT_REFUSAL,

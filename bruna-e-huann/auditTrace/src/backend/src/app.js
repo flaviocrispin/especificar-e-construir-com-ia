@@ -11,6 +11,7 @@ import {
   createSupabaseAuditRepository,
   createSupabaseEvidenceRepository,
 } from './features/audit/index.js'
+import { createAgentRoutes } from './features/agent/index.js'
 import { createDashboardRouter } from './features/dashboard/index.js'
 import { createPurchasesRouter } from './features/purchases/index.js'
 import {
@@ -94,6 +95,7 @@ function createApp({
   auditService,
   corsOrigins,
   demoDependencies,
+  agentOptions = {},
   preparedDemoServices,
   supplierService,
 } = {}) {
@@ -107,6 +109,7 @@ function createApp({
   }
 
   const app = express()
+  app.set('trust proxy', 1)
   app.use(createCorsMiddleware(corsOrigins))
   const demoServices = demo
     ? validateDemoServices(
@@ -136,6 +139,8 @@ function createApp({
         : 'AuditTrace API is operational',
     })
   })
+
+  app.use('/api/agent', createAgentRoutes({ ...agentOptions, demo }))
 
   if (demoServices) {
     const { purchaseService, alertsService } = demoServices
