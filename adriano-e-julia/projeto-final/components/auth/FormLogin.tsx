@@ -99,6 +99,7 @@ export function FormLogin({ acessos }: { acessos: AcessoDemo[] }) {
         value={perfil ? PONTOS : senha}
         readOnly={Boolean(perfil)}
         semOlho={Boolean(perfil)}
+        ajuda={perfil ? "A senha de demonstração fica no servidor e não é exibida. O olho funciona com a senha que você digitar." : undefined}
         onChange={(e) => setSenha(e.target.value)}
         erro={erros.senha}
       />
