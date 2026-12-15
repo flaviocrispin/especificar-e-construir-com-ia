@@ -44,6 +44,18 @@
     </fieldset>
 
     <fieldset class="cartao grupo">
+      <legend>{{ icone("list-details") }}Seus aplicativos</legend>
+      {# Revisão D18: os aplicativos marcados já aparecem na tela de fechar turno. #}
+      <p class="dica dica-topo">Marque onde você trabalha. Eles já aparecem prontos ao fechar o turno.</p>
+      <div class="marcar-apps">
+        {% for app in sugestoes %}
+        <label><input type="checkbox" name="apps" value="{{ app }}"{% if app in apps %} checked{% endif %}>{{ app }}</label>
+        {% endfor %}
+      </div>
+      <div class="campo"><label for="outro_app">Outro aplicativo</label><input id="outro_app" name="outro_app" maxlength="30" value="{{ outro_app }}" placeholder="Nome do app"></div>
+    </fieldset>
+
+    <fieldset class="cartao grupo">
       <legend>{{ icone("road") }}Suas metas</legend>
       <p class="dica">Opcionais. Com elas, o resultado mostra se o turno chegou lá.</p>
       <div class="campos">

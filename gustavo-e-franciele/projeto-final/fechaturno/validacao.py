@@ -5,6 +5,7 @@ from dataclasses import dataclass
 from datetime import date, time
 from decimal import Decimal
 
+from fechaturno.aplicativos import APLICATIVOS, TAMANHO_MAXIMO_NOME, GanhoApp
 from fechaturno.calculos import Perfil
 from fechaturno.manutencao import ItemManutencao
 
@@ -143,3 +144,45 @@ def validar_item(nome, custo, km_intervalo):
         custo=_nao_negativo(custo, "Custo da troca"),
         km_intervalo=_positivo(km_intervalo, "Km entre trocas"),
     )
+
+
+def validar_ganhos_app(apps, valores, corridas):
+    """Linhas "aplicativo, ganho, corridas" do formulário viram GanhoApp (revisão D18).
+
+    Linha toda em branco é ignorada. Corridas em branco valem 0 (não informado).
+    Os erros dizem a linha: "Aplicativo 2: escolha o aplicativo".
+    """
+    ganhos, vistos = [], {}  # nome em minúsculas -> nome como apareceu primeiro
+    for numero, (app, valor, qtd) in enumerate(zip(apps, valores, corridas), start=1):
+        app, valor, qtd = (app or "").strip(), (valor or "").strip(), (qtd or "").strip()
+        if not (app or valor or qtd):
+            continue
+        prefixo = f"Aplicativo {numero}"
+        if not app:
+            raise ValueError(f"{prefixo}: escolha o aplicativo")
+        if len(app) > TAMANHO_MAXIMO_NOME:
+            raise ValueError(f"{prefixo}: use até {TAMANHO_MAXIMO_NOME} caracteres no nome")
+        if app.lower() in vistos:
+            raise ValueError(f"{prefixo}: {vistos[app.lower()]} já está na lista")
+        ganho = _nao_negativo(valor, f"{prefixo}: Ganho")
+        if qtd and not qtd.isdigit():
+            raise ValueError(f"{prefixo}: corridas precisa ser um número inteiro")
+        vistos[app.lower()] = app
+        ganhos.append(GanhoApp(app, ganho, int(qtd) if qtd else 0))
+    return ganhos
+
+
+def validar_lista_apps(marcados, outro):
+    """Aplicativos em que a pessoa trabalha: os marcados da lista e um "Outro" livre."""
+    lista = []
+    for app in marcados:
+        if app not in APLICATIVOS:
+            raise ValueError("Aplicativos: escolha da lista ou use o campo Outro")
+        if app not in lista:
+            lista.append(app)
+    outro = (outro or "").strip()
+    if len(outro) > TAMANHO_MAXIMO_NOME:
+        raise ValueError(f"Aplicativos: use até {TAMANHO_MAXIMO_NOME} caracteres no Outro")
+    if outro and outro not in lista:
+        lista.append(outro)
+    return lista

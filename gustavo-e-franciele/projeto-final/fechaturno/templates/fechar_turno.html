@@ -1,7 +1,8 @@
 {% extends "base.html" %}
 {% from "_icones.html" import icone %}
 {% set pagina = "fechar" %}
-{% block titulo %}Fechar turno{% endblock %}
+{% block titulo %}Fechar turno  <script src="{{ url_for('static', filename='fechar_turno.js') }}" defer></script>
+{% endblock %}
 {% block conteudo %}
   {% if passos %}
   {# Guia dentro do uso: some quando os três passos estão feitos. #}
@@ -44,7 +45,24 @@
 
     <fieldset class="cartao grupo">
       <legend>{{ icone("gas-station") }}Quanto entrou</legend>
-      <div class="campo"><label for="ganho">Ganho bruto (R$)</label><input id="ganho" name="ganho" inputmode="decimal" value="{{ valores.ganho }}" placeholder="180,00" required class="grande"><small>Como o app mostra, com gorjetas e bônus</small></div>
+      {# Revisão D18: o total de cada aplicativo, em vez de cada corrida. A soma vira o ganho. #}
+      <p class="dica dica-topo">Quanto cada aplicativo pagou no turno, como aparece no app, com gorjetas e bônus.</p>
+      <datalist id="lista-apps">{% for app in sugestoes %}<option value="{{ app }}">{% endfor %}</datalist>
+      <div class="linhas-app" data-linhas-app>
+        {% for linha in linhas_app %}
+        <div class="linha-app">
+          <div class="campo"><label for="app{{ loop.index }}">Aplicativo</label><input id="app{{ loop.index }}" name="app" value="{{ linha.app }}" list="lista-apps" placeholder="iFood" autocomplete="off"></div>
+          <div class="campo"><label for="valor_app{{ loop.index }}">Ganho (R$)</label><input id="valor_app{{ loop.index }}" name="valor_app" inputmode="decimal" value="{{ linha.valor }}" placeholder="120,00"></div>
+          <div class="campo"><label for="corridas_app{{ loop.index }}">Corridas</label><input id="corridas_app{{ loop.index }}" name="corridas_app" inputmode="numeric" value="{{ linha.corridas }}" placeholder="14"></div>
+        </div>
+        {% endfor %}
+      </div>
+      <button class="botao fantasma so-com-script" type="button" data-mais-app hidden>{{ icone("plus") }}Outro aplicativo</button>
+      <p class="soma-apps" data-soma-apps aria-live="polite"></p>
+      <details class="so-total"{% if valores.ganho %} open{% endif %}>
+        <summary>Prefere informar só o total do turno?</summary>
+        <div class="campo"><label for="ganho">Ganho bruto do turno (R$)</label><input id="ganho" name="ganho" inputmode="decimal" value="{{ valores.ganho }}" placeholder="180,00" class="grande"><small>Use só se não preencher os aplicativos acima. Com aplicativos, vale a soma deles.</small></div>
+      </details>
     </fieldset>
 
     <fieldset class="cartao grupo">
@@ -59,4 +77,5 @@
       <button class="botao" type="submit">Fechar turno</button>
     </div>
   </form>
+  <script src="{{ url_for('static', filename='fechar_turno.js') }}" defer></script>
 {% endblock %}

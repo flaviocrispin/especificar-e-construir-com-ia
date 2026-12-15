@@ -13,7 +13,7 @@ from flask import Flask, flash, redirect, render_template, request, session
 
 from werkzeug.exceptions import HTTPException
 
-from fechaturno import calculos, contas, manutencao, repositorio, validacao
+from fechaturno import aplicativos, calculos, contas, manutencao, repositorio, validacao
 
 log = logging.getLogger(__name__)
 
@@ -120,13 +120,19 @@ def criar_app(conn, secret_key=None):
         if request.method == "POST":
             valores = {campo: request.form.get(campo, "") for campo in CAMPOS_PERFIL}
             veiculo = {campo: request.form.get(campo, "") for campo in CAMPOS_VEICULO}
+            marcados, outro = request.form.getlist("apps"), request.form.get("outro_app", "")
             try:
                 # Valida tudo antes de gravar: com qualquer erro, nada é salvo (CA2.2, CA2.6).
                 novo_veiculo = validacao.validar_veiculo(veiculo["tipo_veiculo"], veiculo["apelido"])
                 novo = validacao.validar_perfil(**valores)
+                apps = validacao.validar_lista_apps(marcados, outro)
             except ValueError as erro:
-                return render_template("perfil.html", valores=valores, veiculo=veiculo, erro=str(erro))
+                return render_template(
+                    "perfil.html", valores=valores, veiculo=veiculo, erro=str(erro),
+                    sugestoes=aplicativos.APLICATIVOS, apps=marcados, outro_app=outro,
+                )
             repositorio.salvar_perfil(conn, usuario_id, novo, novo_veiculo)
+            repositorio.salvar_apps(conn, usuario_id, apps)
             return redirect("/perfil")
         salvo = repositorio.obter_perfil(conn, usuario_id)
         valores = {campo: numero_br(getattr(salvo, campo, None)) for campo in CAMPOS_PERFIL}
@@ -135,7 +141,12 @@ def criar_app(conn, secret_key=None):
             "tipo_veiculo": salvo_veiculo.tipo if salvo_veiculo else "",
             "apelido": salvo_veiculo.apelido if salvo_veiculo else "",
         }
-        return render_template("perfil.html", valores=valores, veiculo=veiculo)
+        apps = repositorio.obter_apps(conn, usuario_id)
+        outros = [app for app in apps if app not in aplicativos.APLICATIVOS]
+        return render_template(
+            "perfil.html", valores=valores, veiculo=veiculo,
+            sugestoes=aplicativos.APLICATIVOS, apps=apps, outro_app=outros[0] if outros else "",
+        )
 
     @app.route("/manutencao", methods=["GET", "POST"])
     def manutencao_itens():
@@ -188,30 +199,39 @@ def criar_app(conn, secret_key=None):
             flash("Configure seu veículo antes de fechar um turno")  # CA3.7
             return redirect("/perfil")
         valores = {campo: request.form.get(campo, "") for campo in CAMPOS_TURNO}
+        linhas_app = _linhas_app_do_formulario()
         if request.method == "GET":
             valores["data"] = date.today().isoformat()  # quem fecha o turno de ontem troca a data
+            # Revisão D18: uma linha para cada aplicativo do perfil, mais uma em branco.
+            linhas_app = [{"app": app, "valor": "", "corridas": ""} for app in repositorio.obter_apps(conn, usuario_id)]
+        linhas_app = linhas_app + [{"app": "", "valor": "", "corridas": ""}] * max(0, 1 - _linhas_vazias(linhas_app))
+        tela = {"valores": valores, "linhas_app": linhas_app, "sugestoes": aplicativos.APLICATIVOS}
         if request.method == "POST":
             try:
+                data = validacao.para_data(valores["data"], "Data")
+                ganhos = validacao.validar_ganhos_app(
+                    [l["app"] for l in linhas_app], [l["valor"] for l in linhas_app], [l["corridas"] for l in linhas_app]
+                )
+                # Com aplicativos, o ganho é a soma deles; sem, vale o campo "Ganho" (como antes).
+                ganho = sum((g.valor for g in ganhos), Decimal("0")) if ganhos else validacao.para_decimal(valores["ganho"], "Ganho")
                 turno_id = repositorio.salvar_turno(
                     conn,
                     usuario_id,
-                    validacao.para_data(valores["data"], "Data"),
-                    validacao.para_decimal(valores["ganho"], "Ganho"),
+                    data,
+                    ganho,
                     validacao.para_decimal(valores["km_inicial"], "Km inicial"),
                     validacao.para_decimal(valores["km_final"], "Km final"),
                     validacao.para_horario(valores["inicio"], "Início"),
                     validacao.para_horario(valores["fim"], "Fim"),
                     perfil_atual,
+                    apps=ganhos,
                 )
             except ValueError as erro:
                 return render_template(
-                    "fechar_turno.html", valores=valores, erro=str(erro),
-                    passos=_primeiros_passos(conn, usuario_id),
+                    "fechar_turno.html", **tela, erro=str(erro), passos=_primeiros_passos(conn, usuario_id),
                 )
             return redirect(f"/turnos/{turno_id}")
-        return render_template(
-            "fechar_turno.html", valores=valores, passos=_primeiros_passos(conn, usuario_id)
-        )
+        return render_template("fechar_turno.html", **tela, passos=_primeiros_passos(conn, usuario_id))
 
     @app.get("/turnos")
     def historico():
@@ -223,7 +243,7 @@ def criar_app(conn, secret_key=None):
         turno = repositorio.obter_turno(conn, session["usuario_id"], turno_id)
         if turno is None:
             return _turno_nao_encontrado()
-        return render_template("resultado.html", turno=turno, corrida={})
+        return render_template("resultado.html", turno=turno, corrida={}, por_app=aplicativos.resumir([turno.apps]))
 
     @app.post("/turnos/<int:turno_id>/corridas")
     def lancar_corrida(turno_id):
@@ -242,8 +262,15 @@ def criar_app(conn, secret_key=None):
             )
         except ValueError as erro:
             # CA5.5: o erro aparece no cartão de corridas, com o que foi digitado.
-            return render_template("resultado.html", turno=turno, corrida=corrida, erro=str(erro))
+            return render_template(
+                "resultado.html", turno=turno, corrida=corrida, erro=str(erro), por_app=aplicativos.resumir([turno.apps])
+            )
         return redirect(f"/turnos/{turno_id}")
+
+    @app.get("/aplicativos")
+    def comparar_aplicativos():
+        # Revisão D18: onde vale mais a pena trabalhar, somando os turnos separados por app.
+        return render_template("aplicativos.html", resumo=repositorio.resumo_por_app(conn, session["usuario_id"]))
 
     @app.post("/sair")
     def sair():
@@ -336,6 +363,21 @@ def _primeiros_passos(conn, usuario_id):
     if all(feito for _, _, feito in passos):
         return None
     return passos
+
+
+def _linhas_app_do_formulario():
+    """Linhas "aplicativo, ganho, corridas" como foram digitadas (para voltar na tela)."""
+    apps = request.form.getlist("app")
+    valores = request.form.getlist("valor_app")
+    corridas = request.form.getlist("corridas_app")
+    return [
+        {"app": a, "valor": v, "corridas": c}
+        for a, v, c in zip(apps, valores + [""] * len(apps), corridas + [""] * len(apps))
+    ]
+
+
+def _linhas_vazias(linhas):
+    return sum(1 for l in linhas if not (l["app"] or l["valor"] or l["corridas"]))
 
 
 def _turno_nao_encontrado():

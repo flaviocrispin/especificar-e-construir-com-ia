@@ -2,10 +2,12 @@
 
 import logging
 import sqlite3
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import date, time
 from decimal import Decimal
 
+from fechaturno import aplicativos
+from fechaturno.aplicativos import GanhoApp
 from fechaturno.calculos import (
     Perfil,
     ResultadoCorrida,
@@ -27,7 +29,8 @@ CREATE TABLE IF NOT EXISTS usuarios (
     nome TEXT NOT NULL DEFAULT '',
     telefone TEXT NOT NULL DEFAULT '',
     tipo_veiculo TEXT NOT NULL DEFAULT '',
-    apelido TEXT NOT NULL DEFAULT ''
+    apelido TEXT NOT NULL DEFAULT '',
+    apps TEXT NOT NULL DEFAULT ''
 );
 
 -- Um perfil por usuário. Dinheiro e medidas como texto ("5.89") para virar Decimal exato.
@@ -59,6 +62,13 @@ CREATE TABLE IF NOT EXISTS turnos (
     manutencao_km TEXT NOT NULL DEFAULT '0'
 );
 
+CREATE TABLE IF NOT EXISTS turno_apps (
+    id INTEGER PRIMARY KEY,
+    turno_id INTEGER NOT NULL REFERENCES turnos (id),
+    app TEXT NOT NULL,
+    valor TEXT NOT NULL,
+    corridas INTEGER NOT NULL DEFAULT 0
+);
 CREATE TABLE IF NOT EXISTS corridas (
     id INTEGER PRIMARY KEY,
     turno_id INTEGER NOT NULL REFERENCES turnos (id),
@@ -93,6 +103,7 @@ _COLUNAS_NOVAS = {
         "telefone": "TEXT NOT NULL DEFAULT ''",
         "tipo_veiculo": "TEXT NOT NULL DEFAULT ''",  # revisão D17: o veículo é da conta
         "apelido": "TEXT NOT NULL DEFAULT ''",
+        "apps": "TEXT NOT NULL DEFAULT ''",  # revisão D18: aplicativos em que a pessoa trabalha
     },
     "perfis": {"tipo_veiculo": "TEXT NOT NULL DEFAULT ''", "apelido": "TEXT NOT NULL DEFAULT ''"},
 }
@@ -273,14 +284,18 @@ class TurnoSalvo:
     resultado: ResultadoTurno
     corridas: list  # lista de CorridaSalva, na ordem em que foram lançadas
     avisos: list  # textos de conferir_corridas (CA5.3, CA5.4)
+    apps: list = field(default_factory=list)  # GanhoApp de cada aplicativo (revisão D18)
 
 
-def salvar_turno(conn, usuario_id, data, ganho, km_inicial, km_final, inicio, fim, perfil):
+def salvar_turno(conn, usuario_id, data, ganho, km_inicial, km_final, inicio, fim, perfil, apps=()):
     """Valida e grava o turno com a cópia do perfil; devolve o id.
 
     Se o turno for inválido, fechar_turno levanta ValueError e nada é gravado.
+    Com apps (lista de GanhoApp), a soma deles precisa ser igual ao ganho (revisão D18).
     """
     fechar_turno(ganho, km_inicial, km_final, inicio, fim, perfil)
+    if apps and sum((a.valor for a in apps), Decimal("0")) != ganho:
+        raise ValueError("A soma dos aplicativos precisa ser igual ao ganho do turno")
     with conn:
         cursor = conn.execute(
             """
@@ -304,6 +319,10 @@ def salvar_turno(conn, usuario_id, data, ganho, km_inicial, km_final, inicio, fi
                 _texto(perfil.manutencao_km),
             ),
         )
+        conn.executemany(
+            "INSERT INTO turno_apps (turno_id, app, valor, corridas) VALUES (?, ?, ?, ?)",
+            [(cursor.lastrowid, a.app, _texto(a.valor), a.corridas) for a in apps],
+        )
     log.info("Turno fechado: turno %s, usuário %s", cursor.lastrowid, usuario_id)
     return cursor.lastrowid
 
@@ -317,6 +336,13 @@ def _corridas_do_turno(conn, turno_id, perfil):
         valor, km = _decimal(linha["valor"]), _decimal(linha["km"])
         corridas.append(CorridaSalva(linha["id"], valor, km, avaliar_corrida(valor, km, perfil)))
     return corridas
+
+
+def _apps_do_turno(conn, turno_id):
+    linhas = conn.execute(
+        "SELECT app, valor, corridas FROM turno_apps WHERE turno_id = ? ORDER BY id", (turno_id,)
+    ).fetchall()
+    return [GanhoApp(linha["app"], _decimal(linha["valor"]), linha["corridas"]) for linha in linhas]
 
 
 def _montar_turno(conn, linha):
@@ -349,6 +375,7 @@ def _montar_turno(conn, linha):
         resultado=resultado,
         corridas=corridas,
         avisos=avisos,
+        apps=_apps_do_turno(conn, linha["id"]),
     )
 
 
@@ -381,3 +408,20 @@ def adicionar_corrida(conn, usuario_id, turno_id, valor, km):
             (turno_id, _texto(valor), _texto(km)),
         )
     return cursor.lastrowid
+
+
+def salvar_apps(conn, usuario_id, apps):
+    """Guarda na conta os aplicativos em que a pessoa trabalha (revisão D18)."""
+    with conn:
+        conn.execute("UPDATE usuarios SET apps = ? WHERE id = ?", ("|".join(apps), usuario_id))
+
+
+def obter_apps(conn, usuario_id):
+    """Aplicativos da conta, na ordem em que foram escolhidos; lista vazia se nenhum."""
+    linha = conn.execute("SELECT apps FROM usuarios WHERE id = ?", (usuario_id,)).fetchone()
+    return [app for app in (linha["apps"] if linha else "").split("|") if app]
+
+
+def resumo_por_app(conn, usuario_id):
+    """Comparação entre aplicativos em todos os turnos do usuário (revisão D18)."""
+    return aplicativos.resumir(turno.apps for turno in listar_turnos(conn, usuario_id))

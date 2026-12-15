@@ -63,8 +63,25 @@
     {% endif %}
   </section>
 
-  <section class="cartao">
-    <h2>Corridas{% if turno.corridas %} <span class="contagem">{{ turno.corridas | length }}</span>{% endif %}</h2>
+  {% if por_app %}
+  {# Revisão D18: quanto cada aplicativo pagou neste turno. #}
+  <section class="cartao por-app">
+    <h2>Por aplicativo</h2>
+    <table class="numeros">
+      <thead><tr><th>App</th><th>Ganho</th><th>Corridas</th><th>Por corrida</th><th>Parte</th></tr></thead>
+      <tbody>
+        {% for a in por_app %}
+        <tr><td>{{ a.app }}</td><td>{{ a.valor | reais }}</td><td>{{ a.corridas if a.corridas else "—" }}</td><td>{{ a.por_corrida | reais if a.por_corrida is not none else "—" }}</td><td>{{ a.participacao }}%</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    <p class="sub"><a href="/aplicativos">Comparar os aplicativos em todos os turnos</a></p>
+  </section>
+  {% endif %}
+
+  {# As corridas uma a uma viraram opcionais: o comum é lançar o total de cada aplicativo. #}
+  <details class="cartao corridas"{% if turno.corridas or erro %} open{% endif %}>
+    <summary><h2>Corridas uma a uma{% if turno.corridas %} <span class="contagem">{{ turno.corridas | length }}</span>{% endif %}</h2><span class="sub">Opcional: para ver quais corridas compensaram</span></summary>
     {# CA5.3, CA5.4: avisos só informam; nada é bloqueado. #}
     {% for aviso in turno.avisos %}<p class="aviso">{{ aviso }}</p>{% endfor %}
     {% if turno.corridas %}
@@ -87,7 +104,7 @@
       </div>
       <button class="botao secundario" type="submit">{{ icone("plus") }}Lançar corrida</button>
     </form>
-  </section>
+  </details>
 
   <div class="acoes">
     <a class="botao" href="/turnos/novo">Fechar outro turno</a>
