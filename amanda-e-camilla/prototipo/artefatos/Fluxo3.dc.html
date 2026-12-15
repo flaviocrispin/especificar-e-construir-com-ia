@@ -284,7 +284,7 @@ html,body{overflow-x:hidden}
 </form>
 <aside style="grid-column: span 4; display: flex; flex-direction: column; gap: 12px; position: sticky; top: 24px;">
 <span class="caption" style="color: var(--ink-muted);">Prévia do anúncio</span>
-<x-import component-from-global-scope="DesapegaAi.ListingCard" title="{{prev.title}}" price="{{prev.price}}" condition="{{prev.cond}}" location="Pinheiros, SP" tone="lilac"></x-import>
+<x-import component-from-global-scope="DesapegaAi.ListingCard" title="{{prev.title}}" price="{{prev.price}}" condition="{{prev.cond}}" location="Pinheiros, SP" tone="lilac" image="{{prev.image}}"></x-import>
 <p class="small" style="margin: 0; color: var(--ink-muted);">É assim que seu produto vai aparecer na página inicial.</p>
 </aside>
 </div>
@@ -303,7 +303,7 @@ html,body{overflow-x:hidden}
 <x-import component-from-global-scope="DesapegaAi.Button" variant="ghost" size="lg" on-click="{{goLoja}}">Ver meus anúncios</x-import>
 </div>
 </div>
-<x-import component-from-global-scope="DesapegaAi.ListingCard" title="{{prev.title}}" price="{{prev.price}}" condition="{{prev.cond}}" location="Pinheiros, SP" tone="lilac"></x-import>
+<x-import component-from-global-scope="DesapegaAi.ListingCard" title="{{prev.title}}" price="{{prev.price}}" condition="{{prev.cond}}" location="Pinheiros, SP" tone="lilac" image="{{prev.image}}"></x-import>
 </div>
 </main>
 </sc-if>
@@ -314,7 +314,7 @@ html,body{overflow-x:hidden}
 <div class="pgrid">
 <sc-for list="{{vitrine}}" as="p" hint-placeholder-count="4">
 <div style="position: relative;">
-<x-import component-from-global-scope="DesapegaAi.ListingCard" title="{{p.title}}" price="{{p.price}}" condition="{{p.cond}}" location="{{p.loc}}" tone="{{p.tone}}"></x-import>
+<x-import component-from-global-scope="DesapegaAi.ListingCard" title="{{p.title}}" price="{{p.price}}" condition="{{p.cond}}" location="{{p.loc}}" tone="{{p.tone}}" image="{{p.image}}"></x-import>
 <sc-if value="{{p.mine}}" hint-placeholder-val="{{ false }}">
 <div style="position: absolute; top: -18px; right: 0;"><x-import component-from-global-scope="DesapegaAi.Sticker" tone="pink" size="sm" rotate="{{tilt}}">Novo</x-import></div>
 </sc-if>
@@ -390,6 +390,7 @@ class Component extends DCLogic {
     var priceTxt = f.mod === 'doacao' ? 'Grátis' : (f.preco ? 'R$ ' + f.preco : 'R$ —');
     var nErr = Object.keys(s.e).length;
     var tones = ['lilac', 'lime', 'pink', 'butter', 'sun'];
+    var fotoSim = function (n, tone) { if (!n) return ''; var c = { lilac: '#e9d3f7', lime: '#d3efa0', pink: '#ff9fbf', butter: '#fbe98a', sun: '#ffd60a' }[tone || 'lilac']; return 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 264 172"><rect width="264" height="172" fill="' + c + '"/><g fill="none" stroke="#3a1a0b" stroke-width="5" stroke-linejoin="round"><rect x="102" y="50" width="60" height="44" rx="8"/><path d="M118 50l6-10h16l6 10"/><circle cx="132" cy="72" r="11"/></g><text x="132" y="124" text-anchor="middle" font-family="Nunito, Arial, sans-serif" font-weight="800" font-size="14" letter-spacing="1" fill="#3a1a0b">' + (n === 1 ? '1 FOTO' : n + ' FOTOS') + '</text></svg>'); };
     var photos = []; for (var i = 0; i < s.photos; i++) photos.push({ tone: tones[i], remove: function () { var n = self.state.photos - 1; self.setState({ photos: n, e: self.state.tried ? self.validate(self.state.f, n) : {} }); } });
     var demoL = s.demo ? [Object.assign({}, s.demo, { isDemo: true,
       status: s.demo.available ? 'Disponível' : 'Indisponível', statusColor: s.demo.available ? 'var(--success)' : 'var(--ink-muted)', opacity: s.demo.available ? 1 : 0.6,
@@ -413,7 +414,7 @@ class Component extends DCLogic {
       { title: 'Berço de madeira com colchão', price: 'Doação', cond: 'Usado', loc: 'Tijuca, RJ', tone: 'lime' },
       { title: 'Vestido midi floral, tam. P', price: 'R$ 60', cond: 'Novo com etiqueta', loc: 'Moema, SP', tone: 'pink' }
     ];
-    var vitrine = (s.published && s.available ? [{ title: s.published.title, price: s.published.price, cond: s.published.cond, loc: 'Pinheiros, SP', tone: 'pink', mine: true }] : []).concat(base);
+    var vitrine = (s.published && s.available ? [{ title: s.published.title, price: s.published.price, cond: s.published.cond, loc: 'Pinheiros, SP', tone: 'lilac', mine: true, image: fotoSim(s.published.photos) }] : []).concat(base.map(function (b) { return Object.assign({ image: '' }, b); }));
     var venda = f.mod === 'venda', doacao = f.mod === 'doacao';
     var doPublish = function () { var sn = snap(); self.setState({ published: sn, available: true }); self.go('publicado');
       /* simulação: alguém pergunta sobre o anúncio pouco depois de publicar */
@@ -466,7 +467,7 @@ class Component extends DCLogic {
       vendaBg: venda ? 'var(--ink)' : 'var(--surface-raised)', vendaFg: venda ? 'var(--surface)' : 'var(--ink)',
       doacaoBg: doacao ? 'var(--ink)' : 'var(--surface-raised)', doacaoFg: doacao ? 'var(--surface)' : 'var(--ink)',
       hasErrors: nErr > 0, errorTitle: nErr === 1 ? 'Falta 1 coisa para publicar.' : 'Faltam ' + nErr + ' coisas para publicar.',
-      prev: { title: f.nome || 'Nome do produto', price: priceTxt, cond: f.cond || 'Condição' },
+      prev: { title: f.nome || 'Nome do produto', price: priceTxt, cond: f.cond || 'Condição', image: fotoSim(s.photos) },
       photoCount: s.photos === 1 ? '1 foto' : s.photos + ' fotos',
       review: function (ev) {
         ev.preventDefault();
