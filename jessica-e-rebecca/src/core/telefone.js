@@ -16,7 +16,7 @@ function numeroValido(numero) {
 }
 
 export function classificarTelefone(texto) {
-  if (!/^\+\d[\d ()-]*$/.test(texto)) {
+  if (!/^\+\d/.test(texto)) {
     return null;
   }
 
