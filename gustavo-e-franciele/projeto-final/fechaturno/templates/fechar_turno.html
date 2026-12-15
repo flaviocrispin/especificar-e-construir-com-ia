@@ -31,16 +31,24 @@
   </div>
 
   <form class="formulario" method="post" action="/turnos/novo">
+    {# Enter num campo usa o primeiro botão do formulário: este, que fecha o turno (e não um período). #}
+    <button class="padrao" type="submit" tabindex="-1" aria-hidden="true">Fechar turno</button>
     {% if erro %}<p class="erro">{{ erro }}</p>{% endif %}
 
     <fieldset class="cartao grupo">
       <legend>{{ icone("clock") }}Quando</legend>
+      {# Revisão D19: um toque preenche início e fim (sem JavaScript, a tela recarrega já preenchida). #}
+      <div class="periodos" role="group" aria-label="Turno do dia">
+        {% for p in periodos %}
+        <button class="periodo{% if valores.inicio == p.inicio and valores.fim == p.fim %} escolhido{% endif %}" type="submit" name="periodo" value="{{ p.nome }}" data-inicio="{{ p.inicio }}" data-fim="{{ p.fim }}" formnovalidate>{{ p.rotulo }}<small>{{ p.inicio }}–{{ p.fim }}</small></button>
+        {% endfor %}
+      </div>
       <div class="campos">
         <div class="campo inteiro"><label for="data">Data</label><input id="data" name="data" type="date" value="{{ valores.data }}" required></div>
         <div class="campo"><label for="inicio">Início</label><input id="inicio" name="inicio" type="time" value="{{ valores.inicio }}" required></div>
         <div class="campo"><label for="fim">Fim</label><input id="fim" name="fim" type="time" value="{{ valores.fim }}" required></div>
       </div>
-      <p class="dica">Passou da meia-noite? Ponha o horário do fim mesmo.</p>
+      <p class="dica">Toque no turno do dia ou digite os horários. Passou da meia-noite? Ponha o horário do fim mesmo. Os horários de cada turno você muda no Perfil.</p>
     </fieldset>
 
     <fieldset class="cartao grupo">

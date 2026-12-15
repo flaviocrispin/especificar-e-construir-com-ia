@@ -56,6 +56,21 @@
     </fieldset>
 
     <fieldset class="cartao grupo">
+      <legend>{{ icone("clock") }}Seus turnos do dia</legend>
+      {# Revisão D19: na tela de fechar turno, um toque usa estes horários. #}
+      <p class="dica dica-topo">Na hora de fechar, um toque preenche o início e o fim.</p>
+      <div class="tabela-periodos">
+        {% for p in periodos %}
+        <div class="linha-periodo">
+          <span class="rotulo-periodo">{{ p.rotulo }}</span>
+          <label class="campo"><span>Início</span><input name="{{ p.nome }}_inicio" type="time" value="{{ p.inicio }}" aria-label="{{ p.rotulo }}, início"></label>
+          <label class="campo"><span>Fim</span><input name="{{ p.nome }}_fim" type="time" value="{{ p.fim }}" aria-label="{{ p.rotulo }}, fim"></label>
+        </div>
+        {% endfor %}
+      </div>
+    </fieldset>
+
+    <fieldset class="cartao grupo">
       <legend>{{ icone("road") }}Suas metas</legend>
       <p class="dica">Opcionais. Com elas, o resultado mostra se o turno chegou lá.</p>
       <div class="campos">

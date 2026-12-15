@@ -30,7 +30,8 @@ CREATE TABLE IF NOT EXISTS usuarios (
     telefone TEXT NOT NULL DEFAULT '',
     tipo_veiculo TEXT NOT NULL DEFAULT '',
     apelido TEXT NOT NULL DEFAULT '',
-    apps TEXT NOT NULL DEFAULT ''
+    apps TEXT NOT NULL DEFAULT '',
+    periodos TEXT NOT NULL DEFAULT ''
 );
 
 -- Um perfil por usuário. Dinheiro e medidas como texto ("5.89") para virar Decimal exato.
@@ -104,6 +105,7 @@ _COLUNAS_NOVAS = {
         "tipo_veiculo": "TEXT NOT NULL DEFAULT ''",  # revisão D17: o veículo é da conta
         "apelido": "TEXT NOT NULL DEFAULT ''",
         "apps": "TEXT NOT NULL DEFAULT ''",  # revisão D18: aplicativos em que a pessoa trabalha
+        "periodos": "TEXT NOT NULL DEFAULT ''",  # revisão D19: horários de manhã, almoço, janta e madrugada
     },
     "perfis": {"tipo_veiculo": "TEXT NOT NULL DEFAULT ''", "apelido": "TEXT NOT NULL DEFAULT ''"},
 }
@@ -425,3 +427,34 @@ def obter_apps(conn, usuario_id):
 def resumo_por_app(conn, usuario_id):
     """Comparação entre aplicativos em todos os turnos do usuário (revisão D18)."""
     return aplicativos.resumir(turno.apps for turno in listar_turnos(conn, usuario_id))
+
+
+# Revisão D19: horários-padrão dos turnos do dia, até a pessoa trocar no perfil.
+PERIODOS_PADRAO = {
+    "manha": (time(6, 0), time(11, 0)),
+    "almoco": (time(11, 0), time(15, 0)),
+    "janta": (time(18, 0), time(23, 0)),
+    "madrugada": (time(23, 0), time(3, 0)),
+}
+
+
+def salvar_periodos(conn, usuario_id, periodos):
+    """Guarda os horários como "manha=06:00-11:00|almoco=...", na conta."""
+    texto = "|".join(
+        f"{nome}={inicio.strftime('%H:%M')}-{fim.strftime('%H:%M')}" for nome, (inicio, fim) in periodos.items()
+    )
+    with conn:
+        conn.execute("UPDATE usuarios SET periodos = ? WHERE id = ?", (texto, usuario_id))
+
+
+def obter_periodos(conn, usuario_id):
+    """Horários dos turnos do dia da pessoa; os padrão para o que ela não trocou."""
+    linha = conn.execute("SELECT periodos FROM usuarios WHERE id = ?", (usuario_id,)).fetchone()
+    periodos = dict(PERIODOS_PADRAO)
+    for parte in (linha["periodos"] if linha else "").split("|"):
+        if "=" in parte:
+            nome, horas = parte.split("=", 1)
+            inicio, fim = horas.split("-", 1)
+            if nome in periodos:
+                periodos[nome] = (time.fromisoformat(inicio), time.fromisoformat(fim))
+    return periodos

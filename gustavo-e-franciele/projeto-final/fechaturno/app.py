@@ -121,18 +121,24 @@ def criar_app(conn, secret_key=None):
             valores = {campo: request.form.get(campo, "") for campo in CAMPOS_PERFIL}
             veiculo = {campo: request.form.get(campo, "") for campo in CAMPOS_VEICULO}
             marcados, outro = request.form.getlist("apps"), request.form.get("outro_app", "")
+            textos_periodos = {chave: request.form[chave] for chave in request.form if chave.endswith(("_inicio", "_fim"))}
             try:
                 # Valida tudo antes de gravar: com qualquer erro, nada é salvo (CA2.2, CA2.6).
                 novo_veiculo = validacao.validar_veiculo(veiculo["tipo_veiculo"], veiculo["apelido"])
                 novo = validacao.validar_perfil(**valores)
                 apps = validacao.validar_lista_apps(marcados, outro)
+                # Sem os campos de período no formulário, os horários ficam como estão.
+                periodos = validacao.validar_periodos(textos_periodos) if textos_periodos else None
             except ValueError as erro:
                 return render_template(
                     "perfil.html", valores=valores, veiculo=veiculo, erro=str(erro),
                     sugestoes=aplicativos.APLICATIVOS, apps=marcados, outro_app=outro,
+                    periodos=_periodos_digitados(textos_periodos, conn, usuario_id),
                 )
             repositorio.salvar_perfil(conn, usuario_id, novo, novo_veiculo)
             repositorio.salvar_apps(conn, usuario_id, apps)
+            if periodos is not None:
+                repositorio.salvar_periodos(conn, usuario_id, periodos)
             return redirect("/perfil")
         salvo = repositorio.obter_perfil(conn, usuario_id)
         valores = {campo: numero_br(getattr(salvo, campo, None)) for campo in CAMPOS_PERFIL}
@@ -146,6 +152,7 @@ def criar_app(conn, secret_key=None):
         return render_template(
             "perfil.html", valores=valores, veiculo=veiculo,
             sugestoes=aplicativos.APLICATIVOS, apps=apps, outro_app=outros[0] if outros else "",
+            periodos=_periodos_para_tela(repositorio.obter_periodos(conn, usuario_id)),
         )
 
     @app.route("/manutencao", methods=["GET", "POST"])
@@ -206,6 +213,14 @@ def criar_app(conn, secret_key=None):
             linhas_app = [{"app": app, "valor": "", "corridas": ""} for app in repositorio.obter_apps(conn, usuario_id)]
         linhas_app = linhas_app + [{"app": "", "valor": "", "corridas": ""}] * max(0, 1 - _linhas_vazias(linhas_app))
         tela = {"valores": valores, "linhas_app": linhas_app, "sugestoes": aplicativos.APLICATIVOS}
+        tela["periodos"] = _periodos_para_tela(repositorio.obter_periodos(conn, usuario_id))
+        escolhido = request.form.get("periodo")
+        if request.method == "POST" and escolhido:
+            # Revisão D19, sem JavaScript: o toque no período só preenche início e fim.
+            for periodo in tela["periodos"]:
+                if periodo["nome"] == escolhido:
+                    valores["inicio"], valores["fim"] = periodo["inicio"], periodo["fim"]
+            return render_template("fechar_turno.html", **tela, passos=_primeiros_passos(conn, usuario_id))
         if request.method == "POST":
             try:
                 data = validacao.para_data(valores["data"], "Data")
@@ -374,6 +389,24 @@ def _linhas_app_do_formulario():
         {"app": a, "valor": v, "corridas": c}
         for a, v, c in zip(apps, valores + [""] * len(apps), corridas + [""] * len(apps))
     ]
+
+
+def _periodos_para_tela(periodos):
+    """Lista na ordem do dia: [{"nome": "manha", "rotulo": "Manhã", "inicio": "06:00", "fim": "11:00"}, ...]."""
+    return [
+        {"nome": nome, "rotulo": rotulo,
+         "inicio": periodos[nome][0].strftime("%H:%M"), "fim": periodos[nome][1].strftime("%H:%M")}
+        for nome, rotulo in validacao.PERIODOS
+    ]
+
+
+def _periodos_digitados(textos, conn, usuario_id):
+    """Na tela de erro do perfil, os horários voltam como foram digitados."""
+    salvos = _periodos_para_tela(repositorio.obter_periodos(conn, usuario_id))
+    for periodo in salvos:
+        periodo["inicio"] = textos.get(f"{periodo['nome']}_inicio", periodo["inicio"])
+        periodo["fim"] = textos.get(f"{periodo['nome']}_fim", periodo["fim"])
+    return salvos
 
 
 def _linhas_vazias(linhas):

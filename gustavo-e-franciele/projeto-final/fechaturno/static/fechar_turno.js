@@ -45,4 +45,20 @@
     lista.addEventListener("input", atualizar);
     atualizar();
   }
+
+  // Revisão D19: tocar num turno do dia preenche início e fim na hora, sem recarregar.
+  var inicio = document.getElementById("inicio");
+  var fim = document.getElementById("fim");
+  document.querySelectorAll("button.periodo").forEach(function (botao) {
+    botao.addEventListener("click", function (evento) {
+      if (!inicio || !fim) return;
+      evento.preventDefault();
+      inicio.value = botao.dataset.inicio;
+      fim.value = botao.dataset.fim;
+      document.querySelectorAll("button.periodo").forEach(function (outro) {
+        outro.classList.toggle("escolhido", outro === botao);
+        outro.setAttribute("aria-pressed", outro === botao ? "true" : "false");
+      });
+    });
+  });
 })();

@@ -457,6 +457,34 @@ details.corridas > summary h2::after { content: "▾"; margin-left: var(--e2); c
 details.corridas[open] > summary { margin-bottom: var(--e3); }
 .por-app .numeros td, .por-app .numeros th { padding-left: var(--e1); padding-right: var(--e1); font-size: var(--t-legenda); }
 
+/* Turnos do dia (revisão D19) */
+.periodos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--e2); margin-bottom: var(--e4); }
+.periodo {
+  display: grid;
+  justify-items: start;
+  gap: 2px;
+  min-height: 56px;
+  padding: var(--e2) var(--e3);
+  border: 1.5px solid var(--linha);
+  border-radius: var(--raio-campo);
+  background: var(--papel);
+  color: var(--tinta);
+  font: 700 var(--t-texto)/1.1 var(--fonte);
+  text-align: left;
+  cursor: pointer;
+}
+.periodo small { color: var(--suave); font-weight: 500; font-size: var(--t-mini); }
+.periodo:hover { border-color: var(--borda-campo); }
+.periodo.escolhido { border: 2px solid var(--botao); background: var(--sinal-fundo); color: var(--sinal-texto); }
+.tabela-periodos { display: grid; gap: var(--e3); }
+.linha-periodo { display: grid; grid-template-columns: 82px minmax(0, 1fr) minmax(0, 1fr); gap: var(--e2); align-items: end; }
+.rotulo-periodo { font-weight: 700; padding-bottom: 15px; }
+.linha-periodo input { padding-left: 10px; padding-right: 6px; }
+.linha-periodo .campo > span { font-weight: 600; font-size: var(--t-mini); color: var(--suave); }
+.linha-periodo + .linha-periodo input { padding-left: 10px; padding-right: 6px; }
+.linha-periodo .campo > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+@media (min-width: 600px) { .periodos { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+
 /* Perfil: links da conta */
 .conta-links { padding: var(--e1) var(--e4); }
 .conta-links > a, .conta-links button {

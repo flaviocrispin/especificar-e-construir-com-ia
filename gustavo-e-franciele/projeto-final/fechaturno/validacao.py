@@ -186,3 +186,22 @@ def validar_lista_apps(marcados, outro):
     if outro and outro not in lista:
         lista.append(outro)
     return lista
+
+
+# Turnos do dia (revisão D19): nome no formulário -> rótulo na tela, na ordem do dia.
+PERIODOS = (("manha", "Manhã"), ("almoco", "Almoço"), ("janta", "Janta"), ("madrugada", "Madrugada"))
+
+
+def validar_periodos(textos):
+    """{"manha_inicio": "06:00", "manha_fim": "11:00", ...} vira {"manha": (time, time), ...}.
+
+    O fim pode ser antes do início (a madrugada passa da meia-noite), mas não igual.
+    """
+    periodos = {}
+    for nome, rotulo in PERIODOS:
+        inicio = para_horario(textos.get(f"{nome}_inicio", ""), f"{rotulo}, início")
+        fim = para_horario(textos.get(f"{nome}_fim", ""), f"{rotulo}, fim")
+        if inicio == fim:
+            raise ValueError(f"{rotulo}: o fim precisa ser diferente do início")
+        periodos[nome] = (inicio, fim)
+    return periodos
