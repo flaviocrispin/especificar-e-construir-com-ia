@@ -39,7 +39,7 @@ def criar_app(conn, secret_key=None):
     app.add_template_filter(numero_br)
     app.add_template_filter(calculos.formatar_reais, "reais")
     app.add_template_filter(km_br)
-    app.add_template_filter(reais_por_km)
+    app.add_template_filter(reais_a_cada_100_km)
     app.add_template_filter(horas)
     app.add_template_filter(data_br)
     app.add_template_filter(horario)
@@ -257,10 +257,12 @@ def numero_br(valor):
     return format(valor, "f").replace(".", ",")
 
 
-def reais_por_km(valor):
-    """Custo por km de manutenção com 4 casas (revisão D1): "R$ 0,0036 por km"."""
-    quatro_casas = valor.quantize(Decimal("0.0001"), rounding=ROUND_HALF_UP)
-    return f"R$ {format(quatro_casas, 'f').replace('.', ',')} por km"
+def reais_a_cada_100_km(valor):
+    """Custo de manutenção a cada 100 km (revisão D16): Decimal("0.12") vira "R$ 12,00 a cada 100 km".
+
+    Por km, os valores eram pequenos demais para ler ("R$ 0,0036 por km").
+    """
+    return f"{calculos.formatar_reais(valor * 100)} a cada 100 km"
 
 
 def _linhas_do_formulario():

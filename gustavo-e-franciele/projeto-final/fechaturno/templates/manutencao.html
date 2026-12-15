@@ -5,7 +5,7 @@
 {% block conteudo %}
   <div class="titulo-pagina">
     <h1>Manutenção</h1>
-    <p class="sub">Cada troca vira um custo por km, descontado em todo turno.</p>
+    <p class="sub">Quanto cada peça custa a cada 100 km rodados. Um óleo de R$ 120,00 que dura 1.000 km custa R$ 12,00 a cada 100 km rodados. Esse custo é descontado em todo turno.</p>
   </div>
 
   <form class="formulario" method="post" action="/manutencao">
@@ -28,8 +28,8 @@
       {% set n = loop.index %}
       <details class="item"{% if erro or linha.custo_km is not defined %} open{% endif %}>
         <summary>
-          <span class="item-nome">{{ linha.nome or "Item novo" }}{% if linha.custo and linha.km_intervalo %}<small>R$ {{ linha.custo }} a cada {{ linha.km_intervalo }} km</small>{% endif %}</span>
-          {%- if linha.custo_km is defined %}<span>{{ linha.custo_km | reais_por_km }}</span>{% endif %}
+          <span class="item-nome">{{ linha.nome or "Item novo" }}{% if linha.custo and linha.km_intervalo %}<small>Troca de R$ {{ linha.custo }} a cada {{ linha.km_intervalo }} km</small>{% endif %}</span>
+          {%- if linha.custo_km is defined %}<span>{{ linha.custo_km | reais_a_cada_100_km }}</span>{% endif %}
           {{ icone("chevron-down") }}
         </summary>
         <div class="item-campos">
@@ -45,7 +45,7 @@
 
     <div class="barra-acao">
       {% if total is defined %}
-      <div class="total"><span>Manutenção total</span><span>{{ total | reais_por_km }}</span></div>
+      <div class="total"><span>Manutenção total</span><span>{{ total | reais_a_cada_100_km }}</span></div>
       {% endif %}
       <button class="botao" type="submit" name="acao" value="salvar">Salvar itens</button>
     </div>
