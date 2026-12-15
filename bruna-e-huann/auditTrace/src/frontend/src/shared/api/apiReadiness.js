@@ -13,6 +13,7 @@ const INTERNAL_ROUTES = [
   '/alertas',
   '/auditoria',
   '/politicas-e-padroes',
+  '/agent',
 ]
 
 function matchInternalRoute(pathname) {
@@ -38,6 +39,8 @@ function doesRouteRequireApi({
     case '/alertas':
     case '/politicas-e-padroes':
       return sourceParam !== 'demo'
+    case '/agent':
+      return false
     case '/fornecedores':
       return true
     default:

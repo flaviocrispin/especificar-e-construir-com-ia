@@ -100,6 +100,21 @@ function getLastUserQuestion(history) {
   return [...history].reverse().find(({ role }) => role === 'user')?.content ?? ''
 }
 
+function getOperationalRoute(question) {
+  const normalized = question
+    .normalize('NFD')
+    .replace(/\p{M}/gu, '')
+    .toLocaleLowerCase('pt-BR')
+  const mentionsPurchase = /\b(?:compra|compras|pedido|pedidos)\b/.test(
+    normalized,
+  )
+  const asksForOperationalData =
+    /\b(?:status|situacao|andamento|numero|id|atual)\b/.test(normalized) ||
+    /#\s*\d+/.test(normalized)
+
+  return mentionsPurchase && asksForOperationalData ? '/compras' : undefined
+}
+
 function getTokenCount(usage, field) {
   const count = usage?.[field]
   return Number.isSafeInteger(count) && count >= 0 ? count : null
@@ -193,11 +208,13 @@ function createAgentController({
 
       if (chunks.length === 0) {
         const remaining = reservation.commit()
+        const suggestedRoute = getOperationalRoute(question)
         const data = {
           answer: DEFAULT_REFUSAL,
           sources: [],
           coverage: 'none',
           remaining,
+          ...(suggestedRoute ? { suggestedRoute } : {}),
         }
         logRequest(logger, {
           requestId,
@@ -283,15 +300,22 @@ function createAgentController({
         retrievedChunks: chunks,
       })
       const remaining = reservation.commit()
+      const suggestedRoute =
+        validated.suggestedRoute ??
+        (validated.coverage === 'none'
+          ? getOperationalRoute(question)
+          : undefined)
       const data = {
         answer: validated.answer,
-        sources: validated.sources.map(({ id, title, route }) => ({
+        sources: validated.sources.map(({ id, title, route, excerpt }) => ({
           id,
           title,
           route,
+          excerpt,
         })),
         coverage: validated.coverage,
         remaining,
+        ...(suggestedRoute ? { suggestedRoute } : {}),
       }
       logRequest(logger, {
         requestId,

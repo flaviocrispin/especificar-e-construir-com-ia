@@ -1,5 +1,8 @@
 import assert from 'node:assert/strict'
 import { after, afterEach, before, test } from 'node:test'
+import { createElement } from 'react'
+import { renderToStaticMarkup } from 'react-dom/server'
+import { MemoryRouter } from 'react-router'
 import { createServer } from 'vite'
 import { create } from 'zustand'
 
@@ -43,6 +46,8 @@ let agentStore
 let agentStoreFactory
 let identityStore
 let demoActors
+let AgentMessage
+let getInternalDestination
 
 before(async () => {
   process.env.VITE_API_BASE_URL = '/api'
@@ -63,6 +68,9 @@ before(async () => {
   agentStoreFactory = await vite.ssrLoadModule(
     '/src/features/agent/storeFactory.js',
   )
+  ;({ AgentMessage, getInternalDestination } = await vite.ssrLoadModule(
+    '/src/features/agent/components/AgentMessage.jsx',
+  ))
   ;({ useAgentStore: agentStore } = await vite.ssrLoadModule(
     '/src/features/agent/index.js',
   ))
@@ -108,10 +116,16 @@ test('agent API sends the session header, JSON request and a 60-second timeout',
   const serverResponse = {
     answer: 'Use the approved process.',
     sources: [
-      { id: 'R01', title: 'Policy guide', route: '/politicas-e-padroes' },
+      {
+        id: 'R01',
+        title: 'Policy guide',
+        route: '/politicas-e-padroes',
+        excerpt: 'A purchase change invalidates its approval.',
+      },
     ],
     coverage: 'full',
     remaining: 24,
+    suggestedRoute: '/compras',
   }
   const timeoutValues = []
   let requestUrl
@@ -147,6 +161,7 @@ test('agent API sends the session header, JSON request and a 60-second timeout',
     history: request.history,
   })
   assert.deepEqual(timeoutValues, [60_000])
+  assert.equal(response.suggestedRoute, '/compras')
 })
 
 test('agent API rejects malformed responses and a missing session ID', async () => {
@@ -154,7 +169,14 @@ test('agent API rejects malformed responses and a missing session ID', async () 
     Response.json({
       data: {
         answer: 'An answer without valid metadata.',
-        sources: [],
+        sources: [
+          {
+            id: 'R01',
+            title: 'Policy guide',
+            route: '/politicas-e-padroes',
+            excerpt: 'Excerpt',
+          },
+        ],
         coverage: 'unsupported',
         remaining: 24,
       },
@@ -169,6 +191,27 @@ test('agent API rejects malformed responses and a missing session ID', async () 
     }),
     { code: 'UNEXPECTED_RESPONSE' },
   )
+
+  globalThis.fetch = async () =>
+    Response.json({
+      data: {
+        answer: 'Refusal',
+        sources: [],
+        coverage: 'none',
+        remaining: 29,
+        suggestedRoute: 'https://outside.example',
+      },
+    })
+  await assert.rejects(
+    agentApi.sendAgentMessage({
+      conversationId: 'conversation-1',
+      question: 'Question',
+      history: [],
+      sessionId: 'session-123',
+    }),
+    { code: 'UNEXPECTED_RESPONSE' },
+  )
+
   await assert.rejects(
     agentApi.sendAgentMessage({
       conversationId: 'conversation-1',
@@ -192,6 +235,48 @@ test('agent health API returns the server health payload', async () => {
   }
 
   assert.deepEqual(await agentApi.getAgentHealth(), health)
+})
+
+test('agent message renders markdown without raw HTML and restricts links to internal routes', () => {
+  const markup = renderToStaticMarkup(
+    createElement(
+      MemoryRouter,
+      { initialEntries: ['/agent'] },
+      createElement(AgentMessage, {
+        message: {
+          id: 'answer-1',
+          role: 'assistant',
+          content:
+            'Resposta **fundamentada**.\n\n<script>alert(1)</script>\n\n[Políticas](/politicas-e-padroes) · [Externo](https://outside.example)',
+          sources: [
+            {
+              id: 'R01',
+              title: 'Revalidação de compras alteradas',
+              route: '/politicas-e-padroes',
+              excerpt: 'A edição invalida a aprovação vigente.',
+            },
+            {
+              id: 'R02',
+              title: 'Segregação de funções',
+              route: '/politicas-e-padroes',
+              excerpt: 'A autoaprovação é bloqueada.',
+            },
+          ],
+          coverage: 'full',
+        },
+        isLatestResponse: true,
+      }),
+    ),
+  )
+
+  assert.match(markup, /<strong class="font-semibold">fundamentada<\/strong>/)
+  assert.doesNotMatch(markup, /<script>/)
+  assert.match(markup, /href="\/politicas-e-padroes"/)
+  assert.doesNotMatch(markup, /href="https:\/\/outside\.example"/)
+  assert.equal((markup.match(/<details open=""/g) ?? []).length, 1)
+  assert.equal(getInternalDestination('/compras?fonte=api'), '/compras?fonte=api')
+  assert.equal(getInternalDestination('https://outside.example'), null)
+  assert.equal(getInternalDestination('//outside.example'), null)
 })
 
 test('agent store persists UUID session, conversations and server remaining', () => {

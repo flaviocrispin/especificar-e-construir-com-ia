@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef } from 'react'
+import { lazy, Suspense, useLayoutEffect, useRef } from 'react'
 import {
   BrowserRouter,
   matchPath,
@@ -15,6 +15,13 @@ import { PoliciesPage } from '@/features/policies'
 import { PurchasesPage } from '@/features/purchases/pages/PurchasesPage'
 import { AccessPage, LandingPage, PublicLayout } from '@/features/public-site'
 import { SuppliersPage } from '@/features/suppliers/pages/SuppliersPage'
+import { LoadingState } from '@/shared/components'
+
+const AgentPage = lazy(() =>
+  import('@/features/agent').then(({ AgentPage: Page }) => ({
+    default: Page,
+  })),
+)
 
 const publicPages = [
   {
@@ -78,6 +85,16 @@ function AppRoutes() {
         <Route path="/alertas" element={<AlertsPage />} />
         <Route path="/auditoria" element={<AuditPage />} />
         <Route path="/politicas-e-padroes" element={<PoliciesPage />} />
+        <Route
+          path="/agent"
+          element={
+            <Suspense
+              fallback={<LoadingState label="Carregando Assistente de regras" />}
+            >
+              <AgentPage />
+            </Suspense>
+          }
+        />
         <Route path="*" element={<NotFoundPage />} />
       </Route>
     </Routes>

@@ -14,12 +14,14 @@
  * @property {string} id
  * @property {string} title
  * @property {string} route
+ * @property {string} excerpt
  *
  * @typedef {object} AgentMessageResponse
  * @property {string} answer
  * @property {AgentSource[]} sources
  * @property {'full' | 'partial' | 'none'} coverage
  * @property {number} remaining
+ * @property {string} [suggestedRoute]
  */
 const AGENT_API_PATHS = Object.freeze({
   messages: '/agent/messages',
@@ -27,5 +29,13 @@ const AGENT_API_PATHS = Object.freeze({
 })
 
 const AGENT_SESSION_HEADER = 'X-Agent-Session'
+const AGENT_ALLOWED_ROUTES = Object.freeze([
+  '/dashboard',
+  '/compras',
+  '/fornecedores',
+  '/alertas',
+  '/auditoria',
+  '/politicas-e-padroes',
+])
 
-export { AGENT_API_PATHS, AGENT_SESSION_HEADER }
+export { AGENT_ALLOWED_ROUTES, AGENT_API_PATHS, AGENT_SESSION_HEADER }

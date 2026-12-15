@@ -101,6 +101,7 @@ test('rejects malformed or incomplete frontmatter and missing sections', () => {
 
 test('BM25 ranks relevant Portuguese sections and honors limit and minimum score', () => {
   const knowledge = loadKnowledgeBase({ directory: KNOWLEDGE_DIRECTORY })
+  assert.equal(retrieveKnowledge(knowledge, 'R02')[0].id, 'R02')
   const results = retrieveKnowledge(
     knowledge,
     'Como funciona a segregação quando o solicitante tenta aprovar a própria compra?',

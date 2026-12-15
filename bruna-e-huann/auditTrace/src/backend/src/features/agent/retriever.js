@@ -7,7 +7,9 @@ function tokenize(value) {
 }
 
 function scoreDocuments(documents, queryTerms) {
-  const tokenizedDocuments = documents.map(({ text }) => tokenize(text))
+  const tokenizedDocuments = documents.map(({ id, title, refs, text }) =>
+    tokenize([id, title, ...(Array.isArray(refs) ? refs : []), text].join(' ')),
+  )
   const documentFrequency = new Map()
 
   for (const terms of tokenizedDocuments) {

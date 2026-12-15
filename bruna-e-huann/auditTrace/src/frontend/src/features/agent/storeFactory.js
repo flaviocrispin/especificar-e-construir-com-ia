@@ -1,10 +1,14 @@
 import { create } from 'zustand'
 import { createJSONStorage, persist } from 'zustand/middleware'
+import { AGENT_ALLOWED_ROUTES } from './contracts.js'
 
 const AGENT_SESSION_STORAGE_KEY = 'audittrace-agent-session'
 const MAX_CONVERSATIONS = 5
 const MAX_SESSION_QUESTIONS = 30
 const MESSAGE_ROLES = new Set(['user', 'assistant'])
+const MESSAGE_COVERAGE_VALUES = new Set(['full', 'partial', 'none'])
+const REFUSAL_KINDS = new Set(['operational', 'standard', 'topic'])
+const ALLOWED_ROUTE_SET = new Set(AGENT_ALLOWED_ROUTES)
 
 function isUuid(value) {
   return (
@@ -55,10 +59,37 @@ function sanitizeStoredConversation(conversation) {
   }
 
   const messages = conversation.messages.filter(isStoredMessage)
+  const sanitizedMessages = messages.map((message) => ({
+    id: message.id,
+    role: message.role,
+    content: message.content,
+    createdAt: message.createdAt,
+    ...(Array.isArray(message.sources)
+      ? {
+          sources: message.sources.filter(
+            (source) =>
+              source &&
+              typeof source.id === 'string' &&
+              typeof source.title === 'string' &&
+              ALLOWED_ROUTE_SET.has(source.route) &&
+              typeof source.excerpt === 'string',
+          ),
+        }
+      : {}),
+    ...(MESSAGE_COVERAGE_VALUES.has(message.coverage)
+      ? { coverage: message.coverage }
+      : {}),
+    ...(ALLOWED_ROUTE_SET.has(message.suggestedRoute)
+      ? { suggestedRoute: message.suggestedRoute }
+      : {}),
+    ...(REFUSAL_KINDS.has(message.refusalKind)
+      ? { refusalKind: message.refusalKind }
+      : {}),
+  }))
   return {
     id: conversation.id,
     title: conversation.title,
-    messages,
+    messages: sanitizedMessages,
     questionCount:
       Number.isSafeInteger(conversation.questionCount) &&
       conversation.questionCount >= 0
@@ -156,6 +187,12 @@ function createAgentStore({
               : {}),
             ...(MESSAGE_COVERAGE_VALUES.has(message.coverage)
               ? { coverage: message.coverage }
+              : {}),
+            ...(ALLOWED_ROUTE_SET.has(message.suggestedRoute)
+              ? { suggestedRoute: message.suggestedRoute }
+              : {}),
+            ...(REFUSAL_KINDS.has(message.refusalKind)
+              ? { refusalKind: message.refusalKind }
               : {}),
           }
           const messages = [...conversation.messages, storedMessage]
@@ -259,8 +296,6 @@ function createAgentStore({
 
   return useAgentStore
 }
-
-const MESSAGE_COVERAGE_VALUES = new Set(['full', 'partial', 'none'])
 
 export {
   AGENT_SESSION_STORAGE_KEY,

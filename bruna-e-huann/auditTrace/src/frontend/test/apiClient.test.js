@@ -458,6 +458,7 @@ test('doesRouteRequireApi preserves isolated previews and independent demo modes
     doesRouteRequireApi({ pathname: '/fornecedores', search: '' }),
     true,
   )
+  assert.equal(doesRouteRequireApi({ pathname: '/agent', search: '' }), false)
   assert.equal(
     doesRouteRequireApi({ pathname: '/inexistente', search: '' }),
     false,
@@ -494,6 +495,7 @@ test('route classification follows React Router matching for slashes and case', 
     ['/Dashboard//', '?fonte=demo', false],
     ['/alertas///', '?fonte=demo', false],
     ['/Politicas-E-Padroes/', '?fonte=demo', false],
+    ['/Agent///', '', false],
     ['/compras/extra', '', false],
     ['//compras', '', false],
     ['/inexistente//', '', false],
@@ -509,6 +511,7 @@ test('route classification follows React Router matching for slashes and case', 
 
   assert.equal(matchInternalRoute('/Dashboard//'), '/dashboard')
   assert.equal(matchInternalRoute('/ALERTAS/'), '/alertas')
+  assert.equal(matchInternalRoute('/Agent///'), '/agent')
   assert.equal(
     matchInternalRoute('/politicas-e-padroes///'),
     '/politicas-e-padroes',

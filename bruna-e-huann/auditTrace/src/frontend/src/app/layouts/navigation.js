@@ -4,6 +4,7 @@ import {
   Building2,
   ClipboardList,
   LayoutDashboard,
+  MessageSquareText,
   ShoppingCart,
 } from 'lucide-react'
 
@@ -28,6 +29,11 @@ const navigationGroups = [
         to: '/politicas-e-padroes',
         label: 'Políticas e padrões',
         icon: BookOpen,
+      },
+      {
+        to: '/agent',
+        label: 'Assistente de regras',
+        icon: MessageSquareText,
       },
     ],
   },

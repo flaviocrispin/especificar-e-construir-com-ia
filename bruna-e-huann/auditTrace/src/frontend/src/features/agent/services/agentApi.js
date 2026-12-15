@@ -1,8 +1,13 @@
 import { ApiError, apiClient } from '../../../shared/api/apiClient.js'
-import { AGENT_API_PATHS, AGENT_SESSION_HEADER } from '../contracts.js'
+import {
+  AGENT_ALLOWED_ROUTES,
+  AGENT_API_PATHS,
+  AGENT_SESSION_HEADER,
+} from '../contracts.js'
 
 const AGENT_API_TIMEOUT_MS = 60_000
 const AGENT_COVERAGE_VALUES = new Set(['full', 'partial', 'none'])
+const ALLOWED_ROUTE_SET = new Set(AGENT_ALLOWED_ROUTES)
 
 function isAgentMessageResponse(value) {
   return (
@@ -13,13 +18,15 @@ function isAgentMessageResponse(value) {
       (source) =>
         typeof source?.id === 'string' &&
         typeof source.title === 'string' &&
-        typeof source.route === 'string' &&
-        source.route.startsWith('/'),
+        ALLOWED_ROUTE_SET.has(source.route) &&
+        typeof source.excerpt === 'string',
     ) &&
     AGENT_COVERAGE_VALUES.has(value.coverage) &&
     Number.isSafeInteger(value.remaining) &&
     value.remaining >= 0 &&
-    value.remaining <= 30
+    value.remaining <= 30 &&
+    (value.suggestedRoute === undefined ||
+      ALLOWED_ROUTE_SET.has(value.suggestedRoute))
   )
 }
 
@@ -74,6 +81,7 @@ async function getAgentHealth({ signal } = {}) {
 }
 
 export {
+  ALLOWED_ROUTE_SET,
   AGENT_API_TIMEOUT_MS,
   getAgentHealth,
   isAgentHealthResponse,
