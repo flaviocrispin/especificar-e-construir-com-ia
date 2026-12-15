@@ -130,7 +130,7 @@ function getFakeResponse({ system, messages }) {
     normalizedQuestion,
   )
   return {
-    answer: isReferenceQuestion
+    answer: isReferenceQuestion && chunk.kind !== 'reference'
       ? `A referência de ${chunk.id} é ${chunk.refs.join(', ')}.`
       : `${chunk.title} (${chunk.id})\n\n${excerpt}`,
     sourceIds: [chunk.id],

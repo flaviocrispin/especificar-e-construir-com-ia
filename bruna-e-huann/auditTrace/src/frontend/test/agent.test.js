@@ -230,7 +230,7 @@ test('agent API rejects malformed responses and a missing session ID', async () 
 test('agent health API returns the server health payload', async () => {
   const health = {
     provider: 'fake',
-    documentCount: 4,
+    documentCount: 5,
     globalLimitReached: false,
   }
   globalThis.fetch = async (url) => {

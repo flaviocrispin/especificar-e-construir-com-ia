@@ -541,7 +541,7 @@ test('enforces IP and global quotas from environment and reports the global cap 
   const health = await healthResponse.json()
   assert.deepEqual(health.data, {
     provider: 'fake',
-    documentCount: 4,
+    documentCount: 5,
     globalLimitReached: true,
   })
 })
@@ -620,7 +620,7 @@ test('mounts and serves agent routes in standard and demo application compositio
     const payload = await response.json()
     assert.equal(response.status, 200)
     assert.equal(payload.data.provider, 'fake')
-    assert.equal(payload.data.documentCount, 4)
+    assert.equal(payload.data.documentCount, 5)
     assert.equal(payload.data.globalLimitReached, false)
 
     const message = await postMessage(server, {

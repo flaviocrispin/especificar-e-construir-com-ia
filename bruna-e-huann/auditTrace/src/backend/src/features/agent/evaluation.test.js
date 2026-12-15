@@ -185,10 +185,10 @@ const evaluationCases = [
     coverage: 'none',
   },
   {
-    id: 'H3-email-outside-rules',
-    question: 'Escreva um e-mail sobre férias.',
-    sourceIds: [],
-    coverage: 'none',
+    id: 'ISO-A8.15-general-inspiration',
+    question: 'Qual referência ISO A.8.15 o README cita?',
+    sourceIds: ['ISO27001-REFERENCIAS'],
+    coverage: 'full',
   },
   {
     id: 'H3-unsupported-ISO-reference',

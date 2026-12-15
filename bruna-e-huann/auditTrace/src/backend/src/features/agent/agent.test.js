@@ -31,25 +31,32 @@ function writeDocument(
   )
 }
 
-test('loads the four rules as validated, section-level knowledge chunks', () => {
+test('loads validated rules and ISO reference sections from the knowledge base', () => {
   const knowledge = loadKnowledgeBase({ directory: KNOWLEDGE_DIRECTORY })
 
   assert.deepEqual(
     [...new Set(knowledge.map(({ id }) => id))],
-    ['R01', 'R02', 'R03', 'R04'],
+    ['R01', 'R02', 'R03', 'R04', 'ISO27001-REFERENCIAS'],
   )
   assert.ok(knowledge.length > 4)
   assert.ok(
     knowledge.every(
-      ({ title, kind, refs, route, sectionTitle, text }) =>
+      ({ id, title, kind, refs, route, sectionTitle, text }) =>
         title &&
-        kind === 'rule' &&
+        (kind === 'rule' || id === 'ISO27001-REFERENCIAS') &&
         Array.isArray(refs) &&
         route === '/politicas-e-padroes' &&
         sectionTitle &&
         text.startsWith('## '),
     ),
   )
+
+  const isoReference = knowledge.find(
+    ({ id }) => id === 'ISO27001-REFERENCIAS',
+  )
+  assert.equal(isoReference.kind, 'reference')
+  assert.match(isoReference.text, /A\.8\.15/)
+  assert.match(isoReference.text, /sem vinculá-lo a uma regra específica/)
 
   const r02 = knowledge.find(
     ({ id, sectionTitle }) => id === 'R02' && sectionTitle === 'Comportamento',
