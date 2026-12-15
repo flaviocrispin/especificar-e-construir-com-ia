@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; img-src 'self' data:; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src 'none'"
+    />
+    <title>Conferência de chaves PIX</title>
+    <link rel="icon" href="data:," />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap"
+    />
+    <link rel="stylesheet" href="styles.css" />
+    <script type="module" src="avulsa.js"></script>
+  </head>
+  <body>
+    <header class="topo">
+      <div class="topo__conteudo">
+        <div class="marca">
+          <svg width="28" height="28" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+            <rect x="1" y="1" width="26" height="26" rx="7" fill="#0B5D52"></rect>
+            <path d="M8 14.5l4 4 8-9" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"></path>
+          </svg>
+          <span class="marca__nome">Conferência de chaves PIX</span>
+          <span class="marca__selo">Web</span>
+        </div>
+        <div class="topo__local">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0B5D52" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="4" y="11" width="16" height="10" rx="2"></rect>
+            <path d="M8 11V7a4 4 0 0 1 8 0v4"></path>
+          </svg>
+          <span>Processamento local: os dados não saem do seu navegador</span>
+        </div>
+      </div>
+    </header>
+
+    <div class="aviso" id="aviso-sinteticos" role="note">
+      <div class="aviso__conteudo">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#8A5300" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 3l10 18H2z"></path>
+          <path d="M12 10v5"></path>
+          <path d="M12 18h.01"></path>
+        </svg>
+        <p><strong>Use apenas dados sintéticos.</strong> A ferramenta não bloqueia dados reais, mas recomenda não usá-los nas conferências.</p>
+        <button type="button" class="botao-aviso" id="fechar-aviso">Entendi</button>
+      </div>
+    </div>
+
+    <main class="principal">
+      <div class="titulo">
+        <h1>Confira chaves PIX antes de importar</h1>
+        <p>Identifique o tipo (CPF, CNPJ, e-mail, telefone ou chave aleatória), valide o formato e os dígitos verificadores e obtenha as versões normalizada e formatada.</p>
+      </div>
+
+      <div class="paineis">
+        <section class="cartao" aria-labelledby="t-avulsa">
+          <div class="cartao__cabecalho">
+            <h2 id="t-avulsa">Chave avulsa</h2>
+            <p>Uma chave por vez, para resolver um caso específico.</p>
+          </div>
+
+          <form id="form-avulsa" class="formulario" novalidate>
+            <label for="campo-chave">Chave PIX</label>
+            <div class="formulario__linha">
+              <input
+                id="campo-chave"
+                name="chave"
+                type="text"
+                placeholder="CPF, CNPJ, e-mail, telefone com +55 ou EVP"
+                autocomplete="off"
+                spellcheck="false"
+              />
+              <button type="submit" class="botao-primario">Validar chave</button>
+            </div>
+          </form>
+
+          <div class="exemplos" id="exemplos">
+            <span>Exemplos sintéticos:</span>
+          </div>
+
+          <div id="area-resultado" aria-live="polite">
+            <div class="vazio" id="sem-resultado">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#7A847D" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="11" cy="11" r="7"></circle>
+                <path d="M20 20l-3.5-3.5"></path>
+              </svg>
+              <p>Digite uma chave e clique em <strong>Validar chave</strong> ou pressione Enter para ver o tipo, a validade e as versões normalizada e formatada.</p>
+            </div>
+
+            <div class="resultado" id="resultado" hidden>
+              <div class="resultado__cabecalho">
+                <div class="resultado__tipo">
+                  <span class="rotulo-caixa-alta">Tipo identificado</span>
+                  <span class="resultado__tipo-valor" id="res-tipo"></span>
+                </div>
+                <span class="selo selo--valida" id="selo-valida" hidden>
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#135E3B" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>
+                  Válida
+                </span>
+                <span class="selo selo--invalida" id="selo-invalida" hidden>
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#9A2116" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12"></path><path d="M18 6L6 18"></path></svg>
+                  Inválida
+                </span>
+              </div>
+              <dl class="resultado__campos">
+                <div class="campo" id="linha-motivo" hidden>
+                  <dt>Motivo</dt>
+                  <dd class="campo__motivo" id="res-motivo"></dd>
+                </div>
+                <div class="campo">
+                  <dt>Entrada</dt>
+                  <dd class="mono" id="res-entrada"></dd>
+                </div>
+                <div class="campo">
+                  <dt>Normalizada</dt>
+                  <dd class="mono" id="res-normalizada"></dd>
+                </div>
+                <div class="campo">
+                  <dt>Formatada</dt>
+                  <dd class="mono" id="res-formatada"></dd>
+                </div>
+              </dl>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+  </body>
+</html>

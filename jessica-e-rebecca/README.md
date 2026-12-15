@@ -2,7 +2,7 @@
 
 Projeto de uma ferramenta para classificar, validar e formatar chaves Pix. O escopo do PRD abrange CPF, CNPJ, e-mail, telefone e chave aleatória, com validação avulsa e em lote por CSV. Dupla: Jéssica e Rebecca.
 
-> **Estado atual:** a CLI valida chaves avulsas dos tipos CPF, CNPJ numérico, e-mail, telefone e EVP. A interface Web e o processamento de CSV estão previstos no projeto.
+> **Estado atual:** a CLI e a Web validam chaves avulsas dos tipos CPF, CNPJ numérico, e-mail, telefone e EVP. O processamento de CSV está previsto no projeto.
 
 ## O que há aqui
 
@@ -39,4 +39,24 @@ node src/cli.js validar "529.982.247-26"
 
 O primeiro comando mostra o CPF normalizado como `52998224725` e formatado como `529.982.247-25`. O segundo mostra que o CPF é inválido por causa do dígito verificador.
 
-O comando `validar` usa o [núcleo de validação desta branch](src/core/index.js). O [PRD](docs/prd.md) reúne os critérios de aceite e o [mini design doc](docs/design.md) descreve a integração planejada com a Web e o lote CSV.
+### Abrir a Web
+
+A página fica em [web/](web/) e importa o mesmo núcleo e a mesma tabela de mensagens da CLI. Como o navegador só carrega módulos JavaScript por HTTP, é preciso servir a pasta `jessica-e-rebecca` inteira, e não apenas `web/`. Abrir o `index.html` com duplo clique não funciona.
+
+1. Entre na pasta `jessica-e-rebecca` e sirva-a com qualquer servidor estático. Com Python:
+
+   ```sh
+   python -m http.server 8000
+   ```
+
+2. Abra <http://localhost:8000/web/> no navegador.
+3. Leia o aviso **Use apenas dados sintéticos** no topo da página. Clique em **Entendi** para fechá-lo e continuar.
+4. Digite uma chave no campo **Chave PIX**, por exemplo `529.982.247-25`, e clique em **Validar chave** ou pressione Enter. Os botões de **Exemplos sintéticos** preenchem o campo com chaves prontas.
+5. Confira o resultado:
+   - chave válida: tipo, selo **Válida** e as versões normalizada (`52998224725`) e formatada (`529.982.247-25`);
+   - chave inválida: tipo, quando reconhecido, selo **Inválida** e o motivo. Com `529.982.247-26`, o motivo é `dígito verificador inválido`.
+6. Valide outra chave. O novo resultado substitui o anterior.
+
+Para encerrar, pressione Ctrl+C no terminal do servidor. A Web mostra o mesmo tipo, validade, formatos e motivo que a CLI; o teste [tests/web-avulsa.test.js](tests/web-avulsa.test.js) compara as duas interfaces e roda com `node --test`.
+
+O comando `validar` e a Web usam o [núcleo de validação desta branch](src/core/index.js). O [PRD](docs/prd.md) reúne os critérios de aceite e o [mini design doc](docs/design.md) descreve a integração planejada com a Web e o lote CSV.
