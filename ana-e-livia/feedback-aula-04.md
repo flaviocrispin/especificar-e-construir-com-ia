@@ -41,9 +41,9 @@ O protótipo é funcional e fiel ao PRD, com validações e regras de negócio b
 
 ## Atualização: 15/12/2026
 
-As mudanças estão no **PR #5** (`liviadfsilva:aluno/ana-e-livia` → `aluno/ana-e-livia`), aberto em 14/12, sem conflitos e ainda **não mergeado**. Até o merge, nada disso está no branch da disciplina.
+As mudanças chegaram pelo **PR #5** (`liviadfsilva:aluno/ana-e-livia` → `aluno/ana-e-livia`), aberto em 14/12 e **mergeado em 15/12** (commit `ff4b94a`). Elas já estão no branch da disciplina.
 
-**Atendido (no PR #5)**
+**Atendido (PR #5, mergeado)**
 - **Alternativas lado a lado:** `prototipo/pranchetas.html` mostra a A (na linha) e a B (painel de revisão) juntas, com o mesmo cenário do critério 1.4 e prós e contras de cada uma. A alternativa agora vem da URL (`?sobreposicao=inline|painel`), e não mais de um atributo no `<body>`.
 - **Realimentar o PRD:** nova seção "Protótipo", com links e uma tabela que mostra onde ver cada história.
 - **Limpeza:** a pasta `prd-&-design/` foi removida.
@@ -52,4 +52,4 @@ As mudanças estão no **PR #5** (`liviadfsilva:aluno/ana-e-livia` → `aluno/an
 **Ainda falta**
 - Registrar **qual alternativa de sobreposição foi escolhida** e por quê, depois do teste de clique, e responder à pergunta em aberto correspondente no PRD.
 
-**Resumo da atualização:** quase tudo foi atendido. Falta registrar a alternativa escolhida e mergear o PR #5.
+**Resumo da atualização:** quase tudo foi atendido, e o PR #5 já foi mergeado. Falta registrar a alternativa escolhida.
