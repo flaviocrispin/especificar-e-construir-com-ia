@@ -31,4 +31,4 @@ O stub não cria alertas novos ao encerrar uma cotação. Portanto, ele demonstr
 
 ## Histórico recente
 
-Os commits frontend recentes estão no branch local e são de Julia Neves. Nesta etapa foram criados `c0f95c2` (protótipo A/B) e `9d14e7b` (documentação de entrega); o último commit funcional anterior é `6f7df52` (e-mail demonstrativo). A referência local informa 22 commits à frente e 0 atrás de `origin/aluno/adriano-e-julia`; a atualização via fetch não foi possível por bloqueio de `.git/FETCH_HEAD`.
+Os commits frontend recentes estão no branch local e são de Julia Neves. Nesta etapa foram criados `c0f95c2` (protótipo A/B), `9d14e7b` (documentação de entrega), `a345731` (hashes da transferência) e `0b669ef` (modo de comparação reproduzível); o último commit funcional anterior é `6f7df52` (e-mail demonstrativo). Após o fetch autorizado, a referência local informa 24 commits à frente e 0 atrás de `origin/aluno/adriano-e-julia`.
