@@ -11,6 +11,7 @@ vi.mock("@/lib/servidor/acoes/compliance", () => ({ mudarStatusAlerta: (e: unkno
 import { DetalheAlerta } from "@/components/compliance/DetalheAlerta";
 import { FiltrosAlertas } from "@/components/compliance/FiltrosAlertas";
 import { FormTriagem } from "@/components/compliance/FormTriagem";
+import { LegendaStatus } from "@/components/compliance/LegendaStatus";
 import { TabelaAlertas } from "@/components/compliance/TabelaAlertas";
 import { fracaoParaPercentual } from "@/lib/ui/formatar";
 
@@ -60,7 +61,9 @@ describe("FormTriagem", () => {
     fireEvent.change(screen.getByLabelText(/Justificativa/), { target: { value: "  Preços idênticos em 3 lotes  " } });
     fireEvent.click(screen.getByRole("button", { name: "Salvar decisão" }));
     await waitFor(() => expect(mudarStatusAlerta).toHaveBeenCalledWith({ alertaId: "a-3", para: "procedente", justificativa: "Preços idênticos em 3 lotes" }));
-    expect(await screen.findByRole("status")).toHaveTextContent("Decisão registrada");
+    const aviso = await screen.findByRole("status");
+    expect(aviso).toHaveTextContent("Decisão salva: Procedente");
+    expect(aviso).toHaveTextContent("registrada no histórico");
     expect(refresh).toHaveBeenCalled();
   });
 
@@ -141,9 +144,22 @@ describe("DetalheAlerta", () => {
 describe("fila", () => {
   it("filtros viram links com o filtro na URL e marcam o atual", () => {
     render(<FiltrosAlertas filtro={{ status: "novo" }} />);
-    expect(screen.getByRole("link", { name: "Novo" })).toHaveAttribute("aria-current", "true");
+    expect(screen.getByRole("link", { name: /^Novo/ })).toHaveAttribute("aria-current", "true");
     expect(screen.getByRole("link", { name: "R2" })).toHaveAttribute("href", "/compliance?status=novo&regra=R2");
-    expect(screen.getByRole("link", { name: "Todos" })).toHaveAttribute("href", "/compliance");
+    expect(screen.getByRole("link", { name: /^Todos/ })).toHaveAttribute("href", "/compliance");
+  });
+  it("as abas de status mostram quantos alertas há em cada uma", () => {
+    render(<FiltrosAlertas filtro={{}} contagens={{ novo: 2, em_analise: 1, descartado: 0, procedente: 3 }} />);
+    expect(screen.getByRole("link", { name: "Todos, 6 alertas" })).toHaveAttribute("aria-current", "true");
+    expect(screen.getByRole("link", { name: "Novo, 2 alertas" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Em análise, 1 alerta" })).toBeInTheDocument();
+  });
+  it("a legenda explica cada status sem tratar indício como irregularidade comprovada", () => {
+    render(<LegendaStatus />);
+    for (const s of ["Novo", "Em análise", "Descartado", "Procedente"]) expect(screen.getByText(s)).toBeInTheDocument();
+    const texto = document.body.textContent ?? "";
+    expect(texto).toMatch(/indício/);
+    expect(texto).not.toMatch(/comprovad|culpad|fraude|cartel/i);
   });
   it("tabela lista o alerta com regra, categoria, fornecedores e status", () => {
     render(<TabelaAlertas alertas={[resumo("R3")]} />);
