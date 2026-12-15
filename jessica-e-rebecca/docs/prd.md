@@ -24,7 +24,7 @@ Pessoas desenvolvedoras, analistas de dados e equipes operacionais recebem plani
 
 O Classificador e Formatador de Chaves PIX recebe um texto qualquer e identifica o tipo de chave PIX: CPF, CNPJ, e-mail, telefone ou chave aleatória (EVP). Em seguida, valida o formato e os dígitos verificadores e devolve a chave em duas versões: a normalizada, que remove os separadores de máscara e preserva os caracteres que fazem parte da chave, e a formatada para exibição. Quando a chave é inválida, informa o motivo. A ferramenta funciona com uma chave por vez ou com uma planilha inteira. A CLI atende automações e pipelines; a Web atende conferências manuais. As duas usam o mesmo núcleo de regras.
 
-A [CLI desta pasta](../src/cli.js) já valida CPF, CNPJ numérico e EVP em entradas avulsas. Os demais critérios descrevem a entrega prevista, incluindo e-mail, telefone, lote CSV e interface Web.
+A [CLI desta pasta](../src/cli.js) já valida CPF, CNPJ numérico, e-mail, telefone e EVP em entradas avulsas. Os demais critérios descrevem a entrega prevista, incluindo lote CSV e interface Web.
 
 ## Premissas
 

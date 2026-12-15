@@ -4,7 +4,7 @@
 
 ## Contexto e escopo
 
-Implementar a classificação, a validação e a formatação de chaves PIX, avulsas e em lote (CSV), com uma CLI em Node.js e uma página Web estática (ver PRD). A implementação nesta branch começa pelo núcleo local e pelo comando `validar` para CPF, CNPJ numérico e EVP.
+Implementar a classificação, a validação e a formatação de chaves PIX, avulsas e em lote (CSV), com uma CLI em Node.js e uma página Web estática (ver PRD). A implementação nesta branch começa pelo núcleo local e pelo comando `validar` para CPF, CNPJ numérico, e-mail, telefone e EVP.
 
 ## Objetivos
 
@@ -21,9 +21,9 @@ Implementar a classificação, a validação e a formatação de chaves PIX, avu
 ## Design
 
 - `src/core`: `classificarChave(texto)` devolve `{ tipo, valida, normalizada, formatada, motivo }`.
-- O núcleo tem um classificador por tipo. CPF e CNPJ compartilham o módulo `documentos.js` e EVP fica em `evp.js`. A ordem prevista com os cinco tipos é e-mail, EVP, telefone, CNPJ e CPF. O primeiro que reconhece a forma determina o resultado, mesmo quando a validação falha (critério 1.9 do PRD).
+- O núcleo tem um classificador por tipo. CPF e CNPJ compartilham o módulo `documentos.js`; EVP, e-mail e telefone ficam em `evp.js`, `email.js` e `telefone.js`. A ordem com os cinco tipos é e-mail, EVP, telefone, CNPJ e CPF. O primeiro que reconhece a forma determina o resultado, mesmo quando a validação falha (critério 1.9 do PRD).
 - `motivo` é um código estável, como `DV_INVALIDO`. A CLI usa a tabela em `src/core/mensagens.js` para mostrar a descrição em português. A Web usará a mesma tabela.
-- Para a validação de telefone, a lista de DDDs da Anatel ficará em `src/core/dados/ddds.js`, um módulo JavaScript versionado que exporta os DDDs válidos. O Node e o navegador o carregam por `import`, sem `fetch()`, o que mantém a Web compatível com `connect-src 'none'`.
+- Para a validação de telefone, a lista de DDDs da Anatel fica em `src/core/dados/ddds.js`, um módulo JavaScript versionado que exporta os DDDs válidos. O Node e o navegador o carregam por `import`, sem `fetch()`, o que mantém a Web compatível com `connect-src 'none'`.
 - Lote previsto em `src/lote`: parser CSV próprio (RFC 4180, detecção de `,`/`;`, BOM). Funciona em duas passadas em memória: a primeira classifica e conta as normalizadas, a segunda marca a coluna `duplicada` e serializa. O mascaramento é aplicado só na serialização.
 - CLI: `src/cli.js` oferece `validar <chave>`. O comando de lote previsto é `lote <arquivo> [-o] [--json] [--strict] [--mascarar]`. Com `-o`, a saída será gravada em arquivo temporário e renomeada no final. Os diagnósticos do lote vão para stderr.
 - Web prevista em `web/`: página estática que importa os mesmos módulos. O lote rodará num Web Worker e o download sairá de um `Blob` local. A versão disponível para navegação é o protótipo em `docs/prototipo/`.

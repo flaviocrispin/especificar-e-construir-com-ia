@@ -1,8 +1,16 @@
 import { classificarCnpj, classificarCpf } from "./documentos.js";
+import { classificarEmail } from "./email.js";
 import { classificarEvp } from "./evp.js";
+import { classificarTelefone } from "./telefone.js";
 
 const limiteChave = 256;
-const classificadores = [classificarEvp, classificarCnpj, classificarCpf];
+const classificadores = [
+  classificarEmail,
+  classificarEvp,
+  classificarTelefone,
+  classificarCnpj,
+  classificarCpf,
+];
 
 function resultadoInvalido(motivo, tipo = null) {
   return { tipo, valida: false, normalizada: null, formatada: null, motivo };

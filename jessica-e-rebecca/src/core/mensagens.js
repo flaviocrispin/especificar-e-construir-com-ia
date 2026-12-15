@@ -1,8 +1,16 @@
 export const mensagens = {
   CHAVE_VAZIA: "chave vazia",
   CHAVE_LONGA: "a chave excede 256 caracteres",
+  DDD_INVALIDO: "DDD inexistente",
+  DDI_ESTRANGEIRO: "apenas telefones com DDI +55 são aceitos",
   DIGITOS_REPETIDOS: "todos os dígitos são iguais",
   DV_INVALIDO: "dígito verificador inválido",
+  EMAIL_DOMINIO_SEM_PONTO: "o domínio do e-mail precisa ter pelo menos um ponto",
+  EMAIL_FORMATO_INVALIDO: "formato de e-mail inválido",
+  EMAIL_LONGO: "o e-mail excede 77 caracteres",
+  EMAIL_NAO_ASCII: "o e-mail contém caracteres fora do ASCII",
   FORMATO_NAO_RECONHECIDO: "formato de chave PIX não reconhecido",
   HIFENS_OBRIGATORIOS: "os hífens são obrigatórios na chave aleatória",
+  TELEFONE_FORMATO_INVALIDO: "formato de telefone inválido",
+  TELEFONE_NUMERO_INVALIDO: "número de telefone inválido para fixo ou celular",
 };

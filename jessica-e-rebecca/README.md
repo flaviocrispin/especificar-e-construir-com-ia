@@ -2,7 +2,7 @@
 
 Projeto de uma ferramenta para classificar, validar e formatar chaves Pix. O escopo do PRD abrange CPF, CNPJ, e-mail, telefone e chave aleatória, com validação avulsa e em lote por CSV. Dupla: Jéssica e Rebecca.
 
-> **Estado atual:** a CLI valida chaves avulsas dos tipos CPF, CNPJ numérico e EVP. E-mail, telefone, a interface Web e o processamento de CSV estão previstos no projeto.
+> **Estado atual:** a CLI valida chaves avulsas dos tipos CPF, CNPJ numérico, e-mail, telefone e EVP. A interface Web e o processamento de CSV estão previstos no projeto.
 
 ## O que há aqui
 
