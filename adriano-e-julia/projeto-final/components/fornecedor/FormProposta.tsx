@@ -20,8 +20,7 @@ const FORMATO = "Use o formato 1.234,56";
 export function FormProposta({ cotacaoId, cotacao }: { cotacaoId: string; cotacao: CotacaoDoFornecedor }) {
   const router = useRouter();
   const existente = cotacao.minhaProposta;
-  // Últimos valores salvos, para "Cancelar edição" voltar a eles.
-  const salvos = useRef({
+  const [inicial] = useState(() => ({
     precos: Object.fromEntries(
       cotacao.itens.map((it) => {
         const p = existente?.precos.find((x) => x.itemId === it.id);
@@ -29,9 +28,11 @@ export function FormProposta({ cotacaoId, cotacao }: { cotacaoId: string; cotaca
       }),
     ) as Record<string, string>,
     frete: existente ? centavosParaCampo(existente.freteCentavos) : "",
-  });
-  const [precos, setPrecos] = useState<Record<string, string>>(() => salvos.current.precos);
-  const [frete, setFrete] = useState(() => salvos.current.frete);
+  }));
+  // Últimos valores salvos, para "Cancelar edição" voltar a eles.
+  const salvos = useRef(inicial);
+  const [precos, setPrecos] = useState<Record<string, string>>(inicial.precos);
+  const [frete, setFrete] = useState(inicial.frete);
   // Proposta já enviada abre só para leitura; "Editar proposta" libera os campos enquanto a cotação estiver aberta.
   const [editando, setEditando] = useState(!existente);
   const [registrada, setRegistrada] = useState(existente ? { total: existente.totalCentavos, em: existente.atualizadaEm } : null);
