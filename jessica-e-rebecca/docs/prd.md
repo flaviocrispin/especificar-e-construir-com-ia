@@ -135,9 +135,9 @@ Decisões registradas no protótipo:
 - **Carregamento:** enquanto o lote roda, a tela mostra o progresso e o botão "Cancelar" (critério 4.5).
 - **Lotes grandes:** a tabela mostra as primeiras 50 linhas do filtro escolhido. As demais ficam no CSV anotado.
 - **Planilha vazia:** um CSV vazio ou só com cabeçalho interrompe o lote com uma mensagem (critério 2.9).
-- **Duplicadas:** o protótipo marca todas as ocorrências, inclusive a primeira. A pergunta continua em aberto até a validação com quem usa.
+- **Duplicadas:** o protótipo marca todas as ocorrências, inclusive a primeira. A especificação confirma essa regra.
 
-A prancheta de 10.000 chaves mostra o tempo medido no navegador. Ela indica a ordem de grandeza da meta de 5 segundos, mas o ambiente de referência ainda está em aberto.
+A prancheta de 10.000 chaves mostra o tempo observado no protótipo. A entrega mede a aplicação nas duas interfaces pelo procedimento da [spec](spec.md#decisões-para-a-entrega).
 
 ## Normalização e base de referência
 
@@ -145,17 +145,12 @@ A prancheta de 10.000 chaves mostra o tempo medido no navegador. Ela indica a or
 - O e-mail é normalizado para minúsculas e preserva os caracteres do endereço, como `.`, `+` e `@`. A EVP é normalizada para minúsculas com os hífens do UUID.
 - Os exemplos dos critérios de aceite deste PRD são a referência do projeto. Os critérios 1.7 e 1.9 cobrem o telefone fixo com `+55` e a entrada de 11 dígitos sem `+55`, tratada como CPF inválido.
 
-## Perguntas em aberto
-
-- Qual é o ambiente de referência da meta de 5 segundos?
-- Nas duplicadas, todas as ocorrências são marcadas, ou a primeira fica sem marca?
-- O e-mail precisa ter ponto no domínio, rejeitando algo como `fulano@localhost`?
-- Quais variações de espaços, parênteses e hífen são aceitas em telefones com `+55`?
-- Como a lista oficial de DDDs da Anatel é mantida atualizada?
-- A CLI lê o lote de um arquivo, da entrada padrão ou dos dois? E grava a saída onde?
-- Quais separadores indicam várias chaves na mesma célula?
-
 ## Perguntas respondidas
+
+- Todas as ocorrências de uma chave válida duplicada são marcadas, inclusive a primeira.
+- O domínio de um e-mail DEVE ter pelo menos um ponto.
+- Telefones aceitam o formato compacto com `+55` e as máscaras de fixo e celular descritas na [spec](spec.md).
+- A seção [Decisões para a entrega](spec.md#decisões-para-a-entrega) define a entrada e a saída do lote, os separadores dentro da célula, o ambiente de referência e a manutenção dos DDDs.
 
 - **Qual formato de EVP é aceito?** O validador aceita o formato hexadecimal canônico `8-4-4-4-12`, com hífens, independentemente da versão do UUID. A normalização mantém os hífens e converte as letras para minúsculas.
 

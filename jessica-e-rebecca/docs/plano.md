@@ -132,7 +132,7 @@ Encerrar a etapa quando o mesmo processamento puder ser chamado pelas duas inter
 
 - **Arquivos** `src/lote/processamento.js`, `tests/lote-processamento.test.js`.
 - **Aceite** 2.3.
-- **Teste inicial** Após registrar os separadores aceitos, esperar o motivo específico para duas chaves separadas por um deles. Um telefone com espaços deve continuar sendo uma chave.
+- **Teste inicial** Esperar o motivo específico ao informar duas chaves reconhecíveis separadas por vírgula, ponto e vírgula ou quebra de linha dentro de uma célula. Um telefone com espaços continua sendo uma chave.
 - **Verificação** Rodar um caso para cada separador acordado. Depende da tarefa 11.
 - **Commit** `feat(csv): sinaliza multiplas chaves na mesma celula`
 
@@ -250,7 +250,7 @@ O README já mostra como executar a CLI avulsa. Atualizar os arquivos à medida 
 | ----------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Jéssica** | Atualizar o design do leitor CSV e da integração do lote Web, incluindo Worker, progresso e cancelamento. Acrescentar ao README o passo a passo do lote na Web. |
 | **Rebecca** | Atualizar o design do processamento compartilhado, da exportação e da CLI de lote. Acrescentar ao README como abrir a Web e rodar o lote na CLI.                |
-| **As duas** | Registrar as decisões em aberto nos documentos correspondentes. Conferir o README seguindo seus comandos e exemplos a partir da pasta do projeto.               |
+| **As duas** | Conferir se a implementação segue as decisões registradas na especificação. Conferir o README seguindo seus comandos e exemplos a partir da pasta do projeto.               |
 
 ### Tarefas detalhadas
 
@@ -270,11 +270,12 @@ O README já mostra como executar a CLI avulsa. Atualizar os arquivos à medida 
 - **Verificação** Jéssica repete os comandos, incluindo `--strict` e `--mascarar`. Depende das tarefas 05 e 16–19.
 - **Commit** `docs(pix): documenta abertura da Web e comandos do lote`
 
-## Decisões em aberto na especificação
+## Decisões e evidências da entrega
 
-| Decisão                                              | Quando resolver                                                                                                                                           |
-| ---------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Separadores de múltiplas chaves dentro de uma célula | Antes de implementar e testar o critério **2.3**.                                                                                                         |
-| Entrada e destino da saída da CLI de lote            | Antes de integrar a CLI. O plano usa provisoriamente arquivo como entrada, saída padrão como destino e `-o` para arquivo, seguindo o [design](design.md). |
-| Ambiente de referência para medir 10 mil linhas      | Antes da verificação do critério **2.8**. Registrar máquina, versões e arquivo usado.                                                                     |
-| Processo de atualização da lista de DDDs             | Durante a etapa 2, registrar como a lista versionada será revisada.                                                                                       |
+| Tema | Aplicação no plano |
+| --- | --- |
+| Múltiplas chaves | A tarefa 12 usa os separadores e as condições da [spec](spec.md#decisões-para-a-entrega). |
+| Entrada e saída do lote | As tarefas 16–19 usam arquivo como entrada e stdout ou `-o` como destino. Avisos e diagnósticos vão para stderr. |
+| Desempenho | A tarefa 24 mede as duas interfaces na mesma máquina e registra os tempos reais em `docs/revisao.md`. |
+| Lista de DDDs | Conferir a lista local antes da entrega e registrar a versão e a fonte se houver alteração. |
+| Documentação e revisão | Nas tarefas 24–26, registrar a saída de `node --test` e pelo menos três decisões reais de revisão. Completar no README o tutorial, o guia, a referência e a explicação. |

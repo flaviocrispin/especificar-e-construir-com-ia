@@ -197,12 +197,12 @@ O mascaramento mantém visível só uma parte de cada chave:
 | Telefone        | `+55 (61) 91234-5678`                  | `+55 (61) *****-5678`                  |
 | Chave aleatória | `123e4567-e89b-12d3-a456-426655440000` | `123e4567-****-****-****-********0000` |
 
-## Perguntas em aberto
+## Decisões para a entrega
 
-- Em qual ambiente de referência a meta de 5 segundos é medida?
-- Quais separadores indicam várias chaves na mesma célula?
-- A CLI lê o lote de um arquivo, da entrada padrão ou dos dois? E grava a saída onde?
-- Como a lista de DDDs da Anatel é mantida atualizada?
+- **Múltiplas chaves em uma célula.** Depois de ler o CSV, considerar vírgula, ponto e vírgula ou quebra de linha dentro da célula como possíveis separadores. Aplicar o critério 2.3 quando houver pelo menos duas partes não vazias e cada uma tiver um tipo de chave reconhecível, mesmo que a validação de uma delas falhe. Espaços dentro de um telefone formatado fazem parte da chave.
+- **Entrada e saída do lote na CLI.** A entrada é um arquivo indicado no comando. O resultado vai para a saída padrão ou para o destino indicado por `-o`. Avisos e diagnósticos vão para stderr. Na saída CSV, o resumo também vai para stderr. Na saída JSON, o resumo integra o resultado.
+- **Ambiente de referência.** Medir o mesmo CSV sintético de 10 mil linhas na CLI e na Web, numa mesma máquina de desenvolvimento da dupla. Contar da solicitação de processamento até o resultado ficar pronto para exportar. Registrar equipamento, sistema, versões, entrada e tempos no relatório de revisão.
+- **Manutenção dos DDDs.** Conferir a lista local antes da entrega. Se houver mudança, atualizar sua versão e registrar a referência oficial consultada. O processamento usa a lista versionada localmente.
 
 ## Fora do escopo
 
