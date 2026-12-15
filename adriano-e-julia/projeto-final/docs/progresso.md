@@ -93,6 +93,13 @@ Status possíveis: `pendente`, `em andamento`, `validada`.
 
 ## Registro: backend (Adriano)
 
+### 2026-12-14 · Integração das telas · Erros internos do Next passam pelas ações
+- **Quem:** Adriano com Claude Code
+- **O que mudou:** com as telas da Julia, o build mostrou `acao_falhou` em `listarCategorias` e `listarFornecedores`. O `protegido` (falha genérica das ações) capturava também os erros que o Next usa como controle de fluxo (`redirect()`, `notFound()` e a interrupção do pré-render). Agora ele os devolve com `unstable_rethrow`, e só falhas reais viram "Não foi possível concluir". Nenhuma página do build tinha gravado a mensagem de falha.
+- **Arquivos principais:** `lib/servidor/real/comum.ts`, `tests/servidor/fachadas.test.ts`
+- **Testes:** `npm test` → 173 passed; `npm run test:integracao` → 97 passed; `.venv/bin/python -m pytest` → 152 passed; lint, `tsc` e `npm run build` sem erros nem `acao_falhou`.
+- **Impacto na outra trilha:** nenhum. As telas F1 a F8 foram publicadas na Vercel neste mesmo dia.
+
 ### 2026-12-14 · Feedback da aula 04 · PRD aponta para o protótipo
 - **Quem:** Adriano com Claude Code, aprovado pela Julia
 - **O que mudou:** o `docs/prd.md` ganhou a seção "Protótipo e decisões de interação", com o link para `docs/prototipo/index.html` e as decisões do protótipo. As perguntas em aberto 1 (o spike confirmou o Python na Vercel; falta o aceite do instrutor) e 4 (Versão A, "venceu / não venceu") foram atualizadas, e a versão do PRD passou a 0.2. O README da dupla já tinha o status atualizado.

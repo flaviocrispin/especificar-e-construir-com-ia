@@ -1,5 +1,6 @@
 /** Apoio às ações reais: sessão e papel lidos no servidor, nunca enviados pelo frontend. */
 import "server-only";
+import { unstable_rethrow } from "next/navigation";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Papel, Resultado, Sessao } from "../acoes/tipos";
 import { usuarioDaSessao } from "../supabase";
@@ -48,6 +49,8 @@ export async function protegido<T>(acao: string, executar: () => Promise<Resulta
   try {
     return await executar();
   } catch (erro) {
+    // redirect(), notFound() e a interrupção do pré-render são controle de fluxo do Next, não falhas: passam adiante.
+    unstable_rethrow(erro);
     const e = erro as { name?: string; code?: string };
     registrar("acao_falhou", { acao, tipo: e?.name ?? null, codigo: e?.code ?? null });
     return { ok: false, erros: { geral: "Não foi possível concluir. Tente de novo." } };
