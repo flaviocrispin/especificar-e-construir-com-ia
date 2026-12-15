@@ -131,6 +131,7 @@ As telas e os testes da Franciele foram mantidos. As mudanças vieram por cima.
 
 - **Dúvida:** o pedido da spec proíbe decisões técnicas, mas o `spec.md` tinha rotas, templates, a tabela critério → teste e as decisões P1 a P8, citadas no plano, nesta revisão e em comentários do código.
 - **Decisão:** o `spec.md` ficou só com produto: por quê, jornadas, critérios de sucesso em Dado/Quando/Então e fora do escopo. A parte técnica foi para o `spec-tecnica.md`, com `git mv` para manter o histórico. As referências "spec P2", "spec P4" e outras viraram "spec técnica P2", "spec técnica P4" e assim por diante.
+- **Depois, no mesmo dia:** o `spec-tecnica.md` foi enxugado. Ficou só com o que não está em outro documento: rotas, formatos, requisitos de tela e as decisões P1 a P8, atualizadas com o redesenho. Saíram o glossário, os critérios "na tela" e a tabela critério → teste. A tabela estava desatualizada: citava 3 testes com nomes antigos e deixava de fora 51 testes de tela. A ligação critério → teste fica no `plano.md`, que já tinha os nomes certos, e no `tests/test_painel.py`.
 - **Decidido por:** Franciele, a partir de sugestão do Claude.
 
 #### D14 — Redesenho de 15/12 na spec antes de estar no PRD
