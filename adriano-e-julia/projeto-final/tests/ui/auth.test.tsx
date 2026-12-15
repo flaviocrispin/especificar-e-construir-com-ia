@@ -136,6 +136,8 @@ describe("Perfis de demonstração no login", () => {
     expect(senha).toHaveValue("••••••••");
     expect(senha).toHaveAttribute("readonly");
     expect(screen.getByRole("button", { name: "Mostrar senha" })).toBeDisabled();
+    // Explica por que o olho fica desligado: a senha de demonstração nunca chega ao navegador.
+    expect(senha).toHaveAccessibleDescription(/fica no servidor e não é exibida/);
     expect(screen.getByText(/Acesso de demonstração/)).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Entrar" }));
     await waitFor(() => expect(push).toHaveBeenCalledWith("/compliance"));
