@@ -6,7 +6,7 @@ Entregas pedidas: `docs/spec.md` (por quê, jornadas, critérios em Dado/Quando/
 
 ## O que foi feito
 
-- Nada da Aula 07 até 16/12. O branch não tem commits da dupla desde 14/12.
+- Nada da Aula 07 até 16/12. O único commit da dupla depois de 14/12 é o do PR #7, da Aula 04.
 - O **PR #7** (fork da Lívia, mergeado em 16/12) fechou a pendência da Aula 04: registra a alternativa de sobreposição escolhida (A, na linha), a prioridade da faixa cadastrada por último e os critérios 1.5 a 1.7 e 4.8 no PRD. Não é a entrega da Aula 07.
 
 ## O que falta
