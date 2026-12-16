@@ -14,6 +14,7 @@ import { assertOutput, readPngSize } from './lib/screens.mjs'
 import { openAgentPage } from './lib/session.mjs'
 import { readScreenList } from './lib/specContract.mjs'
 import { failureStates } from './states/failures.mjs'
+import { limitStates } from './states/limits.mjs'
 import { mainFlowStates } from './states/mainFlow.mjs'
 import { outOfScopeStates } from './states/outOfScope.mjs'
 
@@ -22,7 +23,12 @@ const SCREENS_DIR = fileURLToPath(new URL('./telas/', import.meta.url))
 const SPEC_PATH = fileURLToPath(new URL('../../../spec.md', import.meta.url))
 
 // Um registro por estado: { id, file, capture({ browser, baseUrl }) => Buffer }
-const STATES = [...mainFlowStates, ...failureStates, ...outOfScopeStates]
+const STATES = [
+  ...mainFlowStates,
+  ...failureStates,
+  ...outOfScopeStates,
+  ...limitStates,
+]
 
 // O script fica fora do workspace; o Playwright vem do node_modules do frontend.
 const frontendRequire = createRequire(
@@ -75,6 +81,23 @@ async function captureDraft(browser) {
   console.log(`Rascunho: ${file} (${width}×${height})`)
 }
 
+// Mesmo com os ajustes do navegador, cerca de 1 print em 70 sai com ruído de
+// suavização (centenas de pixels espalhados). Cada estado é capturado até
+// duas tentativas concordarem; assim, rodar de novo não muda os PNGs (CA1.3).
+const MAX_ATTEMPTS = 3
+
+async function captureStable(state, env) {
+  const attempts = []
+  for (let attempt = 0; attempt < MAX_ATTEMPTS; attempt += 1) {
+    const png = await state.capture(env)
+    if (attempts.some((previous) => previous.equals(png))) return png
+    attempts.push(png)
+  }
+  throw new Error(
+    `print instável: ${state.file} saiu diferente em ${MAX_ATTEMPTS} tentativas`,
+  )
+}
+
 async function checkOutput() {
   await assertOutput(SCREENS_DIR, await readScreenList(SPEC_PATH))
   console.log('Os prints batem com a lista da spec.')
@@ -93,13 +116,24 @@ async function main(args) {
   }
 
   const { chromium } = frontendRequire('playwright')
-  const browser = await chromium.launch()
+  // Rasterização por software, perfil de cor fixo e texto sem subpixel: sem
+  // isso, a suavização de bordas e de letras varia entre execuções (CA1.3).
+  const browser = await chromium.launch({
+    args: [
+      '--disable-gpu',
+      '--disable-gpu-rasterization',
+      '--disable-partial-raster',
+      '--force-color-profile=srgb',
+      '--disable-lcd-text',
+      '--font-render-hinting=none',
+    ],
+  })
   try {
     if (options.draft) return await captureDraft(browser)
 
     await mkdir(SCREENS_DIR, { recursive: true })
     for (const state of states) {
-      const png = await state.capture({ browser, baseUrl: BASE_URL })
+      const png = await captureStable(state, { browser, baseUrl: BASE_URL })
       await writeFile(join(SCREENS_DIR, state.file), png)
       console.log(`ok  ${state.file}`)
     }

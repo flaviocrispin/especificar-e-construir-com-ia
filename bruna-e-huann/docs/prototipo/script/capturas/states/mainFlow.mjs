@@ -10,10 +10,14 @@ import {
 const R01_SUGGESTION = 'O que é R01 e quando ela é disparada?'
 const FOLLOW_UP = 'E a aprovação anterior some do histórico?'
 
-async function withAgentPage({ browser, baseUrl }, options, steps) {
+async function withAgentPage(
+  { browser, baseUrl },
+  { waitReady = true, ...options },
+  steps,
+) {
   const session = await openAgentPage(browser, { baseUrl, ...options })
   try {
-    await waitUntilReady(session.page)
+    if (waitReady) await waitUntilReady(session.page)
     // Um estado pode devolver { anchor } para fixar o print num elemento.
     const options = (await steps(session)) ?? {}
     return await screenshot(session.page, options)

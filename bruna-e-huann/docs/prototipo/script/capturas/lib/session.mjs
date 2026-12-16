@@ -83,7 +83,7 @@ function disableSmoothScroll() {
  */
 async function openAgentPage(
   browser,
-  { baseUrl, scenario = 'default', storage = initialStorage(), pauseClock = false },
+  { baseUrl, scenario = 'default', storage = initialStorage() },
 ) {
   const context = await browser.newContext(contextOptions())
   const page = await context.newPage()
@@ -91,7 +91,6 @@ async function openAgentPage(
   const session = { context, page, scenario }
 
   await page.clock.install({ time: FIXED_TIME })
-  if (pauseClock) await page.clock.pauseAt(FIXED_TIME)
   await page.addInitScript(seedStorage, storage)
   await page.addInitScript(disableSmoothScroll)
 
@@ -155,26 +154,40 @@ async function waitForRemaining(page, remaining) {
 }
 
 /**
- * Espera a rolagem suave do app terminar e fixa a página no fim.
- * Na tela real, a conversa cresce a página (não rola dentro do painel);
- * fixar no fim deixa o campo e os contadores sempre visíveis e torna o
- * print igual a cada execução.
+ * Fixa a página no fim (ou no topo do `anchor`). Na tela real, a conversa
+ * cresce a página em vez de rolar dentro do painel; fixar a posição deixa o
+ * campo e os contadores visíveis e torna o print igual a cada execução.
+ * As esperas usam o tempo real do Node (`waitForTimeout`), e não timers da
+ * página, porque o relógio da página pode estar parado (estado 11).
  */
+async function waitForStableLayout(page) {
+  const readLayout = () =>
+    page.evaluate(
+      () => `${window.scrollY}:${document.scrollingElement.scrollHeight}`,
+    )
+  let previous = await readLayout()
+  for (let attempt = 0; attempt < 20; attempt += 1) {
+    await page.waitForTimeout(100)
+    const current = await readLayout()
+    if (current === previous) return
+    previous = current
+  }
+}
+
 async function settleScroll(page, anchor) {
-  await page.waitForFunction(
-    () =>
-      new Promise((resolve) => {
-        const before = window.scrollY
-        setTimeout(() => resolve(window.scrollY === before), 150)
-      }),
-  )
+  // Espera o app terminar a própria rolagem depois de renderizar.
+  await waitForStableLayout(page)
   if (anchor) {
     // Alinha o topo do elemento logo abaixo do cabeçalho fixo do app.
     await anchor.evaluate((element) => {
       const headerHeight =
         document.querySelector('header')?.getBoundingClientRect().height ?? 0
       const top = element.getBoundingClientRect().top + window.scrollY
-      window.scrollTo({ top: top - headerHeight - 16, behavior: 'instant' })
+      // Posição inteira: uma rolagem fracionária muda a suavização do texto.
+      window.scrollTo({
+        top: Math.round(top - headerHeight - 16),
+        behavior: 'instant',
+      })
     })
     return
   }
@@ -193,6 +206,7 @@ async function settleScroll(page, anchor) {
 async function screenshot(page, { anchor } = {}) {
   await page.evaluate(() => document.fonts.ready)
   await settleScroll(page, anchor)
+  await waitForStableLayout(page)
   return page.screenshot({ animations: 'disabled', caret: 'hide' })
 }
 
