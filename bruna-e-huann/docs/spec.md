@@ -82,7 +82,7 @@ Mudar um nome desta tabela exige avisar a outra frente e atualizar esta spec no 
 
 ### H1. Prints versionados (frente Capturas, Huann)
 
-- **CA1.1:** **Dado** que o comando de captura foi rodado, **quando** alguém lista `docs/prototipo/script/capturas/telas/`, **então** encontra exatamente os 13 arquivos da lista de prints, todos PNG de 1440 × 900.
+- **CA1.1:** **Dado** que o comando de captura foi rodado, **quando** alguém lista `docs/prototipo/script/capturas/telas/`, **então** encontra exatamente os 13 PNGs da lista de prints, todos de 1440 × 900, além do índice `README.md`.
 - **CA1.2:** **Dado** que um print da lista está faltando ou tem outro tamanho, **quando** o comando de captura termina, **então** ele sai com erro e diz qual arquivo está errado.
 - **CA1.3:** **Dado** que a tela não mudou, **quando** o comando de captura é rodado duas vezes seguidas, **então** a segunda execução não altera nenhum PNG.
 - **CA1.4:** **Dado** um estado difícil de reproduzir à mão (timeout, limite de 30 perguntas, cold start, erro), **quando** o comando de captura roda, **então** o print mostra esse estado sem precisar da API rodando e sem esperar 60 s.
