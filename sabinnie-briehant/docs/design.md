@@ -65,7 +65,8 @@ Princípios:
 
 ### 3.2 Gatekeeper: H2
 
-- O filtro é `situacao_cadastral == "ATIVA"`.
+- O filtro é `situacao_cadastral == "ATIVA"`, aplicado sobre o valor **normalizado**.
+- Nos dados abertos da Receita, a situação vem como código em texto. Na base de busca, o filtro é `situacao_cadastral = '02'`, e a `FonteDeBusca` converte o código: `01` NULA, `02` ATIVA, `03` SUSPENSA, `04` INAPTA, `08` BAIXADA.
 - Se a base de busca já tiver a situação, o filtro é aplicado antes do enriquecimento, o que economiza consultas. O enriquecimento **confirma** a situação: uma empresa que deixou de estar ativa é descartada.
 - O sistema conta as descartadas e mostra o número na Tela 2.
 
