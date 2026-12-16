@@ -18,7 +18,17 @@ Registro feito **durante** o trabalho, a cada etapa *Diff* de `docs/tasks.md`. C
   - **Feito:** corrigimos. A empresa sem porte, capital (ou com capital R$ 0,00) ou data de abertura válida **sai do ranking**. O PRD foi alinhado à spec. Commit `fb3dd9e docs(prd): tira do ranking empresa com dados incompletos`.
   - **Por quê:** um score parcial por falta de dado público colocava a empresa abaixo do que ela vale, sem que o comercial percebesse.
 
+- **`True` passaria como "ponto inteiro" na validação da análise (T06).**
+  - **Proposto:** a checagem óbvia para "inteiro" seria `isinstance(pontos, int)`, como está no contrato do plano (`pontos: int`).
+  - **Feito:** em Python, `bool` é subclasse de `int`, então `pontos=True` seria aceito como 1 ponto. Acrescentamos um teste com `pontos=True` e a exclusão explícita de `bool`. Teste: `test_regras.py::test_analise_recusada[analise3]`.
+  - **Por quê:** R4 exige um número inteiro de 0 a 30. Um valor lógico vindo de uma resposta malformada da IA não pode virar ponto.
+
 ## Aceito com ressalva
+
+- **Aniversário de empresa aberta em 29/02 (T04).**
+  - **Proposto:** a spec diz que "a empresa completa o ano no dia do aniversário da abertura", mas não trata o 29/02.
+  - **Feito:** aceitamos a regra natural da comparação (mês, dia). Quem abriu em 29/02 completa o ano em **01/03** nos anos não bissextos. Testes: `test_regras.py::test_anos_completos` (28/02/2021 → 0 anos; 01/03/2021 → 1 ano).
+  - **Ressalva:** a escolha é nossa, não do negócio. Se o comercial preferir 28/02, muda uma linha e um teste.
 
 - **Caminho intermediário em vez de base completa com IA ao vivo, ou de corte total (plano, 16/12).**
   - **Proposto:** implementar busca na base da Receita (13 milhões de estabelecimentos ativos, já exportados localmente), consulta de CNPJ e IA em tempo real. O professor recomendou o contrário: só o cálculo do score sobre uma lista fixa.

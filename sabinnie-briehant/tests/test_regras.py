@@ -4,8 +4,9 @@ from decimal import Decimal
 
 import pytest
 
-from radar.modelos import Faixa, Porte
+from radar.modelos import AnaliseContextual, Faixa, Porte
 from radar.regras import (
+    analise_valida,
     anos_completos,
     faixa,
     pontos_capital,
@@ -97,3 +98,37 @@ def test_maturidade_pontos(anos, esperado):
 )
 def test_cnae_pontos(principal, secundarios, esperado):
     assert pontos_cnae(principal, secundarios) == esperado
+
+
+# --- R4 Validação da análise contextual registrada ----------------------------
+
+T2 = ("tópico 1", "tópico 2")
+T5 = tuple(f"tópico {i}" for i in range(1, 6))
+
+
+@pytest.mark.parametrize(
+    "analise",
+    [
+        AnaliseContextual(pontos=0, topicos=T2),
+        AnaliseContextual(pontos=30, topicos=T5, alertas=("a1", "a2", "a3")),
+        AnaliseContextual(pontos=24, topicos=T2, alertas=("a1",)),
+    ],
+)
+def test_analise_aceita(analise):
+    assert analise_valida(analise) is True
+
+
+@pytest.mark.parametrize(
+    "analise",
+    [
+        AnaliseContextual(pontos=-1, topicos=T2),
+        AnaliseContextual(pontos=31, topicos=T2),
+        AnaliseContextual(pontos=24.5, topicos=T2),            # não inteiro
+        AnaliseContextual(pontos=True, topicos=T2),            # bool não é ponto
+        AnaliseContextual(pontos=20, topicos=("só um",)),
+        AnaliseContextual(pontos=20, topicos=T5 + ("sexto",)),
+        AnaliseContextual(pontos=20, topicos=T2, alertas=("a1", "a2", "a3", "a4")),
+    ],
+)
+def test_analise_recusada(analise):
+    assert analise_valida(analise) is False

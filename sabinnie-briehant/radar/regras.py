@@ -2,7 +2,7 @@
 from datetime import date
 from decimal import Decimal
 
-from radar.modelos import Faixa, Porte
+from radar.modelos import AnaliseContextual, Faixa, Porte
 
 _PONTOS_PORTE = {Porte.DEMAIS: 15, Porte.EPP: 8, Porte.ME: 3}
 
@@ -94,3 +94,13 @@ def pontos_cnae(principal: str | None, secundarios: tuple[str, ...] = ()) -> int
     candidatos = [_pontos_segmento(principal)]
     candidatos += [_pontos_segmento(s) // 2 for s in secundarios]
     return max(candidatos)
+
+
+def analise_valida(analise: AnaliseContextual) -> bool:
+    """R4: pontos inteiros de 0 a 30, de 2 a 5 tópicos e no máximo 3 alertas."""
+    pontos_ok = (
+        isinstance(analise.pontos, int)
+        and not isinstance(analise.pontos, bool)
+        and 0 <= analise.pontos <= 30
+    )
+    return pontos_ok and 2 <= len(analise.topicos) <= 5 and len(analise.alertas) <= 3
