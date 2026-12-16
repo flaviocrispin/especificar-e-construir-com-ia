@@ -65,3 +65,11 @@ def test_demo_dados_incompletos_e_motivos():
 
 def test_demo_nenhuma_mensagem_de_lista_vazia():
     assert RESULTADO.mensagem is None
+
+
+def test_demo_toda_empresa_tem_uf_valida_e_municipio():
+    from radar.busca import macrorregiao_da_uf
+
+    for e in EMPRESAS_DEMO:
+        assert macrorregiao_da_uf(e.uf) is not None, e.nome
+        assert e.municipio.strip(), e.nome
