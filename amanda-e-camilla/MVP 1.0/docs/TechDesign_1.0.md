@@ -19,7 +19,7 @@ O laboratório final implementa **somente a [listagem de produtos](spec.md)** (U
 |---|---|
 | Comportamento | A spec da listagem, critérios CS01 a CS24 |
 | Invariantes | INV-07, INV-08, INV-09, INV-10 e INV-14, as que a spec cita (seção 1.4) |
-| Stack, pastas, rotas e armazenamento | O [plano da listagem](plano.md), ainda aguardando a escolha da variação |
+| Stack, pastas, rotas e armazenamento | O [plano da listagem](plano.md), variação A: Python 3, arquivo JSON e pytest |
 | Demais seções deste documento | Só o que se aplica à listagem e à stack do plano. O que depende de React, Express, PostgreSQL ou de outra funcionalidade é visão |
 
 A stack deixou de fazer parte da Constituição. Por isso, o aviso "Conflito com a Constituição" do plano e a tarefa T00 do [task.md](task.md), escritos para o texto anterior, não bloqueiam mais a construção: a troca de stack se justifica no próprio plano.

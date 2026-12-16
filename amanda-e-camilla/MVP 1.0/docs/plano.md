@@ -3,7 +3,7 @@
 | Campo | Valor |
 |---|---|
 | Versão | 1.0 |
-| Situação | Rascunho, aguardando escolha da variação |
+| Situação | Variação A escolhida pela dupla em 16/12/2026 |
 | Data | 15/12/2026 |
 | Fase | MVP 1.0 |
 | Spec | [spec.md](spec.md), critérios CS01 a CS24 |
@@ -12,11 +12,9 @@
 
 A spec diz **o que** a listagem faz. Este plano diz **como** construí-la e oferece duas variações para a equipe escolher. As duas usam o mesmo núcleo, descrito na seção 2. Elas diferem na forma de entregar a lista à tela.
 
-> **Conflito com a Constituição.** O Artigo 3.1 aprova TypeScript, Node.js + Express, PostgreSQL, Vitest e Playwright. A direção deste plano troca a linguagem, o banco e as ferramentas de teste. Pela seção 3.2, "incluir ou trocar um item da tabela 3.1 exige emenda". Antes de construir, a equipe precisa escolher um caminho:
-> - **Emenda menor (1.1.0)** trocando a stack do MVP; ou
-> - **Desvio temporário**, também por emenda, com data de término (Art. 6, "Não há exceção informal"), se for só um exercício da disciplina.
+> **Por que simplificamos a stack.** A visão do produto (TechDesign 1.0, seção 3) usa React, Node.js + Express e PostgreSQL. Para as duas aulas do laboratório, isso é infraestrutura demais para uma funcionalidade só: três tecnologias para instalar, configurar e testar, além de um banco para subir. Trocamos por Python 3 com a biblioteca padrão, um arquivo JSON como armazenamento e pytest. Assim, o tempo vai para as regras da listagem e para os testes, não para a configuração.
 >
-> O plano mantém a arquitetura da Constituição (núcleo de regras separado do acesso a dados, REST com JSON e rotas que exigem login por padrão), para que a troca futura por TypeScript e PostgreSQL mude só as pontas.
+> A troca não exige emenda: a stack saiu da Constituição na revisão de 16/12/2026 e passou a ser decidida neste plano (TechDesign 1.0, "Escopo do laboratório"). O plano mantém a arquitetura da visão (núcleo de regras separado do acesso a dados, REST com JSON), para que uma troca futura por TypeScript e PostgreSQL mude só as pontas.
 
 ---
 
@@ -246,13 +244,15 @@ Quase todos os critérios ficam automatizados. Ficam de fora o CS19 e o CS22, qu
 
 **Recomendação: variação A.** Ela é a única que cumpre a spec aprovada sem reabrir a especificação, e é a mais próxima da arquitetura que a Constituição pede. A falta de testes automáticos de tela é real e deve ser registrada como desvio na mesma emenda que trocar a stack. Assim que uma ferramenta de navegador for aceita, o roteiro manual vira teste.
 
+**Decisão (16/12/2026):** a dupla escolheu a **variação A**. A ausência de testes automáticos de tela fica registrada aqui como desvio conhecido: os critérios de tela são verificados pelo roteiro manual.
+
 **Escolha B** se a prioridade da disciplina for cobertura com pytest e simplicidade. Nesse caso, a spec precisa de uma versão 1.1: o CS19 sai, e o CS22 passa a aceitar recarregar a página.
 
 ---
 
 ## 6. Ordem de construção (as duas variações)
 
-1. Emenda da Constituição ou registro do desvio (bloqueia o resto).
+1. ~~Emenda da Constituição ou registro do desvio.~~ Não é mais necessário: a stack é decidida neste plano (ver o aviso no início).
 2. `catalogo.py`, `mensagens.py` e os testes de `listagem.py` escritos **antes** das funções, um teste por critério, com o ID no nome (por exemplo, `test_cs04_categoria_busca_alem_dos_8_de_tudo`).
 3. `listagem.py` até os testes passarem.
 4. `repositorio_json.py` e os testes de arquivo ausente, corrompido e incompleto.

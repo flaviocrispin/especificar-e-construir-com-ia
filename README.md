@@ -17,7 +17,7 @@ Atualizado em 16/12/2026.
 | PRD, Constituição e protótipo do MVP 1.0 | Concluído |
 | TechDesign do MVP 1.0 | Rascunho, aguardando revisão |
 | Spec da listagem de produtos | Escrita, aguardando aprovação |
-| Plano e tarefas da listagem | Escritos, aguardando a escolha da variação técnica |
+| Plano e tarefas da listagem | Escritos; variação A escolhida (Python 3, arquivo JSON e pytest) |
 | Testes da listagem | 12 testes escritos; os 19 casos passam |
 | Código da listagem | Lógica em andamento em `MVP 1.0/desapega/` |
 

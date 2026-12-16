@@ -5,7 +5,7 @@
 | Plano | [plano.md](plano.md), **variação A** (API JSON + JavaScript puro), a recomendada |
 | Spec | [spec.md](spec.md), CS01 a CS24 |
 | Data | 15/12/2026 |
-| Situação | Rascunho; vale depois que a equipe confirmar a variação A |
+| Situação | Em uso: a dupla confirmou a variação A em 16/12/2026 |
 
 ## Como usar esta lista
 
@@ -27,6 +27,8 @@
 ## Fase 0 — Pré-requisito
 
 ### T00 — Registrar a troca de stack na Constituição
+
+> **Dispensada.** A stack saiu da Constituição na revisão de 16/12/2026 e é decidida no [plano](plano.md). Esta tarefa fica só como registro.
 
 - **Arquivos:** `MVP 1.0/docs/constitution.md` (Art. 3.1, Art. 4.4 e Histórico).
 - **Teste que deve falhar antes:** nenhum, porque é uma mudança só de documento. É ela que libera as tarefas seguintes (Art. 6: "Não há exceção informal").
