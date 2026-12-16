@@ -42,7 +42,8 @@ Pontos que o PRD e o design não definem, com a decisão tomada e quem decidiu.
 
 - **Dúvida:** com 2 casas, itens de troca rara somem (fluido de freio: R$ 71,99 a cada 20.000 km = R$ 0,0036/km apareceria como R$ 0,00).
 - **Decisão:** a tela de manutenção mostra o custo por km de cada item e o total com **4 casas** (ex.: R$ 0,0036 por km; total R$ 0,2412 por km). No resultado do turno e da corrida, a manutenção continua em reais com 2 casas, como o combustível (premissa 5).
-- **Decidido por:** Franciele, a partir de sugestão do Claude. Falta o Gustavo confirmar.
+- **Decidido por:** Franciele, a partir de sugestão do Claude.
+- **Substituída pela D16** em 15/12: a tela passou a mostrar o custo "a cada 100 km", sem precisar de 4 casas. A Franciele aceitou a troca em 16/12/2026.
 
 #### D2 — Meta de R$/hora usada nos exemplos do protótipo
 
@@ -155,6 +156,7 @@ Usando o app no celular e no computador, o Gustavo pediu sete mudanças. Fizemos
 - **Problema:** "R$ 0,1200 por km" não dizia nada para quem usa. Ninguém pensa em centavos por km.
 - **Decisão:** mostrar "R$ 12,00 a cada 100 km" e explicar com o exemplo do óleo no topo da tela. Isso também resolve a D1: um item barato aparece como "R$ 0,36 a cada 100 km", sem precisar de 4 casas decimais.
 - **Teste mudado:** `test_manutencao_mostra_custo_por_km_de_cada_item` passou a conferir o formato novo (os mesmos valores × 100).
+- **Aceita pela Franciele** em 16/12/2026: a D16 substitui a D1, que era dela.
 
 #### D17 — Tipo de veículo no cadastro
 
@@ -187,6 +189,7 @@ Usando o app no celular e no computador, o Gustavo pediu sete mudanças. Fizemos
 - **JavaScript:** isso mudou a decisão "sem JavaScript" do design. O JavaScript entrou só como extra, em arquivos do próprio app, e o app funciona igual sem ele.
 - **Teste mudado:** `test_pagina_nao_tem_javascript` virou `test_javascript_so_do_proprio_app_e_como_extra`: só scripts de `/static/`, com `defer`, e nenhum código escrito dentro da página.
 - **Como conferimos o JavaScript:** o pytest não roda JavaScript. O tutorial foi percorrido do cadastro ao resultado num Chrome automatizado (Playwright), sem nenhum erro no console.
+- **Aceita pela Franciele** em 16/12/2026. O `design.md` deixou de listar o JavaScript entre os não objetivos; a seção 4 dele já explicava a mudança.
 
 ### Alternativas do protótipo (16/12/2026)
 

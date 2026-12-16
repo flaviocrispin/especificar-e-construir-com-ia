@@ -16,7 +16,7 @@ O FechaTurno é uma miniaplicação web nova, sem código anterior. O escopo des
 ## Não objetivos
 
 - Suportar muitos usuários ao mesmo tempo ou publicar o app na internet.
-- Ter interface caprichada ou JavaScript no navegador; as páginas são HTML com um CSS simples.
+- Depender do navegador para funcionar: as páginas são HTML gerado no servidor, com um único CSS. O JavaScript entrou só como extra e não calcula nada que seja salvo (alternativa 4, revisão D22).
 - Recuperação de senha, e-mail de confirmação ou outros recursos de conta.
 - Resolver as perguntas em aberto do PRD; onde o design depende delas, isso está indicado.
 
