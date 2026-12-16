@@ -163,46 +163,66 @@ def criar_app(conn, secret_key=None):
 
     @app.route("/manutencao", methods=["GET", "POST"])
     def manutencao_itens():
+        """CA11.4 (D25): a lista, uma linha por item. O POST é o "Usar esta lista" (CA11.5)."""
         usuario_id = session["usuario_id"]
         if request.method == "POST":
             linhas = _linhas_do_formulario()
-            removidos = request.form.getlist("remover")
-            if request.form.get("acao") == "adicionar":
-                # Spec P4: sem JavaScript, "Adicionar item" volta com uma linha vazia, sem salvar.
-                linhas.append({"nome": "", "marca": "", "custo": "", "km_intervalo": ""})
-                return render_template("manutencao.html", linhas=linhas, removidos=removidos)
             itens = []
             # CA7.3: valida a lista inteira antes de salvar; com um erro, nada é salvo.
             for numero, linha in enumerate(linhas, start=1):
-                if str(numero) in removidos:
-                    continue
                 try:
                     itens.append(validacao.validar_item(
                         linha["nome"], linha["custo"], linha["km_intervalo"], linha["marca"]))
                 except ValueError as erro:
                     return render_template(
-                        "manutencao.html", linhas=linhas, removidos=removidos,
-                        erro=f"Item {numero}: {erro}",  # spec técnica P5
+                        "manutencao.html", **_tela_da_manutencao(conn, usuario_id), erro=f"Item {numero}: {erro}",
                     )
             repositorio.salvar_itens_manutencao(conn, usuario_id, itens)
             return redirect("/manutencao")
-        itens, e_exemplo = repositorio.itens_para_editar(conn, usuario_id)
-        veiculo = repositorio.obter_veiculo(conn, usuario_id)
-        tipo = veiculo.tipo if veiculo else "moto"
-        if e_exemplo and request.args.get("tipo") in validacao.TIPOS_DE_VEICULO:
-            # CA2.7: a lista pronta vem do tipo do perfil, "e ainda posso trocar".
-            tipo = request.args["tipo"]
-            itens = manutencao.itens_exemplo(tipo)
-        linhas = [
-            {"nome": item.nome, "marca": item.marca, "custo": numero_br(item.custo),
-             "km_intervalo": numero_br(item.km_intervalo),
-             "custo_km": manutencao.custo_do_item(item)}
-            for item in itens
-        ]
-        return render_template(
-            "manutencao.html", linhas=linhas, e_exemplo=e_exemplo, tipo=tipo,
-            total=manutencao.custo_por_km(itens),
-        )
+        return render_template("manutencao.html", **_tela_da_manutencao(conn, usuario_id))
+
+    @app.route("/manutencao/<item>", methods=["GET", "POST"])
+    def manutencao_item(item):
+        """CA11.4 e CA11.5: a tela de um item; salvar grava a lista inteira com a mudança."""
+        usuario_id = session["usuario_id"]
+        itens, e_exemplo, tipo = _itens_e_tipo(conn, usuario_id)
+        if item == "novo":
+            indice, atual = None, None
+        elif item.isdigit() and 1 <= int(item) <= len(itens):
+            indice = int(item) - 1
+            atual = itens[indice]
+        else:
+            return render_template("nao_encontrado.html", mensagem="Item não encontrado"), 404
+        acao = f"/manutencao/{item}" + _sufixo_do_tipo(e_exemplo, tipo)
+        if request.method == "POST":
+            digitado = {campo: request.form.get(campo, "") for campo in ("nome", "marca", "custo", "km_intervalo")}
+            try:
+                novo = validacao.validar_item(digitado["nome"], digitado["custo"], digitado["km_intervalo"], digitado["marca"])
+            except ValueError as erro:
+                return render_template("manutencao_item.html", item=digitado, acao=acao, indice=indice, erro=str(erro))
+            itens = list(itens)
+            if indice is None:
+                itens.append(novo)
+            else:
+                itens[indice] = novo
+            repositorio.salvar_itens_manutencao(conn, usuario_id, itens)
+            flash("Item salvo")
+            return redirect("/manutencao")
+        campos = {"nome": "", "marca": "", "custo": "", "km_intervalo": ""} if atual is None else {
+            "nome": atual.nome, "marca": atual.marca, "custo": numero_br(atual.custo),
+            "km_intervalo": numero_br(atual.km_intervalo)}
+        return render_template("manutencao_item.html", item=campos, acao=acao, indice=indice,
+                               remover=f"/manutencao/{item}/remover" + _sufixo_do_tipo(e_exemplo, tipo))
+
+    @app.post("/manutencao/<int:numero>/remover")
+    def manutencao_remover(numero):
+        usuario_id = session["usuario_id"]
+        itens, _, _ = _itens_e_tipo(conn, usuario_id)
+        if not 1 <= numero <= len(itens):
+            return render_template("nao_encontrado.html", mensagem="Item não encontrado"), 404
+        repositorio.salvar_itens_manutencao(conn, usuario_id, [i for n, i in enumerate(itens, start=1) if n != numero])
+        flash("Item removido")
+        return redirect("/manutencao")
 
     @app.route("/turnos/novo", methods=["GET", "POST"])
     def fechar_turno():
@@ -409,6 +429,34 @@ def reais_a_cada_100_km(valor):
     Por km, os valores eram pequenos demais para ler ("R$ 0,0036 por km").
     """
     return f"{calculos.formatar_reais(valor * 100)} a cada 100 km"
+
+
+def _itens_e_tipo(conn, usuario_id):
+    """Itens da manutenção, se são a lista pronta e de qual tipo (CA2.7: ?tipo= troca a lista pronta)."""
+    itens, e_exemplo = repositorio.itens_para_editar(conn, usuario_id)
+    veiculo = repositorio.obter_veiculo(conn, usuario_id)
+    tipo = veiculo.tipo if veiculo else "moto"
+    if e_exemplo and request.args.get("tipo") in validacao.TIPOS_DE_VEICULO:
+        tipo = request.args["tipo"]
+        itens = manutencao.itens_exemplo(tipo)
+    return itens, e_exemplo, tipo
+
+
+def _sufixo_do_tipo(e_exemplo, tipo):
+    """Na lista pronta de outro tipo (?tipo=carro), os links levam o tipo junto para a tela do item."""
+    return f"?tipo={tipo}" if e_exemplo and request.args.get("tipo") == tipo else ""
+
+
+def _tela_da_manutencao(conn, usuario_id):
+    """Lista da manutenção (CA11.4): uma linha por item, com o custo a cada 100 km e o total."""
+    itens, e_exemplo, tipo = _itens_e_tipo(conn, usuario_id)
+    linhas = [
+        {"numero": numero, "nome": item.nome, "marca": item.marca, "custo": numero_br(item.custo),
+         "km_intervalo": numero_br(item.km_intervalo), "custo_km": manutencao.custo_do_item(item)}
+        for numero, item in enumerate(itens, start=1)
+    ]
+    return {"linhas": linhas, "e_exemplo": e_exemplo, "tipo": tipo, "total": manutencao.custo_por_km(itens),
+            "sufixo": _sufixo_do_tipo(e_exemplo, tipo)}
 
 
 def _linhas_do_formulario():

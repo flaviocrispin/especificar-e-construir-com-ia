@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% from "_icones.html" import icone %}
+{% set pagina = "manutencao" %}
+{% block titulo %}{{ item.nome or "Item novo" }}{% endblock %}
+{% block conteudo %}
+  {# CA11.4 (D25): um item por tela. #}
+  <div class="titulo-pagina">
+    <a class="voltar" href="/manutencao">{{ icone("arrow-left") }}Manutenção</a>
+    <h1>{{ item.nome or "Item novo" }}</h1>
+    <p class="sub">O custo da troca dividido pelos km que ela dura vira o custo a cada 100 km.</p>
+  </div>
+
+  <form class="formulario" method="post" action="{{ acao }}">
+    {% if erro %}<p class="erro">{{ erro }}</p>{% endif %}
+    <fieldset class="cartao grupo">
+      <div class="campos">
+        <div class="campo inteiro"><label for="nome">Item</label><input id="nome" name="nome" value="{{ item.nome }}" required placeholder="Óleo e filtro"></div>
+        <div class="campo inteiro"><label for="marca">Marca ou peça que você usa</label><input id="marca" name="marca" value="{{ item.marca }}" maxlength="40" placeholder="Levorin, Pirelli, Mobil 20W-50…"><small>Opcional, só para você lembrar</small></div>
+        <div class="campo"><label for="custo">Custo da troca (R$)</label><input id="custo" name="custo" inputmode="decimal" value="{{ item.custo }}" required placeholder="120,00"></div>
+        <div class="campo"><label for="km_intervalo">A cada (km)</label><input id="km_intervalo" name="km_intervalo" inputmode="decimal" value="{{ item.km_intervalo }}" required placeholder="1000"></div>
+      </div>
+    </fieldset>
+    <div class="barra-acao"><button class="botao" type="submit">Salvar</button></div>
+  </form>
+
+  {% if indice is not none and remover %}
+  <form class="acoes gerenciar" method="post" action="{{ remover }}">
+    <button class="botao perigo" type="submit">{{ icone("trash") }}Remover este item</button>
+  </form>
+  {% endif %}
+{% endblock %}

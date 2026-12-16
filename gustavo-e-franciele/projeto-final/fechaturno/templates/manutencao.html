@@ -8,47 +8,37 @@
     <p class="sub">Quanto cada peça custa a cada 100 km rodados. Um óleo de R$ 120,00 que dura 1.000 km custa R$ 12,00 a cada 100 km rodados. Esse custo é descontado em todo turno.</p>
   </div>
 
-  <form class="formulario" method="post" action="/manutencao">
-    {# Enter num campo usa o primeiro botão do formulário: este, que salva (não o "Adicionar item"). #}
-    <button class="padrao" type="submit" name="acao" value="salvar" tabindex="-1" aria-hidden="true">Salvar itens</button>
-    {% if erro %}<p class="erro">{{ erro }}</p>{% endif %}
+  {% if erro %}<p class="erro">{{ erro }}</p>{% endif %}
+
+  <section class="cartao total-manutencao">
+    <div class="total"><span>Manutenção total</span><span>{{ total | reais_a_cada_100_km }}</span></div>
     {% if e_exemplo %}
-    {# CA7.2: lista pronta enquanto não há itens salvos; só conta depois de salvar. #}
+    {# CA7.2 e CA11.5: lista pronta enquanto não há itens salvos; só conta depois de salvar. #}
     <div class="exemplo-aviso">
       <p class="aviso">Exemplo: confira no manual e na sua oficina</p>
-      <p class="dica">{{ icone("alert-triangle") }}A lista só entra na conta dos turnos depois que você toca em Salvar itens.</p>
+      <p class="dica">{{ icone("alert-triangle") }}A lista só entra na conta dos turnos depois que você salva um item ou toca em Usar esta lista.</p>
       {% set outro = "carro" if tipo == "moto" else "moto" %}
       <p class="sub">Lista de {{ tipo }}. <a href="/manutencao?tipo={{ outro }}">Ver a lista de {{ outro }}</a></p>
     </div>
     {% endif %}
+  </section>
 
-    {# Um item por linha; toque para editar. Itens novos ou com erro já vêm abertos. #}
-    <div class="cartao itens" data-tour="2" data-tour-titulo="Confira os preços" data-tour-texto="A lista já vem pronta para o seu veículo. Toque num item para trocar o preço pelo da sua oficina e anotar a marca que você usa.">
-      {% for linha in linhas %}
-      {% set n = loop.index %}
-      <details class="item"{% if erro or linha.custo_km is not defined %} open{% endif %}>
-        <summary>
-          <span class="item-nome">{{ linha.nome or "Item novo" }}{% if linha.custo and linha.km_intervalo %}<small>{% if linha.marca %}{{ linha.marca }} · t{% else %}T{% endif %}roca de R$ {{ linha.custo }} a cada {{ linha.km_intervalo }} km</small>{% endif %}</span>
-          {%- if linha.custo_km is defined %}<span>{{ linha.custo_km | reais_a_cada_100_km }}</span>{% endif %}
-          {{ icone("chevron-down") }}
-        </summary>
-        <div class="item-campos">
-          <div class="campo inteiro"><label for="nome{{ n }}">Item</label><input id="nome{{ n }}" name="nome" value="{{ linha.nome }}"></div>
-          <div class="campo inteiro"><label for="marca{{ n }}">Marca ou peça que você usa</label><input id="marca{{ n }}" name="marca" value="{{ linha.marca }}" maxlength="40" placeholder="Levorin, Pirelli, Mobil 20W-50…"><small>Opcional, só para você lembrar</small></div>
-          <div class="campo"><label for="custo{{ n }}">Custo da troca (R$)</label><input id="custo{{ n }}" name="custo" inputmode="decimal" value="{{ linha.custo }}"></div>
-          <div class="campo"><label for="km{{ n }}">A cada (km)</label><input id="km{{ n }}" name="km_intervalo" inputmode="decimal" value="{{ linha.km_intervalo }}"></div>
-          <label class="remover"><input type="checkbox" name="remover" value="{{ n }}"{% if n | string in removidos | default([]) %} checked{% endif %}>{{ icone("trash") }}Remover este item</label>
-        </div>
-      </details>
-      {% endfor %}
-      <button class="botao fantasma" type="submit" name="acao" value="adicionar">{{ icone("plus") }}Adicionar item</button>
-    </div>
+  {# CA11.4 (D25): uma linha por item; cada uma abre a tela do item. #}
+  <ul class="menu itens" data-tour="2" data-tour-titulo="Confira os preços" data-tour-texto="A lista já vem pronta para o seu veículo. Toque num item para trocar o preço pelo da sua oficina e anotar a marca que você usa.">
+    {% for linha in linhas %}
+    <li><a href="/manutencao/{{ linha.numero }}{{ sufixo }}">{{ icone("tool") }}<span class="texto"><strong>{{ linha.nome }}</strong><span>{{ linha.custo_km | reais_a_cada_100_km }}</span><small>{% if linha.marca %}{{ linha.marca }} · t{% else %}T{% endif %}roca de R$ {{ linha.custo }} a cada {{ linha.km_intervalo }} km</small></span>{{ icone("chevron-right") }}</a></li>
+    {% endfor %}
+    <li><a class="adicionar" href="/manutencao/novo{{ sufixo }}">{{ icone("plus") }}<span class="texto"><strong>Adicionar item</strong></span>{{ icone("chevron-right") }}</a></li>
+  </ul>
 
-    <div class="barra-acao" data-tour="3" data-tour-proxima="/turnos/novo" data-tour-titulo="Salve a lista" data-tour-texto="Toque em Salvar itens: só assim a manutenção entra na conta dos turnos. Depois vamos fechar um turno.">
-      {% if total is defined %}
-      <div class="total"><span>Manutenção total</span><span>{{ total | reais_a_cada_100_km }}</span></div>
-      {% endif %}
-      <button class="botao" type="submit" name="acao" value="salvar">Salvar itens</button>
+  {% if e_exemplo %}
+  <form method="post" action="/manutencao">
+    {% for linha in linhas %}
+    <input type="hidden" name="nome" value="{{ linha.nome }}"><input type="hidden" name="marca" value="{{ linha.marca }}"><input type="hidden" name="custo" value="{{ linha.custo }}"><input type="hidden" name="km_intervalo" value="{{ linha.km_intervalo }}">
+    {% endfor %}
+    <div class="barra-acao" data-tour="3" data-tour-proxima="/turnos/novo" data-tour-titulo="Use a lista" data-tour-texto="Toque em Usar esta lista: só assim a manutenção entra na conta dos turnos. Depois vamos fechar um turno.">
+      <button class="botao" type="submit" name="acao" value="salvar">Usar esta lista</button>
     </div>
   </form>
+  {% endif %}
 {% endblock %}

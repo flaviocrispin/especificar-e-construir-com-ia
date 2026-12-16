@@ -744,3 +744,9 @@ meter.meta-barra::-moz-meter-bar { background: #3ddc84; border-radius: 999px; }
 .menu .valor-linha { font: 700 18px/1 var(--fonte-numero); color: var(--tinta); white-space: nowrap; }
 .menu.conta button { grid-template-columns: 28px minmax(0, 1fr); }
 .menu.conta form { margin: 0; }
+.menu.itens .texto > span { font: 700 17px/1.2 var(--fonte-numero); color: var(--sinal-texto); }
+.menu.itens a.adicionar { color: var(--sinal-texto); }
+.menu.itens a.adicionar .icone:first-child { color: var(--sinal-texto); }
+.total-manutencao { display: grid; gap: var(--e3); margin-bottom: var(--e4); }
+.total-manutencao .total { display: grid; gap: 2px; font-weight: 600; color: var(--suave); }
+.total-manutencao .total span:last-child { font: 700 26px/1.1 var(--fonte-numero); color: var(--sinal-texto); }
