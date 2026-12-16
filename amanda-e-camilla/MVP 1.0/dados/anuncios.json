@@ -1,0 +1,209 @@
+{
+  "versao": 1,
+  "anuncios": [
+    {
+      "id": "a-0001",
+      "titulo": "Jaqueta jeans oversized, tam. M",
+      "descricao": "Jaqueta jeans azul médio, modelagem oversized. Usei duas vezes, sem manchas nem rasgos. Cabe bem de P a M.",
+      "categoria": "Moda",
+      "condicao": "Seminovo",
+      "modalidade": "venda",
+      "preco_centavos": 8900,
+      "preco_anterior_centavos": 12000,
+      "local": "Pinheiros, SP",
+      "fotos": [
+        "fotos/a-0001-1.svg"
+      ],
+      "disponivel": true,
+      "publicado_em": "2026-12-14T11:23:00+00:00",
+      "anunciante_id": "u-0001"
+    },
+    {
+      "id": "a-0002",
+      "titulo": "Berço de madeira com colchão",
+      "descricao": "Berço de madeira maciça com colchão. Tem marcas de uso nas grades, mas está firme. Vai desmontado.",
+      "categoria": "Infantil",
+      "condicao": "Usado",
+      "modalidade": "doacao",
+      "preco_centavos": null,
+      "preco_anterior_centavos": null,
+      "local": "Tijuca, RJ",
+      "fotos": [
+        "fotos/a-0002-1.svg"
+      ],
+      "disponivel": true,
+      "publicado_em": "2026-12-11T10:46:00+00:00",
+      "anunciante_id": "u-0002"
+    },
+    {
+      "id": "a-0003",
+      "titulo": "Luminária de mesa retrô",
+      "descricao": "Luminária amarela de metal, braço articulado. Funcionando, lâmpada inclusa.",
+      "categoria": "Casa",
+      "condicao": "Usado",
+      "modalidade": "venda",
+      "preco_centavos": 4500,
+      "preco_anterior_centavos": 6500,
+      "local": "Centro, BH",
+      "fotos": [
+        "fotos/a-0003-1.svg"
+      ],
+      "disponivel": true,
+      "publicado_em": "2026-12-15T10:09:00+00:00",
+      "anunciante_id": "u-0003"
+    },
+    {
+      "id": "a-0004",
+      "titulo": "Box Harry Potter, 7 livros",
+      "descricao": "Coleção completa em português, capas sem dobras. Lidos uma vez.",
+      "categoria": "Livros",
+      "condicao": "Seminovo",
+      "modalidade": "venda",
+      "preco_centavos": 9500,
+      "preco_anterior_centavos": 12000,
+      "local": "Savassi, BH",
+      "fotos": [
+        "fotos/a-0004-1.svg"
+      ],
+      "disponivel": true,
+      "publicado_em": "2026-12-08T09:32:00+00:00",
+      "anunciante_id": "u-0004"
+    },
+    {
+      "id": "a-0005",
+      "titulo": "Vestido midi floral, tam. P",
+      "descricao": "Vestido de viscose, nunca usado, ainda com etiqueta. Não serviu.",
+      "categoria": "Moda",
+      "condicao": "Novo com etiqueta",
+      "modalidade": "venda",
+      "preco_centavos": 6000,
+      "preco_anterior_centavos": 8500,
+      "local": "Moema, SP",
+      "fotos": [
+        "fotos/a-0005-1.svg"
+      ],
+      "disponivel": true,
+      "publicado_em": "2026-12-13T08:55:00+00:00",
+      "anunciante_id": "u-0005"
+    },
+    {
+      "id": "a-0006",
+      "titulo": "Cadeira de escritório",
+      "descricao": "Cadeira giratória com regulagem de altura. O apoio de braço esquerdo está solto.",
+      "categoria": "Casa",
+      "condicao": "Com marcas de uso",
+      "modalidade": "doacao",
+      "preco_centavos": null,
+      "preco_anterior_centavos": null,
+      "local": "Asa Norte, DF",
+      "fotos": [
+        "fotos/a-0006-1.svg"
+      ],
+      "disponivel": true,
+      "publicado_em": "2026-12-04T08:18:00+00:00",
+      "anunciante_id": "u-0006"
+    },
+    {
+      "id": "a-0007",
+      "titulo": "Fone bluetooth com case",
+      "descricao": "Fone sem fio, bateria segurando 5 horas. Acompanha case e cabo.",
+      "categoria": "Eletrônicos",
+      "condicao": "Seminovo",
+      "modalidade": "venda",
+      "preco_centavos": 15000,
+      "preco_anterior_centavos": 19900,
+      "local": "Boa Viagem, PE",
+      "fotos": [
+        "fotos/a-0007-1.svg"
+      ],
+      "disponivel": true,
+      "publicado_em": "2026-12-12T07:41:00+00:00",
+      "anunciante_id": "u-0007"
+    },
+    {
+      "id": "a-0008",
+      "titulo": "Kit de livros infantis",
+      "descricao": "10 livros ilustrados para crianças de 3 a 6 anos. Alguns com cantos amassados.",
+      "categoria": "Infantil",
+      "condicao": "Usado",
+      "modalidade": "doacao",
+      "preco_centavos": null,
+      "preco_anterior_centavos": null,
+      "local": "Pinheiros, SP",
+      "fotos": [
+        "fotos/a-0008-1.svg"
+      ],
+      "disponivel": true,
+      "publicado_em": "2026-12-10T07:04:00+00:00",
+      "anunciante_id": "u-0001"
+    },
+    {
+      "id": "a-0009",
+      "titulo": "Tênis de corrida, nº 38",
+      "descricao": "Usado em poucas corridas, solado inteiro. Acompanha a caixa.",
+      "categoria": "Moda",
+      "condicao": "Seminovo",
+      "modalidade": "venda",
+      "preco_centavos": 11000,
+      "preco_anterior_centavos": 18000,
+      "local": "Vila Mariana, SP",
+      "fotos": [
+        "fotos/a-0009-1.svg"
+      ],
+      "disponivel": true,
+      "publicado_em": "2026-12-07T06:27:00+00:00",
+      "anunciante_id": "u-0008"
+    },
+    {
+      "id": "a-0010",
+      "titulo": "Cadeirinha de carro infantil",
+      "descricao": "Para crianças de 9 a 18 kg. Capa lavada, sem avarias.",
+      "categoria": "Infantil",
+      "condicao": "Usado",
+      "modalidade": "venda",
+      "preco_centavos": 14000,
+      "preco_anterior_centavos": 22000,
+      "local": "Barra, RJ",
+      "fotos": [
+        "fotos/a-0010-1.svg"
+      ],
+      "disponivel": false,
+      "publicado_em": "2026-12-01T05:50:00+00:00",
+      "anunciante_id": "u-0002"
+    },
+    {
+      "id": "a-0011",
+      "titulo": "Bolsa de couro caramelo",
+      "descricao": "Bolsa transversal de couro legítimo, alça regulável.",
+      "categoria": "Moda",
+      "condicao": "Seminovo",
+      "modalidade": "venda",
+      "preco_centavos": 7000,
+      "preco_anterior_centavos": 11000,
+      "local": "Savassi, BH",
+      "fotos": [
+        "fotos/a-0011-1.svg"
+      ],
+      "disponivel": true,
+      "publicado_em": "2026-12-09T05:13:00+00:00",
+      "anunciante_id": "u-0003"
+    },
+    {
+      "id": "a-0012",
+      "titulo": "Bicicleta aro 26, 21 marchas",
+      "descricao": "Bicicleta revisada, pneus novos. Tem riscos no quadro, mas pedala que é uma beleza.",
+      "categoria": "Esporte e lazer",
+      "condicao": "Com marcas de uso",
+      "modalidade": "venda",
+      "preco_centavos": 32000,
+      "preco_anterior_centavos": null,
+      "local": "Lapa, SP",
+      "fotos": [
+        "fotos/a-0012-1.svg"
+      ],
+      "disponivel": true,
+      "publicado_em": "2026-12-15T04:36:00+00:00",
+      "anunciante_id": "u-0009"
+    }
+  ]
+}
