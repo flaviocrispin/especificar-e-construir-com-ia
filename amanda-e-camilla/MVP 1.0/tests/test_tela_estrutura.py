@@ -8,6 +8,7 @@ from html.parser import HTMLParser
 from pathlib import Path
 
 from desapega.dominio.catalogo import CATEGORIAS
+from desapega.dominio.mensagens import CARREGANDO, FALHA, LISTA_VAZIA, TENTAR_NOVAMENTE
 
 ESTATICO = Path(__file__).resolve().parent.parent / "desapega" / "web" / "estatico"
 
@@ -67,3 +68,19 @@ def test_cs23_cs24_vitrine_estrutura():
     assert any(h["texto"].strip() == "Achados da semana" for h in pagina.com("h2"))
     assert pagina.com("ul", id="lista")
     assert pagina.com("script", src="/estatico/listagem.js")
+
+
+def test_cs19_cs20_cs21_textos_no_script():
+    """O script usa os 4 textos exatos da spec e não monta HTML a partir de dados.
+
+    Os cards são montados com textContent: um título como "<img onerror=...>"
+    aparece como texto, e não vira HTML (proteção contra injeção).
+    """
+    script = (ESTATICO / "listagem.js").read_text(encoding="utf-8")
+
+    for texto in (CARREGANDO, LISTA_VAZIA, FALHA, TENTAR_NOVAMENTE):
+        assert f'"{texto}"' in script, texto
+    assert "innerHTML" not in script
+    assert "outerHTML" not in script
+    assert "insertAdjacentHTML" not in script
+    assert "textContent" in script
