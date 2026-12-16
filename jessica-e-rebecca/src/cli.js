@@ -96,7 +96,13 @@ function descreverResumo({ total, validas, invalidas, duplicadas, porTipo }) {
   ].join("\n");
 }
 
+// Critério 4.4: o mesmo aviso da Web. Vai para stderr para não misturar com o
+// resultado; o lote continua normalmente.
+const avisoSinteticos =
+  "Use apenas dados sintéticos. A ferramenta não bloqueia dados reais, mas recomenda não usá-los nas conferências.";
+
 function lote(argumentos) {
+  console.error(avisoSinteticos);
   const opcoes = lerOpcoes(argumentos);
   const conteudo = lerArquivo(opcoes.arquivo);
 

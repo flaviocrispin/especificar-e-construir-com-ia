@@ -238,3 +238,14 @@ test("ajuda lista o comando de lote", () => {
   assert.equal(status, 0);
   assert.match(stdout, /node src\/cli\.js lote <arquivo> \[-o <destino>\] \[--json\] \[--strict\] \[--mascarar\]/);
 });
+
+test("4.4 — o lote mostra em stderr a recomendação de usar só dados sintéticos e continua", (t) => {
+  const entrada = arquivo(pastaTemporaria(t), "fornecedores.csv", planilha);
+
+  for (const opcoes of [[], ["--json"]]) {
+    const { codigo, saida, erros } = executarCli(entrada, ...opcoes);
+    assert.equal(codigo, 0);
+    assert.match(erros, /Use apenas dados sintéticos/);
+    assert.doesNotMatch(saida, /sintéticos/);
+  }
+});
