@@ -1,0 +1,51 @@
+# Constituição — Assistente de regras (`/agent`)
+
+| Campo | Valor |
+| :--- | :--- |
+| Versão | 1.0.0 |
+| Data | 16/12/2026 |
+| Autores | Bruna e Huann |
+| Vale para | [`spec.md`](./spec.md), [`plano.md`](./plano.md), [`tarefas.md`](./tarefas.md) e todo o código de `features/agent/`, escrito por pessoas ou gerado por IA |
+
+Estes são os princípios que nenhuma spec, plano, tarefa ou código do Assistente pode violar. Um agente de IA que gere código para o `/agent` deve receber este documento como contexto e recusar o que for contra ele, apontando o conflito em vez de contorná-lo.
+
+Os detalhes (invariantes numerados, stack aprovada, convenções de código e processo de emenda) estão na [constituição completa do AuditTrace](./constitution.md). Os dois documentos não podem se contradizer; se isso acontecer, o conflito é corrigido por emenda nos dois.
+
+## Princípios
+
+### 1. O assistente só responde com base nas regras cadastradas e sempre cita a fonte
+
+Sem fonte na base, não há resposta: o assistente devolve a recusa padrão em vez de usar conhecimento geral do modelo ou falar de outra regra.
+
+- **Como verificar:** o servidor só aceita fontes que estejam entre os trechos enviados ao modelo, e uma resposta sem fonte válida vira recusa. Os testes de `llm.test.js` e `agentRoutes.test.js` cobrem isso, incluindo a pergunta sobre a "regra 5", que não existe (CA1.3, CA3.4 e CA8.4 da spec; INV-09).
+
+### 2. Na interface, o assistente só consulta: não altera nenhum dado
+
+O assistente explica regras. Ele não aprova, não apaga e não edita nada, e não consulta compras, alertas, fornecedores nem a auditoria, mesmo que alguém peça ou tente enganá-lo.
+
+- **Como verificar:** o módulo `agent` não importa banco, repositórios nem serviços de outras features, e o modelo não recebe tools. Pedidos de ação são recusados antes de chamar o modelo. Isso é coberto pelos testes de ação e de prompt injection em `agentRoutes.test.js` e pela revisão arquitetural da [rastreabilidade](./agent-acceptance-traceability.md) (CA8.1 e CA8.2; INV-08).
+
+### 3. As conversas ficam só na sessão do navegador
+
+Nenhuma pergunta ou resposta é gravada no servidor, e a identidade simulada não é enviada ao modelo. Fechar a aba, trocar de identidade ou sair descarta tudo.
+
+- **Como verificar:** o log do servidor não contém o texto da pergunta nem da resposta, e o store do frontend usa `sessionStorage` e é limpo ao trocar de identidade. Os testes de `agentRoutes.test.js` e do frontend cobrem isso (CA5.2, CA5.3 e CA9.2).
+
+### 4. Toda regra de negócio tem teste, e nada entra sem os testes verdes
+
+Cada critério da spec aponta para um teste automatizado ou para um passo do roteiro manual. Nenhum commit entra com teste, lint ou formatação falhando.
+
+- **Como verificar:** a [matriz de rastreabilidade](./agent-acceptance-traceability.md) liga cada critério ao seu teste. Antes de cada commit, `npm test`, `npm run lint` e `npm run format:check` passam na pasta `auditTrace/`. Uma correção de bug começa por um teste que falha.
+
+### 5. Nenhuma dependência nova sem justificativa no plano
+
+Antes de entrar no projeto, uma biblioteca ou serviço novo precisa estar justificado no plano: por que é necessário, quais alternativas foram comparadas (incluindo não adicionar nada) e como continua funcionando no modo demonstrativo, sem chave nem custo.
+
+- **Como verificar:** cada dependência nova do `package.json` tem justificativa no [`plano.md`](./plano.md) (§1.7). Hoje o Assistente não adicionou nenhuma: a busca BM25 é código próprio, e o `react-markdown` já era aprovado.
+
+## Aprovação
+
+| Pessoa | Aprovou | Data |
+| :--- | :--- | :--- |
+| Bruna | Pendente | — |
+| Huann | Pendente | — |

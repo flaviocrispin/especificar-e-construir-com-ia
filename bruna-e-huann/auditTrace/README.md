@@ -45,7 +45,7 @@ O AuditTrace já existia: foi construído por uma equipe de cinco pessoas no Pro
 
 | Feito no laboratório (Bruna e Huann) | Já existia no AuditTrace (Projeto Integrador) |
 | :--- | :--- |
-| Documentos do ciclo SDD em [`docs/`](../docs/): PRD, design doc, protótipo, constituição, spec, plano, tarefas, rastreabilidade e revisão | Compras com R01 e R02, Alertas com fila FIFO, Auditoria com lista ligada, Fornecedores com R03 e R04 (DFS), Políticas e Dashboard |
+| Documentos do ciclo SDD em [`docs/`](../docs/): PRD, design doc, protótipo, [constituição](../docs/constituicao.md), spec, plano, tarefas, rastreabilidade e revisão | Compras com R01 e R02, Alertas com fila FIFO, Auditoria com lista ligada, Fornecedores com R03 e R04 (DFS), Políticas e Dashboard |
 | Backend `src/backend/src/features/agent/`: base de regras em Markdown, busca BM25, cotas, adaptador de LLM, validador de respostas, controller e rotas `/api/agent` | Arquitetura do monorepo, composição da API em `app.js`, modos padrão e demonstrativo, envelope de respostas e Supabase |
 | Frontend `src/frontend/src/features/agent/`: tela `/agent`, store da sessão, cliente da API e componente de mensagem | Design System, layout logado, identidades demonstrativas e `apiReadiness` (reaproveitado pelo Assistente para preparar a API) |
 | Ligações nos arquivos existentes: rota em `App.jsx`, item em `navigation.js` e montagem em `app.js` | Testes das demais features |
@@ -111,6 +111,7 @@ flowchart LR
 | :--------------------------------- | :--------------------------------------------------------------------------------------------- |
 | [PRD](../docs/prd.md)              | Objetivos, premissas, 8 histórias com critérios de aceite, perguntas em aberto e fora de escopo. |
 | [Design doc](../docs/design.md)    | Arquitetura, fluxo de uma pergunta, alternativas consideradas, segurança, privacidade e observabilidade. |
+| [Constituição](../docs/constituicao.md) | Os 5 princípios que nenhuma spec, plano ou código do Assistente pode violar. |
 | [Spec](../docs/spec.md)            | Jornadas, critérios de sucesso (Dado/Quando/Então) e fora do escopo do Assistente. |
 | [Plano técnico](../docs/plano.md)  | Direção técnica, contrato da API, ordem de execução, verificação e riscos. |
 | [Protótipo](<../docs/prototipo/Protótipo agent — Assistente de regras.html>) | HTML exportado do Claude Design, com os estados de tela e as alternativas. |
