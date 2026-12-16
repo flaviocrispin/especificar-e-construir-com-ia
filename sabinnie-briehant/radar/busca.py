@@ -124,14 +124,112 @@ def _coerencia_uf_regiao(f: Filtros) -> tuple[Filtros, tuple[str, ...]]:
     return replace(f, macrorregiao=None), (f"{partes}; macrorregião {regiao} desconsiderada",)
 
 
+# --- R13: passos de relaxamento, na ordem da spec ------------------------------
+# Cada passo devolve (filtros relaxados, aviso) ou None quando não se aplica.
+
+def _sem_municipio(f: Filtros):
+    if not f.municipio:
+        return None
+    return (replace(f, municipio=None),
+            f"Nenhuma empresa no ranking para município {f.municipio.strip()}; "
+            "filtro de município removido")
+
+
+def _sem_porte(f: Filtros):
+    if not f.portes:
+        return None
+    desconhecidos = [p for p in f.portes if normalizar(p) not in _PORTES]
+    if desconhecidos:
+        aviso = f"porte '{desconhecidos[0].strip()}' não reconhecido; filtro de porte removido"
+    else:
+        aviso = (f"Nenhuma empresa no ranking para porte {', '.join(p.strip() for p in f.portes)}; "
+                 "filtro de porte removido")
+    return replace(f, portes=()), aviso
+
+
+def _uf_vira_regiao(f: Filtros):
+    if not f.ufs:
+        return None
+    siglas = [normalizar(u).upper() for u in f.ufs]
+    regioes = sorted({macrorregiao_da_uf(u) for u in siglas} - {None})
+    if not regioes:
+        return (replace(f, ufs=()),
+                f"UF '{f.ufs[0].strip()}' não reconhecida; filtro de UF removido")
+    aviso = (f"Nenhuma empresa no ranking para UF {', '.join(siglas)}; "
+             f"UF trocada pela macrorregião {', '.join(regioes)}")
+    if len(regioes) == 1:
+        return replace(f, ufs=(), macrorregiao=regioes[0]), aviso
+    expandidas = tuple(uf for r in regioes for uf in MACRORREGIOES[r])
+    return replace(f, ufs=expandidas, macrorregiao=None), aviso
+
+
+def _sem_regiao(f: Filtros):
+    if f.macrorregiao:
+        if normalizar(f.macrorregiao) not in _REGIOES:
+            aviso = (f"macrorregião '{f.macrorregiao.strip()}' não reconhecida; "
+                     "filtro de macrorregião removido")
+        else:
+            aviso = (f"Nenhuma empresa no ranking para macrorregião "
+                     f"{_REGIOES[normalizar(f.macrorregiao)]}; filtro de macrorregião removido")
+        return replace(f, macrorregiao=None, ufs=()), aviso
+    if f.ufs:  # UFs que o passo anterior expandiu para várias macrorregiões
+        regioes = sorted({macrorregiao_da_uf(u) for u in f.ufs} - {None})
+        return (replace(f, ufs=()),
+                f"Nenhuma empresa no ranking para macrorregião {', '.join(regioes)}; "
+                "filtro de macrorregião removido")
+    return None
+
+
+def _cnae_vira_segmento(f: Filtros):
+    if not (f.segmento_ou_cnae and _e_codigo_cnae(f.segmento_ou_cnae)):
+        return None
+    segmento = segmento_do_cnae(f.segmento_ou_cnae)
+    if segmento is None:
+        return None
+    return (replace(f, segmento_ou_cnae=segmento),
+            f"Nenhuma empresa no ranking para CNAE {digitos_cnae(f.segmento_ou_cnae)}; "
+            f"CNAE trocado pelo segmento {segmento}")
+
+
+def _sem_segmento(f: Filtros):
+    if not f.segmento_ou_cnae:
+        return None
+    valor = f.segmento_ou_cnae.strip()
+    if _e_codigo_cnae(valor):
+        aviso = (f"Nenhuma empresa no ranking para CNAE {digitos_cnae(valor)}; "
+                 "filtro de CNAE removido")
+    elif normalizar(valor) not in _SEGMENTOS:
+        aviso = f"segmento '{valor}' não reconhecido; filtro de segmento removido"
+    else:
+        aviso = (f"Nenhuma empresa no ranking para segmento {_SEGMENTOS[normalizar(valor)]}; "
+                 "filtro de segmento removido")
+    return replace(f, segmento_ou_cnae=None), aviso
+
+
+_PASSOS = (_sem_municipio, _sem_porte, _uf_vira_regiao, _sem_regiao,
+           _cnae_vira_segmento, _sem_segmento)
+
+
 def buscar(empresas: Iterable[Empresa], filtros: Filtros, referencia: date) -> ResultadoBusca:
-    """Seleciona as empresas que atendem aos filtros e gera o resultado (R7)."""
+    """Seleciona as empresas que atendem aos filtros e gera o resultado (R7).
+
+    Se nenhuma empresa chegar ao ranking, relaxa os filtros na ordem da R13,
+    com um aviso por passo aplicado (invariante 11).
+    """
     lista = tuple(empresas)
     f, avisos = _coerencia_uf_regiao(_limpar(filtros))
-    selecionadas = [e for e in lista if _atende(e, f)]
-    return ResultadoBusca(
-        resultado=gerar_resultado(selecionadas, referencia),
-        filtros_usados=f,
-        avisos=avisos,
-        aproximado=False,
-    )
+    avisos = list(avisos)
+    aproximado = False
+    resultado = gerar_resultado([e for e in lista if _atende(e, f)], referencia)
+    for passo in _PASSOS:
+        if resultado.ranking:
+            break
+        relaxado = passo(f)
+        if relaxado is None:
+            continue
+        f, aviso = relaxado
+        avisos.append(aviso)
+        aproximado = True
+        resultado = gerar_resultado([e for e in lista if _atende(e, f)], referencia)
+    return ResultadoBusca(resultado=resultado, filtros_usados=f,
+                          avisos=tuple(avisos), aproximado=aproximado)
