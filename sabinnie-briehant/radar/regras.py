@@ -55,38 +55,47 @@ def pontos_maturidade(anos: int) -> int:
     return 0
 
 
-def _divisoes(inicio: int, fim: int) -> list[str]:
-    return [f"{d:02d}" for d in range(inicio, fim + 1)]
+def _divisoes(inicio: int, fim: int) -> tuple[str, ...]:
+    return tuple(f"{d:02d}" for d in range(inicio, fim + 1))
 
 
-def _tabela(pontos: int, *divisoes: str) -> dict[str, int]:
-    return {d: pontos for d in divisoes}
-
-
-# R1: pontos do CNAE principal por divisão (2 dígitos); Jurídico usa o grupo 691.
-_PONTOS_DIVISAO: dict[str, int] = {
-    **_tabela(30, *_divisoes(10, 33)),   # Manufatura
-    **_tabela(30, "46"),                 # Distribuição (atacado)
-    **_tabela(30, "47"),                 # Varejo
-    **_tabela(30, "86", "87"),           # Saúde
-    **_tabela(30, *_divisoes(70, 82)),   # Serviços
-    **_tabela(22, *_divisoes(41, 43)),   # Construção
-    **_tabela(22, *_divisoes(1, 3)),     # Agronegócio
-    **_tabela(15, *_divisoes(49, 53)),   # Logística
-    **_tabela(15, *_divisoes(64, 66)),   # Serviços Financeiros
-    **_tabela(15, "85"),                 # Educacional
-    **_tabela(15, "55"),                 # Hotelaria
+# R1: segmentos da tabela, com pontos e prefixos de CNAE (divisão de 2 dígitos;
+# Jurídico usa o grupo 691, de 3 dígitos).
+SEGMENTOS: dict[str, tuple[int, tuple[str, ...]]] = {
+    "Manufatura": (30, _divisoes(10, 33)),
+    "Distribuição (atacado)": (30, ("46",)),
+    "Varejo": (30, ("47",)),
+    "Saúde": (30, ("86", "87")),
+    "Serviços": (30, _divisoes(70, 82)),
+    "Construção": (22, _divisoes(41, 43)),
+    "Agronegócio": (22, _divisoes(1, 3)),
+    "Logística": (15, _divisoes(49, 53)),
+    "Serviços Financeiros": (15, _divisoes(64, 66)),
+    "Jurídico": (15, ("691",)),
+    "Educacional": (15, ("85",)),
+    "Hotelaria": (15, ("55",)),
 }
-_PONTOS_GRUPO: dict[str, int] = {"691": 15}  # Jurídico
+
+
+def digitos_cnae(cnae: str | None) -> str:
+    """Só os dígitos do CNAE: "6911-7/01" -> "6911701"."""
+    return "".join(c for c in (cnae or "") if c.isdigit())
+
+
+def segmento_do_cnae(cnae: str | None) -> str | None:
+    """Segmento da tabela R1 a que o CNAE pertence, ou None."""
+    digitos = digitos_cnae(cnae)
+    if len(digitos) < 2:
+        return None
+    for nome, (_, prefixos) in SEGMENTOS.items():
+        if any(digitos.startswith(p) for p in prefixos):
+            return nome
+    return None
 
 
 def _pontos_segmento(cnae: str | None) -> int:
-    digitos = "".join(c for c in (cnae or "") if c.isdigit())
-    if len(digitos) < 2:
-        return 0
-    if digitos[:3] in _PONTOS_GRUPO:
-        return _PONTOS_GRUPO[digitos[:3]]
-    return _PONTOS_DIVISAO.get(digitos[:2], 0)
+    segmento = segmento_do_cnae(cnae)
+    return SEGMENTOS[segmento][0] if segmento else 0
 
 
 def pontos_cnae(principal: str | None, secundarios: tuple[str, ...] = ()) -> int:
