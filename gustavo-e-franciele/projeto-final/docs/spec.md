@@ -172,6 +172,14 @@ Critérios no PRD: CA1.9, CA7.8, CA8.3, H9 e H10. Resumo para quem lê a spec:
 - **S7.4 (CA1.9)** — **Dado** que estou criando a conta, **quando** escolho moto ou carro, **então** a lista de manutenção e o guia de consumo já vêm do meu tipo.
 - **S7.5 (CA8.3)** — **Dado** que nunca usei o app, **quando** começo o tutorial, **então** ele me leva pelas telas de verdade, destacando o que fazer em cada uma.
 
+### 8. Telas em lista, meta e relatório (16/12, D25)
+
+- **S8.1 (CA11.1, CA11.2)** — **Dado** que abro o Perfil, **quando** toco em Combustível, **então** abro uma tela só com consumo, preço e o guia de consumo; ao salvar, volto à lista com "Salvo".
+- **S8.2 (CA11.4, CA11.5)** — **Dado** que abro a Manutenção, **quando** toco em "Óleo e filtro", **então** abro a tela do item; ao salvar, a lista inteira passa a contar nos turnos.
+- **S8.3 (CA12.1)** — **Dado** uma meta da semana de R$ 700,00 e a semana da J6 (R$ 246,00), **quando** abro o Histórico, **então** vejo a barra em 35% e "Faltam R$ 454,00: cerca de 24h no ritmo desta semana (R$ 18,92/h)".
+- **S8.4 (CA12.2)** — **Dado** turnos em semanas diferentes, **quando** escolho a semana de 07/12 a 13/12, **então** vejo o líquido e os turnos só dessa semana.
+- **S8.5 (CA12.3, CA12.4)** — **Dado** a semana da J6 com 10, 6 e 8 corridas, **quando** abro o relatório da semana, **então** vejo R$ 246,00, barras na segunda (R$ 76,00) e na terça (R$ 170,00) e o detalhe: 24 corridas, ganho bruto R$ 300,00 e ganho líquido R$ 246,00.
+
 **Fora desta spec, mas no PRD:** criar conta, entrar, sair, nome e telefone (H1) e a página "Como usar" (H8).
 
 ## Fora do escopo

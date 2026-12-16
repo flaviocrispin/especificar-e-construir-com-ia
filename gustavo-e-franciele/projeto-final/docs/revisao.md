@@ -226,6 +226,20 @@ Usando o app no celular e no computador, o Gustavo pediu sete mudanças. Fizemos
 - **Decisão (Gustavo, 16/12):** perfil da época; apagar o turno e o dia inteiro, sempre com confirmação. Critérios CA6.8 a CA6.11.
 - **Franciele:** *a confirmar.*
 
+#### D25 — Telas em lista, meta da semana e relatório (16/12)
+
+- **Pedido (Gustavo, 16/12):** "estou sentindo ele muito ruim de usar, as telas ficam muito poluídas". Ele mandou capturas do app de entregador do iFood como referência: a lista "Pra acompanhar", o "Financeiro" com a meta da semana e o "Relatório de ganhos" com Dia, Semana e Mês.
+- **Escolhas do Gustavo:**
+  - cada linha do Perfil e da Manutenção abre uma **tela própria** (e não uma sanfona na mesma página);
+  - a meta da semana conta o **líquido**, que é o número que o FechaTurno existe para mostrar, e não o bruto, como no iFood;
+  - "Rotas completas" virou **corridas feitas**, e "Promos" e "Gorjetas" viraram **ganho bruto** e **ganho líquido**;
+  - tudo antes da apresentação, mesmo com o risco de alguma tela ficar menos polida.
+- **O que aproveitamos do iFood e o que não:** a lista com uma linha por assunto, a meta com barra e o relatório em abas, sim. Mas não usamos a cor nem a marca do iFood, e as barras mostram o líquido de cada dia, não o bruto.
+- **Regras novas:** a meta é opcional e fica na conta (não no perfil copiado para o turno, porque não muda a conta de um turno); o "cerca de N horas" divide o que falta pelo R$/hora líquido da semana e arredonda para cima; a semana mostrada continua sendo a do turno mais recente (D23), e as outras se escolhem pelas setas ou pela lista.
+- **Critérios:** CA11.1 a CA11.5 e CA12.1 a CA12.4.
+- **Testes mudados de propósito:** os que enviavam o perfil inteiro num só formulário passaram a usar a tela de cada parte; os que editavam a lista inteira de manutenção numa só tela passaram a usar a tela do item; o histórico só lista a semana escolhida.
+- **Franciele:** *a confirmar.*
+
 ### O que a IA errou e como corrigimos
 
 1. **Dublê diferente da função real.** Enquanto `para_horario` não existia, os testes de rota usavam um dublê com a mensagem "Início: informe um horário, como 18:00". A função real diz "Início: informe o horário como 18:30". Como nenhum teste conferia essa mensagem, a diferença passaria despercebida. Corrigido no `refactor(rotas)` (`e57e0f8`): o dublê saiu e o teste de turno inválido ganhou os casos de horário e data com as mensagens reais, conferidos por mutação.

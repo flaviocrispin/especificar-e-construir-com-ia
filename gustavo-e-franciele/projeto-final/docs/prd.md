@@ -152,6 +152,27 @@ As médias do dia e da semana são ponderadas: o ganho ou o líquido somados div
 - **CA10.2** — **Dado** que troquei no perfil os horários da janta para 17:30–22:00, **quando** fecho um turno, **então** o botão "Janta" usa 17:30–22:00. Horário inválido ou fim igual ao início mostra o erro (ex.: "Manhã: o fim precisa ser diferente do início") e nada é salvo.
 - **CA10.3** — **Dado** que abro a tela de fechar turno, **quando** ela aparece, **então** a data já vem com o dia de hoje e posso trocá-la (ex.: para fechar o turno de ontem). Se o turno tiver algum erro, a data volta como eu digitei.
 
+### H11 — Telas em lista (estilo dos apps de entrega)
+
+**Como** trabalhador de app, **quero** que o Perfil e a Manutenção sejam listas que abrem uma tela para cada assunto, **para** não ter uma tela comprida e cheia de campos.
+
+- **CA11.1** — **Dado** que abro o Perfil, **quando** a tela aparece, **então** vejo cinco linhas, nesta ordem: Veículo, Combustível, Seus aplicativos, Seus turnos e Suas metas. Cada uma mostra um resumo do que está salvo (ex.: "40 km/l · R$ 6,00 o litro"); o Combustível ainda vazio mostra "Falta preencher". Embaixo ficam "Como usar" e "Sair da conta".
+- **CA11.2** — **Dado** uma linha do Perfil, **quando** toco nela, **então** abro uma tela só com aqueles campos e um botão "Salvar". Ao salvar, volto ao Perfil com "Salvo". Com erro, vejo a mensagem na própria tela, o que digitei continua e nada é salvo (as regras de cada campo continuam as do H2, H9 e H10).
+- **CA11.3** — **Dado** que ainda não preenchi o combustível, **quando** abro Suas metas, **então** volto para a tela do Combustível com "Preencha o combustível antes das metas".
+- **CA11.4** — **Dado** que abro a Manutenção, **quando** a tela aparece, **então** vejo o total a cada 100 km e uma linha por item (nome, marca e custo a cada 100 km), cada uma abrindo a tela do item. Na tela do item, troco nome, marca, custo e km e salvo, ou removo o item. "Adicionar item" abre a mesma tela vazia.
+- **CA11.5** — **Dado** que a Manutenção ainda é a lista pronta (CA7.2), **quando** salvo um item ou toco em "Usar esta lista", **então** a lista inteira passa a ser minha e entra na conta dos turnos.
+
+### H12 — Meta da semana e relatório de ganhos
+
+**Como** trabalhador de app, **quero** acompanhar a semana contra uma meta e ver relatórios por dia, semana e mês **para** saber quanto falta e onde rendeu.
+
+- **CA12.1** — **Dado** que defini em Suas metas uma meta da semana de R$ 700,00 (opcional, contada sobre o líquido), **quando** abro o Histórico numa semana com R$ 246,00 de líquido, **então** vejo "Sua meta: R$ 700,00", uma barra em 35% e "Faltam R$ 454,00: cerca de 24h no ritmo desta semana (R$ 18,92/h)". Com a meta batida, vejo "Meta batida". Sem meta, vejo um link "Definir meta".
+- **CA12.2** — **Dado** que tenho turnos em várias semanas, **quando** abro o Histórico, **então** vejo a semana do turno mais recente, com setas para a semana anterior e a seguinte e uma lista para escolher entre a semana atual, a passada e as semanas que têm turnos. A lista de turnos mostra só a semana escolhida; uma semana sem turnos mostra "Nenhum turno nesta semana".
+- **CA12.3** — **Dado** o botão "Ver relatório de ganhos", **quando** toco nele, **então** abro o relatório com as abas Dia, Semana e Mês e setas para o período anterior e o seguinte. Em cada período vejo o líquido em destaque, barras com o líquido de cada dia (na semana e no mês) e o detalhe: corridas feitas, ganho bruto e ganho líquido, além do R$/hora bruto e líquido, os km e as horas.
+- **CA12.4** — **Dado** um período sem turnos, **quando** abro o relatório, **então** vejo R$ 0,00 e "Feche um turno para ver seus ganhos aqui".
+
+As corridas feitas são a soma das corridas informadas em cada aplicativo; num turno sem aplicativos, contam as corridas lançadas uma a uma (revisão D25).
+
 ## Perguntas em aberto
 
 1. ~~O histórico deve mostrar um **resumo da semana** (soma do líquido e médias), ou isso fica para depois?~~ Resolvida em 16/12 (revisão D23): o resumo da semana e o total do dia entraram no H6 (CA6.5 a CA6.7).
