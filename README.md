@@ -18,8 +18,9 @@ Atualizado em 16/12/2026.
 | TechDesign do MVP 1.0 | Rascunho, aguardando revisão |
 | Spec da listagem de produtos | Escrita, aguardando aprovação |
 | Plano e tarefas da listagem | Escritos; variação A escolhida (Python 3, arquivo JSON e pytest) |
-| Testes da listagem | 12 testes escritos; os 19 casos passam |
-| Código da listagem | Lógica em andamento em `MVP 1.0/desapega/` |
+| Testes da listagem | 12 testes de lógica; os 19 casos passam |
+| Código da listagem | Implementado em `MVP 1.0/desapega/`: regras, leitura do arquivo JSON, API e páginas |
+| Testes das outras camadas | Trabalho futuro (ver [O que fica para depois](#o-que-fica-para-depois)) |
 
 ## O que será construído
 
@@ -70,7 +71,7 @@ Os testes ficam em [`tests/test_listagem.py`](amanda-e-camilla/MVP%201.0/tests/t
 | 7. Vitrine com mais de oito produtos | Há dez anúncios publicados entre 10 e 19 dias atrás. | Aparecem os oito mais recentes, publicados entre 10 e 17 dias atrás. Mesmo anúncios com mais de uma semana podem aparecer. |
 | 8. Vitrine com menos de oito produtos | Só há três anúncios disponíveis. | A vitrine devolve os três. |
 | 9. Filtro por categoria | Há oito produtos recentes de Casa e um livro mais antigo. | Em "Tudo", aparecem os oito de Casa. Ao escolher "Livros", o livro aparece. Isso confere se o filtro é aplicado antes do limite de oito. |
-| 10. Categoria inválida | A função recebe "Carros", categoria que não existe no projeto. | O teste espera um `ValueError`. Essa exigência veio do plano e está marcada para decisão da dupla. |
+| 10. Categoria inválida | A função recebe "Carros", categoria que não existe no projeto. | O teste espera um `ValueError`. A regra veio do plano e foi aceita quando a spec 1.2 definiu a mensagem "Categoria inválida.". |
 | 11. Quantidade em Achados | Há 30 anúncios disponíveis. | Achados devolve os 30. O limite de oito vale para a vitrine. |
 | 12. Lista vazia | Não há anúncios, todos estão indisponíveis ou a categoria escolhida existe, mas não tem produtos. | A função devolve `[]`, uma lista vazia, sem gerar erro. |
 
@@ -82,7 +83,31 @@ Baixe ou clone o repositório e abra este arquivo no navegador, sem instalar nad
 
 Para entrar, use qualquer e-mail e senha fictícios. O [README do protótipo](amanda-e-camilla/MVP%201.0/prototipo/README.md) traz outras dicas de teste.
 
-A aplicação ainda não tem tela própria: por enquanto, só a lógica da listagem foi implementada. Para testá-la, veja a seção [Testes](#testes).
+## Como rodar a aplicação
+
+Precisa de Python 3.11 ou mais novo, sem instalar nenhuma biblioteca. Dentro de `amanda-e-camilla/MVP 1.0/`:
+
+```bash
+python -m desapega.web
+```
+
+Abra `http://localhost:8000/` no navegador. Ctrl+C encerra.
+
+- **Página inicial:** "Achados da semana", com os 8 produtos mais recentes e o filtro por categoria.
+- **"Achados"** (`/achados`): todos os produtos disponíveis.
+
+O login é de outra funcionalidade. Por decisão da dupla (spec, seção 6), no MVP a aplicação considera a pessoa logada. Para ver o site como um visitante, sem acesso a "Achados" (CS08), use `python -m desapega.web --sem-login`.
+
+Os produtos são os 12 anúncios de exemplo do protótipo, em `MVP 1.0/dados/anuncios.json`.
+
+## O que fica para depois
+
+Por questão de tempo, os testes automáticos ficaram só na **lógica da listagem** (seção [Testes](#testes)), como recomendou o professor. As outras partes da aplicação foram construídas, mas ainda não têm testes automáticos. Ficam como trabalho futuro:
+
+- **Leitura do arquivo de anúncios:** um anúncio excluído some na próxima consulta (CS18), e um arquivo ausente ou corrompido vira uma falha controlada (CS21).
+- **API:** a vitrine é pública e "Achados" exige login (CS07 e CS08); a falha de leitura mostra só "Não foi possível carregar os produtos." (CS21); nenhuma resposta traz e-mail, WhatsApp ou CEP (INV-09); uma categoria que não existe responde "Categoria inválida.".
+- **Páginas e arquivos:** o servidor não deixa ler arquivos fora das pastas públicas.
+- **Tela no navegador:** carregando, lista vazia, falha, "Tentar novamente", leitor de tela e teclado (CS19 a CS24). Enquanto não houver teste automático, esses critérios são verificados pelo [roteiro manual](amanda-e-camilla/MVP%201.0/tests/roteiro-tela.md).
 
 ## Documentos do MVP 1.0
 
@@ -102,8 +127,9 @@ amanda-e-camilla/
 ├── CLAUDE.md               processo e regras para agentes de IA
 ├── MVP 1.0/                versão atual
 │   ├── docs/               Constituição, PRD, TechDesign, spec, plano, tarefas e revisão
-│   ├── desapega/           código Python da listagem (dominio/)
-│   ├── tests/              testes pytest, rodados dentro de MVP 1.0/
+│   ├── desapega/           código Python: dominio/ (regras), dados/ (leitura do JSON) e web/ (API e páginas)
+│   ├── dados/              anúncios de exemplo e fotos
+│   ├── tests/              testes pytest da listagem e roteiro manual da tela
 │   ├── prototipo/          protótipo navegável
 │   └── pyproject.toml      configuração do projeto e do pytest
 ├── MVP 2.0/                registro da primeira etapa (não usar na correção)

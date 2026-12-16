@@ -41,12 +41,11 @@ Testes: [`tests/test_listagem.py`](../tests/test_listagem.py)
   tempo do projeto; os 40 testes não caberiam no prazo. O plano e o `task.md` registram
   essa redução, e a lista de testes de cada tarefa ficou só como referência.
 - **Testes da leitura do arquivo, da API e da tela (16/12/2026).** Ao construir essas camadas
-  (T09 a T21), o agente chegou a 56 casos em 12 arquivos. Reunimos os testes em três arquivos
-  (`test_listagem.py`, `test_repositorio.py` e `test_web.py`) e cortamos o que não protege um
-  critério da spec, uma invariante ou a demonstração: `/health`, rota desconhecida, página
-  inicial e foto servidas, e os testes do comando de execução. Os quatro testes do seed viraram
-  um, e o de caminhos fora das pastas públicas ficou com 2 casos em vez de 5. Ficaram 43 casos.
-  A tela continua coberta pelo roteiro manual (`tests/roteiro-tela.md`).
+  (T09 a T21), o agente escreveu testes para cada uma, chegando a 56 casos. Primeiro reunimos
+  e cortamos esses testes (ficaram 43). Depois, por questão de tempo e por recomendação do
+  professor, mantivemos só os testes da listagem (`test_listagem.py`, 19 casos). Os testes das
+  outras camadas ficam como trabalho futuro, listados no README ("O que fica para depois"), e
+  continuam no histórico do git. A tela é verificada pelo roteiro manual (`tests/roteiro-tela.md`).
 
 ## Aceito com ressalva
 
@@ -82,9 +81,9 @@ Testes: [`tests/test_listagem.py`](../tests/test_listagem.py)
 
 ### O que ficou sem teste automático
 
-- A leitura do arquivo JSON (CS18 e CS21), a API e o acesso a "Achados" (CS08) ganharam testes
-  na construção dessas camadas (ver "Corrigido"). Ficou sem teste automático o comportamento da
-  tela no navegador (CS06, CS09, CS19, CS22 a CS24), verificado pelo roteiro manual.
+- Só a lógica da listagem tem teste automático. A leitura do arquivo JSON (CS18 e CS21), a API
+  (CS07, CS08 e INV-09 nas respostas) e a tela (CS06, CS09, CS19 a CS24) ficam como trabalho
+  futuro (ver "Corrigido"). Enquanto isso, a tela é verificada pelo roteiro manual.
 
 ## Evidência
 
@@ -112,12 +111,12 @@ $ python -m pytest -q
 19 passed in 0.03s
 ```
 
-### Depois da leitura do arquivo, da API e da tela (16/12/2026)
+### Com a aplicação completa, só com os testes da listagem (16/12/2026)
 
-Comando rodado dentro de `MVP 1.0/`, depois do corte dos testes descrito em "Corrigido".
+Comando rodado dentro de `MVP 1.0/`, depois de manter só `test_listagem.py` (ver "Corrigido").
 
 ```
 $ python -m pytest -q
-...........................................                              [100%]
-43 passed in 1.07s
+...................                                                      [100%]
+19 passed in 0.07s
 ```
