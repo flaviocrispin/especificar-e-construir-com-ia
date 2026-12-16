@@ -6,6 +6,8 @@ Projeto acadêmico de **Amanda e Camilla** para o módulo **Especificar e Constr
 
 **Versão atual: MVP 1.0.** Os arquivos estão em [`amanda-e-camilla/`](amanda-e-camilla/), no branch `aluno/amanda-e-camilla`.
 
+> **Para verificação e correção, use somente a pasta `MVP 1.0/`.** A pasta `MVP 2.0/` é só o registro da nossa primeira etapa ([saiba mais](#sobre-a-pasta-mvp-20)).
+
 ## Situação atual
 
 Atualizado em 16/12/2026.
@@ -16,7 +18,8 @@ Atualizado em 16/12/2026.
 | TechDesign do MVP 1.0 | Rascunho, aguardando revisão |
 | Spec da listagem de produtos | Escrita, aguardando aprovação |
 | Plano e tarefas da listagem | Escritos, aguardando a escolha da variação técnica |
-| Código e testes | Ainda não iniciados |
+| Testes da listagem | 12 testes escritos; os 19 casos passam |
+| Código da listagem | Lógica em andamento em `MVP 1.0/desapega/` |
 
 ## O que será construído
 
@@ -31,6 +34,46 @@ O MVP 1.0 descreve dez funcionalidades. As outras nove, como cadastro, publicaç
 
 **Direção técnica do plano:** Python 3, dados em arquivo JSON e testes com pytest, sem dependências de produção.
 
+## Spec selecionada
+
+O PRD do MVP 1.0 tem dez funcionalidades, e o laboratório só comporta uma. Selecionamos a **funcionalidade 5, Listagem de produtos** (US09), descrita na [spec da listagem](amanda-e-camilla/MVP%201.0/docs/specs/listagem-produtos/spec-listagem-de-produtos.md).
+
+Escolhemos a listagem porque:
+
+- **É o centro do produto.** É onde quem anuncia e quem procura se encontram: sem ela, um anúncio publicado não é visto por ninguém.
+- **Era a mais adiantada.** Já tinha spec, plano e tarefas, o que permitia começar os testes logo.
+- **Cabe no prazo.** As regras (preço, ordem, limite de oito, filtro por categoria, dados protegidos) podem ser testadas como lógica pura, sem depender de login, banco de dados ou tela.
+- **Seguiu a orientação do professor.** O [feedback do laboratório](amanda-e-camilla/feedback-laboratorio.md) recomendou cortar o escopo para essa funcionalidade.
+
+As outras nove funcionalidades do MVP 1.0 continuam no PRD e no protótipo, mas ficam fora do laboratório.
+
+## Testes
+
+Os testes foram escritos antes do código (TDD), a partir dos critérios de sucesso (CS) da spec e das invariantes (INV) da Constituição. O `task.md` previa cerca de 40 testes; para caber no prazo, a dupla escolheu os **12 testes de lógica** mais importantes. A justificativa e as decisões em que discordamos do agente estão em [`revisao.md`](amanda-e-camilla/MVP%201.0/docs/revisao.md).
+
+Para rodar, dentro de `amanda-e-camilla/MVP 1.0/`:
+
+```bash
+python -m pytest -q
+```
+
+Os testes ficam em [`tests/test_listagem.py`](amanda-e-camilla/MVP%201.0/tests/test_listagem.py). Alguns rodam com vários valores, por isso o pytest conta 19 casos.
+
+| Teste | Situação considerada | Resultado esperado |
+|---|---|---|
+| 1. Formato do preço | A função recebe 8900, 8990, 8905, 125000 centavos ou `None` (sem preço). | Devolve, respectivamente, R$ 89, R$ 89,90, R$ 89,05, R$ 1.250 e Doação. |
+| 2. Preço anterior | O produto custa R$ 89. Antes, custava R$ 120, R$ 89, R$ 50 ou não tinha preço anterior registrado. | Só no primeiro caso o card inclui o preço anterior, porque houve uma redução de R$ 120 para R$ 89. |
+| 3. Anúncio de doação | Um anúncio foi cadastrado como doação e está sem preço. | Ao transformar esse anúncio em card, o campo de preço recebe o texto Doação. |
+| 4. Campos do card | O teste examina quais campos existem na estrutura do card. | O card deve ficar sem `email`, `whatsapp`, `cep`, `anunciante_id` e `descricao`. |
+| 5. Produto indisponível | Há três anúncios, e justamente o mais recente está indisponível. | A vitrine e a página Achados devolvem apenas os outros dois, do mais novo para o mais antigo. |
+| 6. Ordem dos anúncios | Os anúncios chegam misturados. Dois têm a mesma data, e um representa um produto que voltou a ficar disponível. | A ordem segue a data original de publicação. No empate, `a-0003` vem antes de `a-0002`. A lista recebida pela função mantém sua ordem original. |
+| 7. Vitrine com mais de oito produtos | Há dez anúncios publicados entre 10 e 19 dias atrás. | Aparecem os oito mais recentes, publicados entre 10 e 17 dias atrás. Mesmo anúncios com mais de uma semana podem aparecer. |
+| 8. Vitrine com menos de oito produtos | Só há três anúncios disponíveis. | A vitrine devolve os três. |
+| 9. Filtro por categoria | Há oito produtos recentes de Casa e um livro mais antigo. | Em "Tudo", aparecem os oito de Casa. Ao escolher "Livros", o livro aparece. Isso confere se o filtro é aplicado antes do limite de oito. |
+| 10. Categoria inválida | A função recebe "Carros", categoria que não existe no projeto. | O teste espera um `ValueError`. Essa exigência veio do plano e está marcada para decisão da dupla. |
+| 11. Quantidade em Achados | Há 30 anúncios disponíveis. | Achados devolve os 30. O limite de oito vale para a vitrine. |
+| 12. Lista vazia | Não há anúncios, todos estão indisponíveis ou a categoria escolhida existe, mas não tem produtos. | A função devolve `[]`, uma lista vazia, sem gerar erro. |
+
 ## Como ver o protótipo
 
 Baixe ou clone o repositório e abra este arquivo no navegador, sem instalar nada:
@@ -39,7 +82,7 @@ Baixe ou clone o repositório e abra este arquivo no navegador, sem instalar nad
 
 Para entrar, use qualquer e-mail e senha fictícios. O [README do protótipo](amanda-e-camilla/MVP%201.0/prototipo/README.md) traz outras dicas de teste.
 
-A aplicação ainda não tem código. As instruções para executá-la e testá-la entram aqui quando a implementação começar.
+A aplicação ainda não tem tela própria: por enquanto, só a lógica da listagem foi implementada. Para testá-la, veja a seção [Testes](#testes).
 
 ## Documentos do MVP 1.0
 
@@ -62,11 +105,15 @@ amanda-e-camilla/
 │   │   └── specs/          Constituição
 │   │       └── listagem-produtos/   spec, plano e tarefas
 │   └── prototipo/          protótipo navegável
-├── MVP 2.0/                melhorias futuras
+├── MVP 2.0/                registro da primeira etapa (não usar na correção)
 ├── anotacoes-aula.ipynb    anotações e prompts das aulas
 └── feedback-*.md           feedbacks do professor
 ```
 
-## Melhorias futuras
+## Sobre a pasta MVP 2.0
 
-A pasta [`MVP 2.0/`](amanda-e-camilla/MVP%202.0/) guarda ideias para depois do MVP 1.0, como carrinho, pagamento simulado, cálculo de frete, chat do pedido e perfil. Nada dela faz parte da entrega atual.
+> **Atenção: a pasta [`MVP 2.0/`](amanda-e-camilla/MVP%202.0/) não deve ser usada para verificação nem para correção.**
+
+Ela é só um registro da nossa primeira etapa. No início, planejamos um produto maior, com carrinho, pagamento simulado, cálculo de frete, chat do pedido e perfil. Percebemos que esse escopo não cabia no módulo e decidimos dar um passo para trás: voltamos ao MVP 1.0 e, dentro dele, à listagem de produtos.
+
+Guardamos a pasta para mostrar esse caminho e como ideia para o futuro. Nada dela faz parte da entrega atual: o que vale para avaliação está em `MVP 1.0/`.
