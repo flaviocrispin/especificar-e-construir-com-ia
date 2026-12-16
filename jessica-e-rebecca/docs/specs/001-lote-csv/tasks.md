@@ -40,7 +40,7 @@ Para código existente, os testes de caracterização podem passar na primeira e
   - **Verificação** Executar o teste de fronteira com quebra de linha dentro de aspas. Depende da tarefa 08.
   - **Commit** `feat(csv): aplica limite de registros na leitura`
 
-- [ ] **T11 — Classificar linhas e preservar chaves vazias · Rebecca**
+- [x] **T11 — Classificar linhas e preservar chaves vazias · Rebecca**
   - **Arquivos** `src/lote/processamento.js`, `tests/lote-processamento.test.js`.
   - **Aceite** 2.1 e 2.2.
   - **Ação** Classificar cada registro e preservar células vazias com o motivo da spec.
@@ -48,7 +48,7 @@ Para código existente, os testes de caracterização podem passar na primeira e
   - **Verificação** Rodar `node --test tests/lote-processamento.test.js`. Usar o contrato de saída da tarefa 07.
   - **Commit** `feat(csv): classifica linhas e preserva chaves vazias`
 
-- [ ] **T12 — Identificar múltiplas chaves na célula · Rebecca**
+- [x] **T12 — Identificar múltiplas chaves na célula · Rebecca**
   - **Arquivos** `src/lote/processamento.js`, `tests/lote-processamento.test.js`.
   - **Aceite** 2.3.
   - **Ação** Identificar células que contêm mais de uma chave pelos separadores definidos na spec.
@@ -56,7 +56,7 @@ Para código existente, os testes de caracterização podem passar na primeira e
   - **Verificação** Rodar um caso para cada separador acordado. Depende da tarefa 11.
   - **Commit** `feat(csv): sinaliza multiplas chaves na mesma celula`
 
-- [ ] **T13 — Marcar duplicatas e gerar o resumo · Rebecca**
+- [x] **T13 — Marcar duplicatas e gerar o resumo · Rebecca**
   - **Arquivos** `src/lote/processamento.js`, `tests/lote-processamento.test.js`.
   - **Aceite** 2.4 e 2.5.
   - **Ação** Marcar todas as ocorrências válidas repetidas e calcular os totais por tipo e validade.
@@ -64,7 +64,7 @@ Para código existente, os testes de caracterização podem passar na primeira e
   - **Verificação** Rodar os testes de processamento. Depende da tarefa 11.
   - **Commit** `feat(csv): marca duplicatas e resume o lote`
 
-- [ ] **T14 — Serializar o CSV anotado · Rebecca**
+- [x] **T14 — Serializar o CSV anotado · Rebecca**
   - **Arquivos** `src/lote/exportacao.js`, `tests/lote-exportacao.test.js`.
   - **Aceite** 2.1.
   - **Ação** Serializar os registros com o separador original e acrescentar as seis colunas previstas.
@@ -72,7 +72,7 @@ Para código existente, os testes de caracterização podem passar na primeira e
   - **Verificação** Rodar `node --test tests/lote-exportacao.test.js`. Depende das tarefas 07 e 11.
   - **Commit** `feat(csv): exporta planilha com colunas de resultado`
 
-- [ ] **T15 — Aplicar as cinco máscaras na exportação · Rebecca**
+- [x] **T15 — Aplicar as cinco máscaras na exportação · Rebecca**
   - **Arquivos** `src/lote/mascaramento.js`, `src/lote/exportacao.js`, `tests/lote-mascaramento.test.js`.
   - **Aceite** 3.5 e 4.6.
   - **Ação** Aplicar as máscaras da spec às colunas que exibem a chave durante a exportação.
