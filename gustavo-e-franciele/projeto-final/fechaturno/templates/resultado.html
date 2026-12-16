@@ -45,6 +45,11 @@
     </dl>
   </section>
 
+  {% if total_do_dia %}
+  {# CA6.7: mais de um turno no mesmo dia (almoço e janta, por exemplo). #}
+  <p class="total-do-dia">Total do dia {{ turno.data | data_br }}: <strong>{{ total_do_dia.liquido | reais }}</strong> em {{ total_do_dia.turnos }} turnos. <a href="/turnos">Ver no histórico</a></p>
+  {% endif %}
+
   <section class="cartao" data-tour="2" data-tour-titulo="Bruto e líquido" data-tour-texto="Aqui dá para ver quanto o app mostrou (bruto) e quanto ficou para você (líquido), por km e por hora.">
     <h2>Valeu a pena?</h2>
     <table class="numeros">

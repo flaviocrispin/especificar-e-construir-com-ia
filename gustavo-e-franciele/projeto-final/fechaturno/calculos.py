@@ -168,3 +168,44 @@ def conferir_corridas(turno: ResultadoTurno, corridas) -> list[str]:
     if soma_km > turno.km:
         avisos.append("As corridas somam mais km do que o turno")
     return avisos
+
+
+@dataclass(frozen=True)
+class Soma:
+    """Vários turnos somados: o total do dia ou da semana (CA6.5 a CA6.7, revisão D23)."""
+
+    turnos: int
+    ganho: Decimal
+    liquido: Decimal
+    km: Decimal
+    duracao: timedelta
+    rs_km_liquido: Decimal | None  # None quando não houve km rodado
+    rs_hora_liquido: Decimal
+
+
+def somar(resultados) -> Soma:
+    """Soma os turnos com médias ponderadas: líquido ÷ km somados e líquido ÷ horas somadas.
+
+    Média das linhas daria peso igual a um turno de 1h e a um de 8h; a ponderada mostra o dia
+    como ele foi. Cada líquido já vem arredondado, então a soma bate com a lista da tela.
+    """
+    resultados = list(resultados)
+    liquido = sum((r.liquido for r in resultados), Decimal("0"))
+    km = sum((r.km for r in resultados), Decimal("0"))
+    tempo = sum((r.duracao for r in resultados), timedelta())
+    horas = Decimal(int(tempo.total_seconds())) / Decimal(3600)
+    return Soma(
+        turnos=len(resultados),
+        ganho=sum((r.ganho for r in resultados), Decimal("0")),
+        liquido=liquido,
+        km=km,
+        duracao=tempo,
+        rs_km_liquido=_reais(liquido / km) if km else None,
+        rs_hora_liquido=_reais(liquido / horas),
+    )
+
+
+def semana_de(dia: date) -> tuple[date, date]:
+    """Segunda e domingo da semana do dia (D23)."""
+    segunda = dia - timedelta(days=dia.weekday())
+    return segunda, segunda + timedelta(days=6)

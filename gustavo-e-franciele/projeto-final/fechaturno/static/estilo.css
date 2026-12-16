@@ -415,6 +415,28 @@ h2 .contagem { display: inline-grid; place-items: center; min-width: 26px; heigh
 .turnos li.prejuizo .principal + .principal { color: var(--prejuizo); }
 .turnos .detalhe { grid-area: taxas; }
 
+/* Total do dia (CA6.5): mesmo desenho da linha do turno, sem seta, sobre o cinza da página */
+.turnos li.total-dia {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas: "quando quanto" "taxas quanto";
+  align-items: center;
+  column-gap: var(--e3);
+  row-gap: 2px;
+  margin-top: var(--e2);
+  padding: 12px var(--e4);
+  border-radius: var(--raio);
+  background: var(--papel-2);
+  border: 1px dashed var(--linha);
+}
+.turnos li.total-dia:first-child { margin-top: 0; }
+/* Painel da semana (CA6.6) antes da lista */
+.painel.semana { margin: var(--e4) 0; }
+/* Total do dia no resultado (CA6.7) */
+.total-do-dia { margin: var(--e4) 0 0; padding: var(--e3) var(--e4); border-radius: var(--raio-campo); background: var(--papel-2); }
+.total-do-dia strong { color: var(--lucro); font-family: var(--fonte-numero); }
+.total-do-dia a { white-space: nowrap; }
+
 /* Manutenção: um item por linha, toque para editar */
 .exemplo-aviso { display: grid; gap: var(--e2); }
 .exemplo-aviso .dica, .exemplo-aviso .sub { margin: 0; }

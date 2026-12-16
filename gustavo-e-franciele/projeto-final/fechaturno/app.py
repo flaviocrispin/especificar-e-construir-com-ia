@@ -254,14 +254,17 @@ def criar_app(conn, secret_key=None):
     @app.get("/turnos")
     def historico():
         turnos = repositorio.listar_turnos(conn, session["usuario_id"])
-        return render_template("historico.html", turnos=turnos)
+        return render_template("historico.html", turnos=turnos, dias=_por_dia(turnos), semana=_semana(turnos))
 
     @app.get("/turnos/<int:turno_id>")
     def ver_turno(turno_id):
         turno = repositorio.obter_turno(conn, session["usuario_id"], turno_id)
         if turno is None:
             return _turno_nao_encontrado()
-        return render_template("resultado.html", turno=turno, corrida={}, por_app=aplicativos.resumir([turno.apps]))
+        return render_template(
+            "resultado.html", turno=turno, corrida={}, por_app=aplicativos.resumir([turno.apps]),
+            total_do_dia=_total_do_dia(conn, session["usuario_id"], turno.data),
+        )
 
     @app.post("/turnos/<int:turno_id>/corridas")
     def lancar_corrida(turno_id):
@@ -410,6 +413,33 @@ def _periodos_digitados(textos, conn, usuario_id):
         periodo["inicio"] = textos.get(f"{periodo['nome']}_inicio", periodo["inicio"])
         periodo["fim"] = textos.get(f"{periodo['nome']}_fim", periodo["fim"])
     return salvos
+
+
+def _por_dia(turnos):
+    """Turnos agrupados por dia, na ordem do histórico; "soma" só com dois turnos ou mais (CA6.5)."""
+    dias = []
+    for turno in turnos:
+        if not dias or dias[-1]["data"] != turno.data:
+            dias.append({"data": turno.data, "turnos": []})
+        dias[-1]["turnos"].append(turno)
+    for dia in dias:
+        dia["soma"] = calculos.somar(t.resultado for t in dia["turnos"]) if len(dia["turnos"]) > 1 else None
+    return dias
+
+
+def _semana(turnos):
+    """Resumo da semana do turno mais recente, de segunda a domingo (CA6.6, D23)."""
+    if not turnos:
+        return None
+    inicio, fim = calculos.semana_de(turnos[0].data)
+    da_semana = [t.resultado for t in turnos if inicio <= t.data <= fim]
+    return {"inicio": inicio, "fim": fim, "soma": calculos.somar(da_semana)}
+
+
+def _total_do_dia(conn, usuario_id, dia):
+    """Total do dia no resultado de um turno, quando o dia tem dois turnos ou mais (CA6.7)."""
+    do_dia = [t.resultado for t in repositorio.listar_turnos(conn, usuario_id) if t.data == dia]
+    return calculos.somar(do_dia) if len(do_dia) > 1 else None
 
 
 def _linhas_vazias(linhas):
