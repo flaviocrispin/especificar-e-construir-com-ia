@@ -7,7 +7,7 @@
 > - os critérios de aceite estão em [`prd.md`](prd.md);
 > - a arquitetura e a segurança estão em [`design.md`](design.md);
 > - o contrato entre front-end e back-end está no `CLAUDE.md`;
-> - a ligação de cada critério ao teste está em [`plano.md`](plano.md) (grupos A a G) e em `tests/test_painel.py`, para o redesenho de 15/12;
+> - a ligação de cada critério ao teste está em [`plano.md`](plano.md) (grupos A a H; o H é o redesenho de 15/12);
 > - as decisões de tela estão em [`revisao.md`](revisao.md) (D1 a D22).
 
 ## Telas e rotas

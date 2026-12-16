@@ -179,6 +179,24 @@ Commits de B: `test(validacao): ...` e `feat(validacao): ...`, mais `docs: adici
 | Guia de consumo com desenhos | D21 | `test`/`feat(perfil)` |
 | Tutorial guiado | D22 | `test`/`feat(tutorial)` |
 
+#### Grupo H: redesenho de 15/12 (Gustavo, `tests/test_painel.py`)
+
+Testes escritos antes da implementação (`f5714e6` → `eec49e2`), decisões D10 e D11. Os valores vêm do perfil do CA3.1 (40 km/l, R$ 6,00) e do turno do CA3.1 sem manutenção (R$ 180,00, 120 km, 18:00 → 23:00, 11/12/2026): R$ 1,35 por km e R$ 32,40 por hora líquidos.
+
+| Passo | Critério | Teste | Valores esperados (à mão) |
+|---|---|---|---|
+| H1 ✅ | 3.9 | `test_primeiros_passos_mostram_o_que_falta` | Só o perfil salvo: cartão "Primeiros passos" com "1 de 3", um passo marcado como feito, link para `/manutencao` e a ordem configurar o veículo → salvar a manutenção → fechar o primeiro turno |
+| H2 ✅ | 3.9 | `test_turno_fechado_sem_manutencao_continua_pedindo_a_manutencao` | Perfil e turno do CA3.1, sem manutenção: "2 de 3" e "Salve a manutenção" |
+| H3 ✅ | 3.9 | `test_primeiros_passos_somem_quando_tudo_esta_feito` | Perfil, um item (óleo R$ 120,00 a cada 1.000 km) e um turno: o cartão não aparece |
+| H4 ✅ | 10.3 | `test_data_vem_preenchida_com_hoje` | O campo de data vem com a data do dia em que o teste roda |
+| H5 ✅ | 10.3 | `test_data_digitada_volta_quando_ha_erro` | Data 10/12/2026 com início e fim às 18:00 (erro do CA3.3): a data volta como `2026-12-10` |
+| H6 ✅ | 4.6 | `test_resultado_tem_medidores_contra_o_minimo_e_a_meta` | Mínimo R$ 1,40 e meta R$ 30,00: medidor "abaixo" com 1.35 de 1.40 e medidor "atingiu" com 32.40 de 30.00 |
+| H7 ✅ | 4.6 | `test_sem_minimo_nem_meta_nao_ha_medidor` | Perfil sem mínimo nem meta: nenhum `<meter>` |
+| H8 ✅ | 1.10 | `test_abas_de_baixo_tem_os_quatro_destinos` | As abas têm Fechar turno, Histórico, Manutenção e Perfil, e não têm "Sair" |
+| H9 ✅ | 1.10 | `test_sair_fica_no_perfil` | "Sair" aparece no perfil e não no histórico |
+
+O "Como usar" no topo, a outra parte do CA1.10, já era coberto por `test_link_como_usar_aparece_sem_e_com_login` (`tests/test_como_usar.py`). O menu lateral no computador vem só do CSS e é conferido à mão, com a janela acima de 900 px.
+
 ### 5. Tamanho
 
 Cerca de 35 passos de A e 2 de B, com uns 75 commits. Depois do plano vêm a revisão (no branch da dupla; não há PR para o `main` do professor) e o README.
@@ -215,7 +233,7 @@ Comandos no PowerShell, na pasta `gustavo-e-franciele\projeto-final`, depois de 
 | F1 | Critérios do redesenho no PRD: corrigir o **CA3.9** (Primeiros passos só aparecem com o perfil salvo, porque sem perfil a tela nem abre, CA3.7), completar o **CA10.3** (a data digitada volta quando há erro) e incluir o **CA1.10** (abas embaixo, menu lateral no computador, "Como usar" no topo, "Sair" no perfil) | `docs/prd.md` | `python -m pytest -q tests/test_painel.py tests/test_como_usar.py -k "primeiros_passos or sem_manutencao or data_vem or data_digitada or abas_de_baixo or sair_fica or link_como_usar_aparece"` dá 8 passed | `docs(prd): corrige o CA3.9, completa o CA10.3 e inclui a navegação (CA1.10)` (`e6239cd`) | — | ✅ |
 | F2 | Critério dos medidores no PRD (**CA4.6**) | `docs/prd.md` | `python -m pytest -q tests/test_painel.py -k "medidor"` dá 2 passed | feito pelo Gustavo em `09c5f53` | — | ✅ |
 | F3 | A spec acompanha o PRD: troca os "(novo, D10/D11)" pelos CAs (S2.2 → CA10.3, S2.8 → CA3.9, S3.8 → CA4.6, seção 6 → CA1.10), leva a seção 7 (melhorias de 15/12) para antes de "Fora do escopo", atualiza a base (H2 a H7 → H2 a H10) e marca como resolvida a pendência da D14. Do retorno da aula 7: tira as referências à spec técnica dos critérios ("spec técnica P4" a "P7" ficam só com o CA ou a decisão) e reescreve a S5.3 como "tentar abrir um turno de outra pessoa". A S1.8 deixa de falar em "4 casas por km", porque a tela agora mostra só o valor a cada 100 km (D16). Na spec técnica, a lista de decisões passa de "D1 a D15" para "D1 a D22". | `docs/spec.md`, `docs/spec-tecnica.md`, `docs/revisao.md` | `Select-String -Path docs\spec.md -Pattern "\(novo\|spec técnica P\|4 casas"` não encontra nada; todo CA citado existe no PRD; "Fora do escopo" é a última seção da spec | `docs(spec): liga os critérios do redesenho e das melhorias ao PRD` (`dc2dc89`) | F1, F2 | ✅ |
-| F4 | Grupo H: os 9 testes de `tests/test_painel.py`, com o CA de cada um (CA3.9, CA10.3, CA4.6 e CA1.10) | `docs/plano.md` | o comando de conferência dos nomes de teste (abaixo) imprime `ok` | `docs(plano): grupo H com os testes do redesenho de 15/12` | F1, F2 | ⏳ |
+| F4 | Grupo H: os 9 testes de `tests/test_painel.py`, com o CA de cada um (CA3.9, CA10.3, CA4.6 e CA1.10) | `docs/plano.md` | o comando de conferência dos nomes de teste (abaixo) imprime `ok` | `docs(plano): grupo H com os testes do redesenho de 15/12` | F1, F2 | ✅ |
 | F5 | Aula 4: duas alternativas lado a lado para a pergunta em aberto 1 do PRD (resumo da semana no histórico): A, só a lista; B, com o cartão da semana. Só protótipo. | `docs/prototipo/historico-alternativa-a.html`, `historico-alternativa-b.html`, `index.html` | `index.html` leva às duas a 375 px; as duas usam o `estilo.css`; nada fora do escopo | `docs(prototipo): duas alternativas para o resumo da semana no histórico` | — | ⏳ |
 | F6 | Decisão com o próximo número livre no `revisao.md` (hoje **D23**): a pergunta, as alternativas, os prós e contras, a escolha e quem decidiu | `docs/revisao.md` | a decisão cita os arquivos da F5; o fora do escopo da spec continua coerente | `docs(revisao): escolha entre as alternativas do histórico (D23)` | F5 | ⏳ |
 | F7 | Aula 4: roteiro e modelo do teste de clique ("feche o turno de hoje", no celular, sem ajuda) | `docs/teste-de-clique.md` | alguém de fora consegue aplicar o teste só com o documento | `docs: roteiro e modelo do teste de clique` | — | ⏳ |
