@@ -4,6 +4,18 @@ Ferramenta para classificar, validar e formatar chaves Pix (CPF, CNPJ, e-mail, t
 
 > Use apenas dados sintéticos. Todos os exemplos deste README são sintéticos.
 
+## Estado da implementação
+
+| Parte | Situação |
+| --- | --- |
+| Validação avulsa na CLI (`validar`) e na Web | Pronta para os cinco tipos: CPF, CNPJ numérico, e-mail, telefone com `+55` e chave aleatória (EVP). |
+| Lote CSV na CLI (`lote`) | Pronto: até 100 mil linhas, saída em CSV ou JSON, `-o`, `--strict` e `--mascarar`. |
+| Lote CSV na Web | Pronto: até 10 mil linhas processadas no navegador, com progresso, cancelamento, resumo, prévia de 50 linhas e download com máscara opcional. |
+| Testes automatizados | `npm test` cobre o núcleo, as duas CLIs, o lote compartilhado e a lógica da Web. O comportamento da página no navegador é conferido manualmente. |
+| Fora do escopo | CNPJ alfanumérico, telefones estrangeiros e consultas a serviços externos ([PRD](docs/prd.md#fora-do-escopo)). |
+
+A tela segue o [protótipo Web](<docs/prototipo/Classificador de chaves PIX · Protótipo Web.html>). A medição do lote de 10 mil linhas e as decisões de revisão estão em [docs/revisao.md](docs/revisao.md).
+
 ## Tutorial: conferir sua primeira planilha
 
 Você precisa do Node.js 20 ou mais recente. Na raiz do repositório:
@@ -70,6 +82,50 @@ O arquivo é processado no próprio navegador, num Web Worker, e não é enviado
 
 Na mesma página, use o cartão **Chave avulsa**: digite a chave e clique em **Validar chave** ou pressione Enter. Os botões de exemplos sintéticos preenchem o campo. O resultado é o mesmo que a CLI daria para a mesma chave.
 
+### Conferir uma planilha na CLI e guardar o resultado
+
+Com `-o`, o resultado vai para um arquivo em vez da tela. O terminal mostra só o aviso, o resumo e a confirmação:
+
+```sh
+node src/cli.js lote exemplo.csv -o conferida.csv
+```
+
+```text
+Use apenas dados sintéticos. A ferramenta não bloqueia dados reais, mas recomenda não usá-los nas conferências.
+Resumo: 3 entradas, 2 válidas, 1 inválida, 2 duplicadas
+Por tipo: CPF 3, CNPJ 0, EMAIL 0, TELEFONE 0, EVP 0, NAO_RECONHECIDO 0
+Resultado gravado em conferida.csv
+Aviso: 1 chave inválida no lote.
+```
+
+O arquivo só aparece quando a conferência termina: ela grava num temporário ao lado do destino e o renomeia no final. Se o CSV estiver quebrado, nenhum arquivo é criado.
+
+Para ler o resultado em outro programa, use `--json`. Cada linha vira um objeto com as colunas originais e os campos de resultado, e o resumo vem no mesmo documento:
+
+```sh
+node src/cli.js lote exemplo.csv --json -o conferida.json
+```
+
+```json
+{
+  "resumo": { "total": 3, "validas": 2, "invalidas": 1, "duplicadas": 2, "porTipo": { "CPF": 3, "...": 0 } },
+  "resultados": [
+    {
+      "linha": 1,
+      "colunas": { "nome": "Pessoa A", "chave": "529.982.247-25" },
+      "tipo": "CPF",
+      "valida": true,
+      "chave_normalizada": "52998224725",
+      "chave_formatada": "529.982.247-25",
+      "motivo_erro": null,
+      "duplicada": true
+    }
+  ]
+}
+```
+
+O trecho acima está resumido. No JSON, `valida` e `duplicada` são booleanos e campos sem valor são `null`.
+
 ### Usar a conferência numa automação
 
 Para que chaves inválidas interrompam um pipeline, use `--strict`:
@@ -132,7 +188,7 @@ O resultado vai para a saída padrão. O aviso de dados sintéticos, o resumo e 
 | `motivo_erro`       | O motivo em português; vazio quando válida.                                  |
 | `duplicada`         | `sim` em todas as linhas com a mesma chave válida, inclusive a primeira.     |
 
-Células que começam com `=`, `+`, `-` ou `@` recebem um `'` na frente, para a planilha não executá-las como fórmula. Por isso telefones aparecem como `'+5561912345678` no CSV. O JSON mantém os valores sem esse prefixo.
+Células que começam com `=`, `+`, `-`, `@`, tabulação ou retorno de carro recebem um `'` na frente, depois da máscara, para a planilha não executá-las como fórmula. Por isso telefones aparecem como `'+5561912345678` no CSV. O JSON mantém os valores sem esse prefixo.
 
 ### Documentos
 

@@ -24,7 +24,7 @@ Pessoas desenvolvedoras, analistas de dados e equipes operacionais recebem plani
 
 O Classificador e Formatador de Chaves PIX recebe um texto qualquer e identifica o tipo de chave PIX: CPF, CNPJ, e-mail, telefone ou chave aleatória (EVP). Em seguida, valida o formato e os dígitos verificadores e devolve a chave em duas versões: a normalizada, que remove os separadores de máscara e preserva os caracteres que fazem parte da chave, e a formatada para exibição. Quando a chave é inválida, informa o motivo. A ferramenta funciona com uma chave por vez ou com uma planilha inteira. A CLI atende automações e pipelines; a Web atende conferências manuais. As duas usam o mesmo núcleo de regras.
 
-A [CLI desta pasta](../src/cli.js) já valida CPF, CNPJ numérico, e-mail, telefone e EVP em entradas avulsas. Os demais critérios descrevem a entrega prevista, incluindo lote CSV e interface Web.
+A [CLI](../src/cli.js) e a [Web](../web/index.html) desta pasta atendem os critérios deste PRD para CPF, CNPJ numérico, e-mail, telefone e EVP, com uma chave por vez ou em lote CSV.
 
 ## Premissas
 
@@ -77,7 +77,7 @@ Como analista ou pessoa da equipe operacional, quero enviar uma planilha CSV e r
 
 **Critério 2.3** Dado que uma célula tem mais de uma chave **Quando** o processamento termina **Então** a linha é marcada como inválida, com o motivo "mais de uma chave na mesma célula"
 
-**Critério 2.4** Dado que a mesma chave válida aparece em duas linhas com escritas diferentes, como `529.982.247-25` e `52998224725` **Quando** o processamento termina **Então** as duas linhas continuam no arquivo, marcadas como duplicadas
+**Critério 2.4** Dado que a mesma chave válida aparece em duas linhas com escritas diferentes, como `529.982.247-25` e `52998224725` **Quando** o processamento termina **Então** as duas linhas continuam no arquivo e ambas são marcadas como duplicadas, inclusive a primeira ocorrência
 
 **Critério 2.5** Dado que o processamento terminou **Quando** vejo o resultado **Então** encontro o total de entradas, de válidas, de inválidas e a contagem por tipo
 
@@ -147,9 +147,15 @@ A prancheta de 10.000 chaves mostra o tempo observado no protótipo. A entrega m
 
 ## Perguntas respondidas
 
-- Todas as ocorrências de uma chave válida duplicada são marcadas, inclusive a primeira.
-- O domínio de um e-mail DEVE ter pelo menos um ponto.
-- Telefones aceitam o formato compacto com `+55` e as máscaras de fixo e celular descritas na [spec](specs/002-validacao-avulsa/spec.md).
+- **Quais e-mails são aceitos?** Toda entrada com `@` é tratada como e-mail, mesmo que a validação falhe depois. O e-mail válido tem só caracteres ASCII, no máximo 77 caracteres, um único `@`, parte local e domínio com estrutura de endereço válida e pelo menos um ponto no domínio (`fulano@localhost` é inválido). A normalização converte para minúsculas e preserva `.`, `+` e `@`, então `P.Ix+Tag@Exemplo.com` vira `p.ix+tag@exemplo.com`. A versão formatada é igual à normalizada.
+
+- **Quais telefones são aceitos?** Toda entrada que começa com `+` seguido de dígito é tratada como telefone. Só o DDI `+55` é aceito; outros DDIs recebem o motivo "apenas telefones com DDI +55 são aceitos". São aceitas três escritas: a compacta (`+5561912345678`) e as máscaras de celular (`+55 (61) 91234-5678`) e de fixo (`+55 (11) 3333-4444`). Outras variações, como `+55 61 91234-5678`, são inválidas com o motivo "formato de telefone inválido". O DDD precisa existir no plano de numeração da Anatel, guardado numa lista local com versão identificada. O celular tem 9 dígitos e começa com 9; o fixo tem 8 dígitos e começa com 2 a 5. Sem `+55`, 11 dígitos são CPF (critério 1.9) e 10 dígitos não são reconhecidos (critério 1.10).
+
+- **Como saber que uma célula tem mais de uma chave?** Vírgula, ponto e vírgula e quebra de linha dentro da célula são os separadores. A célula tem várias chaves quando, separada por eles, forma pelo menos duas partes não vazias e cada parte tem um tipo reconhecível, mesmo que a validação de alguma falhe. Os espaços de um telefone formatado fazem parte da chave. Se alguma parte não tiver tipo reconhecível, a célula inteira é conferida como uma chave só. Exemplos: `fulano@exemplo.com, beltrano@exemplo.com` tem duas chaves; `529.982.247-25, texto qualquer` é uma chave com formato não reconhecido.
+
+- **Quais linhas são duplicadas?** Duas linhas trazem a mesma chave quando as duas são válidas e têm o mesmo tipo e o mesmo valor normalizado, como `529.982.247-25` e `52998224725`. Todas as ocorrências são marcadas, inclusive a primeira, para quem corrige a planilha ver todas as linhas envolvidas. Chaves inválidas repetidas não são marcadas. A Web agrupa as repetidas (grupo A, B…) e mostra quantas vezes cada uma aparece.
+
+- **Como o lote de 10 mil linhas é medido (critério 2.8)?** O ambiente de referência é uma máquina de desenvolvimento da dupla. As duas interfaces conferem o mesmo CSV sintético de 10 mil linhas, `lote_10mil.csv`, oferecido como exemplo na Web. O tempo vai da solicitação do processamento até o resultado ficar pronto para exportar; na CLI ele inclui a partida do Node e a escrita do CSV, e na Web aparece no topo do resultado. Cada interface roda cinco vezes, e o relatório registra equipamento, sistema, versões, entrada e tempos em [revisao.md](revisao.md). O critério falha com tempo igual ou superior a 5 segundos.
 - A seção [Decisões para a entrega](specs/001-lote-csv/plan.md#decisões-para-a-entrega) define a entrada e a saída do lote, os separadores dentro da célula, o ambiente de referência e a manutenção dos DDDs.
 
 - **Qual formato de EVP é aceito?** O validador aceita o formato hexadecimal canônico `8-4-4-4-12`, com hífens, independentemente da versão do UUID. A normalização mantém os hífens e converte as letras para minúsculas.
