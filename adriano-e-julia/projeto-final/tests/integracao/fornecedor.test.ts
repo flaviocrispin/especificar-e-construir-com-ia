@@ -117,6 +117,21 @@ describe("convites e cotação (H5, H8)", () => {
     expect(r.ok && r.dados.find((c) => c.cotacaoId === cot.id)).toMatchObject({ status: "aberta", propostaEnviada: true });
   });
 
+  it("traz o resultado de cada convite, sem uma leitura por cotação: venceu, não venceu, ou null (H8)", async () => {
+    const [ganha, perde, semProposta, aberta] = await Promise.all([cotacaoDoPrd(), cotacaoDoPrd(), cotacaoDoPrd(), cotacaoDoPrd()]);
+    await entrarComo(alfa);
+    for (const c of [ganha, perde, aberta]) await salvarProposta({ cotacaoId: c.id, precos: precosDoPrd(c.itens), freteCentavos: 0 });
+    await encerrarDireto(ganha.id, alfa.id);
+    await encerrarDireto(perde.id, beta.id);
+    await encerrarDireto(semProposta.id, beta.id);
+    const r = await listarConvites();
+    const resultado = (id: string) => (r.ok ? r.dados.find((c) => c.cotacaoId === id)?.resultado : "falhou");
+    expect(resultado(ganha.id)).toBe("venceu");
+    expect(resultado(perde.id)).toBe("nao_venceu");
+    expect(resultado(semProposta.id)).toBeNull();
+    expect(resultado(aberta.id)).toBeNull();
+  });
+
   it("não convidado não vê a cotação (H5)", async () => {
     const cot = await cotacaoDoPrd();
     await entrarComo(delta);

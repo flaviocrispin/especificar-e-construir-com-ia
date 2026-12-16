@@ -99,6 +99,31 @@ describe("processarPendentes", () => {
     expect((await linha(empate)).vencedor_id).toBe(beta.id);
   });
 
+  it("R1 que cresce: a fila continua com um alerta só, com a cotação nova, as evidências atualizadas e a triagem mantida (H13)", async () => {
+    const cat = await criarCategoria();
+    // Gama perde 5 vezes 10% acima de Alfa: R1 (5 participações, 100% na faixa de 5% a 20%, nunca venceu).
+    for (let i = 0; i < 5; i++) await cotacao(cat, [[alfa, 100_000], [gama, 110_000]]);
+    await processarPendentes();
+    const r1 = async () => (await alertasDa(cat)).filter((a) => a.regra === "R1");
+    const [antes, ...outros] = await r1();
+    expect(outros).toEqual([]);
+    expect(antes).toMatchObject({ fornecedores: [gama.id], status: "novo" });
+    expect(antes.cotacoes).toHaveLength(5);
+    expect(antes.evidencias.participacoes).toBe(5);
+    await servico().from("alertas").update({ status: "em_analise" }).eq("id", antes.id);
+
+    const sexta = await cotacao(cat, [[alfa, 100_000], [gama, 110_000]]);
+    await processarPendentes();
+    const [depois, ...resto] = await r1();
+    expect(resto).toEqual([]);
+    expect(await alertasDa(cat)).toHaveLength(1);
+    expect(depois.id).toBe(antes.id);
+    expect(depois.status).toBe("em_analise");
+    expect(depois.cotacoes).toHaveLength(6);
+    expect(depois.cotacoes).toContain(sexta);
+    expect(depois.evidencias.participacoes).toBe(6);
+  });
+
   it("motor fora do ar: a cotação encerra, mas fica pendente de análise e é analisada na próxima leitura", async () => {
     const cat = await criarCategoria();
     const id = await cotacao(cat, [[alfa, 100_000], [beta, 110_000]]);
@@ -118,5 +143,38 @@ describe("processarPendentes", () => {
     await entrarComo(comprador);
     const r = await obterCotacaoComprador(id);
     expect(r.ok && r.dados).toMatchObject({ status: "encerrada", vencedorId: alfa.id });
+  });
+});
+
+describe("pendentes_para_analise (desempenho: uma ida ao banco por leitura)", () => {
+  it("encerra as vencidas e devolve, de uma vez, as recém-encerradas e as que já esperavam análise", async () => {
+    const cat = await criarCategoria();
+    const vencida = await criarCotacaoDireta({ comprador: comprador.id, convidados: [alfa.id], categoriaId: cat, quantidades: [1] });
+    await vencerPrazo(vencida.id);
+    const esperando = await criarCotacaoDireta({ comprador: comprador.id, convidados: [alfa.id], categoriaId: cat, quantidades: [1] });
+    await servico().from("cotacoes").update({ status: "encerrada", encerrada_em: new Date(Date.now() - 1000).toISOString(), prazo: new Date(Date.now() - 1000).toISOString() }).eq("id", esperando.id);
+    const aberta = await criarCotacaoDireta({ comprador: comprador.id, convidados: [alfa.id], categoriaId: cat, quantidades: [1] });
+
+    const { data, error } = await servico().rpc("pendentes_para_analise");
+    expect(error).toBeNull();
+    const daCategoria = (data as { id: string; categoria_id: string }[]).filter((p) => p.categoria_id === cat).map((p) => p.id).sort();
+    expect(daCategoria).toEqual([vencida.id, esperando.id].sort());
+    expect((await linha(vencida.id)).status).toBe("encerrada");
+    expect((await linha(aberta.id)).status).toBe("aberta");
+  });
+
+  it("só a chave secreta chama a função: o usuário logado recebe erro de permissão", async () => {
+    const { error } = await comprador.cliente.rpc("pendentes_para_analise");
+    expect(error?.code).toBe("42501");
+  });
+
+  it("processarPendentes não faz mais duas idas separadas (encerrar_vencidas e a busca das pendentes)", async () => {
+    const espiao = vi.spyOn(globalThis, "fetch");
+    await processarPendentes();
+    const urls = espiao.mock.calls.map(([u]) => String(u instanceof Request ? u.url : u));
+    espiao.mockRestore();
+    expect(urls.some((u) => u.includes("/rpc/pendentes_para_analise"))).toBe(true);
+    expect(urls.some((u) => u.includes("/rpc/encerrar_vencidas"))).toBe(false);
+    expect(urls.some((u) => u.includes("/rest/v1/cotacoes"))).toBe(false);
   });
 });

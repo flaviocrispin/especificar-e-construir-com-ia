@@ -31,8 +31,8 @@ describe("ListaConvites", () => {
     render(
       <ListaConvites
         convites={[
-          { cotacaoId: "c-20", titulo: "Reposição de fixadores", prazo: "2026-12-20T21:00:00Z", status: "aberta", propostaEnviada: false },
-          { cotacaoId: "c-12", titulo: "Chapas de aço 2 mm", prazo: "2026-12-11T21:00:00Z", status: "encerrada", propostaEnviada: true },
+          { cotacaoId: "c-20", titulo: "Reposição de fixadores", prazo: "2026-12-20T21:00:00Z", status: "aberta", propostaEnviada: false, resultado: null },
+          { cotacaoId: "c-12", titulo: "Chapas de aço 2 mm", prazo: "2026-12-11T21:00:00Z", status: "encerrada", propostaEnviada: true, resultado: "venceu" },
         ]}
       />,
     );

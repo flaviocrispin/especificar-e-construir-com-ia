@@ -15,13 +15,12 @@ const cotacoes = [
 ];
 
 const convites = [
-  { cotacaoId: "k1", titulo: "Porcas M10", prazo: "2026-12-20T15:00:00Z", status: "aberta" as const, propostaEnviada: false },
-  { cotacaoId: "k2", titulo: "Parafusos M8", prazo: "2026-12-21T15:00:00Z", status: "aberta" as const, propostaEnviada: true },
-  { cotacaoId: "k3", titulo: "Chapas de aço", prazo: "2026-12-01T15:00:00Z", status: "encerrada" as const, propostaEnviada: true },
-  { cotacaoId: "k4", titulo: "Arruelas lisas", prazo: "2026-11-01T15:00:00Z", status: "encerrada" as const, propostaEnviada: true },
-  { cotacaoId: "k5", titulo: "Pregos", prazo: "2026-10-01T15:00:00Z", status: "encerrada" as const, propostaEnviada: false },
+  { cotacaoId: "k1", titulo: "Porcas M10", prazo: "2026-12-20T15:00:00Z", status: "aberta" as const, propostaEnviada: false, resultado: null },
+  { cotacaoId: "k2", titulo: "Parafusos M8", prazo: "2026-12-21T15:00:00Z", status: "aberta" as const, propostaEnviada: true, resultado: null },
+  { cotacaoId: "k3", titulo: "Chapas de aço", prazo: "2026-12-01T15:00:00Z", status: "encerrada" as const, propostaEnviada: true, resultado: "venceu" as const },
+  { cotacaoId: "k4", titulo: "Arruelas lisas", prazo: "2026-11-01T15:00:00Z", status: "encerrada" as const, propostaEnviada: true, resultado: "nao_venceu" as const },
+  { cotacaoId: "k5", titulo: "Pregos", prazo: "2026-10-01T15:00:00Z", status: "encerrada" as const, propostaEnviada: false, resultado: null },
 ];
-const resultados = { k3: "venceu" as const, k4: "nao_venceu" as const };
 
 describe("lógica dos filtros", () => {
   it("ignora acentos e maiúsculas na busca", () => {
@@ -30,9 +29,8 @@ describe("lógica dos filtros", () => {
   it("conta as cotações do comprador por status, inclusive encerrada sem propostas", () => {
     expect(contarPorFiltro(FILTROS_COTACAO, cotacoes)).toEqual({ todas: 3, abertas: 1, encerradas: 2, sem_propostas: 1 });
   });
-  it("conta os convites do fornecedor pelos dados da lista e pelo resultado de cada cotação", () => {
-    const itens = convites.map((c) => ({ ...c, resultado: resultados[c.cotacaoId as keyof typeof resultados] ?? null }));
-    expect(contarPorFiltro(FILTROS_CONVITE, itens)).toEqual({
+  it("conta os convites do fornecedor pelos dados da lista, inclusive o resultado de cada um", () => {
+    expect(contarPorFiltro(FILTROS_CONVITE, convites)).toEqual({
       todas: 5, pendentes: 1, lacradas: 1, enviadas: 3, vencedoras: 1, nao_vencedoras: 1, encerradas: 3,
     });
   });
@@ -70,14 +68,14 @@ describe("CotacoesFiltradas (comprador)", () => {
 
 describe("ConvitesFiltrados (fornecedor)", () => {
   it("filtra vencedoras e não vencedoras pelo resultado da própria proposta", () => {
-    render(<ConvitesFiltrados convites={convites} resultados={resultados} />);
+    render(<ConvitesFiltrados convites={convites} />);
     fireEvent.click(screen.getByRole("button", { name: /^Vencedoras/ }));
     expect(linhas()).toEqual(["Chapas de aço"]);
     fireEvent.click(screen.getByRole("button", { name: /Não vencedoras/ }));
     expect(linhas()).toEqual(["Arruelas lisas"]);
   });
   it("pendentes são as abertas sem proposta; lacradas, as abertas com proposta", () => {
-    render(<ConvitesFiltrados convites={convites} resultados={resultados} />);
+    render(<ConvitesFiltrados convites={convites} />);
     fireEvent.click(screen.getByRole("button", { name: /Pendentes/ }));
     expect(linhas()).toEqual(["Porcas M10"]);
     fireEvent.click(screen.getByRole("button", { name: /Lacradas/ }));

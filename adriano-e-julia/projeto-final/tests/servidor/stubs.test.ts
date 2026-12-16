@@ -220,6 +220,16 @@ describe("fornecedor", () => {
     expect(Object.keys(c).sort()).toEqual(["itens", "minhaProposta", "prazo", "resultado", "status", "titulo"]);
   });
 
+  it("cada convite traz o próprio resultado, igual ao do detalhe (sem leitura por cotação)", async () => {
+    const convites = dados(await listarConvites());
+    expect(convites.every((c) => "resultado" in c)).toBe(true);
+    for (const c of convites) {
+      const detalhe = dados(await obterCotacaoFornecedor(c.cotacaoId));
+      expect(c.resultado).toBe(detalhe.resultado);
+    }
+    expect(convites.some((c) => c.resultado === "venceu" || c.resultado === "nao_venceu")).toBe(true);
+  });
+
   it("salvarProposta calcula o total no servidor: Σ quantidade × preço + frete", async () => {
     const aberta = CENARIO.cotacaoAberta;
     // itens da cotação aberta: 100 un. e 20 un.; 100 × R$ 12,50 + 20 × R$ 80,00 + R$ 35,00 de frete = R$ 2.885,00
