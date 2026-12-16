@@ -9,11 +9,17 @@ Testes: [`tests/test_listagem.py`](../tests/test_listagem.py)
 
 ## Rejeitado
 
-- **Organização do MVP proposta no feedback da Aula 04** ([feedback-aula-04.md](../../feedback-aula-04.md),
-  atualização de 15/12/2026). A sugestão era manter um único PRD (v2.2) em duas camadas, MVP
-  (US01 a US14) e visão (Fase 2), e marcar as telas da Fase 2 com um selo no mesmo protótipo,
-  criando uma prancheta "Fluxo MVP". Rejeitamos: separamos cada versão em pastas próprias,
-  `MVP 1.0/` e `MVP 2.0/`, cada uma com seu PRD, suas specs e seu protótipo (commit `7402ada`).
+- **Exigir `ValueError` para uma categoria inválida** (`test_vitrine_categoria_invalida_gera_erro`,
+  tarefa T07). O agente propôs que a vitrine lançasse `ValueError` ao receber "Carros", categoria
+  que não existe no catálogo. Rejeitamos a exigência de uma exceção específica. A CS04 pede que o
+  filtro considere todos os anúncios da categoria antes de aplicar o limite de oito. Esse é o
+  comportamento que queremos garantir, e a spec não define como tratar uma categoria desconhecida.
+- **Botão de WhatsApp para falar com o anunciante** ([PRD_v1.0](PRD_v1.0.md), RN31: o MVP não tem
+  contato entre as partes). O agente sugeriu um botão de WhatsApp para o interessado falar com o
+  anunciante. Nós discordamos e deixamos o contato para o futuro, porque queríamos um MVP pequeno,
+  que desse para construir e testar no prazo. O custo é que o usuário encontra o produto, mas ainda
+  não consegue fechar a negociação. Se fôssemos refazer, reavaliaríamos esse ponto, porque um botão
+  simples já completaria o fluxo.
 
 ## Corrigido
 
@@ -36,9 +42,6 @@ Testes: [`tests/test_listagem.py`](../tests/test_listagem.py)
 - **Doação sem preço riscado** (`test_cs12_doacao_nao_mostra_preco_anterior`). O agente exigiu
   que uma doação nunca mostre preço anterior, mesmo com valor salvo no arquivo. A spec não diz
   isso. Decisão: [manter / remover], porque [motivo].
-- **Categoria inválida gera erro** (`test_vitrine_categoria_invalida_gera_erro`). O agente
-  exigiu `ValueError` para a categoria "Carros". Está no plano (T07), mas não está na spec.
-  Decisão: [manter / remover], porque [motivo].
 - **`descricao` como campo proibido no card** (`test_inv09_cs15_card_sem_dados_do_anunciante`).
   A CS15 só proíbe e-mail, WhatsApp e CEP; o agente acrescentou `descricao` (e
   `anunciante_id`, que vem do plano). Decisão: [a descrição pode ou não aparecer no card],
