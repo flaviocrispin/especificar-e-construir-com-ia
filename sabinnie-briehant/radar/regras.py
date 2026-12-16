@@ -53,3 +53,44 @@ def pontos_maturidade(anos: int) -> int:
     if anos >= 2:
         return 5
     return 0
+
+
+def _divisoes(inicio: int, fim: int) -> list[str]:
+    return [f"{d:02d}" for d in range(inicio, fim + 1)]
+
+
+def _tabela(pontos: int, *divisoes: str) -> dict[str, int]:
+    return {d: pontos for d in divisoes}
+
+
+# R1: pontos do CNAE principal por divisão (2 dígitos); Jurídico usa o grupo 691.
+_PONTOS_DIVISAO: dict[str, int] = {
+    **_tabela(30, *_divisoes(10, 33)),   # Manufatura
+    **_tabela(30, "46"),                 # Distribuição (atacado)
+    **_tabela(30, "47"),                 # Varejo
+    **_tabela(30, "86", "87"),           # Saúde
+    **_tabela(30, *_divisoes(70, 82)),   # Serviços
+    **_tabela(22, *_divisoes(41, 43)),   # Construção
+    **_tabela(22, *_divisoes(1, 3)),     # Agronegócio
+    **_tabela(15, *_divisoes(49, 53)),   # Logística
+    **_tabela(15, *_divisoes(64, 66)),   # Serviços Financeiros
+    **_tabela(15, "85"),                 # Educacional
+    **_tabela(15, "55"),                 # Hotelaria
+}
+_PONTOS_GRUPO: dict[str, int] = {"691": 15}  # Jurídico
+
+
+def _pontos_segmento(cnae: str | None) -> int:
+    digitos = "".join(c for c in (cnae or "") if c.isdigit())
+    if len(digitos) < 2:
+        return 0
+    if digitos[:3] in _PONTOS_GRUPO:
+        return _PONTOS_GRUPO[digitos[:3]]
+    return _PONTOS_DIVISAO.get(digitos[:2], 0)
+
+
+def pontos_cnae(principal: str | None, secundarios: tuple[str, ...] = ()) -> int:
+    """R1: principal vale o segmento; secundário vale metade (para baixo); usa o maior."""
+    candidatos = [_pontos_segmento(principal)]
+    candidatos += [_pontos_segmento(s) // 2 for s in secundarios]
+    return max(candidatos)

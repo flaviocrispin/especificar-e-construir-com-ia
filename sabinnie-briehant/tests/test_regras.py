@@ -9,6 +9,7 @@ from radar.regras import (
     anos_completos,
     faixa,
     pontos_capital,
+    pontos_cnae,
     pontos_maturidade,
     pontos_porte,
 )
@@ -72,3 +73,27 @@ def test_anos_completos(abertura, referencia, anos):
 )
 def test_maturidade_pontos(anos, esperado):
     assert pontos_maturidade(anos) == esperado
+
+
+# --- R1 Aderência do CNAE ------------------------------------------------------
+
+@pytest.mark.parametrize(
+    "principal, secundarios, esperado",
+    [
+        ("2229-3/99", (), 30),                     # Manufatura (div. 22)
+        ("4120-4/00", (), 22),                     # Construção (div. 41)
+        ("5510-8/01", (), 15),                     # Hotelaria (div. 55)
+        ("6911-7/01", (), 15),                     # Jurídico (grupo 691)
+        ("6920-6/01", (), 0),                      # div. 69 fora de 691
+        ("6911701", (), 15),                       # sem máscara
+        ("9511-8/00", ("4744-0/01",), 15),         # fora + secundário Varejo 30 // 2
+        ("9511-8/00", ("4120-4/00",), 11),         # secundário Construção 22 // 2
+        ("9511-8/00", ("4930-2/02",), 7),          # secundário Logística 15 // 2
+        ("4120-4/00", ("4744-0/01",), 22),         # usa o maior: 22 > 15
+        ("9511-8/00", ("4930-2/02", "2610-8/00"), 15),  # maior entre secundários
+        (None, (), 0),                             # sem CNAE
+        ("", (), 0),
+    ],
+)
+def test_cnae_pontos(principal, secundarios, esperado):
+    assert pontos_cnae(principal, secundarios) == esperado
