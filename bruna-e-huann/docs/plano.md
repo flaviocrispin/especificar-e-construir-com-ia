@@ -20,12 +20,16 @@ A feature `agent` entra nas duas pontas do monorepo e segue o fluxo **React → 
 
 ```mermaid
 flowchart LR
-    UI[AgentPage<br/>React + Zustand] -->|POST /api/agent/messages<br/>X-Agent-Session| CTRL[agentController]
-    CTRL --> LIM[limiter<br/>sessão · IP · global]
-    CTRL --> RET[retriever<br/>BM25 em memória]
-    RET --> KB[(knowledge/*.md<br/>carregado no boot)]
-    CTRL --> LLM[llmAdapter<br/>generate]
-    CTRL --> VAL[responseValidator]
+    UI["AgentPage<br/>(React + Zustand)"] -->|"POST /api/agent/messages"| CTRL["agentController"]
+    CTRL --> LIM["limiter<br/>sessão, IP e global"]
+    CTRL --> ACT{"Pedido de ação?"}
+    ACT -->|"sim"| REF["Recusa fixa<br/>(sem LLM)"]
+    ACT -->|"não"| RET["retriever<br/>BM25 em memória"]
+    KB[("knowledge/*.md<br/>carregado no boot")] --> RET
+    RET -->|"nenhum trecho"| OOS["Recusa padrão<br/>(sem LLM)"]
+    RET -->|"até 5 trechos"| LLM["llmAdapter.generate<br/>(sem tools, timeout 50 s)"]
+    LLM --> VAL["responseValidator"]
+    VAL --> RESP["Resposta com fontes<br/>ou recusa padrão"]
 ```
 
 ### 1.2 Backend — `src/backend/src/features/agent/`
