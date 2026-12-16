@@ -1,10 +1,17 @@
 """Testes das regras puras. Valores esperados tirados de docs/spec.md, calculados à mão."""
+from datetime import date
 from decimal import Decimal
 
 import pytest
 
 from radar.modelos import Faixa, Porte
-from radar.regras import faixa, pontos_capital, pontos_porte
+from radar.regras import (
+    anos_completos,
+    faixa,
+    pontos_capital,
+    pontos_maturidade,
+    pontos_porte,
+)
 
 
 # --- 2.5 Faixas de aderência (HS4) -------------------------------------------
@@ -37,3 +44,31 @@ def test_porte_pontos(porte, esperado):
 )
 def test_capital_pontos_nas_fronteiras(capital, esperado):
     assert pontos_capital(Decimal(capital)) == esperado
+
+
+# --- R3 Maturidade operacional -------------------------------------------------
+
+REF = date(2026, 12, 16)
+
+
+@pytest.mark.parametrize(
+    "abertura, referencia, anos",
+    [
+        (date(2016, 12, 16), REF, 10),               # completa no dia do aniversário
+        (date(2016, 12, 17), REF, 9),                # um dia antes do aniversário
+        (date(2008, 3, 10), REF, 18),
+        (date(2026, 12, 16), REF, 0),
+        (date(2020, 2, 29), date(2021, 2, 28), 0),   # 29/02: ainda não completou
+        (date(2020, 2, 29), date(2021, 3, 1), 1),    # 29/02: completa em 01/03
+    ],
+)
+def test_anos_completos(abertura, referencia, anos):
+    assert anos_completos(abertura, referencia) == anos
+
+
+@pytest.mark.parametrize(
+    "anos, esperado",
+    [(25, 15), (10, 15), (9, 10), (5, 10), (4, 5), (2, 5), (1, 0), (0, 0)],
+)
+def test_maturidade_pontos(anos, esperado):
+    assert pontos_maturidade(anos) == esperado
