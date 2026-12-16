@@ -15,12 +15,20 @@ from flask import Flask, flash, redirect, render_template, request, session
 from werkzeug.exceptions import HTTPException
 
 from fechaturno import aplicativos, calculos, contas, manutencao, repositorio, validacao
+from fechaturno.calculos import Perfil
 
 log = logging.getLogger(__name__)
 
 PAGINAS_PUBLICAS = {"entrar", "criar_conta", "como_usar", "static"}
-CAMPOS_PERFIL = ("consumo", "preco_combustivel", "minimo_km", "meta_hora")
 CAMPOS_VEICULO = ("tipo_veiculo", "apelido")
+# Revisão D25: as partes do perfil, na ordem da lista, com o título de cada tela.
+SECOES_DO_PERFIL = {
+    "veiculo": "Veículo",
+    "combustivel": "Combustível",
+    "aplicativos": "Seus aplicativos",
+    "turnos": "Seus turnos",
+    "metas": "Suas metas",
+}
 CAMPOS_TURNO = ("data", "inicio", "fim", "ganho", "km_inicial", "km_final")
 
 
@@ -119,45 +127,38 @@ def criar_app(conn, secret_key=None):
             return redirect("/turnos/novo")
         return render_template("entrar.html", email=email)
 
-    @app.route("/perfil", methods=["GET", "POST"])
+    @app.get("/perfil")
     def perfil():
+        """CA11.1 (D25): a lista das cinco partes, cada uma com o resumo do que está salvo."""
         usuario_id = session["usuario_id"]
+        salvo = repositorio.obter_perfil(conn, usuario_id)
+        return render_template(
+            "perfil.html", linhas=_linhas_do_perfil(conn, usuario_id, salvo), perfil_novo=salvo is None,
+        )
+
+    @app.route("/perfil/<secao>", methods=["GET", "POST"])
+    def perfil_secao(secao):
+        """CA11.2: a tela de uma parte do perfil; salvar volta à lista com "Salvo"."""
+        if secao not in SECOES_DO_PERFIL:
+            return render_template("nao_encontrado.html", mensagem="Página não encontrada"), 404
+        usuario_id = session["usuario_id"]
+        salvo = repositorio.obter_perfil(conn, usuario_id)
+        if secao == "metas" and salvo is None:
+            flash("Preencha o combustível antes das metas")  # CA11.3
+            return redirect("/perfil/combustivel")
         if request.method == "POST":
-            valores = {campo: request.form.get(campo, "") for campo in CAMPOS_PERFIL}
-            veiculo = {campo: request.form.get(campo, "") for campo in CAMPOS_VEICULO}
-            marcados, outro = request.form.getlist("apps"), request.form.get("outro_app", "")
-            textos_periodos = {chave: request.form[chave] for chave in request.form if chave.endswith(("_inicio", "_fim"))}
             try:
-                # Valida tudo antes de gravar: com qualquer erro, nada é salvo (CA2.2, CA2.6).
-                novo_veiculo = validacao.validar_veiculo(veiculo["tipo_veiculo"], veiculo["apelido"])
-                novo = validacao.validar_perfil(**valores)
-                apps = validacao.validar_lista_apps(marcados, outro)
-                # Sem os campos de período no formulário, os horários ficam como estão.
-                periodos = validacao.validar_periodos(textos_periodos) if textos_periodos else None
+                _salvar_secao(conn, usuario_id, secao, salvo)
             except ValueError as erro:
                 return render_template(
-                    "perfil.html", valores=valores, veiculo=veiculo, erro=str(erro),
-                    sugestoes=aplicativos.APLICATIVOS, apps=marcados, outro_app=outro,
-                    periodos=_periodos_digitados(textos_periodos, conn, usuario_id),
+                    "perfil_secao.html", secao=secao, titulo=SECOES_DO_PERFIL[secao],
+                    erro=str(erro), **_campos_digitados(conn, usuario_id, secao),
                 )
-            repositorio.salvar_perfil(conn, usuario_id, novo, novo_veiculo)
-            repositorio.salvar_apps(conn, usuario_id, apps)
-            if periodos is not None:
-                repositorio.salvar_periodos(conn, usuario_id, periodos)
+            flash("Salvo")
             return redirect("/perfil")
-        salvo = repositorio.obter_perfil(conn, usuario_id)
-        valores = {campo: numero_br(getattr(salvo, campo, None)) for campo in CAMPOS_PERFIL}
-        salvo_veiculo = repositorio.obter_veiculo(conn, usuario_id)
-        veiculo = {
-            "tipo_veiculo": salvo_veiculo.tipo if salvo_veiculo else "",
-            "apelido": salvo_veiculo.apelido if salvo_veiculo else "",
-        }
-        apps = repositorio.obter_apps(conn, usuario_id)
-        outros = [app for app in apps if app not in aplicativos.APLICATIVOS]
         return render_template(
-            "perfil.html", valores=valores, veiculo=veiculo, perfil_novo=salvo is None,
-            sugestoes=aplicativos.APLICATIVOS, apps=apps, outro_app=outros[0] if outros else "",
-            periodos=_periodos_para_tela(repositorio.obter_periodos(conn, usuario_id)),
+            "perfil_secao.html", secao=secao, titulo=SECOES_DO_PERFIL[secao],
+            **_campos_salvos(conn, usuario_id, secao, salvo),
         )
 
     @app.route("/manutencao", methods=["GET", "POST"])
@@ -667,6 +668,95 @@ def _total_do_dia(conn, usuario_id, dia):
     """Total do dia no resultado de um turno, quando o dia tem dois turnos ou mais (CA6.7)."""
     do_dia = [t.resultado for t in repositorio.listar_turnos(conn, usuario_id) if t.data == dia]
     return calculos.somar(do_dia) if len(do_dia) > 1 else None
+
+
+def _linhas_do_perfil(conn, usuario_id, salvo):
+    """Linhas da lista do perfil (CA11.1): rota, ícone, título e o resumo do que está salvo."""
+    veiculo = repositorio.obter_veiculo(conn, usuario_id)
+    apps = repositorio.obter_apps(conn, usuario_id)
+    meta_semana = repositorio.obter_meta_semana(conn, usuario_id)
+    metas = []
+    if salvo and salvo.minimo_km is not None:
+        metas.append(f"{calculos.formatar_reais(salvo.minimo_km)}/km")
+    if salvo and salvo.meta_hora is not None:
+        metas.append(f"{calculos.formatar_reais(salvo.meta_hora)}/h")
+    if meta_semana is not None:
+        metas.append(f"{calculos.formatar_reais(meta_semana)}/semana")
+    resumos = {
+        "veiculo": (" · ".join(p for p in (veiculo.tipo.capitalize(), veiculo.apelido) if p)
+                    if veiculo else None),
+        "combustivel": (f"{numero_br(salvo.consumo)} km/l · {calculos.formatar_reais(salvo.preco_combustivel)} o litro"
+                        if salvo else None),
+        "aplicativos": ", ".join(apps) if apps else "Nenhum marcado ainda",
+        "turnos": "Manhã, almoço, janta e madrugada",
+        "metas": " · ".join(metas) if metas else "Opcional: mínimo por km, meta por hora e da semana",
+    }
+    icones = {"veiculo": "motorbike" if not veiculo or veiculo.tipo == "moto" else "car",
+              "combustivel": "gas-station", "aplicativos": "list-details", "turnos": "clock", "metas": "target"}
+    return [
+        {"secao": secao, "titulo": titulo, "icone": icones[secao], "resumo": resumos[secao]}
+        for secao, titulo in SECOES_DO_PERFIL.items()
+    ]
+
+
+def _campos_salvos(conn, usuario_id, secao, salvo):
+    """O que a tela de uma parte mostra preenchido, do que está salvo."""
+    if secao == "veiculo":
+        veiculo = repositorio.obter_veiculo(conn, usuario_id)
+        return {"veiculo": {"tipo_veiculo": veiculo.tipo if veiculo else "", "apelido": veiculo.apelido if veiculo else ""}}
+    if secao == "combustivel":
+        veiculo = repositorio.obter_veiculo(conn, usuario_id)
+        return {"valores": {campo: numero_br(getattr(salvo, campo, None)) for campo in ("consumo", "preco_combustivel")},
+                "tipo": veiculo.tipo if veiculo else ""}
+    if secao == "aplicativos":
+        apps = repositorio.obter_apps(conn, usuario_id)
+        outros = [app for app in apps if app not in aplicativos.APLICATIVOS]
+        return {"sugestoes": aplicativos.APLICATIVOS, "apps": apps, "outro_app": outros[0] if outros else ""}
+    if secao == "turnos":
+        return {"periodos": _periodos_para_tela(repositorio.obter_periodos(conn, usuario_id))}
+    return {"valores": {
+        "minimo_km": numero_br(salvo.minimo_km), "meta_hora": numero_br(salvo.meta_hora),
+        "meta_semana": numero_br(repositorio.obter_meta_semana(conn, usuario_id)),
+    }}
+
+
+def _campos_digitados(conn, usuario_id, secao):
+    """Na tela com erro, os campos voltam como foram digitados (CA11.2)."""
+    if secao == "veiculo":
+        return {"veiculo": {campo: request.form.get(campo, "") for campo in CAMPOS_VEICULO}}
+    if secao == "combustivel":
+        veiculo = repositorio.obter_veiculo(conn, usuario_id)
+        return {"valores": {campo: request.form.get(campo, "") for campo in ("consumo", "preco_combustivel")},
+                "tipo": veiculo.tipo if veiculo else ""}
+    if secao == "aplicativos":
+        return {"sugestoes": aplicativos.APLICATIVOS, "apps": request.form.getlist("apps"),
+                "outro_app": request.form.get("outro_app", "")}
+    if secao == "turnos":
+        textos = {chave: request.form[chave] for chave in request.form if chave.endswith(("_inicio", "_fim"))}
+        return {"periodos": _periodos_digitados(textos, conn, usuario_id)}
+    return {"valores": {campo: request.form.get(campo, "") for campo in ("minimo_km", "meta_hora", "meta_semana")}}
+
+
+def _salvar_secao(conn, usuario_id, secao, salvo):
+    """Valida e grava só a parte da tela; com erro, levanta ValueError e nada é salvo."""
+    form = request.form
+    if secao == "veiculo":
+        repositorio.salvar_veiculo(conn, usuario_id, validacao.validar_veiculo(form.get("tipo_veiculo", ""), form.get("apelido", "")))
+    elif secao == "combustivel":
+        consumo, preco = validacao.validar_combustivel(form.get("consumo", ""), form.get("preco_combustivel", ""))
+        # As metas que já estavam continuam (CA11.2).
+        novo = Perfil(consumo, preco, salvo.minimo_km if salvo else None, salvo.meta_hora if salvo else None)
+        repositorio.salvar_perfil(conn, usuario_id, novo)
+    elif secao == "aplicativos":
+        repositorio.salvar_apps(conn, usuario_id, validacao.validar_lista_apps(form.getlist("apps"), form.get("outro_app", "")))
+    elif secao == "turnos":
+        textos = {chave: form[chave] for chave in form if chave.endswith(("_inicio", "_fim"))}
+        repositorio.salvar_periodos(conn, usuario_id, validacao.validar_periodos(textos))
+    else:
+        minimo, meta_hora, meta_semana = validacao.validar_metas(
+            form.get("minimo_km", ""), form.get("meta_hora", ""), form.get("meta_semana", ""))
+        repositorio.salvar_perfil(conn, usuario_id, Perfil(salvo.consumo, salvo.preco_combustivel, minimo, meta_hora))
+        repositorio.salvar_meta_semana(conn, usuario_id, meta_semana)
 
 
 def _linhas_vazias(linhas):

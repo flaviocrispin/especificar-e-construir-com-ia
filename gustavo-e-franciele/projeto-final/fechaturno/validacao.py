@@ -104,6 +104,20 @@ def _positivo_opcional(texto, campo):
     return _positivo(texto, campo)
 
 
+def validar_combustivel(consumo, preco_combustivel):
+    """Tela do combustível (CA2.1, CA2.2, D25): os dois são obrigatórios e maiores que zero."""
+    return _positivo(consumo, "Consumo (km/l)"), _positivo(preco_combustivel, "Preço do combustível")
+
+
+def validar_metas(minimo_km, meta_hora, meta_semana):
+    """Tela das metas (CA2.3, CA2.4, CA12.1, D25): todas opcionais; em branco vira None."""
+    return (
+        _positivo_opcional(minimo_km, "Mínimo por km"),
+        _positivo_opcional(meta_hora, "Meta por hora"),
+        validar_meta_semana(meta_semana),
+    )
+
+
 def validar_meta_semana(texto):
     """Meta da semana, sobre o líquido (CA12.1, revisão D25): opcional; em branco vira None."""
     return _positivo_opcional(texto, "Meta da semana")

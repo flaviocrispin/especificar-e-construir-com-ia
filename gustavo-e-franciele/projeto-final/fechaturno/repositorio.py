@@ -171,6 +171,15 @@ def _decimal(texto):
     return None if texto is None else Decimal(texto)
 
 
+def salvar_veiculo(conn, usuario_id, veiculo):
+    """Grava só tipo e apelido do veículo, na conta (CA2.6, D17, D25)."""
+    with conn:
+        conn.execute(
+            "UPDATE usuarios SET tipo_veiculo = ?, apelido = ? WHERE id = ?",
+            (veiculo.tipo, veiculo.apelido, usuario_id),
+        )
+
+
 def salvar_perfil(conn, usuario_id, perfil, veiculo=None):
     """Grava o perfil do usuário; se já existir, substitui (CA2.1).
 

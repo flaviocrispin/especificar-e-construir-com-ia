@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% from "_icones.html" import icone %}
+{% from "_guia_consumo.html" import guia_consumo %}
+{% set pagina = "perfil" %}
+{% block titulo %}{{ titulo }}{% endblock %}
+{% block conteudo %}
+  {# CA11.2 (D25): uma parte do perfil por tela. #}
+  <div class="titulo-pagina">
+    <a class="voltar" href="/perfil">{{ icone("arrow-left") }}Perfil</a>
+    <h1>{{ titulo }}</h1>
+    {% if secao == "veiculo" %}<p class="sub">A lista pronta da manutenção e o guia de consumo seguem o tipo.</p>
+    {% elif secao == "combustivel" %}<p class="sub">Entra no cálculo de cada turno.</p>
+    {% elif secao == "aplicativos" %}<p class="sub">Marque onde você trabalha. Eles já aparecem prontos ao fechar o turno.</p>
+    {% elif secao == "turnos" %}<p class="sub">Na hora de fechar, um toque preenche o início e o fim.</p>
+    {% else %}<p class="sub">Opcionais. Com elas, o resultado e o histórico mostram se você chegou lá.</p>{% endif %}
+  </div>
+
+  <form class="formulario" method="post" action="/perfil/{{ secao }}">
+    {% if erro %}<p class="erro">{{ erro }}</p>{% endif %}
+
+    {% if secao == "veiculo" %}
+    <fieldset class="cartao grupo">
+      <fieldset class="escolha">
+        <legend>Tipo de veículo</legend>
+        {% for tipo, rotulo, desenho in (("moto", "Moto", "motorbike"), ("carro", "Carro", "car")) %}
+        <label><input type="radio" name="tipo_veiculo" value="{{ tipo }}"{% if veiculo.tipo_veiculo == tipo %} checked{% endif %} required>{{ icone(desenho) }}{{ rotulo }}</label>
+        {% endfor %}
+      </fieldset>
+      <div class="campo"><label for="apelido">Apelido do veículo</label><input id="apelido" name="apelido" maxlength="40" value="{{ veiculo.apelido }}" placeholder="Crosser 150"><small>Opcional, até 40 caracteres. Aparece no topo.</small></div>
+    </fieldset>
+
+    {% elif secao == "combustivel" %}
+    <fieldset class="cartao grupo" data-tour="1" data-tour-titulo="Não sabe o consumo?" data-tour-texto="Abra o guia com desenhos: no próximo abastecimento você descobre quantos km o veículo faz com 1 litro.">
+      {# CA2.5: guia para medir o consumo, com desenhos de moto ou de carro (revisão D21). #}
+      {{ guia_consumo(tipo) }}
+      <div class="campos" data-tour="2" data-tour-titulo="Consumo e preço do litro" data-tour-texto="Informe quantos km o veículo faz com 1 litro e quanto você paga no litro.">
+        <div class="campo"><label for="consumo">Consumo (km/l)</label><input id="consumo" name="consumo" inputmode="decimal" value="{{ valores.consumo }}" required placeholder="40"></div>
+        <div class="campo"><label for="preco_combustivel">Preço do litro (R$)</label><input id="preco_combustivel" name="preco_combustivel" inputmode="decimal" value="{{ valores.preco_combustivel }}" required placeholder="6,00"></div>
+      </div>
+    </fieldset>
+
+    {% elif secao == "aplicativos" %}
+    {# Revisão D18: os aplicativos marcados já aparecem na tela de fechar turno. #}
+    <fieldset class="cartao grupo">
+      <div class="marcar-apps">
+        {% for app in sugestoes %}
+        <label><input type="checkbox" name="apps" value="{{ app }}"{% if app in apps %} checked{% endif %}>{{ app }}</label>
+        {% endfor %}
+      </div>
+      <div class="campo"><label for="outro_app">Outro aplicativo</label><input id="outro_app" name="outro_app" maxlength="30" value="{{ outro_app }}" placeholder="Nome do app"></div>
+    </fieldset>
+
+    {% elif secao == "turnos" %}
+    {# Revisão D19: na tela de fechar turno, um toque usa estes horários. #}
+    <fieldset class="cartao grupo">
+      <div class="tabela-periodos">
+        {% for p in periodos %}
+        <div class="linha-periodo">
+          <span class="rotulo-periodo">{{ p.rotulo }}</span>
+          <label class="campo"><span>Início</span><input name="{{ p.nome }}_inicio" type="time" value="{{ p.inicio }}" aria-label="{{ p.rotulo }}, início"></label>
+          <label class="campo"><span>Fim</span><input name="{{ p.nome }}_fim" type="time" value="{{ p.fim }}" aria-label="{{ p.rotulo }}, fim"></label>
+        </div>
+        {% endfor %}
+      </div>
+    </fieldset>
+
+    {% else %}
+    <fieldset class="cartao grupo">
+      <div class="campos">
+        <div class="campo"><label for="minimo_km">Mínimo por km (R$)</label><input id="minimo_km" name="minimo_km" inputmode="decimal" value="{{ valores.minimo_km }}" placeholder="1,30"></div>
+        <div class="campo"><label for="meta_hora">Meta por hora (R$)</label><input id="meta_hora" name="meta_hora" inputmode="decimal" value="{{ valores.meta_hora }}" placeholder="25,00"></div>
+        <div class="campo inteiro"><label for="meta_semana">Meta da semana (R$)</label><input id="meta_semana" name="meta_semana" inputmode="decimal" value="{{ valores.meta_semana }}" placeholder="700,00"><small>Quanto você quer que sobre na semana, já sem combustível e manutenção. Aparece no Histórico.</small></div>
+      </div>
+    </fieldset>
+    {% endif %}
+
+    <div class="barra-acao"{% if secao == "combustivel" %} data-tour="3" data-tour-proxima="/manutencao" data-tour-titulo="Agora salve" data-tour-texto="Toque em Salvar. Depois o tutorial segue para a manutenção."{% endif %}><button class="botao" type="submit">Salvar</button></div>
+  </form>
+{% endblock %}

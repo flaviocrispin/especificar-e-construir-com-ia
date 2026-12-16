@@ -728,3 +728,19 @@ meter.meta-barra::-moz-meter-bar { background: #3ddc84; border-radius: 999px; }
 .resumo.claro div { background: var(--papel-2); }
 .resumo.claro dt { color: var(--suave); }
 @media (min-width: 900px) { .resumo.claro { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+
+/* ===== Listas do Perfil e da Manutenção (CA11.1, CA11.4, D25) ===== */
+/* Uma linha por assunto, como nos apps de entrega: ícone, título, resumo e seta; alvo de toque inteiro */
+.menu { margin: 0 0 var(--e5); padding: 0; list-style: none; border-radius: var(--raio); background: var(--papel); border: 1px solid var(--linha); overflow: hidden; }
+.menu li + li { border-top: 1px solid var(--linha); }
+.menu a, .menu button { display: grid; grid-template-columns: 28px minmax(0, 1fr) 22px; align-items: center; gap: var(--e4); width: 100%; min-height: 64px; padding: 12px var(--e4); border: 0; background: none; color: var(--tinta); font: inherit; text-align: left; text-decoration: none; cursor: pointer; }
+.menu a:hover, .menu button:hover { background: var(--papel-2); }
+.menu .icone { width: 26px; height: 26px; color: var(--suave); }
+.menu a > .icone:last-child { width: 20px; height: 20px; }
+.menu .texto { display: grid; gap: 2px; min-width: 0; }
+.menu strong { font-size: var(--t-texto); font-weight: 600; }
+.menu small { color: var(--suave); font-size: var(--t-legenda); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.menu small.falta { color: var(--sinal-texto); font-weight: 700; }
+.menu .valor-linha { font: 700 18px/1 var(--fonte-numero); color: var(--tinta); white-space: nowrap; }
+.menu.conta button { grid-template-columns: 28px minmax(0, 1fr); }
+.menu.conta form { margin: 0; }

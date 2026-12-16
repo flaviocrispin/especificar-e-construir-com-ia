@@ -1,12 +1,11 @@
 {% extends "base.html" %}
 {% from "_icones.html" import icone %}
-{% from "_guia_consumo.html" import guia_consumo %}
 {% set pagina = "perfil" %}
-{% block titulo %}Seu veículo{% endblock %}
+{% block titulo %}Perfil{% endblock %}
 {% block conteudo %}
   <div class="titulo-pagina">
-    <h1>Seu veículo</h1>
-    <p class="sub">Esses números entram no cálculo de cada turno.</p>
+    <h1>Perfil</h1>
+    <p class="sub">Toque numa linha para ver e mudar.</p>
   </div>
 
   {% if perfil_novo %}
@@ -18,71 +17,17 @@
   </section>
   {% endif %}
 
-  <form class="formulario" method="post" action="/perfil">
-    {% if erro %}<p class="erro">{{ erro }}</p>{% endif %}
+  {# CA11.1 (D25): uma linha por parte, cada uma abre a sua tela. #}
+  <ul class="menu" data-tour="1" data-tour-titulo="Seu perfil em partes" data-tour-texto="Cada linha abre uma tela. Combustível entra na conta de todo turno; aplicativos e turnos deixam o fechar turno mais rápido; as metas são opcionais.">
+    {% for l in linhas %}
+    <li{% if l.secao == "combustivel" %} data-tour="2" data-tour-titulo="Comece pelo combustível" data-tour-texto="Toque em Combustível e informe quantos km o veículo faz por litro e o preço do litro. Não sabe o consumo? Lá tem um guia com desenhos."{% endif %}>
+      <a href="/perfil/{{ l.secao }}">{{ icone(l.icone) }}<span class="texto"><strong>{{ l.titulo }}</strong>{% if l.resumo %}<small>{{ l.resumo }}</small>{% else %}<small class="falta">Falta preencher</small>{% endif %}</span>{{ icone("chevron-right") }}</a>
+    </li>
+    {% endfor %}
+  </ul>
 
-    <fieldset class="cartao grupo" data-tour="1" data-tour-titulo="Seu veículo" data-tour-texto="Confira se é moto ou carro e dê um apelido, se quiser. A lista pronta da manutenção e o guia de consumo seguem esse tipo.">
-      <legend>{{ icone("motorbike") }}Veículo</legend>
-      <fieldset class="escolha">
-        <legend>Tipo de veículo</legend>
-        {% for tipo, rotulo, desenho in (("moto", "Moto", "motorbike"), ("carro", "Carro", "car")) %}
-        <label><input type="radio" name="tipo_veiculo" value="{{ tipo }}"{% if veiculo.tipo_veiculo == tipo %} checked{% endif %} required>{{ icone(desenho) }}{{ rotulo }}</label>
-        {% endfor %}
-      </fieldset>
-      <div class="campo"><label for="apelido">Apelido do veículo</label><input id="apelido" name="apelido" maxlength="40" value="{{ veiculo.apelido }}" placeholder="Crosser 150"><small>Opcional, até 40 caracteres. Aparece no topo.</small></div>
-    </fieldset>
-
-    <fieldset class="cartao grupo" data-tour="2" data-tour-titulo="Consumo e preço do litro" data-tour-texto="Informe quantos km o veículo faz com 1 litro e quanto você paga no litro. Não sabe o consumo? Abra o guia com desenhos logo acima dos campos.">
-      <legend>{{ icone("gas-station") }}Combustível</legend>
-      {# CA2.5: guia para medir o consumo, com desenhos de moto ou de carro (revisão D21). #}
-      {{ guia_consumo(veiculo.tipo_veiculo) }}
-      <div class="campos">
-        <div class="campo"><label for="consumo">Consumo (km/l)</label><input id="consumo" name="consumo" inputmode="decimal" value="{{ valores.consumo }}" required placeholder="40"></div>
-        <div class="campo"><label for="preco_combustivel">Preço do litro (R$)</label><input id="preco_combustivel" name="preco_combustivel" inputmode="decimal" value="{{ valores.preco_combustivel }}" required placeholder="6,00"></div>
-      </div>
-    </fieldset>
-
-    <fieldset class="cartao grupo" data-tour="3" data-tour-titulo="Seus aplicativos" data-tour-texto="Marque os aplicativos em que você trabalha. Eles já aparecem prontos na hora de fechar o turno.">
-      <legend>{{ icone("list-details") }}Seus aplicativos</legend>
-      {# Revisão D18: os aplicativos marcados já aparecem na tela de fechar turno. #}
-      <p class="dica dica-topo">Marque onde você trabalha. Eles já aparecem prontos ao fechar o turno.</p>
-      <div class="marcar-apps">
-        {% for app in sugestoes %}
-        <label><input type="checkbox" name="apps" value="{{ app }}"{% if app in apps %} checked{% endif %}>{{ app }}</label>
-        {% endfor %}
-      </div>
-      <div class="campo"><label for="outro_app">Outro aplicativo</label><input id="outro_app" name="outro_app" maxlength="30" value="{{ outro_app }}" placeholder="Nome do app"></div>
-    </fieldset>
-
-    <fieldset class="cartao grupo" data-tour="4" data-tour-titulo="Seus turnos do dia" data-tour-texto="Ajuste os horários de manhã, almoço, janta e madrugada. Mais abaixo, mínimo por km e meta por hora são opcionais.">
-      <legend>{{ icone("clock") }}Seus turnos do dia</legend>
-      {# Revisão D19: na tela de fechar turno, um toque usa estes horários. #}
-      <p class="dica dica-topo">Na hora de fechar, um toque preenche o início e o fim.</p>
-      <div class="tabela-periodos">
-        {% for p in periodos %}
-        <div class="linha-periodo">
-          <span class="rotulo-periodo">{{ p.rotulo }}</span>
-          <label class="campo"><span>Início</span><input name="{{ p.nome }}_inicio" type="time" value="{{ p.inicio }}" aria-label="{{ p.rotulo }}, início"></label>
-          <label class="campo"><span>Fim</span><input name="{{ p.nome }}_fim" type="time" value="{{ p.fim }}" aria-label="{{ p.rotulo }}, fim"></label>
-        </div>
-        {% endfor %}
-      </div>
-    </fieldset>
-
-    <fieldset class="cartao grupo">
-      <legend>{{ icone("road") }}Suas metas</legend>
-      <p class="dica">Opcionais. Com elas, o resultado mostra se o turno chegou lá.</p>
-      <div class="campos">
-        <div class="campo"><label for="minimo_km">Mínimo por km (R$)</label><input id="minimo_km" name="minimo_km" inputmode="decimal" value="{{ valores.minimo_km }}" placeholder="1,30"></div>
-        <div class="campo"><label for="meta_hora">Meta por hora (R$)</label><input id="meta_hora" name="meta_hora" inputmode="decimal" value="{{ valores.meta_hora }}" placeholder="25,00"></div>
-      </div>
-    </fieldset>
-
-    <div class="barra-acao" data-tour="5" data-tour-proxima="/manutencao" data-tour-titulo="Agora salve" data-tour-texto="Toque em Salvar perfil. Depois o tutorial segue para a manutenção."><button class="botao" type="submit">Salvar perfil</button></div>
-  </form>
-
-  <section class="cartao conta-links">
-    <a href="/como-usar">{{ icone("help-circle") }}Como usar o FechaTurno{{ icone("chevron-right") }}</a>
-    <form method="post" action="/sair"><button type="submit">{{ icone("logout") }}Sair da conta</button></form>
-  </section>
+  <ul class="menu conta">
+    <li><a href="/como-usar">{{ icone("help-circle") }}<span class="texto"><strong>Como usar o FechaTurno</strong></span>{{ icone("chevron-right") }}</a></li>
+    <li><form method="post" action="/sair"><button type="submit">{{ icone("logout") }}<span class="texto"><strong>Sair da conta</strong></span></button></form></li>
+  </ul>
 {% endblock %}
