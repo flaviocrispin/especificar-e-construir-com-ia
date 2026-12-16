@@ -158,13 +158,16 @@ def test_historico_mostra_a_semana_do_turno_mais_recente(cliente, semana_j6):
     assert '<section class="painel semana" aria-label="Resumo da semana">' in pagina
     assert "Semana de 14/12 a 20/12 · 3 turnos" in pagina
     assert '<span class="valor">R$ 246,00</span>' in pagina  # sem os R$ 144,00 de 11/12
-    assert "<dt>R$/km líquido</dt><dd>R$ 1,37</dd>" in pagina
-    assert "<dt>R$/hora líquido</dt><dd>R$ 18,92</dd>" in pagina
-    assert "<dt>Km rodados</dt><dd>180 km</dd>" in pagina
-    assert "<dt>Horas</dt><dd>13h</dd>" in pagina
     assert '<span class="conta">R$ 300,00 − R$ 27,00 combustível − R$ 27,00 manutenção</span>' in pagina
-    assert "<dt>R$/hora bruto</dt><dd>R$ 23,08</dd>" in pagina
-    assert "<dt>R$/km bruto</dt><dd>R$ 1,67</dd>" in pagina
+    # D25: as médias (R$/km, R$/hora, km e horas) saíram do histórico, para a tela ficar limpa,
+    # e foram para o relatório da semana.
+    relatorio = html(cliente.get("/relatorio?periodo=semana&data=2026-12-14"))
+    assert "<dt>R$/hora líquido</dt><dd>R$ 18,92</dd>" in relatorio
+    assert "<dt>R$/hora bruto</dt><dd>R$ 23,08</dd>" in relatorio
+    assert "<dt>R$/km líquido</dt><dd>R$ 1,37</dd>" in relatorio
+    assert "<dt>R$/km bruto</dt><dd>R$ 1,67</dd>" in relatorio
+    assert "<dt>Km rodados</dt><dd>180 km</dd>" in relatorio
+    assert "<dt>Horas</dt><dd>13h</dd>" in relatorio
     assert pagina.index("Resumo da semana") < pagina.index('<ul class="lista turnos">')
 
 
