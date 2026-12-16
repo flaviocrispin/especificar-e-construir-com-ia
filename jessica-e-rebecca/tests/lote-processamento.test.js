@@ -129,3 +129,15 @@ test("2.5 — resume o lote com totais e contagem por tipo", () => {
     porTipo: { CPF: 3, CNPJ: 1, EMAIL: 0, TELEFONE: 1, EVP: 0, NAO_RECONHECIDO: 2 },
   });
 });
+
+test("progresso — informa linhas processadas e total, terminando em 100%", () => {
+  const registros = Array.from({ length: 1201 }, () => ["529.982.247-25"]);
+  const avisos = [];
+
+  processarLote({ cabecalho: ["chave"], registros }, { aoProgredir: (progresso) => avisos.push(progresso) });
+
+  assert.deepEqual(avisos.at(-1), { processadas: 1201, total: 1201 });
+  assert.ok(avisos.length >= 2);
+  assert.ok(avisos.every(({ total }) => total === 1201));
+  assert.ok(avisos.every((aviso, i) => i === 0 || aviso.processadas > avisos[i - 1].processadas));
+});

@@ -47,3 +47,37 @@ test("2.1 e 2.3 — a saída pode ser lida de novo e preserva célula com vária
     ["", "Pessoa B", "", "não", "", "", "chave vazia", "não"],
   ]);
 });
+
+test("segurança — protege contra fórmulas os campos que começam com =, +, - ou @", () => {
+  const saida = conferir(
+    [
+      "nome,chave,obs",
+      "=HYPERLINK(1),+55 (61) 91234-5678,@SOMA(A1)",
+      "-2+3,=1+1@exemplo.com,texto",
+    ].join("\n"),
+  );
+
+  assert.equal(
+    saida,
+    [
+      "nome,chave,obs,tipo,valida,chave_normalizada,chave_formatada,motivo_erro,duplicada",
+      "'=HYPERLINK(1),'+55 (61) 91234-5678,'@SOMA(A1),TELEFONE,sim,'+5561912345678,'+55 (61) 91234-5678,,não",
+      "'-2+3,'=1+1@exemplo.com,texto,EMAIL,sim,'=1+1@exemplo.com,'=1+1@exemplo.com,,não",
+      "",
+    ].join("\n"),
+  );
+});
+
+test("segurança — protege também campos que começam com tabulação ou retorno de carro", () => {
+  const saida = conferir(['chave,obs', '52998224725,"\t=1+1"', '52998224725,"\r=1+1"'].join("\n"));
+  const [, primeira, segunda] = saida.split("\n");
+
+  assert.equal(primeira.split(",")[1], "'\t=1+1");
+  assert.equal(segunda.split(",")[1], "\"'\r=1+1\"");
+});
+
+test("segurança — aplica a proteção depois da máscara", () => {
+  const saida = conferir(["chave", "=1+1@exemplo.com"].join("\n"), { mascarar: true });
+
+  assert.equal(saida.split("\n")[1], "'=***@exemplo.com,EMAIL,sim,'=***@exemplo.com,'=***@exemplo.com,,não");
+});

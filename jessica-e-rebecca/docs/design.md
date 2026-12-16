@@ -37,6 +37,6 @@ Implementar a classificação, a validação e a formatação de chaves PIX, avu
 
 ## Preocupações transversais
 
-- Segurança: a normalização mantém o `+55` dos telefones sem alterações. A proteção contra fórmulas (prefixo `'`) é aplicada só na exportação para planilhas, porque altera o conteúdo das células. Ela vale para campos vindos do CSV de entrada que comecem com `=`, `+`, `-` ou `@`. A proteção está prevista para o CSV destinado a planilhas. A saída JSON preservará os valores normalizados. O núcleo limita cada chave a 256 caracteres.
+- Segurança: a normalização mantém o `+55` dos telefones sem alterações. A proteção contra fórmulas (prefixo `'`) é aplicada só na exportação para planilhas, porque altera o conteúdo das células. Ela vale para toda célula do CSV exportado que comece com `=`, `+`, `-`, `@`, tabulação ou retorno de carro, inclusive `chave_normalizada` e `chave_formatada`, porque derivam da entrada (`=1+1@exemplo.com` é um e-mail válido) e é aplicada depois da máscara. A saída JSON preservará os valores normalizados. O núcleo limita cada chave a 256 caracteres.
 - Privacidade planejada: a Web usará CSP com `connect-src 'none'`, e processará o arquivo no navegador. Os erros do lote indicarão a linha e a coluna quando possível. Os valores das chaves ficarão fora dos logs.
 - Observabilidade planejada: o resumo do lote na CLI mostra contagens por tipo e os códigos de saída indicam o resultado do processamento. A Web não terá telemetria.

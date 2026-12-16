@@ -9,8 +9,9 @@ O lote usa módulos ES e APIs nativas. As duas interfaces usam o mesmo leitor, p
 | Módulo | Responsabilidade técnica |
 | --- | --- |
 | `src/lote/leitura.js` | `lerCsv(conteudo, { limite })` já devolve `{ separador, cabecalho, registros }` e rejeita erros estruturais antes da classificação. |
-| `src/lote/processamento.js` | Receber cabeçalho e registros, classificar as linhas com o núcleo da validação avulsa e retornar resultados e resumo. Expor o progresso para a Web. |
+| `src/lote/processamento.js` | Receber cabeçalho e registros, classificar as linhas com o núcleo da validação avulsa e retornar resultados e resumo. Expor o progresso para a Web por `aoProgredir({ processadas, total })`, a cada 500 linhas e no fim. |
 | `src/lote/exportacao.js` e `src/lote/mascaramento.js` | Serializar CSV ou JSON a partir do lote processado e aplicar a opção de máscara na exportação. |
+| `src/lote/index.js` | `conferirLote(conteudo, { limite, mascarar, aoProgredir })` liga leitura, processamento e exportação e devolve `{ lote, resumo, csv }`. CLI e Web usam esse fluxo único. |
 | `src/cli.js` | Ler o arquivo com Node.js, aplicar o limite de 100 mil linhas e tratar saída padrão, diagnósticos e gravação com `-o`. |
 | `web/lote.js` e `web/lote-worker.js` | Aplicar o limite de 10 mil linhas, processar localmente com Worker, permitir cancelamento e gerar download com `Blob`. |
 
