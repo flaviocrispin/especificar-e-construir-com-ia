@@ -13,7 +13,7 @@ como as perguntas em aberto do PRD são resolvidas na implementação.
 
 - Regras de negócio como funções puras, testáveis sem rede e sem relógio real.
 - Um único ponto de contato com a API, fácil de trocar por outro provedor ou por um dublê nos testes.
-- Poucas dependências externas: Flask e um cliente HTTP (`requests`). O TOML é lido com o `tomllib`, que já vem no Python 3.11.
+- Poucas dependências externas: Flask (com templates Jinja), um cliente HTTP (`requests`) e, para os testes, `pytest`. O TOML é lido com o `tomllib`, que já vem no Python 3.11. Sem banco de dados. Qualquer outra dependência só entra com decisão registrada neste design.
 
 ## Não objetivos
 
@@ -142,6 +142,8 @@ empresa e a mesma data fixa. Nenhum teste abre navegador nem chama a API real.
 - Data de abertura no futuro: NÃO VERIFICADO (dado inconsistente da fonte), conferido pelo Validador antes das regras.
 - Lista de tipos de compra: alternativa A (só o nome), escolhida no teste de clique. A alternativa B (nome + CNAEs) fica descartada no MVP: as opções ficam longas e são cortadas no celular. Os CNAEs aparecem no resultado APTO e no arquivo de configuração.
 - Interface: Flask com templates Jinja, servida só em `127.0.0.1`, com layout responsivo para desktop e celular. A página responde HTTP 200 com o resultado ou com as mensagens dos campos (campo vazio e tipo inválido). Formulário malformado (sem os campos esperados na requisição) responde HTTP 400.
+- Stack: Python 3.11 ou mais novo, Flask com templates Jinja, `requests` e `pytest`, sem framework de front-end e sem banco de dados.
+- Ordem de construção: uma funcionalidade por vez, na ordem das specs: SPEC-001 (consulta à Receita Federal), SPEC-002 (validação do fornecedor) e SPEC-003 (interface web).
 
 ## Alternativas consideradas
 
