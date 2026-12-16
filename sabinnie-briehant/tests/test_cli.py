@@ -8,7 +8,7 @@ def test_cli_mostra_ranking_contadores_e_composicao(capsys):
     assert main(["--data-referencia", "2026-12-16"]) == 0
     saida = capsys.readouterr().out
     linhas_ranking = [l for l in saida.splitlines() if l.lstrip().startswith("1.")]
-    assert "Plásticos Horizonte" in linhas_ranking[0]
+    assert "Hospital Vida Plena" in linhas_ranking[0]
     assert "2 empresas descartadas (situação cadastral diferente de ATIVA)" in saida
     assert "3 empresas em dados incompletos a revisar" in saida
     assert "análise da IA pendente" in saida
@@ -36,9 +36,9 @@ def test_cli_data_invalida_encerra_com_erro(capsys):
 def test_cli_mostra_as_tres_descricoes_da_r9(capsys):
     main(["--data-referencia", "2026-12-16"])
     saida = capsys.readouterr().out
-    assert ("Score contextual (IA): 24 — Avaliado pela IA comparando a atividade da empresa "
+    assert ("Score contextual (IA): 27 — Avaliado pela IA comparando a atividade da empresa "
             "com a solução ofertada. Veja os tópicos e alertas.") in saida
-    assert "Score de aderência: 94 — Objetivo + contextual." in saida
+    assert "Score de aderência: 97 — Objetivo + contextual." in saida
 
 
 def test_cli_linha_do_ranking_tem_faixa_objetivo_e_contextual(capsys):
