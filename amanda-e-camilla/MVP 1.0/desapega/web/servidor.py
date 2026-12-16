@@ -5,17 +5,28 @@ from urllib.parse import parse_qs, urlsplit
 
 from desapega.web import api
 from desapega.web.protocolo import Requisicao, Resposta, resposta_json
+from desapega.web.sessao import ninguem_logado
 
 
 def _health(requisicao: Requisicao) -> Resposta:
     return resposta_json(200, {"ok": True})
 
 
-def criar_servidor(repositorio, host: str = "127.0.0.1", porta: int = 8000) -> ThreadingHTTPServer:
-    """Monta o servidor com as rotas. `porta=0` escolhe uma porta livre (testes)."""
+def criar_servidor(
+    repositorio,
+    usuario_atual=ninguem_logado,
+    host: str = "127.0.0.1",
+    porta: int = 8000,
+) -> ThreadingHTTPServer:
+    """Monta o servidor com as rotas. `porta=0` escolhe uma porta livre (testes).
+
+    `usuario_atual(requisicao)` vem de fora, sem variável global: nos testes,
+    uma função falsa faz o papel de quem fez login.
+    """
     rotas = {
         "/health": _health,
         "/api/vitrine": api.rota_vitrine(repositorio),
+        "/api/achados": api.rota_achados(repositorio, usuario_atual),
     }
 
     class Handler(BaseHTTPRequestHandler):
