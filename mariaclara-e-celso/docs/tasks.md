@@ -107,7 +107,7 @@
 
 - [ ] **T10 — Implementar `tempo_relativo` para Hoje e Próximos 7 dias (CA5, CA6)**
   - **Arquivos:** `tests/test_agrupamento.py`, `prazos/agrupamento.py`
-  - **Ação:** Adicionar casos parametrizados: 08/12 18:00 -> `"até 18:00"` (CA5), 08/12 sem horário -> `"até 23:59"`, 08/12 10:00 (igual ao agora) -> `"até 10:00"`, 09/12 -> `"em 1 dia"` (CA6), 12/12 -> `"em 4 dias"`, 15/12 -> `"em 7 dias"`. Adicionar o invariante 6 da spec: para cada entrega de `agrupar`, o texto começa com `venceu há` em `atrasadas`, `até` em `hoje` e `em` em `proximos`.
+  - **Ação:** Adicionar casos parametrizados: 08/12 18:00 -> `"até 18:00"` (CA5), 08/12 sem horário -> `"até 23:59"`, 08/12 10:00 (igual ao agora) -> `"até 10:00"`, 09/12 -> `"em 1 dia"` (CA6), 12/12 -> `"em 4 dias"`, 15/12 -> `"em 7 dias"`. Adicionar a regra 6 da seção 5 da spec (texto coerente com o grupo): para cada entrega de `agrupar`, o texto começa com `venceu há` em `atrasadas`, `até` em `hoje` e `em` em `proximos`.
   - **Critério Red:** Confirmar falha nos novos casos.
   - **Critério Green:** Completar `tempo_relativo` com `"até HH:MM"` para o mesmo dia e `"em N dia(s)"` para os próximos dias.
   - **Verificação:** `python -m pytest tests/test_agrupamento.py -v`
@@ -117,7 +117,7 @@
 
 ### Fase 5: Invariantes, Refatoração e Auditoria de Conformidade
 
-- [ ] **T11 — Testar invariantes de domínio (spec, seção 4)**
+- [ ] **T11 — Testar invariantes de domínio (spec, seção 5; tradução técnica no `plan.md`, seção 1)**
   - **Arquivos:** `tests/test_agrupamento.py`
   - **Ação:** Adicionar testes (devem passar de primeira; se algum falhar, corrigir o código na mesma tarefa e registrar no commit):
     - **Imutabilidade:** a lista passada e as `Entrega` dentro dela ficam iguais depois de `agrupar` (comparar uma cópia).
@@ -130,7 +130,7 @@
 
 - [ ] **T12 — Refatoração e auditoria contra SPEC-001**
   - **Arquivos:** `prazos/agrupamento.py`, `prazos/modelo.py`, `tests/test_agrupamento.py`
-  - **Ação:** Extrair a constante `JANELA_DIAS = 7`, extrair uma função auxiliar `_grupo_de(entrega, agora)` compartilhada por `agrupar` e `tempo_relativo` (a regra de classificação deve existir **uma vez só**), remover duplicação de formatação de singular/plural e conferir que nenhum teste foi enfraquecido. Auditar o `git diff` garantindo que só os arquivos listados na seção 3 do `plan.md` foram alterados e que `docs/prd.md`, `docs/design.md`, `docs/spec.md` e a `main` continuam intactos. Conferir, critério por critério, que CA2 a CA11, CA27, CA28 e CA37 têm teste.
+  - **Ação:** Extrair a constante `JANELA_DIAS = 7`, extrair uma função auxiliar `_grupo_de(entrega, agora)` compartilhada por `agrupar` e `tempo_relativo` (a regra de classificação deve existir **uma vez só**), remover duplicação de formatação de singular/plural e conferir que nenhum teste foi enfraquecido. Auditar o `git diff` garantindo que só os arquivos listados na seção 3 do `plan.md` foram alterados e que `docs/prd.md`, `docs/design.md`, `docs/spec.md`, `docs/constituicao.md` e a `main` continuam intactos. Conferir, critério por critério, que CA2 a CA11, CA27, CA28 e CA37 têm teste.
   - **Verificação Final:** `python -m pytest -v && git status -s`
   - **Commit:** `Refatora agrupamento e audita conformidade com SPEC-001`
 

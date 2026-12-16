@@ -1,9 +1,14 @@
 # Plano Técnico: Visão de Prazos por Urgência
 
 **Spec de Referência:** `docs/spec.md`
+**Princípios:** `docs/constituicao.md`
 **Decisões de arquitetura aplicadas:** `docs/design.md` (módulos, modelo e funções puras) e `docs/prd.md` (premissas)
 
-> O template original citava uma constituição do projeto (`.specify/memory/constitution.md`). Este repositório não tem esse arquivo, então as regras abaixo vêm do `design.md` e do `prd.md`.
+**Conferência com a constituição:**
+1. *Toda regra tem teste:* cada CA da spec vira teste (seção 4).
+2. *Cálculo sem relógio nem arquivo:* `agrupar` e `tempo_relativo` recebem o `agora` e a lista como parâmetros (seção 1).
+3. *Horário da Bahia:* tudo é convertido para `FUSO` (UTC−3) antes de comparar datas.
+4. *Sem dependência nova:* só biblioteca padrão em tempo de execução; `pytest` entra só no desenvolvimento, porque é o framework de testes previsto no `design.md`.
 
 ## 1. Contexto Técnico e Decisões de Arquitetura
 
@@ -17,6 +22,12 @@
   * **Normalização de texto:** `chave_texto` aplica NFKD, remove marcas de acento, `casefold()` e `strip()`. Ela fica em `modelo.py`, porque o `design.md` não fixa o módulo e `operacoes.py` (duplicatas) só pode depender de `modelo` e `datas`.
   * **Ordem dentro do grupo:** chave `(dueAt, chave_texto(courseName))`.
 * **Direção das dependências:** `agrupamento` → `modelo` e `datas`. Nada importa `agrupamento` além do futuro `cli`.
+* **Tradução das regras da spec para o código:**
+  * "Entrega ainda não concluída" = `done == False`. O prazo da entrega é o campo `dueAt`, que já chega com fuso e, para entrega sem horário, às 23:59 (isso é resolvido no registro, por `datas.ler_data`).
+  * "Abrir a visão não muda nada" (regra 3 da spec) = `agrupar` não altera a lista recebida nem as `Entrega` dentro dela; os grupos são listas novas.
+  * "Mesmo momento, mesma visão" (regra 4) = o código não chama `datetime.now`, `print` nem `open`.
+  * **Pré-condição técnica:** o `agora` precisa ser um `datetime` com fuso. Sem fuso, ele é ambíguo, e `agrupar` levanta `ValueError("agora precisa ter fuso horário")` sem calcular nada. Para a estudante isso nunca acontece: a CLI sempre passa o `agora` com fuso.
+* **Fora do escopo técnico:** a função `formatar` (texto final da visão), a leitura e gravação do `prazos.json`, a CLI (`--agora`, `--arquivo`, `--debug`) e `datas.ler_data` ficam para as próximas funcionalidades.
 
 ## 2. Contrato Público
 
@@ -57,7 +68,7 @@ def tempo_relativo(entrega: Entrega, agora: datetime) -> str: ...
 5. Ordenar cada grupo por `(dueAt, chave_texto(courseName))`.
 6. Montar o resumo a partir de `len(atrasadas)` e `len(hoje)`.
 
-**Algoritmo de `tempo_relativo`:** converte `dueAt` e `agora` para `FUSO`, compara as datas de calendário e escolhe o texto pela tabela da seção 2 da spec. O grupo é deduzido do próprio prazo, com a mesma regra do passo 4, para não precisar de parâmetro extra.
+**Algoritmo de `tempo_relativo`:** converte `dueAt` e `agora` para `FUSO`, compara as datas de calendário e escolhe o texto pela tabela de tempo relativo da seção 3 da spec. O grupo é deduzido do próprio prazo, com a mesma regra do passo 4, para não precisar de parâmetro extra.
 
 ## 3. Estrutura de Arquivos Afetados
 
@@ -75,14 +86,14 @@ tests/
 └── test_agrupamento.py      # [NOVO] Casos CA2 a CA11, CA27, CA28, CA37 e invariantes
 ```
 
-Fora dessa lista, **nenhum arquivo** pode mudar. Em especial: `docs/prd.md`, `docs/design.md`, `docs/spec.md`, `.gitignore`, `.claude/settings.json` e tudo fora de `mariaclara-e-celso/`.
+Fora dessa lista, **nenhum arquivo** pode mudar. Em especial: `docs/prd.md`, `docs/design.md`, `docs/spec.md`, `docs/constituicao.md`, `.gitignore`, `.claude/settings.json` e tudo fora de `mariaclara-e-celso/`.
 
 ## 4. Estratégia de Testes
 
 * Cada critério de aceite (CA) da spec vira pelo menos um teste, com o `agora` fixo em `2026-12-08 10:00` (UTC−3). Os testes citam o CA no nome (`test_ca02_...`).
 * Os testes usam uma função auxiliar `entrega(id, curso, titulo, dia, hora=None, done=False)` dentro de `tests/test_agrupamento.py` para montar `Entrega` com `dueAt` no `FUSO` (sem horário = 23:59).
 * Casos parametrizados com `pytest.mark.parametrize` para as bordas dos grupos e do tempo relativo.
-* Testes de invariante: lista de entrada intacta, nenhuma entrega em dois grupos, "agora" em UTC dá o mesmo resultado que em UTC−3, "agora" sem fuso levanta `ValueError`.
+* Testes das regras da seção 5 da spec: lista de entrada intacta, nenhuma entrega em dois grupos, "agora" em UTC dá o mesmo resultado que em UTC−3, "agora" sem fuso levanta `ValueError`.
 
 ## 5. Riscos e Pontos de Atenção
 
