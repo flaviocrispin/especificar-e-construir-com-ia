@@ -16,6 +16,20 @@ Princípios:
 - **Explicável.** O Score objetivo (Receita), de 70 pontos, é uma regra fixa e rastreável. O Score contextual (IA), de 30 pontos, sempre vem com tópicos e alertas.
 - **Enxuto.** Uma API, um banco e três integrações: a base de busca, a API de CNPJ (BrasilAPI com fallback ReceitaWS) e o provedor de IA. Não há job agendado: o prazo de 30 dias é controlado pela data de consulta guardada no cache.
 
+### 1.1 Objetivos
+
+- Calcular um score de aderência de 0 a 100, **reproduzível** e **explicável** item a item, só com dados públicos.
+- Separar a regra objetiva (70 pontos) da análise da IA (30 pontos). Uma falha da IA nunca promove uma empresa.
+- Entregar ranking e dossiê sem nenhum preenchimento manual de dados de empresa.
+
+### 1.2 Não objetivos
+
+- Não substituir o CRM nem integrar com ele.
+- Não usar métricas internas do prospect (volume de compras, pedidos por mês).
+- Não deixar a IA decidir a faixa sozinha nem alterar o score objetivo.
+- Não ter login, perfis, tela de administração de pesos nem importação em lote nesta versão.
+- Não pontuar pelo QSA.
+
 ## 2. Arquitetura
 
 ```
@@ -214,3 +228,28 @@ busca_resultado
 | Variação nas respostas da IA | Score muda entre buscas | Análise guardada por 30 dias e validador rígido |
 | Custo de IA por busca (pergunta 6) | Custo cresce com o volume | Limite de candidatos e reaproveitamento da análise |
 | Faixas provisórias (perguntas 2 e 3) | Retrabalho | Constantes centralizadas e testes parametrizados |
+
+## 9. Alternativas consideradas
+
+### 9.1 Score quando a IA falha: parcial (A) × proporcional (B)
+
+| | A: score parcial (escolhida) | B: score proporcional |
+|---|---|---|
+| Como funciona | Aderência = score objetivo (máximo 70) | Aderência = objetivo × 100 / 70 |
+| Empresa com objetivo 70 e IA pendente | 70, faixa média | 100, faixa alta |
+| Vantagem | Conservadora: nenhuma empresa sobe sem a análise completa. Uma escala só | Não rebaixa um bom prospect por falha técnica |
+| Desvantagem | Uma falha da IA pode rebaixar temporariamente um bom prospect | Promove empresas sem a análise semântica e mistura duas escalas |
+
+As duas foram desenhadas lado a lado no protótipo (`prototipo/AltA-score-parcial.dc.html` e `AltB-score-proporcional.dc.html`). A decisão de 16/12/2026 está na premissa 13 e na pergunta em aberto 4 do PRD. Ela será reavaliada se o teste de clique mostrar bons prospects sendo deixados de lado.
+
+### 9.2 Escopo do laboratório: completo × só o cálculo × caminho intermediário
+
+| Opção | Prós | Contras |
+|---|---|---|
+| Completo: busca na base da Receita, APIs de CNPJ e IA ao vivo | Mais próximo do produto | Não cabe em duas aulas; testes lentos, instáveis e dependentes de rede e de 7,5 GB de dados |
+| Só o cálculo sobre dados fictícios (recomendação do professor) | Rápido e testável | Exemplos sem relação com dados reais |
+| **Intermediário (escolhido)** | Motor determinístico testado offline, com uma lista fixa de 15 empresas fictícias calibradas por padrões reais da Receita | A IA não roda de verdade: a análise vem registrada e só a validação (R4) e a pendência (R5) são testadas |
+
+## 10. O que foi implementado no laboratório
+
+Este documento descreve a **versão completa**. No laboratório foi implementado só o motor de score, seguindo a alternativa 9.2: o que entrou, o que ficou fora e a estrutura do código estão em [`spec.md`](spec.md), seção 6, e em [`plano.md`](plano.md). As seções 2 a 6 (API, banco, enriquecimento e telas) continuam como desenho da evolução futura.
