@@ -887,3 +887,13 @@ def test_erro_inesperado_vai_para_o_log_e_mostra_pagina_amigavel(cliente, logado
     assert len(erros) == 1  # um registro só, sem repetir o stack trace
     assert "Erro inesperado em GET /turnos" in erros[0].getMessage()
     assert erros[0].exc_info is not None  # com stack trace (log.exception)
+
+
+def test_titulo_da_aba_do_fechar_turno_nao_tem_codigo(cliente, com_perfil):
+    # Bug achado ao preparar o teste de clique (16/12): o <script> do fechar_turno.js
+    # estava dentro do bloco do título, e a aba mostrava o código como texto.
+    pagina = html(cliente.get("/turnos/novo"))
+
+    titulo = re.search(r"<title>(.*?)</title>", pagina, re.S).group(1)
+    assert titulo == "Fechar turno · FechaTurno"
+    assert pagina.count("fechar_turno.js") == 1  # o script continua carregado, uma vez só
