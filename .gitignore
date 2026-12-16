@@ -26,3 +26,4 @@ Thumbs.db
 data/
 *.parquet
 *.duckdb
+.pytest_cache/
