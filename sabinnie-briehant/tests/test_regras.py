@@ -13,6 +13,7 @@ from radar.regras import (
     pontos_cnae,
     pontos_maturidade,
     pontos_porte,
+    segmento_do_cnae,
 )
 
 
@@ -132,3 +133,23 @@ def test_analise_aceita(analise):
 )
 def test_analise_recusada(analise):
     assert analise_valida(analise) is False
+
+
+# --- Segmento de cada CNAE (base da busca por segmento, spec 2.8) -------------
+
+@pytest.mark.parametrize(
+    "cnae, segmento",
+    [
+        ("8610-1/01", "Saúde"),
+        ("8720-4/99", "Saúde"),
+        ("4639-7/01", "Distribuição (atacado)"),
+        ("0115-6/00", "Agronegócio"),
+        ("6911701", "Jurídico"),
+        ("6920-6/01", None),      # divisão 69 fora do grupo 691
+        ("6201501", None),        # divisão 62 fora da tabela
+        (None, None),
+        ("", None),
+    ],
+)
+def test_segmento_do_cnae(cnae, segmento):
+    assert segmento_do_cnae(cnae) == segmento
