@@ -1,5 +1,45 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
-<head><meta charset="utf-8"><title>Desapega Aí</title></head>
-<body></body>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Desapega Aí</title>
+  <link rel="stylesheet" href="/estatico/tokens.css">
+  <link rel="stylesheet" href="/estatico/componentes.css">
+  <link rel="stylesheet" href="/estatico/listagem.css">
+</head>
+<body>
+  <header class="topo">
+    <a class="marca" href="/">Desapega Aí</a>
+    <nav aria-label="Principal">
+      <a href="/achados">Achados</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="chamada">
+      <h1 class="h1">Vende, doa, acha. Desapega aí!</h1>
+      <p class="lead">Anuncie o que parou de usar e encontre achados por um preço camarada ou de graça.</p>
+    </section>
+
+    <section aria-labelledby="titulo-vitrine">
+      <h2 class="h2 titulo-secao" id="titulo-vitrine">Achados da semana</h2>
+
+      <div class="categorias" role="group" aria-label="Categorias">
+        <button type="button" class="da-chip da-chip-on" aria-pressed="true" data-categoria="">Tudo</button>
+        <button type="button" class="da-chip" aria-pressed="false" data-categoria="Moda">Moda</button>
+        <button type="button" class="da-chip" aria-pressed="false" data-categoria="Casa">Casa</button>
+        <button type="button" class="da-chip" aria-pressed="false" data-categoria="Infantil">Infantil</button>
+        <button type="button" class="da-chip" aria-pressed="false" data-categoria="Livros">Livros</button>
+        <button type="button" class="da-chip" aria-pressed="false" data-categoria="Eletrônicos">Eletrônicos</button>
+        <button type="button" class="da-chip" aria-pressed="false" data-categoria="Esporte e lazer">Esporte e lazer</button>
+      </div>
+
+      <div id="aviso" class="aviso" role="status" aria-live="polite"></div>
+      <ul id="lista" class="grade" data-modo="vitrine" aria-labelledby="titulo-vitrine"></ul>
+    </section>
+  </main>
+
+  <script src="/estatico/listagem.js"></script>
+</body>
 </html>

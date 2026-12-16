@@ -1,0 +1,66 @@
+/* Cópia de prototipo/artefatos/ds/desapegaai/components/bundle.css, sem a fonte externa do Google Fonts. */
+
+body { margin: 0; font-family: var(--font-sans); font-weight: 500; background: var(--surface); color: var(--ink); }
+.da-row { display: flex; flex-wrap: wrap; gap: var(--space-4); align-items: center; padding: var(--space-6); }
+.da-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.da-bg-sun { background: var(--sun); } .da-bg-butter { background: var(--butter); }
+.da-bg-lilac { background: var(--lilac); } .da-bg-lime { background: var(--lime); } .da-bg-pink { background: var(--pink); }
+
+/* Button */
+.da-btn { font-family: var(--font-sans); font-weight: 800; font-size: 16px; line-height: 1; border: 2px solid var(--line); border-radius: var(--radius-pill); padding: 0 var(--space-6); height: 48px; cursor: pointer; box-shadow: var(--shadow-pop); transition: transform 120ms ease, box-shadow 120ms ease; display: inline-flex; align-items: center; gap: var(--space-2); }
+.da-btn:hover { transform: translateY(-1px); }
+.da-btn:active { transform: translateY(2px); box-shadow: 0 2px 0 var(--line); }
+.da-btn:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--surface), 0 0 0 5px var(--focus); }
+.da-btn:disabled { opacity: .5; cursor: not-allowed; transform: none; }
+.da-btn-primary { background: var(--sun); color: var(--on-sun); border-color: var(--on-sun); }
+.da-btn-brand { background: var(--orange-deep); color: var(--on-orange-deep); }
+.da-btn-ghost { background: transparent; color: var(--ink); box-shadow: none; }
+.da-btn-sm { height: 36px; font-size: 14px; padding: 0 var(--space-4); }
+.da-btn-lg { height: 60px; font-size: 18px; padding: 0 var(--space-8); }
+
+/* PriceTag — the "AÍ!" tag from the wordmark */
+.da-tag { position: relative; display: inline-flex; align-items: baseline; gap: var(--space-2); font-family: var(--font-display); line-height: 1; white-space: nowrap; border-radius: 0 var(--radius-md) var(--radius-md) 0; clip-path: polygon(18px 0, 100% 0, 100% 100%, 18px 100%, 0 50%); }
+.da-tag-hole { position: absolute; left: 14px; top: 50%; width: 8px; height: 8px; margin-top: -4px; border-radius: var(--radius-pill); background: var(--surface); }
+.da-tag-md { font-size: 22px; padding: 9px var(--space-4) 9px 32px; }
+.da-tag-sm { font-size: 16px; padding: 6px var(--space-3) 6px 28px; }
+.da-tag-lg { font-size: 40px; padding: 14px var(--space-6) 14px 44px; clip-path: polygon(28px 0, 100% 0, 100% 100%, 28px 100%, 0 50%); }
+.da-tag-lg .da-tag-hole { left: 20px; width: 12px; height: 12px; margin-top: -6px; }
+.da-tag-orange { background: var(--orange-deep); color: var(--on-orange-deep); }
+.da-tag-sun { background: var(--sun); color: var(--on-sun); }
+.da-tag-was { font-family: var(--font-sans); font-weight: 700; font-size: .6em; opacity: .85; }
+
+/* Sticker */
+.da-sticker { display: inline-flex; align-items: center; justify-content: center; text-align: center; font-family: var(--font-display); line-height: .95; border: 2px solid var(--line); border-radius: var(--radius-pill); box-shadow: var(--shadow-pop); padding: var(--space-2); box-sizing: border-box; }
+.da-sticker-md { min-width: 88px; min-height: 88px; font-size: 20px; }
+.da-sticker-sm { min-width: 64px; min-height: 64px; font-size: 15px; }
+.da-sticker-lg { min-width: 128px; min-height: 128px; font-size: 30px; }
+.da-sticker-pink { background: var(--pink); color: var(--on-pink); border-color: var(--on-pink); }
+.da-sticker-sun { background: var(--sun); color: var(--on-sun); border-color: var(--on-sun); }
+.da-sticker-lilac { background: var(--lilac); color: var(--ink); }
+.da-sticker-lime { background: var(--lime); color: var(--ink); }
+
+/* Chip */
+.da-chip { font-family: var(--font-sans); font-weight: 800; font-size: 14px; height: 36px; padding: 0 var(--space-4); border-radius: var(--radius-pill); border: 2px solid var(--line); background: var(--surface-raised); color: var(--ink); cursor: pointer; }
+.da-chip:hover { background: var(--butter); }
+.da-chip-on, .da-chip-on:hover { background: var(--ink); color: var(--surface); }
+.da-chip:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--surface), 0 0 0 5px var(--focus); }
+
+/* ListingCard */
+.da-card { width: 264px; height: 320px; flex-shrink: 0; display: flex; flex-direction: column; overflow: hidden; background: var(--surface-raised); border: 2px solid var(--line); border-radius: var(--radius-lg); padding: var(--space-3); box-shadow: var(--shadow-card); box-sizing: border-box; }
+.da-card-media { position: relative; flex: 0 0 172px; height: 172px; border-radius: var(--radius-md); overflow: hidden; display: flex; align-items: center; justify-content: center; }
+.da-card-media img { width: 100%; height: 100%; object-fit: cover; }
+.da-card-noimg { font-weight: 800; font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--ink); opacity: .7; }
+.da-card-cond { position: absolute; top: var(--space-2); left: var(--space-2); font-size: 12px; font-weight: 900; letter-spacing: .08em; text-transform: uppercase; background: var(--surface-raised); color: var(--ink); border: 2px solid var(--line); border-radius: var(--radius-pill); padding: 2px var(--space-2); }
+.da-card-soldmark { position: absolute; right: var(--space-2); bottom: var(--space-2); }
+.da-card-sold .da-card-media img, .da-card-sold .da-card-noimg { filter: grayscale(1); opacity: .5; }
+.da-card-body { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; justify-content: space-between; padding: var(--space-3) var(--space-1) var(--space-1); }
+.da-card-title { margin: 0 0 var(--space-3); font-family: var(--font-sans); font-weight: 800; font-size: 17px; line-height: 22px; height: 44px; color: var(--ink); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.da-card-row { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); }
+.da-card-loc { font-size: 13px; font-weight: 600; color: var(--ink-muted); text-align: right; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.da-card-row .da-tag { flex-shrink: 0; }
+
+/* WaveDivider — soft wave band edge */
+.da-wave { position: relative; z-index: 1; height: 22px; margin-top: -2px; background-color: var(--da-above); }
+.da-wave::after { content: ""; position: absolute; left: 0; right: 0; top: 2px; bottom: -4px; background-color: var(--da-below); -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 96 24'%3E%3Cpath d='M0 10Q24 0 48 10T96 10V24H0z'/%3E%3C/svg%3E") repeat-x 0 0 / 96px 24px; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 96 24'%3E%3Cpath d='M0 10Q24 0 48 10T96 10V24H0z'/%3E%3C/svg%3E") repeat-x 0 0 / 96px 24px; }
+
+@media (prefers-reduced-motion: reduce) { .da-btn { transition: none; } }
