@@ -132,7 +132,7 @@ def test_semana_vai_de_segunda_a_domingo(dia):
 
 # Histórico (CA6.5, CA6.6)
 def test_historico_mostra_o_total_do_dia_com_dois_turnos(cliente, semana_j6):
-    pagina = html(cliente.get("/turnos"))
+    pagina = html(cliente.get("/relatorio?periodo=semana&data=2026-12-15"))  # D26: a lista fica no relatório
 
     total = (
         '<li class="total-dia"><a href="/dias/2026-12-15"><span class="principal">Total de 15/12/2026 · 2 turnos</span>'
@@ -146,7 +146,7 @@ def test_historico_mostra_o_total_do_dia_com_dois_turnos(cliente, semana_j6):
 
 
 def test_dia_com_um_turno_nao_repete_o_total(cliente, semana_j6):
-    pagina = html(cliente.get("/turnos"))
+    pagina = html(cliente.get("/relatorio?periodo=semana&data=2026-12-15"))  # D26: a lista fica no relatório
 
     assert pagina.count('class="total-dia"') == 1
     assert "Total de 14/12/2026" not in pagina
@@ -166,9 +166,10 @@ def test_historico_mostra_a_semana_do_turno_mais_recente(cliente, semana_j6):
     assert "<dt>R$/hora bruto</dt><dd>R$ 23,08</dd>" in relatorio
     assert "<dt>R$/km líquido</dt><dd>R$ 1,37</dd>" in relatorio
     assert "<dt>R$/km bruto</dt><dd>R$ 1,67</dd>" in relatorio
-    assert "<dt>Km rodados</dt><dd>180 km</dd>" in relatorio
-    assert "<dt>Horas</dt><dd>13h</dd>" in relatorio
-    assert pagina.index("Resumo da semana") < pagina.index('<ul class="lista turnos">')
+    # D26: km e horas ficam junto de corridas, bruto e líquido.
+    assert "<span>Km rodados</span><strong>180 km</strong>" in relatorio
+    assert "<span>Horas</span><strong>13h</strong>" in relatorio
+    assert '<ul class="lista turnos">' not in pagina  # D26: a lista de turnos saiu do histórico
 
 
 def test_semana_com_prejuizo_aparece_em_vermelho(cliente, conn, ana):
@@ -191,10 +192,8 @@ def test_resumos_sao_so_dos_proprios_turnos(cliente, conn, semana_j6):
     repositorio.salvar_perfil(conn, outra, PERFIL)
     salvar(conn, outra, 15, "500.00", 10, time(8, 0), time(9, 0))
 
-    pagina = html(cliente.get("/turnos"))
-
-    assert "Total de 15/12/2026 · 2 turnos" in pagina
-    assert "Semana de 14/12 a 20/12 · 3 turnos" in pagina
+    assert "Total de 15/12/2026 · 2 turnos" in html(cliente.get("/relatorio?periodo=semana&data=2026-12-15"))
+    assert "Semana de 14/12 a 20/12 · 3 turnos" in html(cliente.get("/turnos"))
 
 
 # Resultado do turno (CA6.7)

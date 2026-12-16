@@ -85,7 +85,7 @@ def test_tela_salva_e_mostra_a_marca(cliente, conn, ana):
 
     assert repositorio.listar_itens_manutencao(conn, ana)[0].marca == "Levorin"
     assert 'name="marca" value="Levorin"' in html(cliente.get("/manutencao/1"))  # D25: tela do item
-    assert "Levorin · troca de R$" in html(cliente.get("/manutencao"))
+    assert "Levorin · troca de R$" in html(cliente.get("/manutencao/1"))
 
 
 def test_tela_com_marca_muito_longa_mostra_o_erro_do_item(cliente, conn, ana):

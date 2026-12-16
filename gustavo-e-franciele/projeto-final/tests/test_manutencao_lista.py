@@ -50,6 +50,8 @@ def test_lista_tem_uma_linha_por_item_que_abre_a_tela_dele(cliente):
         assert f'href="/manutencao/{numero}"' in pagina
     assert 'href="/manutencao/novo"' in pagina
     assert 'inputmode="decimal"' not in pagina  # nenhum campo para digitar na lista
+    lista = pagina.split('class="menu itens"')[1]
+    assert "a cada 100 km" not in lista and "Troca de" not in lista  # D26: só o nome
 
 
 def test_lista_pronta_tem_usar_esta_lista(cliente, conn, ana):
@@ -97,8 +99,10 @@ def test_salvar_um_item_da_lista_pronta_salva_a_lista_inteira(cliente, conn, ana
     assert itens[0] == ItemManutencao("Óleo e filtro", Decimal("150.00"), Decimal("1000"), "Mobil")
     pagina = html(cliente.get("/manutencao"))
     assert '<p class="aviso">Item salvo</p>' in pagina
-    assert "<span>R$ 15,00 a cada 100 km</span>" in pagina
     assert "Usar esta lista" not in pagina
+    item = html(cliente.get("/manutencao/1"))
+    assert "<span>R$ 15,00 a cada 100 km</span>" in item
+    assert "Mobil · troca de R$ 150,00 a cada 1000 km" in item
 
 
 def test_salvar_item_de_carro_da_lista_pronta(cliente, conn, ana):

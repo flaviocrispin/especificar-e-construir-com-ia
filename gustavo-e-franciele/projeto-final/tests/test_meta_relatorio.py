@@ -133,7 +133,6 @@ def test_escolher_outra_semana(cliente, turnos):
 
     assert "Semana de 07/12 a 13/12 · 1 turno" in pagina
     assert '<span class="valor">R$ 144,00</span>' in pagina
-    assert f'href="/turnos/{turnos["sexta"]}"' in pagina
     assert "15/12/2026 · 18:00–23:00" not in pagina
 
 
@@ -172,8 +171,15 @@ def test_relatorio_da_semana(cliente, turnos):
     assert "<span>Ganho líquido</span><strong>R$ 246,00</strong>" in pagina
     assert "<dt>R$/hora bruto</dt><dd>R$ 23,08</dd>" in pagina
     assert "<dt>R$/hora líquido</dt><dd>R$ 18,92</dd>" in pagina
-    assert "<dt>Km rodados</dt><dd>180 km</dd>" in pagina
-    assert "<dt>Horas</dt><dd>13h</dd>" in pagina
+    assert "<span>Km rodados</span><strong>180 km</strong>" in pagina  # D26: junto do detalhe
+    assert "<span>Horas</span><strong>13h</strong>" in pagina
+    # D26: R$/hora e R$/km ficam atrás de um toque.
+    assert '<details class="medias"><summary>Por hora e por km</summary>' in pagina
+    assert pagina.index("<summary>Por hora e por km</summary>") < pagina.index("<dt>R$/hora líquido</dt>")
+    # D26: a lista de turnos da semana fica no relatório, com o total do dia.
+    assert f'href="/turnos/{turnos["segunda"]}"' in pagina
+    assert 'href="/dias/2026-12-15"' in pagina
+    assert f'href="/turnos/{turnos["sexta"]}"' not in pagina
     assert 'href="/relatorio?periodo=semana&data=2026-12-07" aria-label="Período anterior"' in pagina
     assert 'href="/relatorio?periodo=semana&data=2026-12-21" aria-label="Período seguinte"' in pagina
     assert 'aria-current="page">Semana</a>' in pagina
@@ -224,3 +230,11 @@ def test_relatorio_so_conta_os_proprios_turnos(cliente, conn, turnos):
     pagina = html(cliente.get("/relatorio?periodo=dia&data=2026-12-15"))
 
     assert '<span class="valor">R$ 170,00</span>' in pagina
+
+
+# Topo (D26): só o ponto de interrogação, com o nome para leitor de tela
+def test_topo_tem_so_a_interrogacao(cliente):
+    pagina = html(cliente.get("/turnos"))
+
+    assert '<a class="ajuda" href="/como-usar" aria-label="Como usar">' in pagina
+    assert "<span>Como usar</span>" not in pagina

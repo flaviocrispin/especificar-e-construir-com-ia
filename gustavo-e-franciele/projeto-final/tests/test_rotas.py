@@ -638,7 +638,8 @@ def test_historico_lista_do_mais_recente_ao_mais_antigo(cliente, conn, com_perfi
     )
     recente = salvar_turno_prd(conn, com_perfil)
 
-    pagina = html(cliente.get("/turnos"))
+    # D26: a lista de turnos saiu do histórico e fica no relatório (aqui, a semana de 07/12 a 13/12).
+    pagina = html(cliente.get("/relatorio"))
 
     # CA6.1: 11/12 (CA3.1): líquido 162,00; 162 ÷ 120 = 1,35; 162 ÷ 5 = 32,40.
     # 09/12: 80 km ÷ 40 = 2 l × 6,00 = 12,00; 100 − 12 = 88,00; 88 ÷ 80 = 1,10; 88 ÷ 4 = 22,00.
@@ -766,8 +767,10 @@ def test_manutencao_mostra_custo_por_km_de_cada_item(cliente, conn, logado):
     pagina = html(cliente.get("/manutencao"))
     # CA7.1 mostrado a cada 100 km (revisão D16): 120 ÷ 1.000 × 100 = R$ 12,00;
     # 420 ÷ 8.000 × 100 = R$ 5,25; soma R$ 17,25 a cada 100 km.
-    assert "<span>R$ 12,00 a cada 100 km</span>" in pagina
-    assert "<span>R$ 5,25 a cada 100 km</span>" in pagina
+    # D26: a lista só tem os nomes; o custo de cada peça fica na tela dela.
+    assert "<span>R$ 12,00 a cada 100 km</span>" in html(cliente.get("/manutencao/1"))
+    assert "<span>R$ 5,25 a cada 100 km</span>" in html(cliente.get("/manutencao/2"))
+    assert "a cada 100 km</span>" not in pagina.split('class="menu itens"')[1]
     assert '<div class="total"><span>Manutenção total</span><span>R$ 17,25 a cada 100 km</span></div>' in pagina
     assert "Exemplo: confira" not in pagina  # itens salvos já não são exemplo
 
@@ -781,7 +784,7 @@ def test_item_barato_aparece_em_centavos_a_cada_100_km(cliente, conn, logado):
         data={"acao": "salvar", "nome": ["Fluido de freio"], "custo": ["71,99"], "km_intervalo": ["20000"]},
     )
 
-    pagina = html(cliente.get("/manutencao"))
+    pagina = html(cliente.get("/manutencao/1"))  # D26: na tela da peça
 
     assert "<span>R$ 0,36 a cada 100 km</span>" in pagina
     assert "por km</span>" not in pagina
@@ -793,6 +796,9 @@ def test_manutencao_explica_o_que_e_o_custo_a_cada_100_km(cliente, conn, logado)
     pagina = html(cliente.get("/manutencao"))
 
     assert "a cada 100 km rodados" in pagina
+    # D26: a explicação vem recolhida e abre com um toque.
+    assert '<details class="explica">' in pagina
+    assert pagina.index('<details class="explica">') < pagina.index("a cada 100 km rodados")
 
 
 @pytest.mark.parametrize(
