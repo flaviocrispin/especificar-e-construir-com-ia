@@ -29,6 +29,24 @@ Testes: [`tests/test_listagem.py`](../tests/test_listagem.py)
   dupla decidir como esse histórico deve aparecer. O teste passou a se chamar
   `test_cs12_doacao_mostra_doacao_no_lugar_do_preco` e só confere que o card mostra "Doação".
 
+### Do protótipo e dos documentos (antes do código)
+
+- **PRD v2.1 com escopo ampliado.** Ao alinhar o PRD ao protótipo, o agente acrescentou as
+  histórias US30 a US34: perguntas pendentes, ordenação por relevância, distância, data e preço
+  (US31), conversa depois do pedido, menu do topo e sininho de notificações. Também levou o
+  TechDesign e uma spec do produto inteiro para esse escopo. Rejeitamos esse escopo para o
+  laboratório: seguindo o feedback, cortamos para uma funcionalidade só, a listagem. A ordenação
+  e o resto ficaram como Fase 2, no `MVP 2.0/`, e o PRD v2.1 ficou só no histórico do git (ver o
+  `CLAUDE.md`).
+- **Cópias de segurança no repositório.** Antes de cada mudança grande no protótipo, o agente
+  criava pastas `backup_antes_*` dentro do projeto. Rejeitamos: o repositório só precisa do HTML
+  e das pranchetas do protótipo, e o histórico do git já guarda as versões anteriores. As pastas
+  foram apagadas.
+- **Aba "Respondidas" nas perguntas.** Em "Meus anúncios", o agente fez duas abas: pendentes e
+  respondidas. Rejeitamos a segunda, porque o anunciante só precisa ver o que falta responder, e a
+  resposta já aparece no próprio anúncio. Ficou só a lista de pendentes, com um resumo do anúncio
+  em cada pergunta.
+
 ## Corrigido
 
 - **Local dos testes.** O agente criou `amanda-e-camilla/app/tests/test_listagem.py`, como
@@ -46,19 +64,69 @@ Testes: [`tests/test_listagem.py`](../tests/test_listagem.py)
   professor, mantivemos só os testes da listagem (`test_listagem.py`, 19 casos). Os testes das
   outras camadas ficam como trabalho futuro, listados no README ("O que fica para depois"), e
   continuam no histórico do git. A tela é verificada pelo roteiro manual (`tests/roteiro-tela.md`).
+- **Login simulado só para a demonstração.** Como o login é de outra spec, o agente propôs uma
+  opção `--demo-logado`, marcada como `[SUPOSIÇÃO - VALIDAR]`: sem ela, a aplicação abria com
+  ninguém logado e "Achados" ficava inacessível. Mudamos a regra: no MVP, a aplicação considera
+  a pessoa logada por padrão, para permitir o fluxo completo (vitrine e "Achados"). A opção virou
+  `--sem-login`, que mostra o CS08. A decisão foi registrada na spec 1.2, seção 6 (commit
+  `c5b82dc`). O servidor continua negando "Achados" quando não recebe usuário, então o CS08 vale.
+- **Mensagens de erro criadas pelo agente.** Ao construir a API, o agente escreveu "Não
+  autorizado." (401), "Categoria inválida." (400) e "Erro interno." (500), textos que não estavam
+  na spec. O `CLAUDE.md` (6.4) proíbe o agente de criar mensagens fora dos documentos. Em vez de
+  remover as mensagens, nós as acrescentamos à spec 1.2, seção 6, como mensagens que não aparecem
+  na tela (commit `c5b82dc`).
+- **Plano e tarefas descrevendo o que não foi feito.** Depois da construção, o plano ainda
+  prometia `.python-version` e `requirements-dev.txt`, e o `task.md` listava testes que tinham
+  sido retirados. Atualizamos os dois para o estado real, com uma seção "Situação da
+  implementação" e a rastreabilidade critério → teste → roteiro → futuro no `task.md` (commit
+  `c910d9f`).
+
+### Do protótipo e dos documentos (antes do código)
+
+- **Motivos inventados nas comparações.** Ao marcar a alternativa escolhida em cada uma das 9
+  pranchetas de comparação (anúncio, região e busca, opções A, B e C), o agente justificou as
+  não escolhidas com resultados de teste com usuários que nunca fizemos. Corrigimos: os textos
+  passaram a dizer só qual opção ficou no protótipo final, sem dados inventados.
+- **Marca ✓ em todas as opções de "Ordenar".** A marca devia aparecer só na opção escolhida,
+  mas aparecia em todas. A causa: a condição recebia o texto `'false'`, que conta como
+  verdadeiro. Corrigimos passando um valor verdadeiro ou falso de fato, nos dois lugares em que
+  o menu aparece (busca e favoritos).
+- **Etiquetas de comprador e vendedor nas perguntas.** Pedimos que ficasse claro quem é quem nas
+  perguntas do produto, e o agente pôs etiquetas coloridas em cada linha. Ficou chamativo demais:
+  tiramos as etiquetas e mantivemos a mini foto de perfil, com "· vendedor(a)" em cinza ao lado
+  do nome de quem anuncia.
+- **`spec.md` apagado.** O feedback da Aula 04 apontou que o `docs/spec.md` estava vazio e
+  deixava duas opções: apagar ou preencher. O agente apagou. Questionamos, porque as próximas
+  aulas usam a spec, e pedimos para preencher. Depois, com o corte de escopo, a spec passou a
+  cobrir só a listagem ([spec.md](spec.md)).
 
 ## Aceito com ressalva
 
 - **Nome do arquivo de testes.** Pedimos um `tests.py`. O agente avisou que o pytest só
   encontra sozinho arquivos `test_*.py` ou `*_test.py`, e que um `tests.py` seria ignorado
   sem erro. Aceitamos `test_listagem.py`.
-- **Categoria inválida gera erro** (`test_vitrine_categoria_invalida_gera_erro` e
-  `test_vitrine_categoria_invalida_400`). O agente propôs que a vitrine lançasse `ValueError` ao
+- **Categoria inválida gera erro** (`test_vitrine_categoria_invalida_gera_erro`). O agente propôs que a vitrine lançasse `ValueError` ao
   receber "Carros", categoria que não existe no catálogo. No início, rejeitamos a exigência,
   porque a spec não definia como tratar uma categoria desconhecida. Com a API, a categoria passou
   a chegar pela URL, e a spec 1.2 (seção 6) definiu a mensagem "Categoria inválida.". Por isso,
-  aceitamos a regra: o domínio lança o erro e a API responde 400 com essa mensagem. Ressalva: na
-  tela, as categorias são botões fixos, então a pessoa nunca vê esse erro.
+  aceitamos a regra: o domínio lança o erro e a API responde 400 com essa mensagem. Ressalvas: na
+  tela, as categorias são botões fixos, então a pessoa nunca vê esse erro; e o teste da resposta
+  400 da API ficou como trabalho futuro.
+- **Variação A do plano: API JSON + página com JavaScript puro** (commit `4ded7bb`). O
+  feedback do professor pediu uma stack mais leve que React, Express e PostgreSQL. O agente
+  propôs duas variações em Python, com arquivo JSON e pytest, e recomendou a A, a única que cumpre
+  a spec sem mudá-la (CS19 e CS22). Aceitamos. Ressalva: o pytest não roda JavaScript, então os
+  critérios de tela (CS06, CS09, CS19, CS22 a CS24) não têm teste automático e são verificados
+  pelo roteiro manual. A variação B teria mais testes automáticos, mas exigiria mudar a spec.
+- **Páginas que ainda não existem.** "Achados" sem login redireciona para `/entrar`, e o card de
+  "Achados" leva a `/produto/<id>`, como pedem o plano e o CS09. As duas páginas são de outras
+  specs e, por enquanto, respondem "Não encontrado". Aceitamos, porque construí-las sairia do
+  escopo do laboratório (só a listagem).
+- **Frete do protótipo é só uma simulação.** No protótipo do MVP 2.0, o agente calculou o frete
+  pelo primeiro dígito do CEP (mesma região ou não). Mantivemos, porque bastava para testar o
+  fluxo de compra. Ressalva: o valor não é real, e o TechDesign 2.0 propõe outro cálculo,
+  pela distância. A mensagem "Não encontramos esse CEP." existe só no TechDesign, não no
+  protótipo.
 
 ### [A DECIDIR] Regras que o agente criou além da spec
 
@@ -109,14 +177,4 @@ Comando rodado dentro de `MVP 1.0/`, com o pacote `desapega` implementado.
 $ python -m pytest -q
 ...................                                                      [100%]
 19 passed in 0.03s
-```
-
-### Com a aplicação completa, só com os testes da listagem (16/12/2026)
-
-Comando rodado dentro de `MVP 1.0/`, depois de manter só `test_listagem.py` (ver "Corrigido").
-
-```
-$ python -m pytest -q
-...................                                                      [100%]
-19 passed in 0.07s
 ```
