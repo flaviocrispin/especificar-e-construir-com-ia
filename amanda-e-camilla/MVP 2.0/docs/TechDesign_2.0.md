@@ -4,7 +4,7 @@
 | ---------- | ------------------------------------------- |
 | Situação   | Rascunho para revisão — versão 2.1          |
 | Atualizado | 15/12/2026                                  |
-| Referência | [PRD v2.1](PRD.md) · [Relatório de revisão](PRD-relatorio-revisao.md) |
+| Referência | PRD v2.1 (no histórico do git, em `docs/PRD.md`) · [PRD_v1.0](../../MVP%201.0/docs/PRD_v1.0.md) (MVP 1.0) · [PRD 2.0](PRD_2.0.md) (incremento) · [Relatório de revisão](PRD-relatorio-revisao.md) |
 
 ---
 

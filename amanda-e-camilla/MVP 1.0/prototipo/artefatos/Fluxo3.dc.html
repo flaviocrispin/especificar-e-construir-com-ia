@@ -1,0 +1,397 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Fluxo 3 — Meus anúncios e novo anúncio (MVP 1.0)</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="ds/desapegaai/tokens.css">
+<link rel="stylesheet" href="ds/desapegaai/components/bundle.css">
+<script src="ds/desapegaai/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>.navb{position:relative}.badge{position:absolute;top:-2px;left:16px;min-width:20px;height:20px;padding:0 5px;box-sizing:border-box;border-radius:var(--radius-pill);background:var(--orange-deep);color:var(--on-orange-deep);font-size:12px;font-weight:900;display:flex;align-items:center;justify-content:center}</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800;900&amp;family=Titan+One&amp;display=swap">
+<style>
+body{margin:0;background:var(--surface);color:var(--ink);font-family:var(--font-sans)}
+*{scrollbar-width:thin;scrollbar-color:var(--orange) transparent}
+::-webkit-scrollbar{width:8px;height:8px;background:transparent}::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--orange);border-radius:var(--radius-pill)}::-webkit-scrollbar-corner{background:transparent}
+a{color:var(--orange-deep);font-weight:800}a:hover{color:var(--ink)}
+.fld{display:flex;flex-direction:column;gap:6px}
+.fld label,.lbl{font-weight:800;font-size:14px}
+.fld input,.fld select,.fld textarea{font:inherit;font-size:16px;min-height:48px;padding:0 16px;border:2px solid var(--line);border-radius:var(--radius-sm);background:var(--surface-raised);color:var(--ink);box-sizing:border-box}
+.fld textarea{padding:12px 16px;min-height:120px;resize:vertical}
+input:focus,select:focus,textarea:focus,.opt:focus-visible{outline:none;box-shadow:0 0 0 2px var(--surface),0 0 0 5px var(--focus)}
+.err{color:var(--danger);font-size:14px;font-weight:700}
+.panel{background:var(--surface-raised);border:2px solid var(--line);border-radius:var(--radius-lg)}
+.opt{font:inherit;font-weight:800;font-size:15px;min-height:48px;padding:0 20px;border-radius:var(--radius-md);border:2px solid var(--line);cursor:pointer}
+.navb{display:inline-flex;align-items:center;gap:8px;background:none;border:0;font:inherit;font-weight:800;font-size:16px;color:var(--ink);cursor:pointer;padding:8px 0;text-decoration:none}
+.chips{display:flex;flex-wrap:wrap;gap:10px;padding:4px;margin:-4px;border-radius:var(--radius-md)}
+.act{background:none;border:0;padding:0;font:inherit;font-weight:800;font-size:14px;text-decoration:underline;cursor:pointer;color:var(--ink)}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,min(264px,calc((100% - 72px) / 4)));gap:32px 24px;justify-content:start}.pgrid>div{min-width:0}.pgrid .cardbtn{width:100%;box-sizing:border-box}.pgrid x-import{display:block;width:100%}.pgrid .da-card{width:100%;box-sizing:border-box}
+html,body{overflow-x:hidden}
+/* tag de condição no canto inferior direito da foto */
+.da-card .da-card-media .da-card-cond{top:auto!important;left:auto!important;right:var(--space-2)!important;bottom:var(--space-2)!important}
+.da-card.da-card-sold .da-card-media .da-card-soldmark{right:auto!important;left:var(--space-2)!important}
+/* menu do topo: menu da foto de perfil (MVP 1.0: só "Meus pedidos" e "Meus anúncios") */
+.pmenu{position:relative}
+.avbtn{all:unset;box-sizing:border-box;width:44px;height:44px;border-radius:var(--radius-pill);border:2px solid var(--line);display:flex;align-items:center;justify-content:center;font-family:var(--font-display);font-size:20px;color:var(--ink);cursor:pointer;position:relative}
+.avbtn .chev{position:absolute;right:-6px;bottom:-4px;width:18px;height:18px;border-radius:var(--radius-pill);background:var(--surface-raised);border:2px solid var(--line);display:flex;align-items:center;justify-content:center;box-sizing:border-box}
+.avbtn[aria-expanded="true"] .chev svg{transform:rotate(180deg)}
+.pdrop-bg{position:fixed;inset:0;z-index:40;background:transparent;border:0;padding:0;cursor:default}
+.pdrop{position:absolute;right:0;top:calc(100% + 14px);z-index:50;min-width:232px;box-sizing:border-box;padding:8px;background:var(--surface-raised);border:2px solid var(--line);border-radius:var(--radius-md);box-shadow:var(--shadow-pop);display:flex;flex-direction:column;animation:pdrop-in .18s ease-out}
+@keyframes pdrop-in{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+.pdrop .phead{padding:8px 12px 10px;border-bottom:2px solid var(--line-soft);margin-bottom:6px}
+.pdrop a,.pdrop button.pitem{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:var(--radius-sm);font-weight:800;font-size:16px;color:var(--ink);cursor:pointer;text-decoration:none}
+.pdrop a:hover,.pdrop button.pitem:hover,.pdrop [aria-current="page"]{background:var(--butter)}
+.avbtn:focus-visible,.pdrop a:focus-visible,.pdrop button.pitem:focus-visible{outline:none;box-shadow:0 0 0 2px var(--surface),0 0 0 5px var(--focus)}
+.icact{all:unset;box-sizing:border-box;width:40px;height:40px;border-radius:var(--radius-pill);border:2px solid var(--line);background:var(--surface-raised);color:var(--ink);display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
+.icact:hover{background:var(--butter)}
+.icact.del{color:var(--danger)}.icact.del:hover{background:var(--surface)}
+.icact:focus-visible{outline:none;box-shadow:0 0 0 2px var(--surface),0 0 0 5px var(--focus)}
+</style>
+</helmet>
+<div style="min-height: 100vh; background: var(--surface); display: flex; flex-direction: column;">
+
+<header style="border-bottom: 2px solid var(--line-soft);">
+<div style="max-width: 1520px; margin: 0 auto; padding: 16px 32px; display: flex; align-items: center; gap: 32px;">
+<button type="button" onClick="{{goHome}}" aria-label="Desapega Aí — página inicial" style="all: unset; cursor: pointer; display: block; width: 236px; height: 40px; overflow: hidden;">
+<img src="/_blob/05eeac5748edb58ccf6fe61dd7849194" alt="Desapega Aí" style="height: 40px; margin-left: -24px; display: block;">
+</button>
+<nav style="display: flex; gap: 24px; flex-grow: 1; justify-content: flex-end; align-items: center;">
+<a class="navb" href="Achados.dc.html">Achados</a>
+<a class="navb" href="Achados.dc.html#favoritos" aria-label="Favoritos, 8"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7-4.4-9-9a5 5 0 0 1 9-3 5 5 0 0 1 9 3c-2 4.6-9 9-9 9z"></path></svg>Favoritos<span class="badge" aria-hidden="true">8</span></a>
+<div class="pmenu">
+<button type="button" class="avbtn" aria-haspopup="menu" aria-expanded="{{menuExp}}" aria-label="Menu da conta" onClick="{{toggleMenu}}" style="background: var(--lilac);">C<span class="chev"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></span></button>
+<sc-if value="{{menuOpen}}" hint-placeholder-val="{{ false }}">
+<button type="button" class="pdrop-bg" aria-label="Fechar menu" tabindex="-1" onClick="{{closeMenu}}"></button>
+<div class="pdrop" role="menu" aria-label="Minha conta">
+<div class="phead"><p class="body-strong" style="margin: 0;">Camilla Alves</p><p class="small" style="margin: 0; color: var(--ink-muted);">camilla@email.com</p></div>
+<a role="menuitem" href="Achados.dc.html#pedidos"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 8l-9-5-9 5 9 5 9-5z"></path><path d="M3 8v8l9 5 9-5V8"></path><path d="M12 13v8"></path></svg>Meus pedidos</a>
+<button type="button" role="menuitem" class="pitem" onClick="{{goLoja}}" aria-current="{{curLoja}}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12l-8 8-9-9V3h8z"></path><circle cx="7.5" cy="7.5" r="1.5"></circle></svg>Meus anúncios</button>
+</div>
+</sc-if>
+</div>
+</nav>
+</div>
+</header>
+
+<sc-if value="{{isLoja}}" hint-placeholder-val="{{ true }}">
+<main style="flex-grow: 1;">
+<section style="background: var(--lime);">
+<div style="max-width: 1520px; margin: 0 auto; padding: 40px 32px 32px; display: flex; align-items: flex-end; justify-content: space-between; gap: 24px;">
+<div style="display: flex; flex-direction: column; gap: 8px;">
+<span class="caption">Área do anunciante</span>
+<h1 class="h1" style="margin: 0;">Meus anúncios</h1>
+<p class="body" style="margin: 0;">{{lojaResumo}}</p>
+</div>
+<x-import component-from-global-scope="DesapegaAi.Button" size="lg" on-click="{{goForm}}">Anunciar produto</x-import>
+</div>
+</section>
+<x-import component-from-global-scope="DesapegaAi.WaveDivider" above="lime" below="surface"></x-import>
+<section style="max-width: 1520px; margin: 0 auto; padding: 24px 32px 80px; width: 100%; box-sizing: border-box;">
+<sc-if value="{{saved}}" hint-placeholder-val="{{ false }}"><p class="body-strong" role="status" style="margin: 0 0 16px; padding: 12px 16px; border: 2px solid var(--success); border-radius: var(--radius-sm); color: var(--success); background: var(--surface-raised);">Anúncio atualizado!</p></sc-if>
+<sc-if value="{{lojaVazia}}" hint-placeholder-val="{{ true }}">
+<div class="panel" style="padding: 56px; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 16px; border-style: dashed;">
+<x-import component-from-global-scope="DesapegaAi.Sticker" tone="sun" size="lg" rotate="{{tilt}}">Vazio!</x-import>
+<h2 class="h2" style="margin: 0;">Você ainda não anunciou nada</h2>
+<p class="body" style="margin: 0; max-width: 460px; color: var(--ink-muted);">Aquela jaqueta parada no armário pode ser o achado de alguém. Anuncie para venda ou doação em poucos minutos.</p>
+<x-import component-from-global-scope="DesapegaAi.Button" variant="brand" size="lg" on-click="{{goForm}}">Anunciar meu primeiro produto</x-import>
+</div>
+</sc-if>
+<sc-if value="{{lojaCheia}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 16px;">
+<sc-for list="{{meus}}" as="m" hint-placeholder-count="1">
+<article class="panel" style="padding: 16px; display: flex; align-items: center; gap: 24px; opacity: {{m.opacity}};">
+<div style="width: 120px; height: 90px; flex-shrink: 0; border-radius: var(--radius-md); border: 2px solid var(--line); background: var(--{{m.tone}}); display: flex; align-items: center; justify-content: center;"><span class="caption">Foto</span></div>
+<div style="flex-grow: 1; display: flex; flex-direction: column; gap: 4px;">
+<h2 class="body-strong" style="margin: 0; font-size: 18px; display: flex; align-items: center; gap: 8px;">{{m.title}}<sc-if value="{{m.isDemo}}" hint-placeholder-val="{{ false }}"><span class="caption" style="padding: 2px 8px; border: 2px dashed var(--ink-muted); border-radius: var(--radius-pill); color: var(--ink-muted); font-size: 11px;">Exemplo</span></sc-if></h2>
+<p class="small" style="margin: 0; color: var(--ink-muted);">{{m.cat}} · {{m.cond}} · {{m.modLabel}} · {{m.loc}}</p>
+</div>
+<div style="display: flex; flex-direction: column; align-items: flex-end; gap: 10px;">
+<div style="display: flex; align-items: center; gap: 16px;">
+<x-import component-from-global-scope="DesapegaAi.PriceTag" size="sm">{{m.price}}</x-import>
+<span class="caption" style="padding: 6px 12px; border-radius: var(--radius-pill); border: 2px solid {{m.statusColor}}; color: {{m.statusColor}}; min-width: 96px; text-align: center;">{{m.status}}</span>
+<div style="display: flex; gap: 8px;"><button type="button" class="icact" onClick="{{m.edit}}" aria-label="Editar {{m.title}}" title="Editar"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"></path><path d="M13.5 6.5l4 4"></path></svg></button>
+<button type="button" class="icact del" onClick="{{m.askDelete}}" aria-label="Excluir {{m.title}}" title="Excluir"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16"></path><path d="M9 7V4.5h6V7"></path><path d="M6.5 7l1 13h9l1-13"></path><path d="M10 11v6M14 11v6"></path></svg></button></div>
+</div>
+<button type="button" class="act" onClick="{{m.toggle}}">{{m.toggleLabel}}</button>
+</div>
+</article>
+</sc-for>
+</div>
+</sc-if>
+</section>
+</main>
+</sc-if>
+
+<sc-if value="{{isForm}}" hint-placeholder-val="{{ false }}">
+<main style="flex-grow: 1; max-width: 1520px; margin: 0 auto; padding: 32px 32px 80px; width: 100%; box-sizing: border-box;">
+<h1 class="h1" style="margin: 0 0 8px; color: var(--orange);">{{formTitle}}</h1>
+<p class="body" style="margin: 0 0 24px; color: var(--ink-muted);">Campos com * são obrigatórios.</p>
+<sc-if value="{{hasErrors}}" hint-placeholder-val="{{ false }}">
+<div role="alert" style="margin-bottom: 24px; padding: 16px 20px; border: 2px solid var(--danger); border-radius: var(--radius-md); background: var(--surface-raised);">
+<p class="body-strong" style="margin: 0; color: var(--danger);">{{errorTitle}}</p>
+<p class="small" style="margin: 4px 0 0;">Confira os campos marcados em vermelho.</p>
+</div>
+</sc-if>
+<sc-if value="{{publishErr}}" hint-placeholder-val="{{ false }}">
+<div role="alert" style="margin-bottom: 24px; padding: 20px 24px; border: 2px solid var(--danger); border-radius: var(--radius-md); background: var(--surface-raised); display: flex; align-items: center; gap: 20px;">
+<x-import component-from-global-scope="DesapegaAi.Sticker" tone="pink" size="sm" rotate="{{tilt}}">Ops!</x-import>
+<div style="flex-grow: 1;">
+<p class="body-strong" style="margin: 0; color: var(--danger);">Não foi possível publicar seu anúncio</p>
+<p class="small" style="margin: 4px 0 0;">Tivemos um problema no nosso servidor e o anúncio não foi salvo. Seus dados continuam preenchidos abaixo: é só tentar de novo.</p>
+</div>
+<x-import component-from-global-scope="DesapegaAi.Button" variant="brand" on-click="{{retryPublish}}">Tentar novamente</x-import>
+</div>
+</sc-if>
+<div style="display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 40px; align-items: start;">
+<form onSubmit="{{review}}" class="panel" style="grid-column: span 8; padding: 32px; display: flex; flex-direction: column; gap: 24px;">
+<div style="display: flex; flex-direction: column; gap: 8px;">
+<span class="lbl">Fotos * <span class="small" style="color: var(--ink-muted);">(até 5)</span></span>
+<div style="display: flex; gap: 12px; flex-wrap: wrap;">
+<sc-for list="{{photos}}" as="ph" hint-placeholder-count="0">
+<div style="width: 104px; height: 104px; border-radius: var(--radius-md); border: 2px solid var(--line); background: var(--{{ph.tone}}); display: flex; align-items: flex-end; justify-content: flex-end; padding: 6px; box-sizing: border-box;">
+<button type="button" onClick="{{ph.remove}}" aria-label="Remover foto" style="width: 28px; height: 28px; border-radius: var(--radius-pill); border: 2px solid var(--line); background: var(--surface-raised); color: var(--ink); font-weight: 900; cursor: pointer;">×</button>
+</div>
+</sc-for>
+<sc-if value="{{canAddPhoto}}" hint-placeholder-val="{{ true }}">
+<button type="button" onClick="{{addPhoto}}" style="width: 104px; height: 104px; border-radius: var(--radius-md); border: 2px dashed {{bFoto}}; background: var(--butter); color: var(--ink); font: inherit; font-weight: 800; font-size: 14px; cursor: pointer;">+ Adicionar foto</button>
+</sc-if>
+</div>
+<sc-if value="{{e.foto}}" hint-placeholder-val="{{ false }}"><span class="err">{{e.foto}}</span></sc-if>
+</div>
+<div class="fld"><label for="nm">Nome do produto *</label><input id="nm" placeholder="Ex.: Jaqueta jeans oversized, tam. M" value="{{f.nome}}" onChange="{{onNome}}" style="border-color: {{bNome}}">
+<sc-if value="{{e.nome}}" hint-placeholder-val="{{ false }}"><span class="err">{{e.nome}}</span></sc-if></div>
+<div class="fld"><label for="ds">Descrição *</label><textarea id="ds" placeholder="Conte o estado, o tamanho e as marcas de uso." value="{{f.desc}}" onChange="{{onDesc}}" style="border-color: {{bDesc}}"></textarea>
+<sc-if value="{{e.desc}}" hint-placeholder-val="{{ false }}"><span class="err">{{e.desc}}</span></sc-if></div>
+<div class="fld" style="max-width: 420px;"><label for="lc">Bairro e cidade *</label><input id="lc" placeholder="Ex.: Pinheiros, SP" value="{{f.local}}" onChange="{{onLocal}}" style="border-color: {{bLocal}}">
+<span class="small" style="color: var(--ink-muted);">Aparece no card e na página do produto.</span>
+<sc-if value="{{e.local}}" hint-placeholder-val="{{ false }}"><span class="err">{{e.local}}</span></sc-if></div>
+<div style="display: flex; flex-direction: column; gap: 8px;">
+<span class="lbl" id="catl">Categoria *</span>
+<div class="chips" role="group" aria-labelledby="catl" style="box-shadow: {{catRing}};">
+<sc-for list="{{cats}}" as="c" hint-placeholder-count="6">
+<x-import component-from-global-scope="DesapegaAi.Chip" selected="{{c.on}}" on-click="{{c.pick}}">{{c.label}}</x-import>
+</sc-for>
+</div>
+<sc-if value="{{e.cat}}" hint-placeholder-val="{{ false }}"><span class="err">{{e.cat}}</span></sc-if>
+</div>
+<div class="fld" style="max-width: 420px;"><label for="cd">Condição *</label>
+<select id="cd" value="{{f.cond}}" onChange="{{onCond}}" style="border-color: {{bCond}}"><option value="">Escolha a condição</option><option>Novo com etiqueta</option><option>Seminovo</option><option>Usado</option><option>Com marcas de uso</option></select>
+<sc-if value="{{e.cond}}" hint-placeholder-val="{{ false }}"><span class="err">{{e.cond}}</span></sc-if></div>
+<fieldset style="border: 0; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 8px;">
+<legend class="lbl" style="margin-bottom: 8px;">Venda ou doação *</legend>
+<div style="display: flex; gap: 12px;">
+<button type="button" class="opt" aria-pressed="{{modVenda}}" onClick="{{pickVenda}}" style="background: {{vendaBg}}; color: {{vendaFg}}; border-color: {{bMod}};">Quero vender</button>
+<button type="button" class="opt" aria-pressed="{{modDoacao}}" onClick="{{pickDoacao}}" style="background: {{doacaoBg}}; color: {{doacaoFg}}; border-color: {{bMod}};">Quero doar</button>
+</div>
+<sc-if value="{{e.mod}}" hint-placeholder-val="{{ false }}"><span class="err">{{e.mod}}</span></sc-if>
+</fieldset>
+<sc-if value="{{modVenda}}" hint-placeholder-val="{{ false }}">
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 280px)); gap: 16px; align-items: start;">
+<div class="fld"><label for="pr">Preço (R$) *</label><input id="pr" inputMode="decimal" placeholder="0,00" value="{{f.preco}}" onChange="{{onPreco}}" style="border-color: {{bPreco}}">
+<sc-if value="{{e.preco}}" hint-placeholder-val="{{ false }}"><span class="err">{{e.preco}}</span></sc-if></div>
+</div>
+</sc-if>
+<sc-if value="{{modDoacao}}" hint-placeholder-val="{{ false }}">
+<p class="small" style="margin: 0; padding: 12px 16px; border-radius: var(--radius-sm); background: var(--lime);">Doações não têm preço. O anúncio aparece com a etiqueta “Grátis”.</p>
+</sc-if>
+<div style="display: flex; gap: 12px; justify-content: flex-end; border-top: 2px solid var(--line-soft); padding-top: 24px;">
+<x-import component-from-global-scope="DesapegaAi.Button" variant="ghost" on-click="{{goLoja}}">Cancelar</x-import>
+<x-import component-from-global-scope="DesapegaAi.Button" type="submit" size="lg">{{submitLabel}}</x-import>
+</div>
+</form>
+<aside style="grid-column: span 4; display: flex; flex-direction: column; gap: 12px; position: sticky; top: 24px;">
+<span class="caption" style="color: var(--ink-muted);">Prévia do anúncio</span>
+<x-import component-from-global-scope="DesapegaAi.ListingCard" title="{{prev.title}}" price="{{prev.price}}" condition="{{prev.cond}}" location="{{prev.loc}}" tone="lilac" image="{{prev.image}}"></x-import>
+<p class="small" style="margin: 0; color: var(--ink-muted);">É assim que seu produto vai aparecer na página inicial.</p>
+</aside>
+</div>
+</main>
+</sc-if>
+
+<sc-if value="{{isPublicado}}" hint-placeholder-val="{{ false }}">
+<main style="flex-grow: 1; background: var(--sun); display: flex; justify-content: center; padding: 72px 32px 96px;">
+<div style="max-width: 860px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 48px; align-items: center; color: var(--on-sun);">
+<div style="display: flex; flex-direction: column; gap: 20px;">
+<x-import component-from-global-scope="DesapegaAi.Sticker" tone="pink" size="lg" rotate="{{tilt}}">No ar!</x-import>
+<h1 class="display-l" style="margin: 0;">Produto publicado!</h1>
+<p class="lead" style="margin: 0;">“{{f.nome}}” já aparece na página inicial e em Meus anúncios.</p>
+<div style="display: flex; gap: 12px; flex-wrap: wrap;">
+<x-import component-from-global-scope="DesapegaAi.Button" variant="brand" size="lg" on-click="{{goHome}}">Ver na página inicial</x-import>
+<x-import component-from-global-scope="DesapegaAi.Button" variant="ghost" size="lg" on-click="{{goLoja}}">Ver meus anúncios</x-import>
+</div>
+</div>
+<x-import component-from-global-scope="DesapegaAi.ListingCard" title="{{prev.title}}" price="{{prev.price}}" condition="{{prev.cond}}" location="{{prev.loc}}" tone="lilac" image="{{prev.image}}"></x-import>
+</div>
+</main>
+</sc-if>
+
+<sc-if value="{{isHome}}" hint-placeholder-val="{{ false }}">
+<main style="flex-grow: 1; max-width: 1520px; margin: 0 auto; padding: 40px 32px 80px; width: 100%; box-sizing: border-box;">
+<h1 class="h1" style="margin: 0 0 24px; color: var(--orange);">Achados da semana</h1>
+<div class="pgrid">
+<sc-for list="{{vitrine}}" as="p" hint-placeholder-count="4">
+<div style="position: relative;">
+<x-import component-from-global-scope="DesapegaAi.ListingCard" title="{{p.title}}" price="{{p.price}}" condition="{{p.cond}}" location="{{p.loc}}" tone="{{p.tone}}" image="{{p.image}}"></x-import>
+<sc-if value="{{p.mine}}" hint-placeholder-val="{{ false }}">
+<div style="position: absolute; top: -18px; right: 0;"><x-import component-from-global-scope="DesapegaAi.Sticker" tone="pink" size="sm" rotate="{{tilt}}">Novo</x-import></div>
+</sc-if>
+</div>
+</sc-for>
+</div>
+</main>
+</sc-if>
+
+<sc-if value="{{confirmOpen}}" hint-placeholder-val="{{ false }}">
+<div style="position: fixed; inset: 0; background: rgba(58, 26, 11, 0.55); display: flex; align-items: center; justify-content: center; padding: 32px; z-index: 10;">
+<div role="dialog" aria-modal="true" aria-labelledby="cft" class="panel" style="width: 560px; padding: 32px; display: flex; flex-direction: column; gap: 16px; box-shadow: var(--shadow-pop);">
+<h2 id="cft" class="h2" style="margin: 0; color: var(--orange);">{{confirmTitle}}</h2>
+<div style="display: flex; gap: 16px; align-items: center; padding: 16px; border-radius: var(--radius-md); background: var(--butter);">
+<div style="width: 72px; height: 72px; flex-shrink: 0; border-radius: var(--radius-md); border: 2px solid var(--line); background: var(--lilac);"></div>
+<div style="flex-grow: 1;"><p class="body-strong" style="margin: 0;">{{f.nome}}</p><p class="small" style="margin: 0;">{{f.cat}} · {{f.cond}} · {{f.local}} · {{photoCount}}</p></div>
+<x-import component-from-global-scope="DesapegaAi.PriceTag" size="sm">{{prev.price}}</x-import>
+</div>
+<p class="small" style="margin: 0; color: var(--ink-muted);">Ao publicar, você confirma que as informações são verdadeiras e que o produto pode ser anunciado no Desapega Aí.</p>
+<div style="display: flex; gap: 12px; justify-content: flex-end;">
+<x-import component-from-global-scope="DesapegaAi.Button" variant="ghost" on-click="{{closeConfirm}}">Revisar</x-import>
+<x-import component-from-global-scope="DesapegaAi.Button" on-click="{{publish}}">Publicar agora</x-import>
+</div>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{deleteOpen}}" hint-placeholder-val="{{ false }}">
+<div style="position: fixed; inset: 0; background: rgba(58, 26, 11, 0.55); display: flex; align-items: center; justify-content: center; padding: 32px; z-index: 10;">
+<div role="alertdialog" aria-modal="true" aria-labelledby="dlt" class="panel" style="width: 480px; padding: 32px; display: flex; flex-direction: column; gap: 16px; box-shadow: var(--shadow-pop);">
+<h2 id="dlt" class="h2" style="margin: 0;">Excluir este anúncio?</h2>
+<p class="body" style="margin: 0;">Ele sai da página inicial e de Meus anúncios. Não dá para desfazer.</p>
+<div style="display: flex; gap: 12px; justify-content: flex-end;">
+<x-import component-from-global-scope="DesapegaAi.Button" variant="ghost" on-click="{{cancelDelete}}">Manter anúncio</x-import>
+<x-import component-from-global-scope="DesapegaAi.Button" variant="brand" on-click="{{doDelete}}">Excluir</x-import>
+</div>
+</div>
+</div>
+</sc-if>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1680,"height":1300}}'>
+class Component extends DCLogic {
+  constructor(p) {
+    super(p);
+    this.state = { screen: 'loja', f: { nome: '', desc: '', local: '', cat: '', cond: '', mod: '', preco: '' }, photos: 0, e: {}, tried: false, confirmOpen: false, published: null, available: true, deleteOpen: false, editing: false, saved: false, publishErr: false, failedOnce: false, demo: { title: 'Patins inline, tam. 38', price: 'R$ 120', cond: 'Seminovo', cat: 'Esporte e lazer', tone: 'lime', modLabel: 'Venda', loc: 'Pinheiros, SP', f: { nome: 'Patins inline, tam. 38', desc: 'Patins com rodas de 80 mm, usados poucas vezes. Acompanha protetores de joelho.', local: 'Pinheiros, SP', cat: 'Esporte e lazer', cond: 'Seminovo', mod: 'venda', preco: '120' }, photos: 3, available: true } };
+  }
+  go(s, extra) { this.setState(Object.assign({ screen: s, menuOpen: false, confirmOpen: false, deleteOpen: false, saved: false, publishErr: false }, extra || {})); if (typeof window !== 'undefined') window.scrollTo(0, 0); }
+  validate(f, photos) {
+    var e = {};
+    if (!photos) e.foto = 'Adicione pelo menos uma foto.';
+    if (!f.nome.trim()) e.nome = 'Dê um nome ao produto.';
+    if (!f.desc.trim()) e.desc = 'Descreva o produto.';
+    if (!(f.local || '').trim()) e.local = 'Informe o bairro e a cidade.';
+    if (!f.cat) e.cat = 'Escolha uma categoria.';
+    if (!f.cond) e.cond = 'Escolha a condição.';
+    if (!f.mod) e.mod = 'Escolha se é venda ou doação.';
+    if (f.mod === 'venda') {
+      var n = parseFloat(String(f.preco).replace(/\./g, '').replace(',', '.'));
+      if (!String(f.preco).trim()) e.preco = 'Informe o preço.';
+      else if (isNaN(n) || n <= 0) e.preco = 'O preço precisa ser maior que zero.';
+    }
+    return e;
+  }
+  setF(k, v) {
+    var f = Object.assign({}, this.state.f); f[k] = v;
+    if (k === 'mod' && v === 'doacao') f.preco = '';
+    var e = this.state.tried ? this.validate(f, this.state.photos) : {};
+    this.setState({ f: f, e: e });
+  }
+  renderVals() {
+    var s = this.state, self = this, f = s.f, red = 'var(--danger)', ln = 'var(--line)';
+    var priceTxt = f.mod === 'doacao' ? 'Grátis' : (f.preco ? 'R$ ' + f.preco : 'R$ —');
+    var nErr = Object.keys(s.e).length;
+    var tones = ['lilac', 'lime', 'pink', 'butter', 'sun'];
+    var fotoSim = function (n, tone) { if (!n) return ''; var c = { lilac: '#e9d3f7', lime: '#d3efa0', pink: '#ff9fbf', butter: '#fbe98a', sun: '#ffd60a' }[tone || 'lilac']; return 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 264 172"><rect width="264" height="172" fill="' + c + '"/><g fill="none" stroke="#3a1a0b" stroke-width="5" stroke-linejoin="round"><rect x="102" y="50" width="60" height="44" rx="8"/><path d="M118 50l6-10h16l6 10"/><circle cx="132" cy="72" r="11"/></g><text x="132" y="124" text-anchor="middle" font-family="Nunito, Arial, sans-serif" font-weight="800" font-size="14" letter-spacing="1" fill="#3a1a0b">' + (n === 1 ? '1 FOTO' : n + ' FOTOS') + '</text></svg>'); };
+    var photos = []; for (var i = 0; i < s.photos; i++) photos.push({ tone: tones[i], remove: function () { var n = self.state.photos - 1; self.setState({ photos: n, e: self.state.tried ? self.validate(self.state.f, n) : {} }); } });
+    var demoL = s.demo ? [Object.assign({}, s.demo, { isDemo: true,
+      status: s.demo.available ? 'Disponível' : 'Indisponível', statusColor: s.demo.available ? 'var(--success)' : 'var(--ink-muted)', opacity: s.demo.available ? 1 : 0.6,
+      toggleLabel: s.demo.available ? 'Marcar como indisponível' : 'Marcar como disponível',
+      toggle: function () { self.setState({ demo: Object.assign({}, self.state.demo, { available: !self.state.demo.available }) }); },
+      askDelete: function () { self.setState({ deleteOpen: true, delDemo: true }); },
+      edit: function () { self.go('form', { f: Object.assign({}, self.state.demo.f), photos: self.state.demo.photos, e: {}, tried: false, editing: 'demo' }); }
+    })] : [];
+    var meus = s.published ? [Object.assign({}, s.published, {
+      status: s.available ? 'Disponível' : 'Indisponível', statusColor: s.available ? 'var(--success)' : 'var(--ink-muted)', opacity: s.available ? 1 : 0.6,
+      toggleLabel: s.available ? 'Marcar como indisponível' : 'Marcar como disponível',
+      toggle: function () { self.setState({ available: !self.state.available }); },
+      askDelete: function () { self.setState({ deleteOpen: true }); },
+      edit: function () { self.go('form', { f: Object.assign({}, self.state.published.f), photos: self.state.published.photos, e: {}, tried: false, editing: true }); }
+    })] : [];
+    meus = meus.concat(demoL);
+    var nDisp = (s.published && s.available ? 1 : 0) + (s.demo && s.demo.available ? 1 : 0);
+    var base = [
+      { title: 'Jaqueta jeans oversized, tam. M', price: 'R$ 89', cond: 'Seminovo', loc: 'Pinheiros, SP', tone: 'lilac' },
+      { title: 'Luminária de mesa retrô', price: 'R$ 45', cond: 'Usado', loc: 'Centro, BH', tone: 'butter' },
+      { title: 'Berço de madeira com colchão', price: 'Doação', cond: 'Usado', loc: 'Tijuca, RJ', tone: 'lime' },
+      { title: 'Vestido midi floral, tam. P', price: 'R$ 60', cond: 'Novo com etiqueta', loc: 'Moema, SP', tone: 'pink' }
+    ];
+    var vitrine = (s.published && s.available ? [{ title: s.published.title, price: s.published.price, cond: s.published.cond, loc: s.published.loc, tone: 'lilac', mine: true, image: fotoSim(s.published.photos) }] : []).concat(base.map(function (b) { return Object.assign({ image: '' }, b); }));
+    var venda = f.mod === 'venda', doacao = f.mod === 'doacao';
+    var doPublish = function () { var sn = snap(); self.setState({ published: sn, available: true }); self.go('publicado'); };
+    var snap = function () { var ff = self.state.f, v = ff.mod === 'venda'; return { title: ff.nome, price: v ? 'R$ ' + ff.preco : 'Grátis', cond: ff.cond, cat: ff.cat, tone: 'pink', modLabel: v ? 'Venda' : 'Doação', loc: ff.local.trim(), f: Object.assign({}, ff), photos: self.state.photos }; };
+    return {
+      menuOpen: !!s.menuOpen, menuExp: s.menuOpen ? 'true' : 'false', toggleMenu: function () { self.setState({ menuOpen: !self.state.menuOpen }); }, closeMenu: function () { self.setState({ menuOpen: false }); },
+      curLoja: s.screen === 'loja' ? 'page' : 'false',
+      isLoja: s.screen === 'loja', isForm: s.screen === 'form', isPublicado: s.screen === 'publicado', isHome: s.screen === 'home',
+      lojaLine: s.screen === 'loja' ? 'var(--orange)' : 'transparent', tilt: -8,
+      goHome: function () { self.go('home'); }, goLoja: function () { self.go('loja'); },
+      goForm: function () { self.go('form', { f: { nome: '', desc: '', local: '', cat: '', cond: '', mod: '', preco: '' }, photos: 0, e: {}, tried: false, editing: false }); },
+      saved: s.saved, formTitle: s.editing ? 'Editar anúncio' : 'Novo anúncio', submitLabel: s.editing ? 'Salvar alterações' : 'Publicar anúncio',
+      catRing: s.e.cat ? '0 0 0 2px var(--danger)' : 'none',
+      cats: ['Moda', 'Casa', 'Infantil', 'Livros', 'Eletrônicos', 'Esporte e lazer'].map(function (c) { var on = f.cat === c; return { label: c, on: on, pick: function () { self.setF('cat', on ? '' : c); } }; }),
+      lojaVazia: meus.length === 0, lojaCheia: meus.length > 0, meus: meus,
+      lojaResumo: meus.length ? (meus.length === 1 ? '1 anúncio' : meus.length + ' anúncios') + ' · ' + (nDisp === 0 ? 'nenhum disponível' : nDisp === 1 ? '1 disponível' : nDisp + ' disponíveis') : 'Nenhum anúncio publicado ainda.',
+      f: f, e: s.e, photos: photos, canAddPhoto: s.photos < 5,
+      addPhoto: function () { var n = self.state.photos + 1; self.setState({ photos: n, e: self.state.tried ? self.validate(self.state.f, n) : {} }); },
+      bFoto: s.e.foto ? red : ln, bNome: s.e.nome ? red : ln, bDesc: s.e.desc ? red : ln, bCat: s.e.cat ? red : ln, bCond: s.e.cond ? red : ln, bPreco: s.e.preco ? red : ln, bMod: s.e.mod ? red : ln, bLocal: s.e.local ? red : ln,
+      onNome: function (ev) { self.setF('nome', ev.target.value); }, onDesc: function (ev) { self.setF('desc', ev.target.value); }, onLocal: function (ev) { self.setF('local', ev.target.value); },
+      onCat: function (ev) { self.setF('cat', ev.target.value); }, onCond: function (ev) { self.setF('cond', ev.target.value); },
+      onPreco: function (ev) { self.setF('preco', ev.target.value); },
+      pickVenda: function () { self.setF('mod', 'venda'); }, pickDoacao: function () { self.setF('mod', 'doacao'); },
+      modVenda: venda, modDoacao: doacao,
+      vendaBg: venda ? 'var(--ink)' : 'var(--surface-raised)', vendaFg: venda ? 'var(--surface)' : 'var(--ink)',
+      doacaoBg: doacao ? 'var(--ink)' : 'var(--surface-raised)', doacaoFg: doacao ? 'var(--surface)' : 'var(--ink)',
+      hasErrors: nErr > 0, errorTitle: nErr === 1 ? 'Falta 1 coisa para publicar.' : 'Faltam ' + nErr + ' coisas para publicar.',
+      prev: { title: f.nome || 'Nome do produto', price: priceTxt, cond: f.cond || 'Condição', loc: (f.local || '').trim() || 'Bairro e cidade', image: fotoSim(s.photos) },
+      photoCount: s.photos === 1 ? '1 foto' : s.photos + ' fotos',
+      review: function (ev) {
+        ev.preventDefault();
+        var e = self.validate(self.state.f, self.state.photos);
+        if (Object.keys(e).length) { self.setState({ e: e, tried: true }); if (typeof window !== 'undefined') window.scrollTo(0, 0); }
+        else if (self.state.editing === 'demo') { var sd = snap(); self.setState({ demo: Object.assign({}, sd, { tone: 'lime', available: self.state.demo.available }), f: { nome: '', desc: '', local: '', cat: '', cond: '', mod: '', preco: '' }, photos: 0 }); self.go('loja', { saved: true, editing: false }); }
+        else if (self.state.editing) { self.setState({ published: snap() }); self.go('loja', { saved: true, editing: false }); }
+        else self.setState({ e: {}, tried: true, confirmOpen: true });
+      },
+      confirmOpen: s.confirmOpen, confirmTitle: venda ? 'Confirmar anúncio de venda' : 'Confirmar anúncio de doação',
+      closeConfirm: function () { self.setState({ confirmOpen: false }); },
+      publish: function () {
+        /* Erro do servidor simulado: "#erro" na descrição faz a 1ª tentativa falhar (sem backend) */
+        if (!self.state.failedOnce && /#erro/i.test(f.desc)) {
+          self.setState({ confirmOpen: false, publishErr: true, failedOnce: true });
+          if (typeof window !== 'undefined') window.scrollTo(0, 0);
+          return;
+        }
+        doPublish();
+      },
+      publishErr: s.publishErr, retryPublish: function () { doPublish(); },
+      deleteOpen: s.deleteOpen, cancelDelete: function () { self.setState({ deleteOpen: false, delDemo: false }); },
+      doDelete: function () { if (self.state.delDemo) { self.setState({ demo: null, delDemo: false, deleteOpen: false }); return; } self.setState({ published: null, deleteOpen: false, f: { nome: '', desc: '', local: '', cat: '', cond: '', mod: '', preco: '' }, photos: 0, tried: false, e: {}, failedOnce: false }); },
+      vitrine: vitrine
+    };
+  }
+}
+</script>
+</body>
+</html>

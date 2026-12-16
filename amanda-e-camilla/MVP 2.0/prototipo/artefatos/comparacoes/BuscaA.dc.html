@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Busca · A — botão de filtros com menu lateral</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="ds/desapegaai/tokens.css">
+<link rel="stylesheet" href="ds/desapegaai/components/bundle.css">
+<script src="ds/desapegaai/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800;900&amp;family=Titan+One&amp;display=swap">
+<style>
+body{margin:0;background:var(--surface);color:var(--ink);font-family:var(--font-sans)}
+html,body{overflow-x:hidden}
+*{scrollbar-width:thin;scrollbar-color:var(--orange) transparent}
+::-webkit-scrollbar{width:8px;height:8px;background:transparent}::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--orange);border-radius:var(--radius-pill)}::-webkit-scrollbar-corner{background:transparent}
+.navb{display:inline-flex;align-items:center;gap:8px;background:none;border:0;font:inherit;font-weight:800;font-size:16px;color:var(--ink);cursor:pointer;padding:8px 0;text-decoration:none}
+.navb:focus-visible,.pill:focus-visible,.linkb:focus-visible,.city:focus-visible,input:focus{outline:none;box-shadow:0 0 0 2px var(--surface),0 0 0 5px var(--focus)}
+.panel{background:var(--surface-raised);border:2px solid var(--line);border-radius:var(--radius-lg)}
+.hint{color:var(--ink-muted);font-size:14px;font-weight:600}
+.search{font:inherit;font-size:17px;height:52px;padding:0 24px;border:2px solid var(--line);border-radius:var(--radius-pill);background:var(--surface-raised);color:var(--ink);box-sizing:border-box}
+.pill{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;gap:8px;height:48px;padding:0 20px;border:2px solid var(--line);border-radius:var(--radius-pill);font-weight:800;font-size:15px;transition:transform 140ms ease}
+.pill:hover{transform:translateY(-2px)}
+.linkb{all:unset;cursor:pointer;font-weight:800;color:var(--orange-deep);text-decoration:underline;text-underline-offset:3px}
+.linkb:hover{color:var(--ink)}
+.range{-webkit-appearance:none;appearance:none;width:260px;height:10px;border-radius:var(--radius-pill);background:linear-gradient(90deg,var(--orange) var(--p),var(--line-soft) var(--p));cursor:pointer}
+.range::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;border-radius:var(--radius-pill);background:var(--pink);border:2px solid var(--line);box-shadow:var(--shadow-pop)}
+.range::-moz-range-thumb{width:22px;height:22px;border-radius:var(--radius-pill);background:var(--pink);border:2px solid var(--line)}
+.city{all:unset;box-sizing:border-box;cursor:pointer;padding:10px 18px;border:2px solid var(--line);border-radius:var(--radius-pill);background:var(--surface-raised);font-weight:800;font-size:15px}
+.city:hover{background:var(--sun)}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,min(264px,calc((100% - 72px) / 4)));gap:32px 24px;justify-content:start}.pgrid>div{min-width:0}.pgrid x-import{display:block;width:100%}.pgrid .da-card{width:100%;box-sizing:border-box}
+.dist{position:absolute;top:22px;right:22px;z-index:2;padding:4px 10px;border-radius:var(--radius-pill);background:var(--ink);color:var(--sun);font-weight:900;font-size:13px}
+.drawer-bg{position:fixed;inset:0;z-index:40;background:rgba(58,26,11,.45)}
+.drawer{position:fixed;top:0;right:0;bottom:0;z-index:41;width:440px;max-width:100%;background:var(--surface);border-left:2px solid var(--line);box-shadow:-8px 0 0 rgba(58,26,11,.12);display:flex;flex-direction:column}
+.drawer-body{flex:1 1 auto;overflow-y:auto;padding:8px 28px 24px;display:flex;flex-direction:column;gap:24px}
+.fgroup{display:flex;flex-direction:column;gap:10px}
+.fgroup h3{margin:0;font-weight:900;font-size:15px}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.optb{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 16px;border:2px solid var(--line);border-radius:var(--radius-pill);font-weight:800;font-size:14px}
+.optb:focus-visible,.fbtn:focus-visible,.xb:focus-visible,.sel:focus{outline:none;box-shadow:0 0 0 2px var(--surface),0 0 0 5px var(--focus)}
+.fbtn{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;gap:10px;height:52px;padding:0 22px;border:2px solid var(--line);border-radius:var(--radius-pill);background:var(--surface-raised);font-weight:900;font-size:16px;box-shadow:var(--shadow-pop);transition:transform 140ms ease}
+.fbtn:hover{transform:translateY(-2px)}
+.badge{min-width:24px;height:24px;padding:0 6px;box-sizing:border-box;border-radius:var(--radius-pill);background:var(--orange-deep);color:var(--on-orange-deep);display:inline-flex;align-items:center;justify-content:center;font-size:13px;font-weight:900}
+.active{display:inline-flex;align-items:center;gap:4px;padding:4px 6px 4px 12px;border:2px solid var(--line);border-radius:var(--radius-pill);background:var(--sun);font-weight:800;font-size:14px}
+.xb{all:unset;cursor:pointer;width:22px;height:22px;border-radius:var(--radius-pill);display:flex;align-items:center;justify-content:center;font-weight:900}
+.xb:hover{background:var(--surface-raised)}
+.sel{font:inherit;font-size:15px;font-weight:700;height:48px;padding:0 14px;border:2px solid var(--line);border-radius:var(--radius-sm);background:var(--surface-raised);color:var(--ink);min-width:0;width:100%}
+.flbl{font-weight:800;font-size:13px}
+.seg{display:flex;border:2px solid var(--line);border-radius:var(--radius-pill);overflow:hidden;height:48px;box-sizing:border-box}
+.seg button{all:unset;box-sizing:border-box;cursor:pointer;flex:1 1 0;display:flex;align-items:center;justify-content:center;padding:0 12px;font-weight:800;font-size:14px;white-space:nowrap}
+.seg button+button{border-left:2px solid var(--line)}
+.seg button:focus-visible{outline:none;box-shadow:inset 0 0 0 3px var(--focus)}
+/* tag de condição no canto inferior direito da foto */
+.da-card .da-card-media .da-card-cond{top:auto!important;left:auto!important;right:var(--space-2)!important;bottom:var(--space-2)!important}
+.da-card.da-card-sold .da-card-media .da-card-soldmark{right:auto!important;left:var(--space-2)!important}
+</style>
+</helmet>
+<div style="min-height: 100vh; background: var(--surface); display: flex; flex-direction: column;">
+<div data-escolha role="note" style="display: flex; align-items: center; gap: 12px; padding: 12px 32px; background: var(--success); color: #fff; font-weight: 800; font-size: 16px;"><span style="display: inline-flex; width: 28px; height: 28px; border-radius: 999px; background: #fff; color: var(--success); align-items: center; justify-content: center; font-size: 18px;">✓</span><span>Opção A — ESCOLHIDA · Botão “Filtros” com menu lateral</span><span style="font-weight: 600; opacity: .92;">É a versão usada em Achados (Fluxo 2), agora também em Meus favoritos.</span></div>
+<header style="border-bottom: 2px solid var(--line-soft);">
+<div style="max-width: 1520px; margin: 0 auto; padding: 16px 32px; display: flex; align-items: center; gap: 32px;">
+<a href="Achados.dc.html" aria-label="Desapega Aí — página inicial" style="display: block; width: 236px; height: 40px; overflow: hidden;">
+<img src="/_blob/05eeac5748edb58ccf6fe61dd7849194" alt="Desapega Aí" style="height: 40px; margin-left: -24px; display: block;">
+</a>
+
+<nav style="display: flex; gap: 24px; flex-grow: 1; justify-content: flex-end; align-items: center;">
+<span class="navb" style="border-bottom: 3px solid var(--orange);">Achados</span>
+<a class="navb" href="Achados.dc.html">Favoritos</a>
+<a class="navb" href="Achados.dc.html">Carrinho</a>
+<a class="navb" href="Fluxo3.dc.html">Minha loja</a>
+<a href="Fluxo4.dc.html" aria-label="Meu perfil" style="width: 44px; height: 44px; border-radius: var(--radius-pill); background: var(--lilac); border: 2px solid var(--line); display: flex; align-items: center; justify-content: center; font-family: var(--font-display); font-size: 20px; color: var(--ink); text-decoration: none;">C</a>
+</nav>
+</div>
+</header>
+
+<section style="background: var(--sun);">
+<div style="max-width: 1520px; margin: 0 auto; padding: 24px 32px 20px; display: flex; align-items: center; gap: 20px;">
+<x-import component-from-global-scope="DesapegaAi.Sticker" tone="pink" size="md" rotate="-6">Versão A</x-import>
+<div style="display: flex; flex-direction: column; gap: 2px; flex-grow: 1;">
+<span class="caption">Teste de funcionalidade · busca e filtros</span>
+<p class="body-strong" style="margin: 0; font-size: 18px;">Um botão “Filtros” abre um menu lateral com tipo, distância, condição e modalidade.</p>
+</div>
+<div class="panel" style="padding: 12px 18px; border-style: dashed; background: var(--surface); max-width: 420px;">
+<span class="caption" style="color: var(--orange-deep);">O que observar</span>
+<p class="small" style="margin: 2px 0 0;">• A pessoa encontra o botão de filtros?</p>
+<p class="small" style="margin: 2px 0 0;">• Entende que precisa clicar em “Aplicar filtros”?</p>
+<p class="small" style="margin: 2px 0 0;">• Percebe os filtros ativos depois de fechar o menu?</p>
+</div>
+</div>
+</section>
+<x-import component-from-global-scope="DesapegaAi.WaveDivider" above="sun" below="surface"></x-import>
+<main style="flex-grow: 1; max-width: 1520px; margin: 0 auto; padding: 16px 32px 80px; width: 100%; box-sizing: border-box; display: flex; flex-direction: column; gap: 20px;">
+<div>
+<span class="caption" style="color: var(--orange-deep);">Sugeridos pra você</span>
+<h1 class="h1" style="margin: 4px 0 4px; color: var(--orange);">Com base no que você viu e comprou</h1>
+</div>
+<form onSubmit="{{noSubmit}}" role="search" style="display: flex; gap: 12px; max-width: 900px; width: 100%;">
+<input class="search" placeholder="Busque por jaqueta, berço, livro…" value="{{q}}" onChange="{{onQ}}" aria-label="Buscar produtos" style="flex-grow: 1;">
+<x-import component-from-global-scope="DesapegaAi.Button" type="submit" size="lg">Buscar</x-import>
+<button type="button" class="fbtn" onClick="{{openDrawer}}" aria-haspopup="dialog"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16 M7 12h10 M10 18h4"></path></svg><span>Filtros</span><sc-if value="{{hasActive}}" hint-placeholder-val="{{ false }}"><span class="badge">{{activeCount}}</span></sc-if></button>
+</form>
+<sc-if value="{{hasActive}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center;">
+<sc-for list="{{actives}}" as="a" hint-placeholder-count="2">
+<span class="active">{{a.label}}<button type="button" class="xb" onClick="{{a.remove}}" aria-label="Tirar filtro {{a.label}}">×</button></span>
+</sc-for>
+<button type="button" class="linkb" onClick="{{clearAll}}" style="margin-left: 4px;">Limpar filtros</button>
+</div>
+</sc-if>
+<p class="hint" style="margin: 0;" role="status">{{countLabel}}</p>
+<sc-if value="{{hasItems}}" hint-placeholder-val="{{ true }}">
+<div class="pgrid">
+<sc-for list="{{list}}" as="p" hint-placeholder-count="10">
+<div><x-import component-from-global-scope="DesapegaAi.ListingCard" title="{{p.title}}" price="{{p.priceLabel}}" condition="{{p.cond}}" location="{{p.loc}}" tone="{{p.tone}}"></x-import></div>
+</sc-for>
+</div>
+</sc-if>
+<sc-if value="{{empty}}" hint-placeholder-val="{{ false }}">
+<div class="panel" style="padding: 48px; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 14px; border-style: dashed;">
+<x-import component-from-global-scope="DesapegaAi.Sticker" tone="sun" size="lg" rotate="-6">Opa!</x-import>
+<h2 class="h2" style="margin: 0;">Nada com esses filtros</h2>
+<p class="body" style="margin: 0; max-width: 480px; color: var(--ink-muted);">Tire algum filtro ou tente outra palavra na busca.</p>
+<x-import component-from-global-scope="DesapegaAi.Button" on-click="{{clearAll}}">Limpar filtros e busca</x-import>
+</div>
+</sc-if>
+</main>
+<sc-if value="{{drawer}}" hint-placeholder-val="{{ false }}">
+<div class="drawer-bg" onClick="{{closeDrawer}}"></div>
+<aside class="drawer" role="dialog" aria-modal="true" aria-labelledby="drt">
+<div style="display: flex; align-items: center; justify-content: space-between; padding: 24px 28px 12px;">
+<h2 id="drt" class="h2" style="margin: 0;">Filtros</h2>
+<button type="button" class="xb" onClick="{{closeDrawer}}" aria-label="Fechar filtros" style="width: 40px; height: 40px; border: 2px solid var(--line); font-size: 20px;">×</button>
+</div>
+<div class="drawer-body">
+<div class="fgroup"><h3>Tipo</h3><div class="opts">
+<sc-for list="{{dTipos}}" as="o" hint-placeholder-count="6"><button type="button" class="optb" aria-pressed="{{o.on}}" onClick="{{o.pick}}" style="background: {{o.bg}}; color: {{o.fg}};">{{o.label}}</button></sc-for>
+</div></div>
+<div class="fgroup"><h3>Distância</h3>
+<label for="draio" class="body-strong" style="font-size: 15px;">{{distPre}}<span style="font-family: var(--font-display); font-size: 22px; color: var(--orange-deep);">{{distVal}}</span></label>
+<input id="draio" class="range" type="range" min="1" max="80" step="1" value="{{distSlider}}" onChange="{{onDraftDist}}" aria-valuetext="{{distPre}}{{distVal}}" style="--p: {{distPct}}%; width: 100%; margin: 6px 0 0;">
+<div class="hint" aria-hidden="true" style="position: relative; height: 18px; font-size: 13px; white-space: nowrap;"><span style="position: absolute; left: 0;">1 km</span><span style="position: absolute; left: 24.1%; transform: translateX(-50%);">20</span><span style="position: absolute; left: 49.4%; transform: translateX(-50%);">40</span><span style="position: absolute; left: 74.7%; transform: translateX(-50%);">60</span><span style="position: absolute; right: 0; font-weight: 900; color: var(--orange-deep);">Qualquer</span></div>
+<span class="hint">A partir de Pinheiros, São Paulo.</span></div>
+<div class="fgroup"><h3>Condição</h3><div class="opts">
+<sc-for list="{{dConds}}" as="o" hint-placeholder-count="4"><button type="button" class="optb" aria-pressed="{{o.on}}" onClick="{{o.pick}}" style="background: {{o.bg}}; color: {{o.fg}};">{{o.label}}</button></sc-for>
+</div></div>
+<div class="fgroup"><h3>Modalidade</h3><div class="opts">
+<sc-for list="{{dMods}}" as="o" hint-placeholder-count="3"><button type="button" class="optb" aria-pressed="{{o.on}}" onClick="{{o.pick}}" style="background: {{o.bg}}; color: {{o.fg}};">{{o.label}}</button></sc-for>
+</div></div>
+</div>
+<div style="display: flex; gap: 12px; align-items: center; justify-content: space-between; padding: 16px 28px 24px; border-top: 2px solid var(--line-soft); background: var(--surface-raised);">
+<button type="button" class="linkb" onClick="{{clearDraft}}">Limpar tudo</button>
+<div style="display: flex; align-items: center; gap: 14px;">
+<span class="hint" role="status">{{applyLabel}}</span>
+<x-import component-from-global-scope="DesapegaAi.Button" size="lg" on-click="{{applyDraft}}">Aplicar filtros</x-import>
+</div>
+</div>
+</aside>
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1680,"height":1300}}'>
+var VARIANT = 'A';
+var ITEMS = [["Jaqueta jeans oversized, tam. M", 89, "Seminovo", "butter", "Pinheiros", "SP", 0.8, "Moda"], ["Kit de livros infantis", 0, "Usado", "sun", "Butantã", "SP", 4.1, "Infantil"], ["Vestido midi floral, tam. P", 60, "Novo com etiqueta", "pink", "Moema", "SP", 8.2, "Moda"], ["Luminária de mesa retrô", 45, "Usado", "lime", "Vila Madalena", "SP", 1.9, "Casa"], ["Tênis de corrida, nº 38", 110, "Seminovo", "lime", "Vila Mariana", "SP", 6.5, "Moda"], ["Patinete infantil azul", 70, "Com detalhes", "sun", "Perdizes", "SP", 3.4, "Infantil"], ["Sofá 2 lugares cinza", 450, "Usado", "lilac", "Pinheiros", "SP", 0.5, "Casa"], ["Box Harry Potter, 7 livros", 95, "Seminovo", "pink", "Lapa", "SP", 5.6, "Livros"], ["Berço de madeira com colchão", 0, "Usado", "butter", "Santana", "SP", 14, "Infantil"], ["Fone bluetooth com case", 150, "Seminovo", "lime", "Tatuapé", "SP", 13, "Eletrônicos"], ["Bicicleta aro 26", 320, "Com detalhes", "lilac", "Santo André", "SP", 19, "Esporte"], ["Cadeira de escritório", 0, "Com detalhes", "pink", "Guarulhos", "SP", 24, "Casa"], ["Body de bebê, kit com 5", 40, "Novo com etiqueta", "butter", "Pinheiros", "SP", 1.1, "Infantil"], ["Câmera digital compacta", 180, "Seminovo", "sun", "Itaim Bibi", "SP", 3.9, "Eletrônicos"], ["Romances clássicos, 12 livros", 0, "Usado", "lilac", "Vila Madalena", "SP", 2.2, "Livros"]], TIPOS = ["Moda", "Casa", "Infantil", "Livros", "Eletrônicos", "Esporte"], DISTS = [[0, "Qualquer distância"], [2, "Até 2 km"], [5, "Até 5 km"], [10, "Até 10 km"], [25, "Até 25 km"]], CONDS = ["Novo com etiqueta", "Seminovo", "Usado", "Com detalhes"], MODS = [["", "Venda e doação"], ["venda", "Só venda"], ["doacao", "Só doação"]];
+function brl(n) { return 'R$ ' + n.toFixed(2).replace('.', ',').replace(',00', ''); }
+function fold(s) { return String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, ''); }
+function none() { return { tipo: '', dist: 0, cond: '', mod: '' }; }
+function on(sel) { return { bg: sel ? 'var(--ink)' : 'var(--surface-raised)', fg: sel ? 'var(--sun)' : 'var(--ink)' }; }
+function apply(f, q) {
+  q = fold(q.trim());
+  return ITEMS.filter(function (it) {
+    return (!q || fold(it[0]).indexOf(q) >= 0) && (!f.tipo || it[7] === f.tipo) && (!f.dist || it[6] <= f.dist)
+      && (!f.cond || it[2] === f.cond) && (!f.mod || (f.mod === 'doacao' ? it[1] === 0 : it[1] > 0));
+  });
+}
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { q: '', f: none(), draft: none(), drawer: false }; }
+  setF(k, v) { var f = Object.assign({}, this.state.f); f[k] = v; this.setState({ f: f }); }
+  setD(k, v) { var d = Object.assign({}, this.state.draft); d[k] = d[k] === v ? none()[k] : v; this.setState({ draft: d }); }
+  renderVals() {
+    var s = this.state, self = this, f = s.f, d = s.draft;
+    var found = apply(f, s.q);
+    var list = found.map(function (it) { return { title: it[0], priceLabel: it[1] ? brl(it[1]) : 'Doação', cond: it[2], tone: it[3], loc: it[4] + ' · ' + String(it[6]).replace('.', ',') + ' km' }; });
+    var lbl = { tipo: f.tipo, dist: f.dist ? 'Até ' + f.dist + ' km' : '', cond: f.cond, mod: f.mod === 'venda' ? 'Só venda' : f.mod === 'doacao' ? 'Só doação' : '' };
+    var actives = ['tipo', 'dist', 'cond', 'mod'].filter(function (k) { return lbl[k]; }).map(function (k) { return { label: lbl[k], remove: function () { self.setF(k, none()[k]); } }; });
+    var draftN = apply(d, s.q).length;
+    var group = function (arr, key, valOf, labelOf) { return arr.map(function (x) { var v = valOf(x), sel = d[key] === v; return Object.assign({ label: labelOf(x), on: sel, pick: function () { self.setD(key, v); } }, on(sel)); }); };
+    return {
+      q: s.q, onQ: function (ev) { self.setState({ q: ev.target.value }); }, noSubmit: function () {},
+      f: { tipo: f.tipo, dist: String(f.dist), cond: f.cond, mod: f.mod },
+      list: list, hasItems: list.length > 0, empty: list.length === 0,
+      countLabel: list.length + (list.length === 1 ? ' produto encontrado' : ' produtos encontrados') + (actives.length ? ' com ' + actives.length + (actives.length === 1 ? ' filtro' : ' filtros') : ''),
+      actives: actives, hasActive: actives.length > 0, activeCount: actives.length,
+      clearAll: function () { self.setState({ f: none(), draft: none(), q: '' }); },
+      /* A: drawer with a draft that applies on "Aplicar filtros" */
+      drawer: s.drawer,
+      openDrawer: function () { self.setState({ drawer: true, draft: Object.assign({}, self.state.f) }); },
+      closeDrawer: function () { self.setState({ drawer: false }); },
+      dTipos: group(TIPOS, 'tipo', function (x) { return x; }, function (x) { return x; }),
+      distSlider: d.dist || 80, distPct: Math.round(((d.dist || 80) - 1) / 79 * 100),
+      distPre: d.dist ? 'Até ' : '', distVal: d.dist ? d.dist + ' km' : 'Qualquer distância',
+      onDraftDist: function (ev) { var v = parseInt(ev.target.value, 10) || 80; var dr = Object.assign({}, self.state.draft); dr.dist = v >= 80 ? 0 : v; self.setState({ draft: dr }); },
+      dConds: group(CONDS, 'cond', function (x) { return x; }, function (x) { return x; }),
+      dMods: group(MODS.slice(1), 'mod', function (x) { return x[0]; }, function (x) { return x[1]; }),
+      clearDraft: function () { self.setState({ draft: none() }); },
+      applyDraft: function () { self.setState({ f: Object.assign({}, self.state.draft), drawer: false }); },
+      applyLabel: draftN === 1 ? '1 resultado' : draftN + ' resultados',
+      /* B and C: live filters */
+      onTipo: function (ev) { self.setF('tipo', ev.target.value); },
+      onDist: function (ev) { self.setF('dist', parseInt(ev.target.value, 10) || 0); },
+      onCond: function (ev) { self.setF('cond', ev.target.value); },
+      onMod: function (ev) { self.setF('mod', ev.target.value); },
+      segMods: MODS.map(function (m) { var sel = f.mod === m[0]; return Object.assign({ short: m[0] === '' ? 'Todas' : m[0] === 'venda' ? 'Venda' : 'Doação', on: sel, pick: function () { self.setF('mod', m[0]); } }, on(sel)); }),
+      chips: ['Tudo'].concat(TIPOS).map(function (t) { var sel = t === 'Tudo' ? !f.tipo : f.tipo === t; return { label: t, on: sel, pick: function () { self.setF('tipo', t === 'Tudo' ? '' : t); } }; })
+    };
+  }
+}
+</script>
+</body>
+</html>

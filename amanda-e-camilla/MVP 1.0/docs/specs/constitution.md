@@ -2,11 +2,11 @@
 
 | Campo | Valor |
 |---|---|
-| Versão | 1.0.0 |
+| Versão | 1.0.1 |
 | Situação | **Ratificada e em vigor** desde 15/12/2026, com a aprovação de Amanda e Camilla. |
 | Data | 15/12/2026 |
-| Fonte de produto | [PRD_v2.0](amanda-e-camilla/docs/PRD_v2.0.md) |
-| Fonte técnica | [TechDesign](amanda-e-camilla/docs/TechDesign.md) (rascunho, ainda alinhado ao PRD v2.1) |
+| Fonte de produto | [PRD_v1.0](../PRD_v1.0.md) (escopo do MVP 1.0, o que é avaliado) |
+| Fonte técnica | [TechDesign](../../../MVP%202.0/docs/TechDesign_2.0.md) (rascunho, ainda alinhado ao PRD v2.1; fica na pasta do MVP 2.0) |
 
 ## Como ler este documento
 
@@ -18,7 +18,7 @@
 
 **Origem de cada regra:**
 
-- Códigos como `RN07`, `RNF06`, `US12`, `FS01` e `Q39` apontam para o PRD_v2.0.
+- Códigos como `RN07`, `RNF06`, `US12`, `FS01` e `Q39` apontam para o PRD_v1.0.
 - `TechDesign` aponta para uma decisão do documento técnico.
 - `Anexo A` aponta para uma decisão da equipe sobre algo que os outros documentos não definiam.
 - `[SUPOSIÇÃO - VALIDAR]` é a marca para suposições em specs futuras. Esta versão não tem nenhuma pendente.
@@ -27,14 +27,14 @@
 **Ordem de precedência em caso de conflito:**
 
 1. Esta Constituição.
-2. PRD_v2.0: o que o produto faz e em qual fase.
+2. PRD_v1.0: o que o produto faz e em qual fase.
 3. Spec da funcionalidade.
 4. TechDesign: como construir.
 5. Protótipo: referência visual e de textos.
 
-Se esta Constituição contradisser o PRD_v2.0, o trabalho no ponto em conflito DEVE parar até que um dos dois seja corrigido: a Constituição por emenda, o PRD por decisão da equipe. Ninguém DEVE resolver o conflito por conta própria no código.
+Se esta Constituição contradisser o PRD_v1.0, o trabalho no ponto em conflito DEVE parar até que um dos dois seja corrigido: a Constituição por emenda, o PRD por decisão da equipe. Ninguém DEVE resolver o conflito por conta própria no código.
 
-O [PRD.md](amanda-e-camilla/docs/PRD.md) (v2.1) é registro histórico e NÃO DEVE ser usado como fonte de escopo.
+O PRD v2.1 (`amanda-e-camilla/docs/PRD.md`, hoje só no histórico do git) e o [PRD 2.0](../../../MVP%202.0/docs/PRD_2.0.md), que descreve o incremento do MVP 2.0, NÃO DEVEM ser usados como fonte de escopo do MVP.
 
 ## Dados iniciais do projeto
 
@@ -186,7 +186,7 @@ Nenhuma spec, migração ou código PODE violar estas regras. Cada invariante do
 
 ### 2.3 Design da interface
 
-- A interface DEVE seguir o design system do projeto, em [tokens.css](amanda-e-camilla/prototipo/artefatos/ds/desapegaai/tokens.css) (RNF08). Cores e medidas cobertas pelos tokens NÃO DEVEM ser escritas diretamente nos componentes.
+- A interface DEVE seguir o design system do projeto, em [tokens.css](../../prototipo/artefatos/ds/desapegaai/tokens.css) (RNF08). Cores e medidas cobertas pelos tokens NÃO DEVEM ser escritas diretamente nos componentes.
 - As mensagens DEVEM usar o texto exato dos critérios de aceitação do PRD.
 - Listagens e áreas pessoais DEVEM ter estado vazio com orientação. A listagem DEVE ter estado de carregamento, e a publicação, estado de erro com "Tentar novamente" (RNF05).
 - Campos obrigatórios DEVEM ter *, com o erro junto ao campo e o resumo de erros no topo do formulário (RNF04).
@@ -241,20 +241,22 @@ Uma dependência nova só PODE entrar se atender a **todos** os critérios:
 
 ### 4.1 Organização de diretórios
 
-Os artefatos e o código ficam na pasta da equipe, conforme o [README](README.md) do repositório. A estrutura vem da Spec. A organização dentro de `src/` é livre, desde que respeite o PR-04.
+Os artefatos e o código ficam na pasta da equipe, conforme o [README](../../../README.md) da equipe. A estrutura vem da Spec. A organização dentro de `src/` é livre, desde que respeite o PR-04.
 
 ```text
-constitution.md
 amanda-e-camilla/
-├── docs/            PRD, TechDesign e specs
-├── prototipo/
-├── api/
-│   ├── src/         um diretório por módulo
-│   ├── migrations/
-│   └── tests/
-└── web/
-    ├── src/
-    └── e2e/
+├── README.md
+├── MVP 1.0/             escopo construído e avaliado
+│   ├── docs/            PRD_v1.0 e specs/ (esta Constituição e uma pasta por funcionalidade)
+│   ├── prototipo/       protótipo só com as telas do MVP
+│   ├── api/
+│   │   ├── src/         um diretório por módulo
+│   │   ├── migrations/
+│   │   └── tests/
+│   └── web/
+│       ├── src/
+│       └── e2e/
+└── MVP 2.0/             visão (Fase 2): PRD_2.0, TechDesign e protótipo completo
 ```
 
 ### 4.2 Nomenclatura
@@ -376,7 +378,7 @@ Correção de defeito DEVE incluir um teste que falhava antes dela.
 
 Nenhum código de funcionalidade DEVE ser escrito antes de a spec ser aprovada.
 
-1. **Conferir o escopo:** a funcionalidade está no PRD_v2.0 e na fase atual. Se não estiver, a mudança começa pelo PRD.
+1. **Conferir o escopo:** a funcionalidade está no PRD_v1.0 e na fase atual. Se não estiver, a mudança começa pelo PRD.
 2. **Escrever a spec** com o conteúdo da seção 6.2.
 3. **Revisar** contra o checklist da seção 6.3.
 4. **Aprovar:** quem não escreveu a spec aprova.
@@ -404,7 +406,7 @@ Correção de defeito que não muda comportamento especificado e mudança só de
 
 Uma spec só PODE ser aprovada se todas as respostas forem "sim":
 
-- [ ] Tudo o que ela propõe está no PRD_v2.0?
+- [ ] Tudo o que ela propõe está no PRD_v1.0?
 - [ ] Nada da Fase 2 entrou no MVP?
 - [ ] Nenhuma invariante é violada?
 - [ ] Cada critério pode ser verificado por um teste?
@@ -417,7 +419,7 @@ Uma spec só PODE ser aprovada se todas as respostas forem "sim":
 
 - Todo código DEVE ser revisado por alguém da equipe que não o escreveu.
 - Código gerado por IA segue as mesmas regras, e quem o envia responde por ele.
-- Agentes de IA DEVEM ler esta Constituição, o PRD_v2.0 e a spec antes de gerar código.
+- Agentes de IA DEVEM ler esta Constituição, o PRD_v1.0 e a spec antes de gerar código.
 - Agentes de IA NÃO DEVEM criar funcionalidades, regras ou mensagens que não estejam nesses documentos. Na falta de informação, DEVEM parar e perguntar, ou marcar `[SUPOSIÇÃO - VALIDAR]`.
 - Agentes de IA NÃO DEVEM alterar esta Constituição nem o PRD sem pedido explícito da equipe.
 - Mensagens de commit DEVEM dizer o que mudou, com um prefixo de tipo, por exemplo: `docs: preenche a spec de favoritos`.
@@ -430,7 +432,7 @@ Uma spec só PODE ser aprovada se todas as respostas forem "sim":
 **Emenda:**
 
 1. **Propor:** descrever o artigo afetado, o texto atual, o texto novo, o motivo e o impacto em specs e código existentes.
-2. **Avaliar:** verificar se a mudança contradiz o PRD_v2.0. Se contradisser, o PRD DEVE ser atualizado antes.
+2. **Avaliar:** verificar se a mudança contradiz o PRD_v1.0. Se contradisser, o PRD DEVE ser atualizado antes.
 3. **Aprovar:** Amanda e Camilla aprovam.
 4. **Registrar:** atualizar a versão e o histórico em um commit exclusivo.
 5. **Adequar:** listar as specs afetadas e ajustá-las antes de continuar a construção delas.
@@ -468,17 +470,18 @@ Pontos que os outros documentos não definiam, resolvidos da forma mais simples 
 
 ## Anexo B: Como usar os documentos ainda não atualizados
 
-O TechDesign, a Spec e o protótipo seguem o PRD v2.1. Eles não precisam ser reescritos para o MVP começar: continuam como referência, com estas regras.
+O TechDesign e o protótipo completo (`MVP 2.0/prototipo/`) seguem o PRD v2.1. Eles não precisam ser reescritos para o MVP começar: continuam como referência, com estas regras.
 
 | Documento | Regra de uso no MVP |
 |---|---|
 | TechDesign e Spec | Vale somente o que atende às dez funcionalidades da seção 1.2. O restante é referência para a Fase 2. |
-| TechDesign e Spec | Q04, Q31 e Q33 aparecem como pendentes, mas valem as decisões do PRD_v2.0: "Bairro e cidade" no anúncio, recuperação de senha na Fase 2 e detalhe só com login. |
+| TechDesign e Spec | Q04, Q31 e Q33 aparecem como pendentes, mas valem as decisões do PRD_v1.0: "Bairro e cidade" no anúncio, recuperação de senha na Fase 2 e detalhe só com login. |
 | TechDesign | A localização vem do formulário de anúncio (RN43), não do perfil, e não há coordenadas. |
 | TechDesign | A exclusão de anúncio segue a seção 5.5. O aceite de termos não se aplica ao MVP. |
-| Protótipo | As telas e os trechos da Fase 2 são só visão. O campo "Bairro e cidade" segue o estilo dos outros campos do formulário. |
+| Protótipo | Para o MVP, vale o protótipo de `MVP 1.0/prototipo/`, que já segue o PRD_v1.0. O protótipo completo (`MVP 2.0/prototipo/`) é só visão. |
 
 ## Histórico
 
 - **1.0.0 (15/12/2026):** primeira versão, aprovada por Amanda e Camilla.
+- **1.0.1 (15/12/2026):** correção de texto, sem mudar o sentido. O PRD_v2.0 passou a se chamar PRD_v1.0 (MVP 1.0), e os documentos foram separados nas pastas `MVP 1.0/` e `MVP 2.0/`. Links, organização de diretórios (4.1) e Anexo B atualizados.
   - Antes da ratificação, as 16 suposições iniciais foram resolvidas (Anexo A), sem mudança no escopo do MVP.

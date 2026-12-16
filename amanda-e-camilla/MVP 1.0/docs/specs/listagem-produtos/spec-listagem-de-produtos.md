@@ -2,14 +2,19 @@
 
 | Campo | Valor |
 |---|---|
-| Versão | 1.0 |
+| Versão | 1.1 |
 | Situação | Rascunho, aguardando aprovação |
+| Autoria | Amanda e Camilla |
 | Data | 15/12/2026 |
 | Fase | MVP |
-| Origem | [PRD_v2.0](PRD_v2.0.md): US09; RN08, RN31, RN44 e RN45; RF-DES-01, RF-DES-02 e RF-DES-13 |
-| Regras invioláveis | [Constituição](../../constitution.md): INV-07, INV-09, INV-10 e INV-14 |
+| Origem | [PRD_v1.0](../../PRD_v1.0.md): US09; RN08, RN31, RN44 e RN45; RF-DES-01, RF-DES-02 e RF-DES-13 |
+| Regras invioláveis | [Constituição](../constitution.md): INV-07, INV-08, INV-09, INV-10 e INV-14 |
+| Protótipo | `MVP 1.0/prototipo/`: vitrine no Fluxo 1, "Achados" no Fluxo 2 |
+| Plano e tarefas | [plano.md](plano.md) e [task.md](task.md) |
 
-Esta especificação diz **o que** a listagem faz e **por quê**. Ela não traz decisões técnicas.
+Esta especificação diz **o que** a listagem faz e **por quê**. Ela não traz decisões técnicas: rotas, dados, testes e dependências estão no [plano](plano.md). A seção 10 mostra onde cada item exigido pela Constituição está respondido.
+
+**Objetivo:** mostrar os produtos disponíveis, do mais recente para o mais antigo, para que as pessoas encontrem o que querem. Sem login, a pessoa vê uma amostra de 8 produtos por categoria; com login, vê todos.
 
 ## 1. Por quê
 
@@ -214,7 +219,7 @@ O nome "Achados da semana" não limita a data: a vitrine mostra os 8 mais recent
 
 - dividir a lista em páginas ou carregar aos poucos;
 - atualizar a lista sozinha enquanto a página está aberta;
-- link "Ver todos" da vitrine, que aparece no protótipo, porque visitantes só veem a vitrine.
+- link "Ver todos" da vitrine, porque visitantes só veem a vitrine. Ele aparecia no protótipo completo e foi retirado do protótipo do MVP 1.0.
 
 ## 6. Decisões tomadas nesta especificação
 
@@ -232,3 +237,46 @@ Estes pontos seguem o comportamento atual do protótipo:
 - clicar em um produto da vitrine não abre nada (CS06).
 
 Não há questões em aberto.
+
+## 7. Dados pessoais
+
+A listagem não coleta nenhum dado. Os cards mostram só dados do anúncio: foto, nome, preço, condição, categoria e bairro e cidade informados no anúncio (RN43). Nome, e-mail, WhatsApp e CEP de quem anunciou não aparecem (CS15).
+
+## 8. Invariantes afetadas
+
+| Invariante | O que garante | Critérios |
+|---|---|---|
+| INV-07 | Anúncio indisponível não aparece na listagem | CS16, CS17 |
+| INV-08 | Anúncio excluído não volta a aparecer | CS18 |
+| INV-09 | E-mail, WhatsApp e CEP não aparecem | CS15 |
+| INV-10 | Sem login, só a vitrine com filtro por categoria | CS01 a CS06, CS08 |
+| INV-14 | Do mais recente para o mais antigo, sem opção de ordenar | CS01, CS07, CS10, CS17 |
+
+## 9. Suposições
+
+- O preço anterior (CS13) é registrado pela funcionalidade de edição de anúncio quando o preço baixa. Se ela não registrar, o card mostra só o preço atual (CS14).
+- O protótipo não compartilha estado entre pranchetas. Por isso, a jornada J3 (ver o próprio anúncio em "Achados") só pode ser verificada no produto, não no protótipo.
+
+## 10. Conformidade com a Constituição (Art. 6.2)
+
+A Constituição pede 12 itens em cada spec. Os que são decisões técnicas ficam no plano, para que esta spec continue dizendo só o quê e o porquê.
+
+| Item do Art. 6.2 | Onde está |
+|---|---|
+| 1. Identificação | Cabeçalho |
+| 2. Objetivo | Abertura |
+| 3. Histórias, regras, requisitos e fase | Cabeçalho ("Origem" e "Fase") |
+| 4. Fora do escopo, inclusive Fase 2 | Seção 5 |
+| 5. Critérios Dado/Quando/Então com as mensagens do PRD | Seção 4. As mensagens de CS20 a CS22 estão no PRD_v1.0 desde a revisão de 15/12/2026 (US09). |
+| 6. Telas e rotas, com regra de acesso | Telas e acesso: seção 2. Rotas: [plano](plano.md), seções 3.2 e 4.2 |
+| 7. Dados e dados pessoais | Dados pessoais: seção 7. Armazenamento: [plano](plano.md), seção 1.1 |
+| 8. Erros e casos de borda | Jornada J4, CS02, CS03, CS17, CS20 a CS22 |
+| 9. Invariantes e como são garantidas | Seção 8 e [plano](plano.md), seção 1 |
+| 10. Plano de testes, um por critério | [task.md](task.md), tabela de rastreabilidade |
+| 11. Dependências novas | [plano](plano.md), seção 7: só `pytest`, de desenvolvimento |
+| 12. Questões em aberto e suposições | Seções 6 e 9 |
+
+## Histórico
+
+- **1.0 (15/12/2026):** primeira versão.
+- **1.1 (15/12/2026):** autoria, objetivo, INV-08, dados pessoais, invariantes, suposições e conformidade com o Art. 6.2. Links do PRD e da Constituição corrigidos. Os critérios não mudaram.

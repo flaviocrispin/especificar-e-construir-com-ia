@@ -1,6 +1,10 @@
 # PRD — Desapega Aí
 
-> **PRD_v2.0: escopo dividido em MVP e Fase 2 (15/12/2026).** Este documento é uma cópia do `PRD.md` (versão 2.1), que continua preservado sem alterações. O nome "PRD_v2.0" identifica esta segunda versão do documento e não se confunde com a v2.0 de 14/12/2026 citada no histórico (seção 14).
+> **PRD_v1.0: PRD do MVP 1.0, a primeira versão do produto (15/12/2026).** Este documento define o escopo do **MVP 1.0** e é a base dos próximos incrementos. Ele partiu do PRD v2.1, que continua no histórico do git em `docs/PRD.md`. Até a separação das pastas, este arquivo se chamava "PRD_v2.0". O nome mudou para indicar a versão do produto, e não a revisão do documento.
+>
+> **O que fica para depois:** os itens marcados como **Fase 2** neste documento formam o **MVP 2.0**. O que o MVP 2.0 acrescenta a este documento e o que muda nele está em [`../../MVP 2.0/docs/PRD_2.0.md`](../../MVP%202.0/docs/PRD_2.0.md). Em caso de dúvida sobre o MVP 1.0, vale este documento.
+>
+> **Sobre o nome:** "PRD_v1.0" indica a versão do **produto** (MVP 1.0). Não é a revisão v1.0 do documento, de 14 histórias, citada no histórico (seção 14). Para a avaliação do módulo, vale este documento.
 >
 > O que muda aqui é principalmente a **prioridade**. As histórias, as numerações e os critérios de aceitação da v2.1 foram mantidos, e cada item indica a que fase pertence. Os poucos acréscimos para o MVP funcionar estão na seção 2.3. A divisão está na seção 2.1.
 
@@ -29,8 +33,9 @@
 | Tipo       | Aplicação web (projeto acadêmico)                              |
 | Equipe     | Amanda e Camilla                                               |
 | Situação   | Em especificação, com protótipo navegável atualizado           |
-| Protótipo  | `prototipo/` (ver seção 12)                                    |
-| Escopo     | MVP com dez funcionalidades; demais itens na Fase 2 (seção 2.1) |
+| Protótipo  | `MVP 1.0/prototipo/` (ver seção 12)                            |
+| Versão     | MVP 1.0                                                        |
+| Escopo     | MVP com dez funcionalidades; demais itens na Fase 2 (seção 2.1), detalhada no PRD do MVP 2.0 |
 
 ---
 
@@ -180,12 +185,12 @@ No MVP, o interessado busca, filtra, vê detalhes, salva favoritos e consulta a 
 
 **Localização do anúncio**
 
-- RN43 — *(nova no PRD_v2.0)* Todo anúncio deve informar bairro e cidade, em um campo de texto simples. Não há CEP, mapa nem cálculo de distância no MVP. Essa é a localização exibida nos cards e no detalhe do produto.
+- RN43 — *(nova no PRD_v1.0)* Todo anúncio deve informar bairro e cidade, em um campo de texto simples. Não há CEP, mapa nem cálculo de distância no MVP. Essa é a localização exibida nos cards e no detalhe do produto.
 
 **Listagem e acesso no MVP**
 
-- RN44 — *(nova no PRD_v2.0)* No MVP, a listagem aparece sempre da publicação mais recente para a mais antiga, sem opção de mudar a ordem.
-- RN45 — *(nova no PRD_v2.0)* Visitantes veem somente a vitrine "Achados da semana", com filtro por categoria. A busca, os demais filtros e o detalhe do produto exigem login.
+- RN44 — *(nova no PRD_v1.0)* No MVP, a listagem aparece sempre da publicação mais recente para a mais antiga, sem opção de mudar a ordem.
+- RN45 — *(nova no PRD_v1.0)* Visitantes veem somente a vitrine "Achados da semana", com filtro por categoria. A busca, os demais filtros e o detalhe do produto exigem login.
 
 ### 5.3 Fase de cada premissa e regra
 
@@ -210,7 +215,7 @@ O texto das premissas e regras vindas da v2.1 não mudou. As regras RN43 a RN45 
 | RN32 a RN34                  | Fase 2         | Chat do pedido e notificações.                                                                                   |
 | RN35, RN36                   | MVP            | —                                                                                                                |
 | RN37                         | Fase 2         | Perfil.                                                                                                          |
-| RN38                         | MVP (parcial)  | Os dados públicos aparecem no detalhe do produto já no MVP. Liberar o WhatsApp após o pedido é da Fase 2.        |
+| RN38                         | MVP (parcial)  | Os dados públicos aparecem no detalhe do produto já no MVP, com o bairro e a cidade do anúncio (RN43). Liberar o WhatsApp após o pedido é da Fase 2. |
 | RN39, RN40                   | Fase 2         | Troca de senha e exclusão de conta.                                                                              |
 | RN41, RN42                   | Fase 2         | Ordenação e distância. No MVP, a listagem usa a ordem fixa da RN44.                                         |
 | RN43                         | MVP            | Localização informada no formulário de anúncio.                                                                  |
@@ -223,7 +228,7 @@ O texto das premissas e regras vindas da v2.1 não mudou. As regras RN43 a RN45 
 
 > As histórias US01 a US14 vêm da versão 1.0. As histórias US15 a US29 entraram na v2.0. As histórias US30 a US34 são novas na v2.1. Todas foram revisadas para refletir o protótipo atualizado.
 >
-> **Como ler as fases:** cada história traz a linha "Fase". Nas histórias do MVP, os critérios marcados com **[Fase 2]** não fazem parte da entrega do MVP. Quando só um trecho do critério fica para depois, a marca diz qual. Nas histórias da Fase 2, todos os critérios são da Fase 2. Os textos dos critérios vindos da v2.1 não foram alterados; os critérios acrescentados trazem a indicação *(novo no PRD_v2.0)*.
+> **Como ler as fases:** cada história traz a linha "Fase". Nas histórias do MVP, os critérios marcados com **[Fase 2]** não fazem parte da entrega do MVP. Quando só um trecho do critério fica para depois, a marca diz qual. Nas histórias da Fase 2, todos os critérios são da Fase 2. Os textos dos critérios vindos da v2.1 não foram alterados; os critérios acrescentados trazem a indicação *(novo no PRD_v1.0)*.
 
 ### 6.1 Cadastro e autenticação
 
@@ -293,7 +298,7 @@ Como anunciante, quero cadastrar um produto, para disponibilizá-lo a outras pes
 - A confirmação mostra o resumo (nome, categoria, condição, quantidade de fotos, preço e "frete calculado pela distância", se for venda) e as opções "Revisar" e "Publicar agora". **[Fase 2: texto "frete calculado pela distância"]**
 - Ao clicar em "Publicar agora", vejo "Produto publicado!" e o anúncio aparece na página inicial e em "Meus anúncios".
 - Os campos obrigatórios são marcados com * e são: fotos (1 a 5), nome, descrição, categoria (chips), condição e modalidade.
-- *(novo no PRD_v2.0)* O formulário também tem o campo de texto obrigatório "Bairro e cidade", que aparece no card e no detalhe do produto (RN43).
+- *(novo no PRD_v1.0)* O formulário também tem o campo de texto obrigatório "Bairro e cidade", que aparece no card e no detalhe do produto (RN43).
 - Se faltar algum campo, o sistema mostra o resumo "Faltam N coisas para publicar." e destaca cada campo em vermelho com sua mensagem.
 - Durante o preenchimento, a "Prévia do anúncio" mostra como o card vai aparecer.
 - **Se a publicação falhar** (erro do servidor), o sistema mostra um aviso de erro, **mantém os dados preenchidos** e oferece "Tentar novamente".
@@ -425,8 +430,11 @@ Como visitante ou usuário, quero ver os produtos disponíveis, para encontrar i
 - Enquanto a listagem carrega, vejo "Carregando produtos..." com cards de esqueleto no lugar dos produtos.
 - Cada card mostra foto, nome, preço (ou "Doação"), preço anterior riscado quando houver redução, condição (etiqueta no canto inferior direito da foto) e localização.
 - Apenas anúncios disponíveis aparecem.
-- *(novo no PRD_v2.0)* No MVP, os produtos de "Achados" aparecem do mais recente para o mais antigo (RN44).
-- *(novo no PRD_v2.0)* Sem login, não é possível usar a busca nem abrir o detalhe de um produto (RN45).
+- *(novo no PRD_v1.0)* No MVP, os produtos de "Achados" aparecem do mais recente para o mais antigo (RN44).
+- *(novo no PRD_v1.0)* Sem login, não é possível usar a busca nem abrir o detalhe de um produto (RN45).
+- *(novo no PRD_v1.0)* A vitrine "Achados da semana" mostra os 8 produtos disponíveis mais recentes, de qualquer data. A categoria filtra todos os produtos disponíveis antes desse limite.
+- *(novo no PRD_v1.0)* Sem produtos disponíveis (ou sem produtos na categoria escolhida na vitrine), vejo "Ainda não há produtos por aqui.".
+- *(novo no PRD_v1.0)* Se a lista não carregar, vejo "Não foi possível carregar os produtos." e o botão "Tentar novamente", que carrega a lista sem recarregar a página.
 
 #### US10 — Busca de produtos
 
@@ -486,6 +494,7 @@ Como interessado, quero ver os detalhes de um produto, para avaliar se tenho int
 - Para venda, há o botão "Adicionar ao carrinho"; para doação, o botão "Quero a doação". **[Fase 2]**
 - A página mostra o botão "Fazer uma pergunta" e a seção "Perguntas sobre este produto" (US13). **[Fase 2]**
 - Há o atalho de navegação "Achados / categoria / produto".
+- *(novo no PRD_v1.0)* No MVP, o bairro e a cidade exibidos junto aos dados do anunciante são os do anúncio (RN43), porque o cadastro não pede esse dado.
 
 #### US16 — Favoritos
 
@@ -686,7 +695,7 @@ Como comprador, quero ver meus pedidos e acompanhar cada etapa, para saber quand
 **Critérios de aceitação:**
 
 - **Dado que** estou autenticado, **quando** acesso "Meus pedidos", **então** vejo a lista dos meus pedidos de compra e de doação.
-- *(novo no PRD_v2.0)* No MVP, a lista mostra pedidos de exemplo já cadastrados, porque a criação de pedidos (US19 a US23) é da Fase 2.
+- *(novo no PRD_v1.0)* No MVP, a lista mostra pedidos de exemplo já cadastrados, porque a criação de pedidos (US19 a US23) é da Fase 2.
 - Cada pedido mostra número, tipo (Compra ou Doação), data, produtos, anunciantes, total e status geral (RN27), com o botão "Ver detalhes". **[Fase 2: botão "Ver detalhes"]**
 - O detalhe do pedido mostra, para cada item, uma linha do tempo com as etapas da RN26 e as datas das etapas já concluídas. **[Fase 2]**
 - Para entrega, o detalhe mostra o CEP de entrega e, depois de "Enviado", o código de rastreio. Para retirada, mostra quando o item foi retirado. **[Fase 2]**
@@ -772,7 +781,7 @@ Como usuário, quero excluir minha conta, para deixar de usar a plataforma.
 | RF-ANU-09 | Permitir alternar entre "Disponível" e "Indisponível", retirando o anúncio indisponível da listagem pública.          | US08         | Sim           | MVP |
 | RF-ANU-10 | Em caso de erro ao publicar, manter os dados e oferecer "Tentar novamente".                                            | US03         | Sim (simulado) | MVP |
 | RF-ANU-11 | Listar as perguntas pendentes dos anúncios do usuário, com resumo do anúncio, e permitir respondê-las.                 | US30         | Sim           | Fase 2 |
-| RF-ANU-12 | Exigir bairro e cidade no formulário de anúncio e exibi-los no card e no detalhe do produto.                          | US03         | Não (campo novo no PRD_v2.0) | MVP |
+| RF-ANU-12 | Exigir bairro e cidade no formulário de anúncio e exibi-los no card e no detalhe do produto.                          | US03         | Não (campo novo no PRD_v1.0) | MVP |
 
 ### 7.3 Descoberta (RF-DES)
 
@@ -837,7 +846,7 @@ Como usuário, quero excluir minha conta, para deixar de usar a plataforma.
 | RNF05 | **Estados de tela:** listagens e áreas pessoais têm estado vazio com orientação e atalho (carrinho, favoritos, meus anúncios, perguntas, mensagens, notificações, meus pedidos e busca sem resultado). A listagem tem estado de carregamento e a publicação tem estado de erro com "Tentar novamente". | MVP: favoritos, meus anúncios, meus pedidos, busca sem resultado, carregamento e erro ao publicar. Fase 2: carrinho, perguntas, mensagens e notificações |
 | RNF06 | **Privacidade:** e-mail, WhatsApp e CEP nunca aparecem publicamente. O WhatsApp só é visto pelas partes de um pedido. As conversas são visíveis só para os participantes. | MVP: e-mail, WhatsApp e CEP não aparecem publicamente. Fase 2: WhatsApp entre as partes e conversas |
 | RNF07 | **Segurança de acesso:** áreas pessoais (favoritos, carrinho, pedidos, mensagens, notificações, meus anúncios e perfil) exigem autenticação. A senha é sempre exibida mascarada. | MVP: favoritos, pedidos, meus anúncios e senha mascarada. Fase 2: carrinho, mensagens, notificações e perfil |
-| RNF08 | **Identidade visual:** a interface segue o design system "Desapega Aí" (`prototipo/artefatos/ds/desapegaai/tokens.css`).                           | MVP e Fase 2 |
+| RNF08 | **Identidade visual:** a interface segue o design system "Desapega Aí" (`MVP 1.0/prototipo/artefatos/ds/desapegaai/tokens.css`).                           | MVP e Fase 2 |
 | RNF09 | **Atualização das notificações e mensagens:** novas mensagens e notificações aparecem em até alguns segundos com a página aberta, sem recarregar. Não é necessário tempo real. | Fase 2 |
 
 ---
@@ -893,7 +902,7 @@ Avatar → "Meu perfil" → "Editar perfil" → salvar → "Perfil atualizado!" 
 
 ## 10. Fase 2 e funcionalidades fora do escopo
 
-Estar fora do MVP não é o mesmo que estar fora do escopo. A seção 10.1 lista o que está **previsto para a Fase 2**. A seção 10.2 lista o que **não está previsto em nenhuma fase**.
+Estar fora do MVP não é o mesmo que estar fora do escopo. A seção 10.1 lista o que está **previsto para a Fase 2**. A seção 10.2 lista o que **não está previsto em nenhuma fase**. A Fase 2 corresponde ao MVP 2.0, descrito no [PRD 2.0](../../MVP%202.0/docs/PRD_2.0.md).
 
 ### 10.1 Previstas para a Fase 2
 
@@ -965,10 +974,10 @@ As decisões já tomadas continuam válidas. Quando tratam de itens da Fase 2, s
 | Q25    | Validação do campo de frete no anúncio.                              | **v2.1:** não há campo de frete no anúncio (RN10).                                                          | Decisão da equipe    |
 | Q26    | Frete de doação com entrega: quem define e como é pago?              | **v2.1:** a plataforma calcula pela mesma regra da venda, e o interessado paga pela simulação de pagamento.  | Protótipo            |
 | Q34    | Quais estados de carregamento e de erro serão exibidos?              | **v2.1:** carregamento da listagem ("Carregando produtos..." com esqueletos) e erro ao publicar, com "Tentar novamente" e dados mantidos. | Protótipo |
-| Q38    | De onde vêm os pedidos da lista no MVP?                              | **PRD_v2.0:** de pedidos de exemplo já cadastrados. A criação de pedidos (US19 a US23) fica para a Fase 2.   | Decisão da equipe    |
-| Q39    | Haverá contato entre interessado e anunciante no MVP?                | **PRD_v2.0:** não. Perguntas públicas, chat e avisos ficam para a Fase 2.                                    | Decisão da equipe    |
-| Q31    | Haverá recuperação de senha?                                         | **PRD_v2.0:** sim, na Fase 2. No MVP, o link "Esqueci minha senha" não aparece.                              | Decisão da equipe    |
-| Q33    | Visitantes podem abrir o detalhe e usar a busca sem login?           | **PRD_v2.0:** não. Sem login, só a vitrine pública com filtro por categoria (RN45).                          | Decisão da equipe    |
+| Q38    | De onde vêm os pedidos da lista no MVP?                              | **PRD_v1.0:** de pedidos de exemplo já cadastrados. A criação de pedidos (US19 a US23) fica para a Fase 2.   | Decisão da equipe    |
+| Q39    | Haverá contato entre interessado e anunciante no MVP?                | **PRD_v1.0:** não. Perguntas públicas, chat e avisos ficam para a Fase 2.                                    | Decisão da equipe    |
+| Q31    | Haverá recuperação de senha?                                         | **PRD_v1.0:** sim, na Fase 2. No MVP, o link "Esqueci minha senha" não aparece.                              | Decisão da equipe    |
+| Q33    | Visitantes podem abrir o detalhe e usar a busca sem login?           | **PRD_v1.0:** não. Sem login, só a vitrine pública com filtro por categoria (RN45).                          | Decisão da equipe    |
 
 ### 11.2 Parcialmente resolvidas
 
@@ -1011,26 +1020,32 @@ As decisões já tomadas continuam válidas. Quando tratam de itens da Fase 2, s
 
 ### 12.1 Pranchetas e arquivos
 
-Protótipo navegável produzido no Claude Design, em `prototipo/`:
+Há dois protótipos, os dois produzidos no Claude Design. Os caminhos partem da pasta `amanda-e-camilla/`.
 
-| **Prancheta**                                         | **Arquivo**                       | **Conteúdo**                                                                 | **Fase** |
-| ----------------------------------------------------- | --------------------------------- | ---------------------------------------------------------------------------- | --- |
-| Fluxo 1 — Início, entrar e criar conta                | `artefatos/Main.dc.html`          | Página inicial pública, login, cadastro e conta criada.                      | MVP |
-| Fluxo 2 — Login, achados, carrinho e compra           | `artefatos/Fluxo2.dc.html`        | Achados (carregamento, busca, filtros, ordenação), Imperdíveis, sugestões, favoritos, detalhe com frete e perguntas, carrinho, finalização, pagamento simulado, doação, Meus pedidos, detalhe do pedido, Mensagens e sininho. | MVP: login, achados (carregamento, busca e filtros), favoritos, detalhe e lista Meus pedidos. Fase 2: demais telas |
-| Fluxo 3 — Meus anúncios e novo anúncio                | `artefatos/Fluxo3.dc.html`        | Meus anúncios (com anúncio e perguntas de exemplo), perguntas pendentes, novo anúncio, edição, confirmação, erro ao publicar, disponibilidade e exclusão. | MVP, exceto perguntas pendentes e textos de frete |
-| Fluxo 4 — Meu perfil e edição                         | `artefatos/Fluxo4.dc.html`        | Perfil, edição, troca de senha e exclusão de conta.                          | Fase 2 |
-| Achados — página principal logada                     | `artefatos/Achados.dc.html`       | Mesma lógica do Fluxo 2, aberta direto em "Achados".                         | Igual ao Fluxo 2 |
-| Teste de variantes                                    | `artefatos/comparacoes/`          | As 9 pranchetas comparadas (seção 12.2), cada uma marcada como escolhida ou não. | Categoria e busca: MVP. Região: Fase 2 |
-| Exportação navegável (versão mais recente)            | `html/desapega-ai-prototipo.html` | Reúne as pranchetas dos fluxos em uma página.                                | Reúne as duas fases |
+| **Protótipo**          | **Pasta**              | **Para quê**                                                                                                                                  |
+| ---------------------- | ---------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| **MVP 1.0** (este PRD) | `MVP 1.0/prototipo/`   | Só as telas do MVP: é o que será construído e avaliado. `html/desapega-ai-prototipo-mvp1.html` abre como um app, da página inicial até Meus pedidos, sem passar por nenhuma tela da Fase 2. |
+| Completo (visão)       | `MVP 2.0/prototipo/`   | Todas as telas, das duas fases: é a visão do produto. O que fica para o MVP 2.0 está descrito no PRD 2.0. Abre em `html/desapega-ai-prototipo.html`. |
 
-O protótipo **não foi alterado** nesta versão. Ele mostra as duas fases juntas, sem separar o que é MVP. Para saber o que será construído primeiro, vale a divisão deste documento.
+Pranchetas do protótipo do MVP 1.0:
 
-**Limitações conhecidas do protótipo** (não são regras do produto):
+| **Prancheta**                                    | **Arquivo**                 | **Conteúdo**                                                                                                              |
+| ------------------------------------------------ | --------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| Fluxo 1 — Início, entrar e criar conta           | `artefatos/Main.dc.html`    | Página inicial pública com a vitrine "Achados da semana" (até 8 produtos e filtro por categoria), login e cadastro.     |
+| Fluxo 2 — Login, achados, favoritos e pedidos    | `artefatos/Fluxo2.dc.html`  | Achados (carregamento, busca e filtros), detalhe do produto sem negociação, favoritos e Meus pedidos com 3 pedidos de exemplo. |
+| Fluxo 3 — Meus anúncios e novo anúncio           | `artefatos/Fluxo3.dc.html`  | Meus anúncios, novo anúncio com "Bairro e cidade" (RN43), edição, confirmação, erro ao publicar, disponibilidade e exclusão. |
+| Achados — página principal logada                | `artefatos/Achados.dc.html` | Mesma lógica do Fluxo 2, aberta direto em "Achados".                                                                      |
+| Teste de variantes                               | `artefatos/comparacoes/`    | Categoria (A a C) e busca (A a C). As variantes de região são da Fase 2 e ficam só no protótipo completo.                 |
 
-- Os dados são de exemplo. Distâncias, fretes, respostas do chat e respostas às perguntas são simulados.
-- Cada prancheta guarda o próprio estado, então notificações e mensagens não são compartilhadas entre os fluxos.
-- Em Meus anúncios, o "Patins inline, tam. 38" e as perguntas dele são exemplos, marcados com "Exemplo".
-- O formulário de anúncio do protótipo ainda não tem o campo "Bairro e cidade" (RN43).
+O protótipo completo tem, além disso, o Fluxo 4 (perfil) e as variantes de região. O `README.md` de cada pasta `prototipo/` explica como abrir, testar e gerar o HTML de novo.
+
+**Limitações conhecidas do protótipo do MVP 1.0** (não são regras do produto):
+
+- Os dados são de exemplo, e Meus pedidos sempre mostra os mesmos 3 pedidos (Q38).
+- Cada prancheta guarda o próprio estado: um anúncio publicado no Fluxo 3 não aparece em Achados.
+- Lista vazia e falha ao carregar (US09) aparecem mudando a propriedade `listagem` da prancheta no Claude Design.
+- Para facilitar a demonstração, o login aceita qualquer e-mail e senha. No produto, vale a RN35.
+- As variantes de busca (A a C) foram mantidas como registro do teste e ainda mostram o filtro de distância, que é da Fase 2. A variante escolhida aparece sem distância no Fluxo 2.
 
 ### 12.2 Teste de variantes (funcionalidades comparadas)
 
@@ -1040,13 +1055,13 @@ O protótipo **não foi alterado** nesta versão. Ele mostra as duas fases junta
 | Região (Q17)                           | Sem filtro de local                        | "Perto de mim" com raio                      | Cidade no primeiro acesso                | **B, adaptada** — distância nos cards e "Mais perto de você" no Ordenar, sem o raio (RN42) |
 | Busca em "Com base no que você viu e comprou" | Botão "Filtros" com menu lateral    | Filtros junto com a busca                    | Controle (como estava)                   | **A** — usada em Achados e Favoritos (US11) |
 
-Os arquivos ficam em `prototipo/artefatos/comparacoes/` (`AnuncioA/B/C`, `RegiaoA/B/C` e `BuscaA/B/C`).
+Os arquivos ficam em `MVP 2.0/prototipo/artefatos/comparacoes/` (`AnuncioA/B/C`, `RegiaoA/B/C` e `BuscaA/B/C`). O protótipo do MVP 1.0 traz só as de categoria e de busca.
 
 ---
 
 ## 13. Rastreabilidade: protótipo × histórias × requisitos
 
-A coluna "MVP / Fase 2" mostra o que vai para a construção e os testes do MVP. Em "MVP (parcial)", os trechos da Fase 2 estão marcados nos critérios da história (seção 6). Alguns requisitos de linhas da Fase 2 também têm uma parte no MVP: RF-COM-03 (não exibir o WhatsApp) e RF-ANU-03 (formulário sem campo de frete).
+As telas citadas são as do protótipo completo (`MVP 2.0/prototipo/`). A coluna "MVP / Fase 2" mostra o que vai para a construção e os testes do MVP. Em "MVP (parcial)", os trechos da Fase 2 estão marcados nos critérios da história (seção 6). Alguns requisitos de linhas da Fase 2 também têm uma parte no MVP: RF-COM-03 (não exibir o WhatsApp) e RF-ANU-03 (formulário sem campo de frete).
 
 | **Funcionalidade**                         | **Tela no protótipo**                       | **História** | **Requisitos**                   | **Situação no protótipo** | **MVP / Fase 2** |
 | ------------------------------------------ | ------------------------------------------- | ------------ | -------------------------------- | ------------------------- | --- |
@@ -1104,7 +1119,7 @@ A coluna "MVP / Fase 2" mostra o que vai para a construção e os testes do MVP.
   - **Variantes:** registro das opções escolhidas (seção 12.2).
   - **Escopo e questões:** FS02, FS03, FS08 e FS14 revisados. Novas questões Q35 a Q37.
   - **Renumeração:** as regras RN19 a RN40 foram renumeradas por causa das novas regras.
-- **PRD_v2.0 (15/12/2026):** cópia da v2.1 com o escopo dividido em MVP e Fase 2. O `PRD.md` (v2.1) foi preservado.
+- **PRD_v1.0, MVP 1.0 (15/12/2026):** cópia da v2.1 com o escopo dividido em MVP e Fase 2. Até a separação das pastas, este arquivo se chamava "PRD_v2.0".
   - **Escopo:** dez funcionalidades no MVP (seção 2.2) e as demais na Fase 2 (seção 10.1), separadas do que está fora do escopo (seção 10.2).
   - **Histórias e critérios:** textos e numerações da v2.1 mantidos, com indicação de fase. São 16 histórias no MVP, inteiras ou em parte (US01 a US12, US14, US16, US24 e US33), e 18 só na Fase 2.
   - **Regras, requisitos, fluxos e rastreabilidade:** indicação de fase nas seções 5.3, 7, 8, 9, 12.1 e 13.
@@ -1115,3 +1130,5 @@ A coluna "MVP / Fase 2" mostra o que vai para a construção e os testes do MVP.
   - **Ordem da listagem no MVP:** mais recentes primeiro (RN44). A Q27 passa a afetar só a Fase 2.
   - **Visitantes:** sem login, só a vitrine pública (RN45). Q33 resolvida.
   - **Recuperação de senha:** na Fase 2 (RF-CON-10). Q31 resolvida.
+  - **Listagem:** vitrine com os 8 mais recentes, mensagens de lista vazia e de falha ao carregar (US09), vindas da spec da listagem. Localização do anunciante no detalhe vem do anúncio (US12, RN38).
+  - **Protótipo:** protótipo próprio do MVP 1.0, só com as telas do MVP. O protótipo completo passou para `MVP 2.0/prototipo/` (seção 12.1).

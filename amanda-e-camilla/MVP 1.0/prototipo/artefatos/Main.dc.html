@@ -1,0 +1,307 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Fluxo 1 — Início, entrar e criar conta (MVP 1.0)</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="ds/desapegaai/tokens.css">
+<link rel="stylesheet" href="ds/desapegaai/components/bundle.css">
+<script src="ds/desapegaai/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>/* carregamento, vazio e falha da vitrine (spec CS19 a CS22) */
+.panel{background:var(--surface-raised);border:2px solid var(--line);border-radius:var(--radius-lg)}
+.loading{display:flex;align-items:center;gap:16px;padding:20px 24px}
+@keyframes da-spin{to{transform:rotate(360deg)}}
+@keyframes da-shimmer{0%{background-position:-280px 0}100%{background-position:280px 0}}
+.loading{display:flex;align-items:center;gap:16px;padding:20px 24px}
+.spinner{width:36px;height:36px;flex:0 0 auto;box-sizing:border-box;border-radius:var(--radius-pill);border:5px solid var(--line-soft);border-top-color:var(--orange);animation:da-spin .8s linear infinite}
+.skel{height:320px;box-sizing:border-box;border:2px solid var(--line-soft);border-radius:var(--radius-lg);padding:12px;background:var(--surface-raised);display:flex;flex-direction:column;gap:12px}
+.skel i{display:block;border-radius:var(--radius-md);background:linear-gradient(90deg,var(--line-soft) 0,var(--butter) 50%,var(--line-soft) 100%) var(--line-soft);background-size:560px 100%;animation:da-shimmer 1.3s linear infinite}
+@media (prefers-reduced-motion:reduce){.spinner{animation-duration:2.4s}.skel i{animation:none}}
+</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800;900&amp;family=Titan+One&amp;display=swap">
+<style>
+body{margin:0;background:var(--surface);color:var(--ink);font-family:var(--font-sans)}
+*{scrollbar-width:thin;scrollbar-color:var(--orange) transparent}
+::-webkit-scrollbar{width:8px;height:8px;background:transparent}::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--orange);border-radius:var(--radius-pill)}::-webkit-scrollbar-corner{background:transparent}
+a{color:var(--orange-deep);font-weight:800}a:hover{color:var(--ink)}
+.fld{display:flex;flex-direction:column;gap:6px}
+.fld label{font-weight:800;font-size:14px}
+.fld input{font:inherit;font-size:16px;height:48px;padding:0 16px;border:2px solid var(--line);border-radius:var(--radius-sm);background:var(--surface-raised);color:var(--ink)}
+.fld input:focus{outline:none;box-shadow:0 0 0 2px var(--surface),0 0 0 5px var(--focus)}
+.err{color:var(--danger);font-size:14px;font-weight:700}
+.navlink{color:var(--ink);text-decoration:none;font-weight:800;font-size:15px}
+.linkbtn{background:none;border:0;padding:0;font:inherit;font-weight:800;color:var(--orange-deep);text-decoration:underline;cursor:pointer}
+.btnlink{display:inline-flex;align-items:center;height:60px;padding:0 32px;border:2px solid var(--on-sun);border-radius:var(--radius-pill);background:var(--sun);color:var(--on-sun);font-weight:800;font-size:18px;text-decoration:none;box-shadow:var(--shadow-pop)}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,min(264px,calc((100% - 72px) / 4)));gap:32px 24px;justify-content:start}.pgrid>div{min-width:0}.pgrid .cardbtn{width:100%;box-sizing:border-box}.pgrid x-import{display:block;width:100%}.pgrid .da-card{width:100%;box-sizing:border-box}
+html,body{overflow-x:hidden}
+/* tag de condição no canto inferior direito da foto */
+.da-card .da-card-media .da-card-cond{top:auto!important;left:auto!important;right:var(--space-2)!important;bottom:var(--space-2)!important}
+.da-card.da-card-sold .da-card-media .da-card-soldmark{right:auto!important;left:var(--space-2)!important}
+</style>
+</helmet>
+<div style="min-height: 100vh; background: var(--surface); display: flex; flex-direction: column;">
+
+<header style="border-bottom: 2px solid var(--line-soft);">
+<div style="max-width: 1520px; margin: 0 auto; padding: 16px 32px; display: flex; align-items: center; gap: 32px;">
+<button type="button" onClick="{{goLanding}}" aria-label="Desapega Aí — página inicial" style="all: unset; cursor: pointer; display: block; width: 236px; height: 40px; overflow: hidden;">
+<img src="/_blob/05eeac5748edb58ccf6fe61dd7849194" alt="Desapega Aí" style="height: 40px; margin-left: -24px; display: block;">
+</button>
+<nav style="display: flex; gap: 24px; flex-grow: 1;">
+<a class="navlink" href="#achados">Achados</a>
+<a class="navlink" href="#como">Como funciona</a>
+<a class="navlink" href="#doar">Doações</a>
+</nav>
+<sc-if value="{{isLanding}}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; gap: 12px;">
+<x-import component-from-global-scope="DesapegaAi.Button" variant="ghost" on-click="{{goLogin}}">Entrar</x-import>
+<x-import component-from-global-scope="DesapegaAi.Button" on-click="{{goCadastro}}">Criar conta</x-import>
+</div>
+</sc-if>
+</div>
+</header>
+
+<sc-if value="{{isLanding}}" hint-placeholder-val="{{ true }}">
+<main>
+<section style="max-width: 1520px; margin: 0 auto; padding: 64px 32px 72px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 48px; align-items: center;">
+<div style="display: flex; flex-direction: column; gap: 24px;">
+<span class="caption" style="color: var(--orange-deep);">Venda e doação de usados</span>
+<h1 class="display-xl" style="margin: 0; color: var(--orange);">Vende, doa, acha. Desapega aí!</h1>
+<p class="lead" style="margin: 0; max-width: 480px;">Anuncie o que parou de usar e encontre achados por um preço camarada ou de graça.</p>
+<div style="display: flex; gap: 16px; align-items: center; margin-top: 8px;">
+<x-import component-from-global-scope="DesapegaAi.Button" size="lg" on-click="{{goCadastro}}">Criar conta grátis</x-import>
+<a href="#achados" class="body-strong" style="color: var(--ink);">Ver achados</a>
+</div>
+</div>
+<div style="position: relative; height: 440px;">
+<div style="position: absolute; inset: 20px 0 0 40px; background: var(--lilac); border-radius: var(--radius-xl);"></div>
+<div style="position: absolute; left: 0; top: 60px; width: 264px; transform: rotate(-4deg);">
+<x-import component-from-global-scope="DesapegaAi.ListingCard" title="Jaqueta jeans oversized, tam. M" price="R$ 89" was="R$ 120" condition="Seminovo" location="Pinheiros, SP" tone="butter"></x-import>
+</div>
+<div style="position: absolute; right: 24px; top: 0; width: 264px; transform: rotate(5deg);">
+<x-import component-from-global-scope="DesapegaAi.ListingCard" title="Berço de madeira com colchão" price="Doação" condition="Usado" location="Tijuca, RJ" tone="lime"></x-import>
+</div>
+<div style="position: absolute; left: 50%; margin-left: -64px; bottom: 0;">
+<x-import component-from-global-scope="DesapegaAi.Sticker" size="lg" rotate="{{tilt}}">Baixou!</x-import>
+</div>
+</div>
+</section>
+
+<x-import component-from-global-scope="DesapegaAi.WaveDivider" above="surface" below="sun"></x-import>
+<section id="como" style="background: var(--sun); color: var(--on-sun);">
+<div style="max-width: 1520px; margin: 0 auto; padding: 48px 32px 64px;">
+<h2 class="h1" style="margin: 0 0 32px;">Desapegar é fácil assim</h2>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px;">
+<div style="background: var(--surface-raised); border: 2px solid var(--line); border-radius: var(--radius-lg); padding: 24px; display: flex; flex-direction: column; gap: 8px;">
+<span class="h1" style="color: var(--orange-deep);">1</span>
+<h3 class="h3" style="margin: 0;">Crie sua conta</h3>
+<p class="body" style="margin: 0;">Só nome, e-mail e senha. Leva menos de um minuto.</p>
+</div>
+<div style="background: var(--surface-raised); border: 2px solid var(--line); border-radius: var(--radius-lg); padding: 24px; display: flex; flex-direction: column; gap: 8px;">
+<span class="h1" style="color: var(--orange-deep);">2</span>
+<h3 class="h3" style="margin: 0;">Anuncie com foto</h3>
+<p class="body" style="margin: 0;">Escolha venda ou doação, a categoria e a condição do item.</p>
+</div>
+<div style="background: var(--surface-raised); border: 2px solid var(--line); border-radius: var(--radius-lg); padding: 24px; display: flex; flex-direction: column; gap: 8px;">
+<span class="h1" style="color: var(--orange-deep);">3</span>
+<h3 class="h3" style="margin: 0;">Ache e salve</h3>
+<p class="body" style="margin: 0;">Busque, filtre e guarde nos favoritos o que te interessar.</p>
+</div>
+</div>
+</div>
+</section>
+<x-import component-from-global-scope="DesapegaAi.WaveDivider" above="sun" below="surface"></x-import>
+
+<section id="achados" style="max-width: 1520px; margin: 0 auto; padding: 48px 32px 64px; width: 100%; box-sizing: border-box;">
+<div style="display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; margin-bottom: 24px;">
+<h2 class="h1" style="margin: 0; color: var(--orange);">Achados da semana</h2>
+</div>
+<div style="display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 32px;">
+<sc-for list="{{chips}}" as="c" hint-placeholder-count="6">
+<x-import component-from-global-scope="DesapegaAi.Chip" selected="{{c.on}}" on-click="{{c.pick}}">{{c.label}}</x-import>
+</sc-for>
+</div>
+<sc-if value="{{loadingList}}" hint-placeholder-val="{{ false }}">
+<div role="status" aria-live="polite" aria-busy="true" style="display: flex; flex-direction: column; gap: 24px;">
+<div class="panel loading">
+<span class="spinner" aria-hidden="true"></span>
+<p class="body-strong" style="margin: 0;">Carregando produtos...</p>
+</div>
+<div class="pgrid" aria-hidden="true">
+<sc-for list="{{skeletons}}" as="k" hint-placeholder-count="4">
+<div class="skel"><i style="flex: 0 0 172px;"></i><i style="height: 18px; width: 85%;"></i><i style="height: 18px; width: 55%;"></i><div style="flex-grow: 1;"></div><i style="height: 32px; width: 45%;"></i></div>
+</sc-for>
+</div>
+</div>
+</sc-if>
+<sc-if value="{{loadFail}}" hint-placeholder-val="{{ false }}">
+<div role="alert" class="panel" style="padding: 48px; display: flex; flex-direction: column; align-items: center; gap: 16px; text-align: center;">
+<h2 class="h2" style="margin: 0;">Não foi possível carregar os produtos.</h2>
+<x-import component-from-global-scope="DesapegaAi.Button" on-click="{{retryLoad}}">Tentar novamente</x-import>
+</div>
+</sc-if>
+<sc-if value="{{emptyList}}" hint-placeholder-val="{{ false }}">
+<div role="status" class="panel" style="padding: 48px; display: flex; flex-direction: column; align-items: center; gap: 16px; text-align: center;">
+<h2 class="h2" style="margin: 0;">Ainda não há produtos por aqui.</h2>
+</div>
+</sc-if>
+<sc-if value="{{hasCards}}" hint-placeholder-val="{{ true }}">
+<div class="pgrid">
+<sc-for list="{{cards}}" as="p" hint-placeholder-count="4">
+<x-import component-from-global-scope="DesapegaAi.ListingCard" title="{{p.title}}" price="{{p.price}}" was="{{p.was}}" condition="{{p.cond}}" location="{{p.loc}}" tone="{{p.tone}}"></x-import>
+</sc-for>
+</div>
+</sc-if>
+</section>
+
+<x-import component-from-global-scope="DesapegaAi.WaveDivider" above="surface" below="lilac"></x-import>
+<section id="doar" style="background: var(--lilac);">
+<div style="max-width: 1520px; margin: 0 auto; padding: 56px 32px 72px; display: flex; align-items: center; justify-content: space-between; gap: 32px;">
+<div style="display: flex; flex-direction: column; gap: 12px;">
+<h2 class="display-l" style="margin: 0; color: var(--ink);">Tem coisa parada aí?</h2>
+<p class="lead" style="margin: 0;">O que não serve mais pra você pode ser o achado de alguém.</p>
+</div>
+<x-import component-from-global-scope="DesapegaAi.Button" variant="brand" size="lg" on-click="{{goCadastro}}">Anunciar agora</x-import>
+</div>
+</section>
+<footer style="max-width: 1520px; margin: 0 auto; padding: 24px 32px; display: flex; justify-content: space-between;" class="small">
+<span style="color: var(--ink-muted);">Desapega Aí — consumo consciente, de pessoa pra pessoa.</span>
+</footer>
+</main>
+</sc-if>
+
+<sc-if value="{{isLogin}}" hint-placeholder-val="{{ false }}">
+<main style="flex-grow: 1; background: var(--butter); display: flex; justify-content: center; align-items: flex-start; padding: 64px 32px;">
+<form onSubmit="{{submitLogin}}" style="width: 440px; background: var(--surface-raised); border: 2px solid var(--line); border-radius: var(--radius-lg); box-shadow: var(--shadow-pop); padding: 40px; display: flex; flex-direction: column; gap: 20px;">
+<h1 class="h1" style="margin: 0; color: var(--orange);">Bora entrar?</h1>
+<p class="body" style="margin: 0; color: var(--ink-muted);">Entre para anunciar, buscar e salvar seus achados.</p>
+<div class="fld"><label for="le">E-mail</label><input id="le" type="text" inputMode="email" placeholder="voce@email.com" value="{{loginEmail}}" onChange="{{onLoginEmail}}"></div>
+<div class="fld"><label for="lp">Senha</label><input id="lp" type="password" placeholder="Sua senha" value="{{loginPass}}" onChange="{{onLoginPass}}"></div>
+<sc-if value="{{loginErr}}" hint-placeholder-val="{{ false }}">
+<p class="err" role="alert" style="margin: 0; padding: 12px 16px; border: 2px solid var(--danger); border-radius: var(--radius-sm);">{{loginErr}}</p>
+</sc-if>
+<sc-if value="{{loginOk}}" hint-placeholder-val="{{ false }}"><p class="body" role="status" style="margin: 0; padding: 12px 16px; border: 2px solid var(--line); border-radius: var(--radius-sm); background: var(--sun);">Tudo certo! <a id="goAchados" href="Achados.dc.html">Ir para os achados</a></p></sc-if>
+<x-import component-from-global-scope="DesapegaAi.Button" type="submit" size="lg">Entrar</x-import>
+<p class="body" style="margin: 0; text-align: center;">Ainda não tem conta? <button type="button" class="linkbtn" onClick="{{goCadastro}}">Criar conta</button></p>
+</form>
+</main>
+</sc-if>
+
+<sc-if value="{{isCadastro}}" hint-placeholder-val="{{ false }}">
+<main style="flex-grow: 1; background: var(--lime); padding: 56px 32px;">
+<div style="max-width: 1040px; margin: 0 auto; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 56px; align-items: start;">
+<div style="display: flex; flex-direction: column; gap: 20px; padding-top: 24px;">
+<h1 class="display-l" style="margin: 0; color: var(--ink);">Crie sua conta e comece a desapegar</h1>
+<p class="lead" style="margin: 0;">Anuncie para venda ou doação e salve os achados que te interessarem.</p>
+<x-import component-from-global-scope="DesapegaAi.Sticker" tone="pink" size="lg" rotate="{{tilt}}">É grátis!</x-import>
+</div>
+<form onSubmit="{{submitCadastro}}" style="background: var(--surface-raised); border: 2px solid var(--line); border-radius: var(--radius-lg); box-shadow: var(--shadow-pop); padding: 40px; display: flex; flex-direction: column; gap: 18px;">
+<h2 class="h2" style="margin: 0; color: var(--orange);">Criar conta</h2>
+<div class="fld"><label for="cn">Nome</label><input id="cn" placeholder="Como quer ser chamado(a)" value="{{f.nome}}" onChange="{{onNome}}" style="border-color: {{bNome}}">
+<sc-if value="{{e.nome}}" hint-placeholder-val="{{ false }}"><span class="err">{{e.nome}}</span></sc-if></div>
+<div class="fld"><label for="ce">E-mail</label><input id="ce" type="text" inputMode="email" placeholder="voce@email.com" value="{{f.email}}" onChange="{{onEmail}}" style="border-color: {{bEmail}}">
+<sc-if value="{{e.email}}" hint-placeholder-val="{{ false }}"><span class="err">{{e.email}}</span></sc-if></div>
+<div class="fld"><label for="cs">Senha</label><input id="cs" type="password" placeholder="Mínimo de 8 caracteres" value="{{f.senha}}" onChange="{{onSenha}}" style="border-color: {{bSenha}}">
+<sc-if value="{{e.senha}}" hint-placeholder-val="{{ false }}"><span class="err">{{e.senha}}</span></sc-if></div>
+<x-import component-from-global-scope="DesapegaAi.Button" type="submit" size="lg">Criar conta</x-import>
+<p class="small" style="margin: 0; color: var(--ink-muted);">Já tem conta? <button type="button" class="linkbtn" onClick="{{goLogin}}">Entrar</button></p>
+</form>
+</div>
+</main>
+</sc-if>
+
+<sc-if value="{{isSucesso}}" hint-placeholder-val="{{ false }}">
+<main style="flex-grow: 1; background: var(--sun); display: flex; justify-content: center; padding: 80px 32px;">
+<div style="max-width: 640px; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 24px; color: var(--on-sun);">
+<x-import component-from-global-scope="DesapegaAi.Sticker" tone="pink" size="lg" rotate="{{tilt}}">Pronto!</x-import>
+<h1 class="display-l" style="margin: 0;">Conta criada, {{firstName}}!</h1>
+<p class="lead" style="margin: 0;">Enviamos uma confirmação para {{f.email}}. Agora é só entrar e começar a desapegar.</p>
+<a class="btnlink" href="Fluxo2.dc.html">Entrar na minha conta</a>
+</div>
+</main>
+</sc-if>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"listagem":{"editor":"enum","options":["normal","vazia","falha"],"default":"normal"},"$preview":{"width":1680,"height":1900}}'>
+class Component extends DCLogic {
+  constructor(p) {
+    super(p);
+    /* "Main.dc.html#cadastro" abre direto em Criar conta (link do login do Fluxo 2) */
+    var hint = typeof window !== 'undefined' && window.DC_START;
+    this.state = { screen: hint === 'cadastro' ? 'cadastro' : 'landing', cat: 'Tudo', loginEmail: '', loginPass: '', loginErr: '', f: { nome: '', email: '', senha: '' }, e: {},
+      /* Propriedade "listagem": "vazia" e "falha" mostram os estados da spec (CS20 a CS22) */
+      listMode: (p && p.listagem) || 'normal', loading: true, loadFail: false };
+    this.startLoading();
+  }
+  /* Carregamento simulado da vitrine (sem backend) */
+  startLoading() { var self = this; setTimeout(function () { var fail = self.state.listMode === 'falha' && !self._retried; self.setState({ loading: false, loadFail: fail }); }, 1200); }
+  go(s) { this.setState({ screen: s, loginErr: '', e: {} }); if (typeof window !== 'undefined') window.scrollTo(0, 0); }
+  setF(k, v) { var f = Object.assign({}, this.state.f); f[k] = v; var e = Object.assign({}, this.state.e); e[k] = ''; this.setState({ f: f, e: e }); }
+  renderVals() {
+    var s = this.state, self = this;
+    /* Mesmo catálogo de "Achados" (Fluxo 2). days = dias desde a publicação. */
+    var all = [
+      { title: 'Jaqueta jeans oversized, tam. M', price: 'R$ 89', was: 'R$ 120', cond: 'Seminovo', loc: 'Pinheiros, SP', tone: 'lilac', cat: 'Moda', days: 2 },
+      { title: 'Berço de madeira com colchão', price: 'Doação', cond: 'Usado', loc: 'Tijuca, RJ', tone: 'lime', cat: 'Infantil', days: 5 },
+      { title: 'Luminária de mesa retrô', price: 'R$ 45', was: 'R$ 65', cond: 'Usado', loc: 'Centro, BH', tone: 'butter', cat: 'Casa', days: 1 },
+      { title: 'Box Harry Potter, 7 livros', price: 'R$ 95', was: 'R$ 120', cond: 'Seminovo', loc: 'Savassi, BH', tone: 'pink', cat: 'Livros', days: 8 },
+      { title: 'Vestido midi floral, tam. P', price: 'R$ 60', was: 'R$ 85', cond: 'Novo com etiqueta', loc: 'Moema, SP', tone: 'butter', cat: 'Moda', days: 3 },
+      { title: 'Cadeira de escritório', price: 'Doação', cond: 'Com marcas de uso', loc: 'Asa Norte, DF', tone: 'lilac', cat: 'Casa', days: 12 },
+      { title: 'Fone bluetooth com case', price: 'R$ 150', was: 'R$ 199', cond: 'Seminovo', loc: 'Boa Viagem, PE', tone: 'lime', cat: 'Eletrônicos', days: 4 },
+      { title: 'Kit de livros infantis', price: 'Doação', cond: 'Usado', loc: 'Pinheiros, SP', tone: 'pink', cat: 'Infantil', days: 6 },
+      { title: 'Tênis de corrida, nº 38', price: 'R$ 110', was: 'R$ 180', cond: 'Seminovo', loc: 'Vila Mariana, SP', tone: 'lime', cat: 'Moda', days: 9 },
+      { title: 'Cadeirinha de carro infantil', price: 'R$ 140', was: 'R$ 220', cond: 'Usado', loc: 'Barra, RJ', tone: 'lilac', cat: 'Infantil', days: 15 },
+      { title: 'Bolsa de couro caramelo', price: 'R$ 70', was: 'R$ 110', cond: 'Seminovo', loc: 'Savassi, BH', tone: 'butter', cat: 'Moda', days: 7 },
+      { title: 'Bicicleta aro 26, 21 marchas', price: 'R$ 320', cond: 'Com marcas de uso', loc: 'Lapa, SP', tone: 'pink', cat: 'Esporte e lazer', days: 1 }
+    ];
+    if (s.listMode === 'vazia') all = [];
+    /* Vitrine: os 8 produtos disponíveis mais recentes (RN44 e RN45). A categoria filtra o catálogo todo antes do corte (spec CS04). */
+    var byRecent = all.map(function (c, i) { return Object.assign({ idx: i }, c); }).sort(function (a, b) { return a.days - b.days || a.idx - b.idx; });
+    var cards = (s.cat === 'Tudo' ? byRecent : byRecent.filter(function (c) { return c.cat === s.cat; })).slice(0, 8);
+    var ready = !s.loading && !s.loadFail;
+    var chips = ['Tudo', 'Moda', 'Casa', 'Infantil', 'Livros', 'Eletrônicos', 'Esporte e lazer'].map(function (c) {
+      return { label: c, on: s.cat === c, pick: function () { self.setState({ cat: c }); } };
+    });
+    var red = 'var(--danger)', ok = 'var(--line)';
+    return {
+      isLanding: s.screen === 'landing', isLogin: s.screen === 'login', isCadastro: s.screen === 'cadastro', isSucesso: s.screen === 'sucesso',
+      tilt: -8, chips: chips, cards: cards, hasCards: ready && cards.length > 0, emptyList: ready && cards.length === 0,
+      loadingList: !!s.loading, skeletons: [1, 2, 3, 4], loadFail: !s.loading && !!s.loadFail,
+      retryLoad: function () { self._retried = true; self.setState({ loadFail: false, loading: true }); self.startLoading(); },
+      goLanding: function () { self.go('landing'); }, goLogin: function () { self.go('login'); }, goCadastro: function () { self.go('cadastro'); },
+      loginEmail: s.loginEmail, loginPass: s.loginPass, loginErr: s.loginErr, loginOk: !!s.loginOk,
+      onLoginEmail: function (ev) { self.setState({ loginEmail: ev.target.value, loginErr: '' }); },
+      onLoginPass: function (ev) { self.setState({ loginPass: ev.target.value, loginErr: '' }); },
+      submitLogin: function (ev) {
+        ev.preventDefault();
+        /* Protótipo do MVP 1.0: qualquer pessoa entra, com qualquer e-mail e senha (até em branco) */
+        self.setState({ loginErr: '', loginOk: true }, function () { var a = typeof document !== 'undefined' && document.getElementById('goAchados'); if (a) a.click(); });
+      },
+      f: s.f, e: s.e,
+      bNome: s.e.nome ? red : ok, bEmail: s.e.email ? red : ok, bSenha: s.e.senha ? red : ok,
+      onNome: function (ev) { self.setF('nome', ev.target.value); },
+      onEmail: function (ev) { self.setF('email', ev.target.value); },
+      onSenha: function (ev) { self.setF('senha', ev.target.value); },
+      submitCadastro: function (ev) {
+        ev.preventDefault();
+        var f = s.f, e = {};
+        if (!f.nome.trim()) e.nome = 'Conta pra gente seu nome.';
+        if (!f.email.trim()) e.email = 'Informe seu e-mail.';
+        else if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(f.email)) e.email = 'Esse e-mail parece incompleto.';
+        else if (f.email.toLowerCase() === 'ana@email.com') e.email = 'Esse e-mail já tem conta. Quer entrar?';
+        if (!f.senha) e.senha = 'Crie uma senha.';
+        else if (f.senha.length < 8) e.senha = 'A senha precisa de pelo menos 8 caracteres.';
+        if (Object.keys(e).length) self.setState({ e: e }); else self.go('sucesso');
+      },
+      firstName: (s.f.nome || '').trim().split(' ')[0] || 'tudo certo'
+    };
+  }
+}
+</script>
+</body>
+</html>
