@@ -1,8 +1,7 @@
 {% extends "base.html" %}
 {% from "_icones.html" import icone %}
 {% set pagina = "fechar" %}
-{% block titulo %}Fechar turno  <script src="{{ url_for('static', filename='fechar_turno.js') }}" defer></script>
-{% endblock %}
+{% block titulo %}Fechar turno{% endblock %}
 {% block conteudo %}
   {% if passos %}
   {# Guia dentro do uso: some quando os três passos estão feitos. #}
