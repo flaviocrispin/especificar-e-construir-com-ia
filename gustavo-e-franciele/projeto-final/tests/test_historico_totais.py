@@ -12,6 +12,12 @@ R$ 0,15 por km = R$ 0,30 por km.
 - semana 14/12 a 20/12: 3 turnos, R$ 246,00, 180 km, 13h:
   246 ÷ 180 = 1,3666... = R$ 1,37/km; 246 ÷ 13 = 18,923... = R$ 18,92/h;
 - sex 11/12 (semana anterior): R$ 180,00, 120 km, 18:00–23:00, sobram R$ 144,00 (J2). Não entra na semana.
+
+Conta inteira (revisão D23, atualização de 16/12):
+- dia 15/12: bruto R$ 200,00 − R$ 15,00 combustível − R$ 15,00 manutenção = R$ 170,00;
+  200 ÷ 100 = R$ 2,00/km bruto; 200 ÷ 9 = 22,222... = R$ 22,22/h bruto;
+- semana: bruto R$ 300,00 − R$ 27,00 − R$ 27,00 = R$ 246,00;
+  300 ÷ 180 = 1,666... = R$ 1,67/km bruto; 300 ÷ 13 = 23,0769... = R$ 23,08/h bruto.
 """
 
 from datetime import date, time, timedelta
@@ -92,6 +98,9 @@ def test_soma_do_dia_usa_medias_ponderadas():
     assert soma.duracao == timedelta(hours=9)
     assert soma.rs_km_liquido == Decimal("1.70")
     assert soma.rs_hora_liquido == Decimal("18.89")  # e não a média das linhas: (17,00 + 20,40) ÷ 2 = 18,70
+    assert (soma.combustivel, soma.manutencao) == (Decimal("15.00"), Decimal("15.00"))
+    assert soma.rs_km_bruto == Decimal("2.00")
+    assert soma.rs_hora_bruto == Decimal("22.22")
 
 
 def test_soma_da_semana():
@@ -101,6 +110,9 @@ def test_soma_da_semana():
     assert soma.duracao == timedelta(hours=13)
     assert soma.rs_km_liquido == Decimal("1.37")
     assert soma.rs_hora_liquido == Decimal("18.92")
+    assert (soma.combustivel, soma.manutencao) == (Decimal("27.00"), Decimal("27.00"))
+    assert soma.rs_km_bruto == Decimal("1.67")
+    assert soma.rs_hora_bruto == Decimal("23.08")
 
 
 def test_soma_sem_km_nao_tem_rs_por_km():
@@ -109,6 +121,7 @@ def test_soma_sem_km_nao_tem_rs_por_km():
     soma = calculos.somar([parado])
 
     assert soma.rs_km_liquido is None
+    assert soma.rs_km_bruto is None
     assert soma.rs_hora_liquido == Decimal("25.00")
 
 
@@ -122,8 +135,9 @@ def test_historico_mostra_o_total_do_dia_com_dois_turnos(cliente, semana_j6):
     pagina = html(cliente.get("/turnos"))
 
     total = (
-        '<li class="total-dia"><span class="principal">Total de 15/12/2026 · 2 turnos</span>'
-        '<span class="principal">R$ 170,00</span><span class="detalhe">R$ 1,70/km · R$ 18,89/h</span></li>'
+        '<li class="total-dia"><a href="/dias/2026-12-15"><span class="principal">Total de 15/12/2026 · 2 turnos</span>'
+        '<span class="principal">R$ 170,00</span>'
+        '<span class="detalhe">bruto R$ 200,00 · R$ 22,22/h bruto · R$ 18,89/h líquido</span></a></li>'
     )
     assert total in pagina
     # O total vem antes dos turnos do dia; os turnos continuam no formato do CA6.1.
@@ -148,6 +162,9 @@ def test_historico_mostra_a_semana_do_turno_mais_recente(cliente, semana_j6):
     assert "<dt>R$/hora líquido</dt><dd>R$ 18,92</dd>" in pagina
     assert "<dt>Km rodados</dt><dd>180 km</dd>" in pagina
     assert "<dt>Horas</dt><dd>13h</dd>" in pagina
+    assert '<span class="conta">R$ 300,00 − R$ 27,00 combustível − R$ 27,00 manutenção</span>' in pagina
+    assert "<dt>R$/hora bruto</dt><dd>R$ 23,08</dd>" in pagina
+    assert "<dt>R$/km bruto</dt><dd>R$ 1,67</dd>" in pagina
     assert pagina.index("Resumo da semana") < pagina.index('<ul class="lista turnos">')
 
 
