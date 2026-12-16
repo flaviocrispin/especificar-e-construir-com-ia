@@ -6,3 +6,10 @@ class Faixa(Enum):
     BAIXA = "baixa"
     MEDIA = "média"
     ALTA = "alta"
+
+
+class Porte(Enum):
+    """Classificação de porte da Receita Federal."""
+    ME = "ME"
+    EPP = "EPP"
+    DEMAIS = "Demais"
