@@ -144,7 +144,7 @@ A IA devolve:
 
 - **Dado** que estou na Tela 1, **quando** informo região "SP", segmento "Manufatura" e porte "Médio e grande" e clico em buscar, **então** sou levado à Tela 2 com o ranking dessas empresas.
 - **Dado** que deixei a solução ofertada em branco, **quando** busco, **então** a IA usa a descrição padrão da plataforma S2P.
-- **Dado** que não informei região, segmento ou porte, **quando** tento buscar, **então** vejo qual campo falta e a busca não é feita.
+- **Dado** que não informei região, segmento ou porte, **quando** tento buscar, **então** vejo qual campo falta e a busca não é feita. *Na versão de demonstração do laboratório os filtros são opcionais: sem filtro aparece o panorama completo, e uma busca sem resultado é relaxada com aviso (`spec.md`, seção 2.8). Decisão de 16/12/2026.*
 - **Dado** uma frase de solução com mais de 200 caracteres, **quando** digito, **então** o campo não aceita o excedente.
 
 ### H2 — Busca, gatekeeper e enriquecimento automáticos

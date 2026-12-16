@@ -24,6 +24,7 @@ A funcionalidade calcula, para cada empresa, um **Score de Aderência de 0 a 100
 
 ### 2.1 Ordem de avaliação de cada empresa
 
+0. **Busca por filtros (2.8):** só entram as empresas que atendem aos filtros informados.
 1. **Gatekeeper cadastral:** situação cadastral diferente de **ATIVA** → empresa **descartada por situação**. Não é pontuada nem ranqueada.
 2. **Cadastro completo:** sem **porte**, **capital social** (ausente ou R$ 0,00) ou **data de abertura** (ausente ou posterior à data de referência) → o item correspondente vale 0 na composição exibida e a empresa é **descartada por dados incompletos**, indo para a lista **"dados incompletos a revisar"** com o que faltou. Não é ranqueada.
 3. **Score objetivo** (0 a 70) e **score contextual** (0 a 30).
@@ -120,10 +121,60 @@ A funcionalidade calcula, para cada empresa, um **Score de Aderência de 0 a 100
 | Score contextual (IA) | "Avaliado pela IA comparando a atividade da empresa com a solução ofertada. Veja os tópicos e alertas." |
 | Score de aderência | "Objetivo + contextual." |
 
+### 2.8 Busca por filtros
+
+Cada empresa da lista de demonstração tem **UF** e **município**. A **macrorregião** vem da UF:
+
+| Macrorregião | UFs |
+|---|---|
+| Norte | AC, AM, AP, PA, RO, RR, TO |
+| Nordeste | AL, BA, CE, MA, PB, PE, PI, RN, SE |
+| Centro-Oeste | DF, GO, MS, MT |
+| Sudeste | ES, MG, RJ, SP |
+| Sul | PR, RS, SC |
+
+**R10. Filtros.** Todos são opcionais. Filtro vazio ou "Todos/Todas" não restringe nada.
+
+| Filtro | Aceita | Uma empresa atende quando… |
+|---|---|---|
+| Macrorregião | Uma das 5 macrorregiões | a UF dela pertence à macrorregião |
+| UF | Uma ou várias siglas | a UF dela está entre as informadas |
+| Município | Um nome | o município dela é o informado |
+| Segmento ou CNAE | O nome de um segmento da tabela R1 **ou** um código CNAE, com ou sem máscara, de 2 a 7 dígitos | **Nome:** o CNAE principal ou algum secundário pertence ao segmento. **Código:** o CNAE principal ou algum secundário começa com os dígitos informados |
+| Porte | Um ou vários portes | o porte dela está entre os informados |
+
+Quando há mais de um filtro, a empresa precisa atender a **todos**.
+
+**R11. Comparação tolerante.** Nomes, siglas e portes são comparados sem diferenciar maiúsculas de minúsculas, acentos e espaços extras. No código CNAE, pontos, hífens e barras são ignorados. Sinônimos de porte:
+
+| Informado | Equivale a |
+|---|---|
+| MEI, ME, Micro, Microempresa | ME |
+| EPP, Pequena | EPP |
+| Demais, Médio, Grande, Médio e grande, Médio/Grande | Demais |
+
+**R12. Coerência entre UF e macrorregião.** Se uma UF informada não pertence à macrorregião informada, **vale a UF**. A macrorregião deixa de filtrar e o resultado avisa: "UF DF pertence ao Centro-Oeste; macrorregião Sul desconsiderada".
+
+**R13. Busca sem resultado: relaxamento com aviso.** Se nenhuma empresa dos filtros chegar ao **ranking**, os filtros são relaxados um a um, nesta ordem, até alguma chegar:
+
+1. remove o município;
+2. remove o porte;
+3. troca as UFs pela(s) macrorregião(ões) delas;
+4. remove a macrorregião;
+5. troca o código CNAE pelo segmento a que ele pertence, se houver;
+6. remove o segmento ou CNAE.
+
+A cada passo aplicado, o resultado mostra um aviso, por exemplo: "Nenhuma empresa no ranking para município Campinas; filtro de município removido". O resultado também informa os **filtros efetivamente usados** e é marcado como **resultado aproximado**.
+
+**Os dados das empresas nunca são alterados para combinar com o filtro.** UF, município, CNAE e porte exibidos são sempre os da empresa, e o score continua o mesmo.
+
+**R14. Sem filtro.** Sem nenhum filtro, ou com todos em "Todos/Todas", entram todas as empresas da lista. Elas cobrem as 5 macrorregiões, todos os segmentos da tabela R1 e os 3 portes.
+
 ## 3. Jornadas e Histórias de Usuário com Critérios de Aceite
 
 **Jornada principal.** O comercial abre o resultado da lista de demonstração:
 
+0. se quiser, filtra por região, segmento ou CNAE e porte (HS8 a HS10);
 1. vê quantas empresas foram descartadas por situação e quantas estão em "dados incompletos a revisar";
 2. percorre o ranking por faixa;
 3. abre a composição do score de uma empresa para preparar a abordagem.
@@ -185,6 +236,30 @@ A funcionalidade calcula, para cada empresa, um **Score de Aderência de 0 a 100
 - **Dado** data de referência 16/12/2026 e abertura em 01/01/2027, **então** a empresa vai para "dados incompletos a revisar" com "data de abertura inválida".
 - **Dado** uma empresa ativa sem nenhum CNAE, com porte, capital e data de abertura, **então** o item CNAE vale 0 e ela **continua** no ranking.
 
+### HS8 — Buscar por região, segmento ou CNAE e porte (PRD H1, versão de demonstração)
+**Como** SDR, **quero** filtrar os prospects por região, segmento ou CNAE e porte, **para** focar no meu território e no meu tipo de cliente.
+
+- **Dado** o filtro macrorregião "Nordeste", **então** só aparecem empresas de AL, BA, CE, MA, PB, PE, PI, RN ou SE.
+- **Dado** os filtros UF "SP" e "MG", **então** só aparecem empresas dessas duas UFs.
+- **Dado** o filtro município "sao paulo" (minúsculo, sem acento), **então** aparecem as empresas de "São Paulo".
+- **Dado** o filtro "Saúde", **então** só aparecem empresas com CNAE principal ou secundário nas divisões 86 ou 87.
+- **Dado** o filtro "6201-5/01" ou "6201501", **então** aparecem as mesmas empresas: as que têm um CNAE começando por 6201501.
+- **Dado** o filtro "47", **então** aparecem as empresas com algum CNAE na divisão 47.
+- **Dado** o filtro de porte "MEI", **então** aparecem as empresas de porte ME. Com "Médio/Grande", aparecem as de porte Demais.
+- **Dado** os filtros macrorregião "Sul" e UF "DF", **então** valem as empresas do DF e o resultado avisa que a macrorregião Sul foi desconsiderada.
+
+### HS9 — Demonstração nunca termina vazia (relaxamento com aviso)
+**Como** comercial em uma demonstração, **quero** sempre ver empresas parecidas com o que pedi, **para** não ficar com uma tela vazia, sabendo exatamente o que foi relaxado.
+
+- **Dado** um município sem nenhuma empresa no ranking, mas com empresas na mesma UF, **então** o município é removido, aparecem as empresas da UF e o aviso diz qual filtro saiu.
+- **Dado** uma combinação que só encontra empresas depois de relaxar mais de um filtro, **então** os avisos aparecem na ordem da R13, um por filtro relaxado.
+- **Dado** qualquer combinação de filtros, **quando** a lista tem ao menos uma empresa ranqueável, **então** o ranking não fica vazio.
+- **Dado** um resultado aproximado, **então** UF, município, CNAE, porte e score de cada empresa são exatamente os da empresa, sem nenhuma adaptação.
+- **Dado** filtros que encontram empresas de imediato, **então** não há aviso e o resultado não é marcado como aproximado.
+
+### HS10 — Sem filtro, um panorama variado
+- **Dado** nenhum filtro, ou todos em "Todos/Todas", **então** o ranking traz empresas das 5 macrorregiões, de todos os segmentos da tabela R1 e dos 3 portes.
+
 ## 4. Invariantes de Domínio
 
 1. Toda empresa da lista termina em **exatamente um** destes grupos: ranking, descartadas por situação ou dados incompletos a revisar.
@@ -196,6 +271,9 @@ A funcionalidade calcula, para cada empresa, um **Score de Aderência de 0 a 100
 7. Empresa com "análise da IA pendente" tem score contextual 0 e **nunca** está na faixa alta.
 8. Mesmos dados e mesma data de referência produzem o mesmo resultado: scores, faixas, ordem e grupos.
 9. O ranking está sempre em ordem não crescente de score de aderência.
+10. A busca nunca altera dados de empresa. O score de uma empresa é o mesmo com ou sem filtros.
+11. Todo relaxamento de filtro é informado em um aviso. Sem aviso, todas as empresas exibidas atendem a todos os filtros informados.
+12. Os mesmos filtros, a mesma lista e a mesma data de referência produzem os mesmos avisos e o mesmo ranking.
 
 ## 5. Pré-condições e Tratamento de Erros
 
@@ -209,12 +287,15 @@ A funcionalidade calcula, para cada empresa, um **Score de Aderência de 0 a 100
 | Capital social igual a R$ 0,00 | Tratado como **ausente**: dados incompletos a revisar, com "capital social não informado pela Receita". |
 | Data de abertura posterior à data de referência | Tratada como **inválida**, com o mesmo efeito de ausente: "data de abertura inválida". |
 | Lista sem nenhuma empresa ativa | O sistema mostra "Nenhuma empresa ativa encontrada". |
+| Macrorregião, UF, porte ou segmento não reconhecido | O filtro não encontra empresas e é relaxado pela R13, com aviso que cita o valor: "segmento 'Tecnologia' não reconhecido". |
+| UF fora da macrorregião informada | Vale a UF, com aviso (R12). |
 
 ## 6. Fora do Escopo (Restrições Negativas)
 
 Nesta versão a funcionalidade **não**:
 
-- busca empresas por região, segmento ou porte (Tela 1 do PRD, H1);
+- busca empresas reais: a busca por filtros (2.8) roda só sobre a lista de demonstração;
+- adapta dados de empresa para combinar com um filtro;
 - consulta dados reais de CNPJ nem bases públicas da Receita, e não usa fallback entre fontes;
 - chama um modelo de IA: a análise contextual vem registrada na lista de demonstração;
 - guarda histórico de buscas nem reaproveita análises por 30 dias (PRD H9);
