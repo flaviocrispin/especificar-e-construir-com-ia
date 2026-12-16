@@ -55,6 +55,26 @@ function seedStorage({ localStorage: local, sessionStorage: session }) {
   window.sessionStorage.setItem('capture-seeded', '1')
 }
 
+// A rolagem suave do app (scrollIntoView com behavior: 'smooth') corre em
+// paralelo ao print e o deixa diferente a cada execução. No navegador da
+// captura, toda rolagem passa a ser instantânea; o código do app não muda.
+function disableSmoothScroll() {
+  const instant = (options) =>
+    options && typeof options === 'object'
+      ? { ...options, behavior: 'instant' }
+      : options
+  const scrollIntoView = Element.prototype.scrollIntoView
+  Element.prototype.scrollIntoView = function (options) {
+    return scrollIntoView.call(this, instant(options))
+  }
+  for (const name of ['scrollTo', 'scrollBy']) {
+    const original = window[name]
+    window[name] = function (...args) {
+      return original.apply(this, [instant(args[0]), ...args.slice(1)])
+    }
+  }
+}
+
 /**
  * Abre /agent num contexto novo, com a API simulada por `resolveMockResponse`.
  * Requisições com `{ hold: true }` ficam pendentes até `release()`.
@@ -73,6 +93,7 @@ async function openAgentPage(
   await page.clock.install({ time: FIXED_TIME })
   if (pauseClock) await page.clock.pauseAt(FIXED_TIME)
   await page.addInitScript(seedStorage, storage)
+  await page.addInitScript(disableSmoothScroll)
 
   async function fulfill(route, response) {
     await route.fulfill({
@@ -139,7 +160,7 @@ async function waitForRemaining(page, remaining) {
  * fixar no fim deixa o campo e os contadores sempre visíveis e torna o
  * print igual a cada execução.
  */
-async function settleScroll(page) {
+async function settleScroll(page, anchor) {
   await page.waitForFunction(
     () =>
       new Promise((resolve) => {
@@ -147,6 +168,16 @@ async function settleScroll(page) {
         setTimeout(() => resolve(window.scrollY === before), 150)
       }),
   )
+  if (anchor) {
+    // Alinha o topo do elemento logo abaixo do cabeçalho fixo do app.
+    await anchor.evaluate((element) => {
+      const headerHeight =
+        document.querySelector('header')?.getBoundingClientRect().height ?? 0
+      const top = element.getBoundingClientRect().top + window.scrollY
+      window.scrollTo({ top: top - headerHeight - 16, behavior: 'instant' })
+    })
+    return
+  }
   await page.evaluate(() =>
     window.scrollTo({
       top: document.scrollingElement.scrollHeight,
@@ -155,10 +186,13 @@ async function settleScroll(page) {
   )
 }
 
-/** Print da área visível, sem animações nem cursor. */
-async function screenshot(page) {
+/**
+ * Print da área visível, sem animações nem cursor. Sem `anchor`, a página
+ * fica no fim; com `anchor` (um locator), o elemento fica no topo.
+ */
+async function screenshot(page, { anchor } = {}) {
   await page.evaluate(() => document.fonts.ready)
-  await settleScroll(page)
+  await settleScroll(page, anchor)
   return page.screenshot({ animations: 'disabled', caret: 'hide' })
 }
 

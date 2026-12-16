@@ -14,8 +14,9 @@ async function withAgentPage({ browser, baseUrl }, options, steps) {
   const session = await openAgentPage(browser, { baseUrl, ...options })
   try {
     await waitUntilReady(session.page)
-    await steps(session)
-    return await screenshot(session.page)
+    // Um estado pode devolver { anchor } para fixar o print num elemento.
+    const options = (await steps(session)) ?? {}
+    return await screenshot(session.page, options)
   } finally {
     await session.context.close()
   }
