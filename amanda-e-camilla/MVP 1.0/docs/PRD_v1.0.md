@@ -781,7 +781,7 @@ Como usuário, quero excluir minha conta, para deixar de usar a plataforma.
 | RF-ANU-09 | Permitir alternar entre "Disponível" e "Indisponível", retirando o anúncio indisponível da listagem pública.          | US08         | Sim           | MVP |
 | RF-ANU-10 | Em caso de erro ao publicar, manter os dados e oferecer "Tentar novamente".                                            | US03         | Sim (simulado) | MVP |
 | RF-ANU-11 | Listar as perguntas pendentes dos anúncios do usuário, com resumo do anúncio, e permitir respondê-las.                 | US30         | Sim           | Fase 2 |
-| RF-ANU-12 | Exigir bairro e cidade no formulário de anúncio e exibi-los no card e no detalhe do produto.                          | US03         | Não (campo novo no PRD_v1.0) | MVP |
+| RF-ANU-12 | Exigir bairro e cidade no formulário de anúncio e exibi-los no card e no detalhe do produto.                          | US03         | Sim, no protótipo do MVP 1.0 | MVP |
 
 ### 7.3 Descoberta (RF-DES)
 
