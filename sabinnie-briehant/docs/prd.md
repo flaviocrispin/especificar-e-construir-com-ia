@@ -127,7 +127,7 @@ A IA devolve:
 **Cálculo**
 
 9. O score objetivo é determinístico: os mesmos dados públicos sempre geram os mesmos pontos.
-10. Se um dado do score objetivo vier vazio da API (ex.: capital social ou data de abertura), aquele item vale 0 e a empresa é marcada como **"dados incompletos a revisar"**, com a lista do que faltou.
+10. Se porte, capital social ou data de abertura vierem vazios da API, aquele item vale 0 na composição exibida e a empresa **sai do ranking**, indo para **"dados incompletos a revisar"** com a lista do que faltou. Capital social de R$ 0,00 conta como vazio; data de abertura posterior à data de referência conta como inválida. Empresa sem CNAE segue no ranking, com o item CNAE valendo 0. *Decisão de 16/12/2026, registrada na `spec.md`.*
 11. A IA só usa dados públicos da empresa e a frase da solução. Ela não altera o score objetivo.
 12. A resposta da IA é validada antes de ser gravada: pontos inteiros entre 0 e 30, e pelo menos um tópico de justificativa. Resposta fora disso é descartada.
 13. Se a IA falhar ou tiver a resposta descartada, a empresa aparece com o **score objetivo apenas**, com o selo "análise da IA pendente". **A faixa e a posição no ranking são calculadas sobre esse score parcial (máximo 70).** Assim, a empresa não chega à faixa alta até a análise da IA terminar. *Decisão de 16/12/2026: alternativa A da pergunta em aberto 4. A alternativa B (projeção proporcional para 100) foi descartada porque promoveria empresas sem a análise semântica; o motivo completo está na pergunta 4.*
@@ -197,7 +197,7 @@ A IA devolve:
 ### H8 — Dados incompletos a revisar
 **Como** comercial, **quero** saber quando um dado público veio faltando, **para** não confiar num score incompleto sem perceber.
 
-- **Dado** uma empresa sem capital social na API, **quando** o score é calculado, **então** o item capital social vale 0, a empresa é marcada "dados incompletos a revisar" e o dossiê informa "capital social não informado pela Receita".
+- **Dado** uma empresa sem capital social na API, **quando** o score é calculado, **então** o item capital social vale 0, a empresa **não entra no ranking**, aparece em "dados incompletos a revisar" e o dossiê informa "capital social não informado pela Receita".
 - **Dado** uma empresa que nenhuma das duas APIs conseguiu consultar, **quando** o ranking é exibido, **então** ela aparece em "dados incompletos a revisar", sem score.
 
 ### H9 — Histórico e reaproveitamento de buscas
