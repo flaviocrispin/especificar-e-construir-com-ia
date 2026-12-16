@@ -157,4 +157,163 @@ EMPRESAS_DEMO: tuple[Empresa, ...] = (
         porte=None, capital_social=Decimal("400000.00"),
         data_abertura=date(2027, 1, 1), cnae_principal="1813-0/01",
     ),
+    # --- empresas 16 a 30: ampliação para a busca por filtros (plano, seção 10.2) ---
+    Empresa(
+        cnpj="16161616000184", nome="Atacadista Amazônia", uf="AM", municipio="Manaus",
+        situacao=Situacao.ATIVA, porte=Porte.EPP, capital_social=Decimal("3000000.00"),
+        data_abertura=date(2010, 9, 14), cnae_principal="4639-7/01",
+        analise=AnaliseContextual(
+            pontos=21,
+            topicos=("Atacado de alimentos com compras volumosas e recorrentes",
+                     "Logística de abastecimento regional depende de vários fornecedores"),
+            alertas=("Distância dos fornecedores pode exigir frete negociado",),
+        ),
+    ),
+    Empresa(
+        cnpj="17171717000107", nome="Supermercados Cerrado", uf="GO", municipio="Goiânia",
+        situacao=Situacao.ATIVA, porte=Porte.DEMAIS, capital_social=Decimal("8000000.00"),
+        data_abertura=date(2003, 4, 1), cnae_principal="4711-3/02",
+        analise=AnaliseContextual(
+            pontos=25,
+            topicos=("Rede de varejo com milhares de itens e muitos fornecedores",
+                     "Cotação e reposição frequentes justificam um processo S2P"),
+        ),
+    ),
+    Empresa(
+        cnpj="18181818000113", nome="Hospital Vida Plena", uf="PE", municipio="Recife",
+        situacao=Situacao.ATIVA, porte=Porte.DEMAIS, capital_social=Decimal("25000000.00"),
+        data_abertura=date(1995, 7, 20), cnae_principal="8610-1/01",
+        analise=AnaliseContextual(
+            pontos=27,
+            topicos=("Hospital compra medicamentos, materiais e serviços continuamente",
+                     "Exigência de rastreabilidade favorece compras formalizadas",
+                     "Volume e criticidade das compras são altos"),
+        ),
+    ),
+    Empresa(
+        cnpj="19191919000138", nome="Clínica Sorriso", uf="CE", municipio="Fortaleza",
+        situacao=Situacao.ATIVA, porte=Porte.ME, capital_social=Decimal("80000.00"),
+        data_abertura=date(2021, 3, 15), cnae_principal="8630-5/04",
+        analise=AnaliseContextual(
+            pontos=9,
+            topicos=("Clínica odontológica com compras de baixo volume",
+                     "Fornecedores concentrados em poucas distribuidoras"),
+            alertas=("Porte pequeno para uma plataforma S2P",),
+        ),
+    ),
+    Empresa(
+        cnpj="20202020000152", nome="Consultoria Gestão Sul", uf="RS", municipio="Caxias do Sul",
+        situacao=Situacao.ATIVA, porte=Porte.EPP, capital_social=Decimal("500000.00"),
+        data_abertura=date(2018, 8, 8), cnae_principal="7020-4/00",
+        analise=AnaliseContextual(
+            pontos=18,
+            topicos=("Consultoria de gestão pode indicar a plataforma aos clientes",
+                     "Compras próprias se limitam a serviços e software"),
+        ),
+    ),
+    Empresa(
+        cnpj="21212121000177", nome="Fazenda Boa Safra", uf="MT", municipio="Sorriso",
+        situacao=Situacao.ATIVA, porte=Porte.DEMAIS, capital_social=Decimal("12000000.00"),
+        data_abertura=date(2000, 1, 10), cnae_principal="0115-6/00",
+        analise=AnaliseContextual(
+            pontos=23,
+            topicos=("Compras sazonais grandes de insumos agrícolas",
+                     "Negociação de safra com vários fornecedores"),
+            alertas=("Compras concentradas em poucos meses do ano",),
+        ),
+    ),
+    Empresa(
+        cnpj="22222222000191", nome="Cooperativa Grãos do Oeste", uf="PR", municipio="Cascavel",
+        situacao=Situacao.ATIVA, porte=Porte.EPP, capital_social=Decimal("1500000.00"),
+        data_abertura=date(2013, 11, 30), cnae_principal="0161-0/03",
+        analise=AnaliseContextual(
+            pontos=11,
+            topicos=("Serviços agrícolas com compras de peças e combustível",
+                     "Decisão de compra coletiva entre cooperados"),
+        ),
+    ),
+    Empresa(
+        cnpj="23232323000106", nome="Transportadora Rota Norte", uf="PA", municipio="Marabá",
+        situacao=Situacao.ATIVA, porte=Porte.EPP, capital_social=Decimal("900000.00"),
+        data_abertura=date(2017, 2, 1), cnae_principal="4930-2/02",
+        analise=AnaliseContextual(
+            pontos=14,
+            topicos=("Frota exige compra recorrente de pneus, peças e combustível",
+                     "Fornecedores dispersos ao longo das rotas"),
+        ),
+    ),
+    Empresa(
+        cnpj="24242424000120", nome="Logística Planalto", uf="DF", municipio="Brasília",
+        situacao=Situacao.ATIVA, porte=Porte.DEMAIS, capital_social=Decimal("6000000.00"),
+        data_abertura=date(2009, 6, 30), cnae_principal="5211-7/99",
+        analise=AnaliseContextual(
+            pontos=16,
+            topicos=("Armazéns compram embalagens, equipamentos e manutenção",
+                     "Contratos de serviço com vários prestadores"),
+        ),
+    ),
+    Empresa(
+        cnpj="25252525000145", nome="Financeira Capital Seguro", uf="RJ", municipio="Rio de Janeiro",
+        situacao=Situacao.ATIVA, porte=Porte.DEMAIS, capital_social=Decimal("50000000.00"),
+        data_abertura=date(1999, 10, 10), cnae_principal="6499-9/99",
+        analise=AnaliseContextual(
+            pontos=8,
+            topicos=("Compras se concentram em tecnologia e serviços",
+                     "Pouca compra de materiais"),
+            alertas=("Área de compras pode já usar outra plataforma",),
+        ),
+    ),
+    Empresa(
+        cnpj="26262626000160", nome="Colégio Saber", uf="BA", municipio="Salvador",
+        situacao=Situacao.ATIVA, porte=Porte.EPP, capital_social=Decimal("300000.00"),
+        data_abertura=date(2008, 2, 1), cnae_principal="8513-9/00",
+        analise=AnaliseContextual(
+            pontos=13,
+            topicos=("Compras anuais de material escolar e manutenção",
+                     "Volume moderado e concentrado no início do ano"),
+        ),
+    ),
+    Empresa(
+        cnpj="27272727000184", nome="Software Nuvem", uf="SC", municipio="Joinville",
+        situacao=Situacao.ATIVA, porte=Porte.EPP, capital_social=Decimal("2000000.00"),
+        data_abertura=date(2019, 5, 5), cnae_principal="6201-5/01",
+        analise=AnaliseContextual(
+            pontos=15,
+            topicos=("Empresa de software compra sobretudo licenças e nuvem",
+                     "Poderia ser parceira de integração"),
+            alertas=("CNAE principal fora dos segmentos-alvo",),
+        ),
+    ),
+    Empresa(
+        cnpj="28282828000107", nome="Mercadinho Bom Preço", uf="MA", municipio="São Luís",
+        situacao=Situacao.ATIVA, porte=Porte.ME, capital_social=Decimal("30000.00"),
+        data_abertura=date(2025, 6, 1), cnae_principal="4712-1/00",
+        analise=AnaliseContextual(
+            pontos=7,
+            topicos=("Varejo de bairro com compras diretas do atacado",
+                     "Decisão de compra concentrada no dono"),
+            alertas=("Empresa aberta há menos de 2 anos",),
+        ),
+    ),
+    Empresa(
+        cnpj="29292929000113", nome="Hotel Serra Gaúcha", uf="RS", municipio="Gramado",
+        situacao=Situacao.ATIVA, porte=Porte.EPP, capital_social=Decimal("1200000.00"),
+        data_abertura=date(2011, 12, 16), cnae_principal="5510-8/01",
+        analise=AnaliseContextual(
+            pontos=12,
+            topicos=("Hotel compra alimentos, enxoval e manutenção o ano todo",
+                     "Pico de compras na alta temporada"),
+        ),
+    ),
+    Empresa(
+        cnpj="30303030000138", nome="Laticínios Minas", uf="MG", municipio="Juiz de Fora",
+        situacao=Situacao.ATIVA, porte=Porte.ME, capital_social=Decimal("150000.00"),
+        data_abertura=date(2022, 12, 17), cnae_principal="1052-0/00",
+        analise=AnaliseContextual(
+            pontos=20,
+            topicos=("Indústria de laticínios compra leite, embalagens e insumos diariamente",
+                     "Cadeia de fornecedores regional e recorrente"),
+            alertas=("Microempresa: confirmar quem decide as compras",),
+        ),
+    ),
 )
