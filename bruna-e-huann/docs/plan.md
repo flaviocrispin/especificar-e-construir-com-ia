@@ -112,7 +112,7 @@ Antes de cada print, o script espera um texto ou `role` visível do estado e `do
 
 ## Trilha Documentação (Bruna)
 
-Atende H3, H4 e H5 da spec. Os testes ficam em `docs/test/` e rodam com `node --test docs/test/`, da pasta `bruna-e-huann/`.
+Atende H3, H4 e H5 da spec. Os testes ficam em `docs/test/` e rodam com `node --test "docs/test/*.test.js"`, da pasta `bruna-e-huann/`. No Node 24.21.0 usado para validar esta entrega, passar o diretório `docs/test/` diretamente não descobre os arquivos; por isso o glob explícito é o comando verificado.
 
 | # | Passo | Arquivos | Teste que falha antes | CA |
 | :--- | :--- | :--- | :--- | :--- |

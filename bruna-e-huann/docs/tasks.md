@@ -4,7 +4,7 @@
 | :--- | :--- |
 | Data | 16/12/2026 |
 | Autores | Bruna e Huann |
-| Origem | [spec.md](./spec.md) · [plano.md](./plano.md) · [constitution.md](./constitution.md) |
+| Origem | [spec.md](./spec.md) · [plan.md](./plan.md) · [constitution.md](./constitution.md) |
 
 Cada tarefa cabe numa revisão de 5 minutos e deixa o branch verde.
 
@@ -218,7 +218,7 @@ Cada tarefa cabe numa revisão de 5 minutos e deixa o branch verde.
   - as rotas `/acesso` e `/agent` existem em `App.jsx`.
 
   A falha antes vem de `docs/test/` ainda não existir. Se tudo passar na primeira execução, registre isso no commit.
-- **Como verificar:** `node --test docs/test/` (da pasta `bruna-e-huann/`) passa.
+- **Como verificar:** `node --test "docs/test/*.test.js"` (da pasta `bruna-e-huann/`) passa.
 - **Commit:** `test(docs): confere o passo a passo local contra o projeto (D1)`
 
 ### D2. Problemas comuns reais
