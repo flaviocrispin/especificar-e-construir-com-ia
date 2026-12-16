@@ -2,7 +2,7 @@
 
 | Campo | Valor |
 |---|---|
-| Versão | 1.1 |
+| Versão | 1.2 |
 | Situação | Rascunho, aguardando aprovação |
 | Autoria | Amanda e Camilla |
 | Data | 15/12/2026 |
@@ -230,6 +230,8 @@ O PRD não definia estes pontos. A equipe decidiu em 15/12/2026:
 | Produtos da vitrine | Os 8 mais recentes, de qualquer data |
 | Quantidade em "Achados" | Todos de uma vez |
 | Lista vazia e falha ao carregar | Mensagens dos critérios CS20 a CS22 |
+| Login no MVP (decidido em 16/12/2026) | O login é de outra funcionalidade. Até ela existir, a aplicação considera a pessoa logada, para que a vitrine e "Achados" possam ser usadas e demonstradas. O CS08 continua valendo: sem login, "Achados" não mostra a lista |
+| Mensagens de erro que não aparecem na tela (decidido em 16/12/2026) | "Não autorizado." quando alguém sem login pede a lista de "Achados" (CS08); "Categoria inválida." quando a categoria pedida não é uma das 6 do PRD; "Erro interno." quando acontece uma falha inesperada. Na tela, a pessoa vê só as mensagens dos critérios CS20 a CS22 |
 
 Estes pontos seguem o comportamento atual do protótipo:
 
@@ -280,3 +282,4 @@ A Constituição pede 12 itens em cada spec. Os que são decisões técnicas fic
 
 - **1.0 (15/12/2026):** primeira versão.
 - **1.1 (15/12/2026):** autoria, objetivo, INV-08, dados pessoais, invariantes, suposições e conformidade com o Art. 6.2. Links do PRD e da Constituição corrigidos. Os critérios não mudaram.
+- **1.2 (16/12/2026):** seção 6 registra que, no MVP, a pessoa é considerada logada, e as mensagens de erro que não aparecem na tela. Os critérios não mudaram.

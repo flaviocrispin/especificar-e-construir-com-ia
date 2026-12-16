@@ -1,6 +1,10 @@
 """Roda a listagem: `python -m desapega.web`, dentro de MVP 1.0/.
 
 Abra http://localhost:8000/ no navegador. Ctrl+C encerra.
+
+O login é de outra spec. Por decisão da dupla (16/12/2026), no MVP a pessoa é
+considerada logada, para que o fluxo completo funcione. `--sem-login` mostra
+como fica para um visitante (CS08).
 """
 
 import argparse
@@ -12,7 +16,7 @@ from desapega.web.servidor import criar_servidor
 from desapega.web.sessao import UsuarioAtual, ninguem_logado
 
 SEED = Path(__file__).resolve().parents[2] / "dados" / "anuncios.json"
-USUARIO_DEMO = UsuarioAtual(id="u-demo")
+USUARIO_MVP = UsuarioAtual(id="u-mvp")
 
 
 def opcoes(argv: list[str]) -> dict:
@@ -20,17 +24,16 @@ def opcoes(argv: list[str]) -> dict:
     parser.add_argument("--porta", type=int, default=8000)
     parser.add_argument("--dados", type=Path, default=SEED, help="arquivo de anúncios")
     parser.add_argument(
-        "--demo-logado",
+        "--sem-login",
         action="store_true",
-        help="[SUPOSIÇÃO - VALIDAR] simula uma pessoa logada, só para a demonstração; "
-             "o login é de outra spec",
+        help="ninguém logado: só a vitrine abre, e \"Achados\" fica fechado (CS08)",
     )
     args = parser.parse_args(argv)
-    if args.demo_logado:
-        def usuario_atual(requisicao):
-            return USUARIO_DEMO
-    else:
+    if args.sem_login:
         usuario_atual = ninguem_logado
+    else:
+        def usuario_atual(requisicao):
+            return USUARIO_MVP
     return {
         "repositorio": RepositorioJSON(args.dados),
         "usuario_atual": usuario_atual,
