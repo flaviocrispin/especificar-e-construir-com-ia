@@ -214,6 +214,71 @@ test('returns the standard refusal without calling the LLM when retrieval has no
   assert.equal(adapterCalls.length, 0)
 })
 
+test('refuses questions about a rule that is not in the knowledge base without calling the LLM', async (t) => {
+  // Teste de clique: "O que diz a regra 5?" recebeu uma resposta sobre a R04.
+  // O adaptador abaixo imita esse erro, respondendo com a R04 a qualquer pergunta.
+  const adapterCalls = []
+  const server = await listen(
+    createIsolatedAgentApp({
+      llmAdapter: {
+        async generate(input) {
+          adapterCalls.push(input)
+          return {
+            text: JSON.stringify({
+              answer: 'A R04 trata de fornecedores críticos.',
+              sourceIds: ['R04'],
+              coverage: 'full',
+            }),
+            usage: {},
+          }
+        },
+      },
+    }),
+  )
+  t.after(() => server.close())
+
+  const missingRuleQuestions = [
+    'O que diz a regra 5?',
+    'O que é a R05?',
+    'Quando a regra nº 12 é disparada?',
+  ]
+  let expectedRemaining = 30
+  for (const [index, question] of missingRuleQuestions.entries()) {
+    expectedRemaining -= 1
+    const { response, payload } = await postMessage(server, {
+      body: {
+        conversationId: `conversation-missing-rule-${index}`,
+        question,
+        history: [],
+      },
+    })
+
+    assert.equal(response.status, 200, question)
+    assert.deepEqual(
+      payload.data,
+      {
+        answer: DEFAULT_REFUSAL,
+        sources: [],
+        coverage: 'none',
+        remaining: expectedRemaining,
+        suggestedRoute: '/politicas-e-padroes',
+      },
+      question,
+    )
+  }
+  assert.equal(adapterCalls.length, 0)
+
+  const { payload } = await postMessage(server, {
+    body: {
+      conversationId: 'conversation-existing-rule',
+      question: 'O que diz a regra 1?',
+      history: [],
+    },
+  })
+  assert.equal(adapterCalls.length, 1)
+  assert.equal(payload.data.coverage, 'full')
+})
+
 test('resolves a follow-up reference from the same conversation history', async (t) => {
   const server = await listen(createIsolatedAgentApp())
   t.after(() => server.close())

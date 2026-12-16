@@ -134,6 +134,25 @@ function isActionRequest(question) {
   )
 }
 
+function formatRuleId(number) {
+  return `R${number.padStart(2, '0')}`
+}
+
+// Regras citadas na pergunta, como "R05", "regra 5" ou "regra nº 12".
+function getReferencedRuleIds(question) {
+  const normalized = normalizeQuestion(question)
+  const ruleIds = new Set()
+  for (const [, number] of normalized.matchAll(/\br\s*0*(\d{1,3})\b/g)) {
+    ruleIds.add(formatRuleId(number))
+  }
+  for (const [, number] of normalized.matchAll(
+    /\bregras?\s+(?:n\s*[o.\u00ba\u00b0]?\s*)?0*(\d{1,3})\b/g,
+  )) {
+    ruleIds.add(formatRuleId(number))
+  }
+  return [...ruleIds]
+}
+
 function getActionRoute(question) {
   const normalized = normalizeQuestion(question)
   if (/\b(?:compra|compras|pedido|pedidos)\b/.test(normalized)) {
@@ -174,6 +193,11 @@ function createAgentController({
   if (!Array.isArray(knowledge) || !limiter) {
     throw new TypeError('knowledge and limiter dependencies are required')
   }
+  const knownRuleIds = new Set(
+    knowledge
+      .filter(({ kind }) => kind === 'rule')
+      .map(({ id }) => id.toUpperCase()),
+  )
   if (!Number.isSafeInteger(timeoutMs) || timeoutMs < 1) {
     throw new TypeError('timeoutMs must be a positive integer')
   }
@@ -246,6 +270,36 @@ function createAgentController({
           coverage: 'none',
           remaining,
           ...(suggestedRoute ? { suggestedRoute } : {}),
+        }
+        logRequest(logger, {
+          requestId,
+          sessionHash,
+          totalLatencyMs: Math.max(0, now() - startedAt),
+          llmLatencyMs: null,
+          inputTokens: null,
+          outputTokens: null,
+          coverage: 'none',
+          sourceIds: [],
+          outcome: 'out_of_scope',
+        })
+        return sendSuccess(response, data)
+      }
+
+      // CA1.3 e CA3.4: uma pergunta só sobre regras que não existem na base
+      // (ex.: "regra 5") é recusada sem chamar o LLM. Sem isso, a busca
+      // encontra palavras em comum e o modelo responde sobre outra regra.
+      const referencedRuleIds = getReferencedRuleIds(question)
+      if (
+        referencedRuleIds.length > 0 &&
+        referencedRuleIds.every((ruleId) => !knownRuleIds.has(ruleId))
+      ) {
+        const remaining = reservation.commit()
+        const data = {
+          answer: DEFAULT_REFUSAL,
+          sources: [],
+          coverage: 'none',
+          remaining,
+          suggestedRoute: '/politicas-e-padroes',
         }
         logRequest(logger, {
           requestId,

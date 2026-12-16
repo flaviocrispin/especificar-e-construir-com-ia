@@ -14,7 +14,7 @@ Este resumo relaciona cada critério de aceite de [`prd.md`](./prd.md) aos teste
 | CA3.1 | `agentRoutes.test.js` — recusa fora da base sem chamar LLM; avaliações H3 de e-mail e currículo; roteiro manual §2 | Automatizado + manual |
 | CA3.2 | `agentRoutes.test.js` — dado operacional recusado com rota `/compras`; avaliação `H3-operational-purchase` | Automatizado |
 | CA3.3 | `llm.test.js` — cobertura parcial; avaliações parciais R01–R04; roteiro manual §2 | Automatizado + manual |
-| CA3.4 | `llm.test.js` — norma ausente recusada; avaliações H3 de referências ISO ausentes | Automatizado |
+| CA3.4 | `llm.test.js` — norma ausente recusada; `agentRoutes.test.js` — regra ausente da base ("regra 5", "R05") recusada sem chamar o LLM; avaliações H3 de referências ISO ausentes | Automatizado |
 | CA4.1 | `frontend/test/agent.test.js` — conversa vazia reutilizada; roteiro manual §2 | Automatizado + manual |
 | CA4.2 | Roteiro manual §2 — selecionar uma conversa existente e continuar nela | Manual |
 | CA4.3 | `frontend/test/agent.test.js` — máximo de cinco conversas; roteiro manual §2 — botão bloqueado e aviso | Automatizado + manual |
