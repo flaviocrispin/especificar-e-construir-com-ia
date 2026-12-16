@@ -6,6 +6,12 @@ from pathlib import Path
 
 from desapega.dominio.modelos import Anuncio
 
+VERSAO_SUPORTADA = 1
+
+
+class ErroDeArmazenamento(Exception):
+    """O arquivo não pôde ser lido. A mensagem não traz caminho nem detalhe interno."""
+
 
 class RepositorioJSON:
     """Lê o arquivo a cada chamada, sem cache (CS16 a CS18)."""
@@ -14,8 +20,14 @@ class RepositorioJSON:
         self.caminho = Path(caminho)
 
     def listar(self) -> list[Anuncio]:
-        conteudo = json.loads(self.caminho.read_text(encoding="utf-8"))
-        return [_para_anuncio(r) for r in conteudo["anuncios"]]
+        """Todos os anúncios do arquivo, ou ErroDeArmazenamento. Nunca uma lista pela metade."""
+        try:
+            conteudo = json.loads(self.caminho.read_text(encoding="utf-8"))
+            if conteudo["versao"] != VERSAO_SUPORTADA:
+                raise ValueError(f"versão {conteudo['versao']} não suportada")
+            return [_para_anuncio(r) for r in conteudo["anuncios"]]
+        except (OSError, ValueError, KeyError, TypeError) as causa:
+            raise ErroDeArmazenamento("Falha ao ler os anúncios.") from causa
 
 
 def _para_anuncio(registro: dict) -> Anuncio:
