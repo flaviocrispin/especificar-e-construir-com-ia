@@ -141,7 +141,7 @@
 
 ### T10 — Repositório JSON: erros
 
-- **Arquivos:** `dados/repositorio_json.py` (`ErroDeArmazenamento`), `tests/test_repositorio_erros.py`.
+- **Arquivos:** `dados/repositorio_json.py` (`ErroDeArmazenamento`), `tests/test_repositorio.py`.
 - **Teste que deve falhar antes:** `test_cs21_erro_de_armazenamento`, parametrizado. Antes da tarefa falha porque o erro é `FileNotFoundError`, `JSONDecodeError` ou `KeyError`, e não `ErroDeArmazenamento`.
   - arquivo ausente;
   - JSON inválido;
@@ -152,7 +152,7 @@
 
 ### T11 — Seed com dados de teste
 
-- **Arquivos:** `MVP 1.0/dados/anuncios.json`, `MVP 1.0/dados/fotos/.gitkeep`, `tests/test_seed.py`.
+- **Arquivos:** `MVP 1.0/dados/anuncios.json`, `MVP 1.0/dados/fotos/.gitkeep`, `tests/test_repositorio.py`.
 - **Teste que deve falhar antes** (todos falham porque o arquivo não existe):
   - `test_seed_carrega`: 12 anúncios.
   - `test_seed_cobre_os_casos`: ao menos 1 indisponível, 2 doações e 1 com preço anterior maior.
@@ -166,7 +166,7 @@
 
 ### T12 — Servidor HTTP e roteador mínimo
 
-- **Arquivos:** `MVP 1.0/desapega/web/__init__.py`, `web/servidor.py`, `tests/test_servidor.py`. A fixture `servidor` em `conftest.py` sobe o servidor numa porta livre, numa *thread*, e o derruba no fim.
+- **Arquivos:** `MVP 1.0/desapega/web/__init__.py`, `web/servidor.py`, `tests/test_web.py`. A fixture `servidor` em `conftest.py` sobe o servidor numa porta livre, numa *thread*, e o derruba no fim.
 - **Teste que deve falhar antes** (os dois falham com `ImportError`):
   - `test_health_responde_200`: `GET /health` retorna `{"ok": true}`.
   - `test_rota_desconhecida_404_em_json`: resposta 404 com `{"erro": "Não encontrado."}`.
@@ -175,7 +175,7 @@
 
 ### T13 — `GET /api/vitrine`
 
-- **Arquivos:** `web/api.py`, `web/servidor.py` (registro da rota), `tests/test_api_vitrine.py`.
+- **Arquivos:** `web/api.py`, `web/servidor.py` (registro da rota), `tests/test_web.py`.
 - **Teste que deve falhar antes** (todos falham com 404):
   - `test_inv10_vitrine_publica_sem_login`: status 200 e até 8 cards.
   - `test_cs04_vitrine_por_categoria`: `?categoria=Livros`.
@@ -185,7 +185,7 @@
 
 ### T14 — `GET /api/achados` com login
 
-- **Arquivos:** `web/api.py`, `web/sessao.py` (tipo `UsuarioAtual` e função padrão que sempre retorna `None` até existir a spec de login), `tests/test_api_achados.py`.
+- **Arquivos:** `web/api.py`, `web/sessao.py` (tipo `UsuarioAtual` e função padrão que sempre retorna `None` até existir a spec de login), `tests/test_web.py`.
 - **Teste que deve falhar antes** (os dois falham com 404):
   - `test_cs08_achados_sem_login_401`.
   - `test_cs07_achados_com_login_200`: a fixture troca `usuario_atual` por uma função falsa que devolve um usuário.
@@ -194,14 +194,14 @@
 
 ### T15 — Falha de leitura vira 503 sem detalhes
 
-- **Arquivos:** `web/api.py`, `tests/test_api_falha.py`.
+- **Arquivos:** `web/api.py`, `tests/test_web.py`.
 - **Teste que deve falhar antes:** `test_cs21_falha_503_sem_detalhe_interno`. Com o arquivo apagado, `/api/vitrine` e `/api/achados` (logado) devem responder 503 com `{"erro": "Não foi possível carregar os produtos."}`. O corpo não pode conter `Traceback`, `.json` nem o caminho da pasta. Antes da tarefa, o servidor devolve 500 com o *traceback*.
 - **Como verificar:** o erro é registrado no log (stderr) e não aparece na resposta.
 - **Commit:** `fix(api): responde 503 sem expor detalhes quando a leitura falha`
 
 ### T16 — Nenhum dado privado nas respostas
 
-- **Arquivos:** `tests/test_inv09_api.py` e o seed de teste da fixture, que ganha `email`, `whatsapp` e `cep` **dentro** do anúncio, simulando um vazamento.
+- **Arquivos:** `tests/test_web.py` e o seed de teste da fixture, que ganha `email`, `whatsapp` e `cep` **dentro** do anúncio, simulando um vazamento.
 - **Teste que deve falhar antes:** `test_inv09_cs15_respostas_sem_dados_privados`. Ele percorre o JSON das duas rotas, de forma recursiva, e falha se achar as chaves proibidas ou os valores plantados. Para provar que o teste funciona, troque `para_card` temporariamente por `asdict(anuncio)`: o teste deve ficar vermelho. Depois, desfaça a troca. Antes da tarefa o teste ainda não existe; com o código correto, ele passa.
 - **Como verificar:** a prova do vermelho fica descrita na mensagem do PR.
 - **Commit:** `test(api): garante que respostas não expõem e-mail, WhatsApp nem CEP`
@@ -212,7 +212,7 @@
 
 ### T17 — Páginas e arquivos estáticos
 
-- **Arquivos:** `web/servidor.py`, `web/estatico/index.html`, `estatico/achados.html` (esqueletos vazios), `tests/test_estatico.py`.
+- **Arquivos:** `web/servidor.py`, `web/estatico/index.html`, `estatico/achados.html` (esqueletos vazios), `tests/test_web.py`.
 - **Teste que deve falhar antes** (todos falham com 404):
   - `test_inv10_pagina_inicial_publica`: `GET /` responde 200 com `text/html`.
   - `test_cs08_pagina_achados_redireciona_sem_login`: resposta 303 para `/entrar`.
@@ -222,7 +222,7 @@
 
 ### T18 — Vitrine na página inicial
 
-- **Arquivos:** `estatico/index.html`, `estatico/listagem.css` (só tokens do design system), `tests/test_tela_estrutura.py`.
+- **Arquivos:** `estatico/index.html`, `estatico/listagem.css` (só tokens do design system), `tests/test_web.py`.
 - **Teste que deve falhar antes:** `test_cs23_cs24_vitrine_estrutura`. O teste analisa o HTML com `html.parser`. Falha porque o esqueleto da T17 está vazio. Ele procura:
   - a região `role="status"` com `aria-live="polite"`;
   - os 7 botões de categoria ("Tudo" e as 6 categorias), com `aria-pressed`;
@@ -232,7 +232,7 @@
 
 ### T19 — Estados da lista em JavaScript
 
-- **Arquivos:** `estatico/listagem.js`, `tests/test_tela_estrutura.py` (novo teste).
+- **Arquivos:** `estatico/listagem.js`, `tests/test_web.py` (novo teste).
 - **Teste que deve falhar antes:** `test_cs19_cs20_cs21_textos_no_script`. Ele confere que `listagem.js` contém os 4 textos exatos de `mensagens.py` e não usa `innerHTML` com dados. Falha porque o arquivo não existe.
 - **Como verificar** (manual, 2 min, com o servidor rodando):
   - a página mostra "Carregando produtos..." e 8 cards reservados;
@@ -243,7 +243,7 @@
 
 ### T20 — Página "Achados"
 
-- **Arquivos:** `estatico/achados.html`, `estatico/listagem.js` (modo "achados": cards como `<a href="/produto/{id}">`), `tests/test_tela_estrutura.py`.
+- **Arquivos:** `estatico/achados.html`, `estatico/listagem.js` (modo "achados": cards como `<a href="/produto/{id}">`), `tests/test_web.py`.
 - **Teste que deve falhar antes:** `test_cs09_cs24_achados_estrutura`. Ele confere a região `role="status"` e o `data-modo="achados"` que o script usa. Falha porque a página da T17 está vazia.
 - **Como verificar:** depois de entrar, abra `/achados`: 11 cards do seed (12 menos o indisponível), do mais recente para o mais antigo. Os cards recebem foco com Tab e abrem com Enter. Na vitrine, os cards **não** são links (CS06).
 - **Commit:** `feat(tela): cria a página Achados com todos os produtos`
