@@ -13,6 +13,7 @@ import { fileURLToPath } from 'node:url'
 import { assertOutput, readPngSize } from './lib/screens.mjs'
 import { openAgentPage } from './lib/session.mjs'
 import { readScreenList } from './lib/specContract.mjs'
+import { citationStates } from './states/citation.mjs'
 import { failureStates } from './states/failures.mjs'
 import { limitStates } from './states/limits.mjs'
 import { mainFlowStates } from './states/mainFlow.mjs'
@@ -28,6 +29,7 @@ const STATES = [
   ...failureStates,
   ...outOfScopeStates,
   ...limitStates,
+  ...citationStates,
 ]
 
 // O script fica fora do workspace; o Playwright vem do node_modules do frontend.
