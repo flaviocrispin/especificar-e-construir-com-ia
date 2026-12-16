@@ -60,7 +60,11 @@ test('isAgentResponse rejeita cota fora de 0 a 30', async () => {
 })
 
 test('recusas não citam fontes e a operacional aponta para Compras', async () => {
-  for (const name of ['refusalTopic.json', 'refusalOperational.json', 'missingNorm.json']) {
+  for (const name of [
+    'refusalTopic.json',
+    'refusalOperational.json',
+    'missingNorm.json',
+  ]) {
     const { data } = await loadFixture(name)
     assert.equal(data.coverage, 'none', name)
     assert.deepEqual(data.sources, [], name)
@@ -103,7 +107,13 @@ test('os trechos das fontes são cópias literais da base de conhecimento', asyn
 })
 
 test('respostas com conteúdo citam só as regras R01 a R04 e a referência ISO', async () => {
-  const allowedIds = new Set(['R01', 'R02', 'R03', 'R04', 'ISO27001-REFERENCIAS'])
+  const allowedIds = new Set([
+    'R01',
+    'R02',
+    'R03',
+    'R04',
+    'ISO27001-REFERENCIAS',
+  ])
   for (const name of EXPECTED_FIXTURES) {
     const { data } = await loadFixture(name)
     for (const source of data.sources) {

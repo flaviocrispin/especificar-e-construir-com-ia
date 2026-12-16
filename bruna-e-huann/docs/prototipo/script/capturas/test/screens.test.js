@@ -91,7 +91,10 @@ test('assertOutput acusa um PNG faltando', async () => {
   delete files['09-limite-30.png']
   const dir = await folderWith(files)
 
-  await assert.rejects(assertOutput(dir, SCREENS), /faltando: 09-limite-30\.png/)
+  await assert.rejects(
+    assertOutput(dir, SCREENS),
+    /faltando: 09-limite-30\.png/,
+  )
 })
 
 test('assertOutput acusa um PNG com tamanho errado', async () => {

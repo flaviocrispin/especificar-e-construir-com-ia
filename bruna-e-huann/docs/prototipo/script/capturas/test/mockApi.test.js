@@ -5,7 +5,10 @@ import { resolveMockResponse, SCENARIOS } from '../lib/mockApi.mjs'
 
 async function fixture(name) {
   return JSON.parse(
-    await readFile(new URL(`../fixtures/${name}.json`, import.meta.url), 'utf8'),
+    await readFile(
+      new URL(`../fixtures/${name}.json`, import.meta.url),
+      'utf8',
+    ),
   )
 }
 
@@ -103,7 +106,11 @@ test('rota desconhecida devolve 404 no envelope de erro', () => {
 
 test('cenário desconhecido é um erro do script, não uma resposta', () => {
   assert.throws(
-    () => resolveMockResponse('inexistente', { method: 'GET', path: '/api/health' }),
+    () =>
+      resolveMockResponse('inexistente', {
+        method: 'GET',
+        path: '/api/health',
+      }),
     /cenário desconhecido: inexistente/,
   )
 })

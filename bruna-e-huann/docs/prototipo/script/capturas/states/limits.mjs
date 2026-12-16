@@ -6,9 +6,10 @@ import { withAgentPage } from './mainFlow.mjs'
 
 const MAX_QUESTION_LENGTH = 500
 const COLD_START_ELAPSED_MS = 30_000
-const LONG_QUESTION = 'Explique como a R01 trata uma compra aprovada cujo valor foi alterado depois da aprovação. '
-  .repeat(8)
-  .slice(0, MAX_QUESTION_LENGTH)
+const LONG_QUESTION =
+  'Explique como a R01 trata uma compra aprovada cujo valor foi alterado depois da aprovação. '
+    .repeat(8)
+    .slice(0, MAX_QUESTION_LENGTH)
 
 function fixture(name) {
   const url = new URL(`../fixtures/${name}.json`, import.meta.url)
@@ -61,8 +62,19 @@ function sessionAtLimit() {
       8,
       40,
       [
-        message('d1a1e2f4-5b6c-4d7e-8f90-1a2b3c4d5e01', 39, 'user', 'Como a R04 encontra riscos indiretos?'),
-        message('d1a1e2f4-5b6c-4d7e-8f90-1a2b3c4d5e02', 40, 'assistant', r04.answer, r04),
+        message(
+          'd1a1e2f4-5b6c-4d7e-8f90-1a2b3c4d5e01',
+          39,
+          'user',
+          'Como a R04 encontra riscos indiretos?',
+        ),
+        message(
+          'd1a1e2f4-5b6c-4d7e-8f90-1a2b3c4d5e02',
+          40,
+          'assistant',
+          r04.answer,
+          r04,
+        ),
       ],
     ),
     conversation(
@@ -71,8 +83,19 @@ function sessionAtLimit() {
       10,
       25,
       [
-        message('d2a1e2f4-5b6c-4d7e-8f90-1a2b3c4d5e01', 24, 'user', 'Na R02, qual a faixa de valor que exige aprovador substituto?'),
-        message('d2a1e2f4-5b6c-4d7e-8f90-1a2b3c4d5e02', 25, 'assistant', partialR02.answer, partialR02),
+        message(
+          'd2a1e2f4-5b6c-4d7e-8f90-1a2b3c4d5e01',
+          24,
+          'user',
+          'Na R02, qual a faixa de valor que exige aprovador substituto?',
+        ),
+        message(
+          'd2a1e2f4-5b6c-4d7e-8f90-1a2b3c4d5e02',
+          25,
+          'assistant',
+          partialR02.answer,
+          partialR02,
+        ),
       ],
     ),
     conversation(
@@ -81,8 +104,19 @@ function sessionAtLimit() {
       12,
       10,
       [
-        message('d3a1e2f4-5b6c-4d7e-8f90-1a2b3c4d5e01', 9, 'user', 'O que é R01 e quando ela é disparada?'),
-        message('d3a1e2f4-5b6c-4d7e-8f90-1a2b3c4d5e02', 10, 'assistant', r01.answer, r01),
+        message(
+          'd3a1e2f4-5b6c-4d7e-8f90-1a2b3c4d5e01',
+          9,
+          'user',
+          'O que é R01 e quando ela é disparada?',
+        ),
+        message(
+          'd3a1e2f4-5b6c-4d7e-8f90-1a2b3c4d5e02',
+          10,
+          'assistant',
+          r01.answer,
+          r01,
+        ),
       ],
     ),
   ]
@@ -101,12 +135,16 @@ const limitStates = [
     // Campo com 500 caracteres e uma tentativa de digitar mais um.
     capture: (env) =>
       withAgentPage(env, {}, async ({ page }) => {
-        const field = page.getByPlaceholder('Escreva sua pergunta sobre as regras...')
+        const field = page.getByPlaceholder(
+          'Escreva sua pergunta sobre as regras...',
+        )
         await field.fill(LONG_QUESTION)
         await field.press('End')
         await page.keyboard.type('x')
         await page.getByText('0 caracteres restantes').waitFor()
-        await page.getByText('Você chegou ao limite de 500 caracteres.').waitFor()
+        await page
+          .getByText('Você chegou ao limite de 500 caracteres.')
+          .waitFor()
       }),
   },
   {
@@ -115,7 +153,9 @@ const limitStates = [
     // Sessão pré-carregada com três conversas e a cota esgotada.
     capture: (env) =>
       withAgentPage(env, { storage: sessionAtLimit() }, async ({ page }) => {
-        await page.getByText('Você usou as 30 perguntas desta sessão.').waitFor()
+        await page
+          .getByText('Você usou as 30 perguntas desta sessão.')
+          .waitFor()
         await page.getByText('0 de 30 perguntas restantes').waitFor()
       }),
   },
@@ -130,9 +170,15 @@ const limitStates = [
         env,
         { scenario: 'coldStart', waitReady: false },
         async ({ page }) => {
-          await page.getByRole('heading', { name: 'Preparando o assistente' }).waitFor()
-          await page.clock.pauseAt(new Date(FIXED_TIME.getTime() + COLD_START_ELAPSED_MS))
-          await page.getByPlaceholder('Aguarde o assistente ficar pronto').waitFor()
+          await page
+            .getByRole('heading', { name: 'Preparando o assistente' })
+            .waitFor()
+          await page.clock.pauseAt(
+            new Date(FIXED_TIME.getTime() + COLD_START_ELAPSED_MS),
+          )
+          await page
+            .getByPlaceholder('Aguarde o assistente ficar pronto')
+            .waitFor()
         },
       ),
   },

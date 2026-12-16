@@ -27,7 +27,10 @@ test('readScreenList acompanha uma mudança de nome na tabela', async () => {
   tempDir = await mkdtemp(join(tmpdir(), 'spec-contract-'))
   const renamedSpec = join(tempDir, 'spec.md')
   const original = await readFile(specPath, 'utf8')
-  await writeFile(renamedSpec, original.replace('`05-erro.png`', '`05-falha.png`'))
+  await writeFile(
+    renamedSpec,
+    original.replace('`05-erro.png`', '`05-falha.png`'),
+  )
 
   const screens = await readScreenList(renamedSpec)
 

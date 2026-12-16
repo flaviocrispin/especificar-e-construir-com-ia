@@ -12,7 +12,9 @@ const outOfScopeStates = [
         await waitForRemaining(page, 29)
         await askQuestion(page, 'Qual o status da compra #12?')
         await waitForRemaining(page, 28)
-        await page.getByRole('link', { name: 'Abrir o módulo Compras' }).waitFor()
+        await page
+          .getByRole('link', { name: 'Abrir o módulo Compras' })
+          .waitFor()
       }),
   },
   {

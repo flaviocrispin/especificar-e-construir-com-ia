@@ -65,7 +65,9 @@ test('initialStorage carrega conversas e cota informadas', () => {
     activeConversationId: conversation.id,
     remaining: 0,
   })
-  const { state } = JSON.parse(storage.sessionStorage[AGENT_SESSION_STORAGE_KEY])
+  const { state } = JSON.parse(
+    storage.sessionStorage[AGENT_SESSION_STORAGE_KEY],
+  )
 
   assert.deepEqual(state.conversations, [conversation])
   assert.equal(state.activeConversationId, conversation.id)

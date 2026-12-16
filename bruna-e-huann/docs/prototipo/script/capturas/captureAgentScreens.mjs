@@ -45,7 +45,10 @@ function parseArgs(args) {
     only:
       onlyIndex === -1
         ? null
-        : (args[onlyIndex + 1] ?? '').split(',').map((id) => id.trim()).filter(Boolean),
+        : (args[onlyIndex + 1] ?? '')
+            .split(',')
+            .map((id) => id.trim())
+            .filter(Boolean),
   }
 }
 
