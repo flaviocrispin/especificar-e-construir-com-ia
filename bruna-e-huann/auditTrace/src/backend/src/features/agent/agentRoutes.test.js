@@ -241,6 +241,13 @@ test('refuses questions about a rule that is not in the knowledge base without c
     'O que diz a regra 5?',
     'O que é a R05?',
     'Quando a regra nº 12 é disparada?',
+    // Teste manual no navegador: "e sobre a 12ª regra?" recebeu a R01. O número
+    // vinha antes da palavra "regra" e a detecção não o reconhecia.
+    'e sobre a 12ª regra?',
+    'e a 12a regra?',
+    'E a 7º regra?',
+    'e a regra de número 12?',
+    'O que diz a regra número 9?',
   ]
   let expectedRemaining = 30
   for (const [index, question] of missingRuleQuestions.entries()) {
@@ -268,15 +275,23 @@ test('refuses questions about a rule that is not in the knowledge base without c
   }
   assert.equal(adapterCalls.length, 0)
 
-  const { payload } = await postMessage(server, {
-    body: {
-      conversationId: 'conversation-existing-rule',
-      question: 'O que diz a regra 1?',
-      history: [],
-    },
-  })
-  assert.equal(adapterCalls.length, 1)
-  assert.equal(payload.data.coverage, 'full')
+  // As mesmas formas, citando regras que existem, seguem para o LLM.
+  const existingRuleQuestions = [
+    'O que diz a regra 1?',
+    'e sobre a 2ª regra?',
+    'e a regra de número 3?',
+  ]
+  for (const [index, question] of existingRuleQuestions.entries()) {
+    const { payload } = await postMessage(server, {
+      body: {
+        conversationId: `conversation-existing-rule-${index}`,
+        question,
+        history: [],
+      },
+    })
+    assert.equal(adapterCalls.length, index + 1, question)
+    assert.equal(payload.data.coverage, 'full', question)
+  }
 })
 
 test('resolves a follow-up reference from the same conversation history', async (t) => {

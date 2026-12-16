@@ -16,7 +16,7 @@ Os testes ficam em `auditTrace/src/backend/src/features/agent/` (backend) e em `
 | CA3.1 | CA3.1 | `agentRoutes.test.js`: recusa fora da base sem chamar o LLM; avaliações H3 de e-mail e currículo; roteiro manual §2 | Automatizado + manual |
 | CA3.2 | CA3.2 | `agentRoutes.test.js`: dado operacional recusado com rota `/compras`; avaliação `H3-operational-purchase` | Automatizado |
 | CA3.3 | CA3.3 | `llm.test.js`: cobertura parcial; avaliações parciais R01–R04; roteiro manual §2 | Automatizado + manual |
-| CA3.4 | CA3.4 | `llm.test.js`: norma ausente recusada; `agentRoutes.test.js`: regra ausente da base ("regra 5", "R05") recusada sem chamar o LLM; avaliações H3 de referências ISO ausentes | Automatizado |
+| CA3.4 | CA3.4 | `llm.test.js`: norma ausente recusada; `agentRoutes.test.js`: regra ausente da base ("regra 5", "R05", "12ª regra", "regra de número 12") recusada sem chamar o LLM; avaliações H3 de referências ISO ausentes; roteiro manual §8 | Automatizado + manual |
 | CA4.1 | CA4.1 | `agent.test.js` (frontend): criação de conversa; roteiro manual §3 | Automatizado + manual |
 | CA4.2 | CA4.2 | Roteiro manual §3: selecionar uma conversa existente e continuar nela | Manual |
 | CA4.3 | CA4.3 | `agent.test.js` (frontend): máximo de cinco conversas; roteiro manual §3: botão bloqueado e aviso | Automatizado + manual |
@@ -53,7 +53,8 @@ Os testes ficam em `auditTrace/src/backend/src/features/agent/` (backend) e em `
 5. Para CA6.1–CA6.4, digite até 500 caracteres, tente exceder o limite e envie perguntas até a cota chegar a zero. Confirme os contadores, o bloqueio e as cores de atenção.
 6. Para CA7.1–CA7.4, mantenha uma resposta pendente, simule timeout acima de 60 s ou falha de rede e use “Tentar novamente”. Confirme que a pergunta é reenviada sem edição e que falha não desconta cota.
 7. Para CA7.5 e CA9.1, abra `/agent` com a API recém-iniciada e confira o aviso de preparação e o aviso de dados pessoais abaixo do campo.
-8. Uma verificação manual de fumaça em navegador já confirmou a resposta R01, a citação expansível e a atualização do contador da sessão. Os demais passos desta seção são o roteiro reproduzível para validar a interface.
+8. Para CA3.4, pergunte "O que diz a regra 5?", "e sobre a 12ª regra?" e "e a regra de número 12?" e confira a recusa padrão, sem fontes, com link para Políticas e padrões. Depois pergunte "e sobre a 2ª regra?" e confira a resposta sobre a R02.
+9. Uma verificação manual de fumaça em navegador já confirmou a resposta R01, a citação expansível e a atualização do contador da sessão. Os demais passos desta seção são o roteiro reproduzível para validar a interface.
 
 ## Revisão arquitetural de somente leitura (CA8.2 e CA9.2)
 

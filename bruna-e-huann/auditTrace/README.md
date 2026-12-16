@@ -333,6 +333,7 @@ Testes manuais rápidos:
 3. Pergunte **“Me ajuda a escrever um e-mail para minha mãe?”**; confira a recusa e as sugestões.
 4. Pergunte **“Qual o status da compra #12?”**; confira a recusa de consulta operacional e o link para **Compras**.
 5. Clique em **Nova conversa**; confira que a conversa nova não reutiliza o histórico anterior.
+6. Pergunte **“e sobre a 12ª regra?”**; confira a recusa padrão, porque a base só tem R01 a R04.
 
 Veja a [matriz de rastreabilidade CA → testes e o roteiro manual completo](../docs/agent-acceptance-traceability.md).
 

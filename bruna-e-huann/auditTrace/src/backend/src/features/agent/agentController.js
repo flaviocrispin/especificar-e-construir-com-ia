@@ -138,17 +138,24 @@ function formatRuleId(number) {
   return `R${number.padStart(2, '0')}`
 }
 
-// Regras citadas na pergunta, como "R05", "regra 5" ou "regra nº 12".
+// Regras citadas na pergunta, com o número depois ou antes da palavra "regra":
+// "R05", "regra 5", "regra nº 12", "regra de número 12", "12ª regra" e
+// "12a regra". Antes da palavra, o número só conta com marca de ordinal, para
+// que uma quantidade ("as 5 regras") não vire regra citada. Números por
+// extenso ("décima segunda regra") não são reconhecidos.
+const RULE_ID_PATTERNS = [
+  /\br\s*0*(\d{1,3})\b/g,
+  /\bregras?\s+(?:de\s+)?(?:(?:numero|n)\s*[o.\u00ba\u00b0]?\s*)?0*(\d{1,3})(?!\d)/g,
+  /(?<!\d)0*(\d{1,3})\s*[ao\u00aa\u00ba\u00b0]\.?\s+regra\b/g,
+]
+
 function getReferencedRuleIds(question) {
   const normalized = normalizeQuestion(question)
   const ruleIds = new Set()
-  for (const [, number] of normalized.matchAll(/\br\s*0*(\d{1,3})\b/g)) {
-    ruleIds.add(formatRuleId(number))
-  }
-  for (const [, number] of normalized.matchAll(
-    /\bregras?\s+(?:n\s*[o.\u00ba\u00b0]?\s*)?0*(\d{1,3})\b/g,
-  )) {
-    ruleIds.add(formatRuleId(number))
+  for (const pattern of RULE_ID_PATTERNS) {
+    for (const [, number] of normalized.matchAll(pattern)) {
+      ruleIds.add(formatRuleId(number))
+    }
   }
   return [...ruleIds]
 }
