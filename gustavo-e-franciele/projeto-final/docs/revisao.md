@@ -210,6 +210,21 @@ Usando o app no celular e no computador, o Gustavo pediu sete mudanças. Fizemos
 - **Regras:** semana de segunda a domingo, a do turno mais recente; médias ponderadas (líquido somado ÷ km somados e ÷ horas somadas); o turno conta no dia em que começou; o total do dia só aparece quando o dia tem dois turnos ou mais.
 - **Como respeitamos o "nada novo sem estar na spec":** os critérios CA6.5 a CA6.7 e a jornada J6 entraram no PRD e na spec num commit `docs` antes de qualquer teste. Depois veio o TDD de sempre: `test(historico)` vermelho e `feat(historico)` verde.
 - **Franciele:** *a confirmar.*
+- **Atualização (Gustavo, 16/12):** depois de ver no celular, o Gustavo pediu a conta inteira no dia e na semana, e não só o líquido: "fiz R$ 100,00 em 10h, R$ 8,00 líquido por hora com R$ 2,00 de custo; quero ver também os R$ 80,00 de líquido total". O painel da semana passou a mostrar bruto − combustível − manutenção = líquido e o R$/hora e o R$/km brutos ao lado dos líquidos. O total do dia ganhou o bruto e uma página própria (CA6.10).
+
+#### D24 — Editar e apagar turnos
+
+- **Pergunta:** a pergunta em aberto 2 do PRD diz: "O usuário pode editar ou excluir um turno já fechado? Se puder editar, o cálculo usa o perfil da época ou o atual?". O Gustavo pediu as duas coisas em 16/12, depois de errar o ganho de um turno no celular.
+- **Recalcular com qual perfil?**
+
+| | Perfil da época (escolhida) | Perfil de hoje |
+|---|---|---|
+| Prós | Corrigir um valor digitado errado não muda o custo daquele dia. Mantém a premissa 6 e o CA6.2: um turno antigo continua com os valores da época. Não precisa de coluna nova, porque o turno já guarda a cópia do perfil. | Mais simples de explicar ("usa o que está no perfil"). |
+| Contras | Se o erro era no próprio perfil (preço errado no dia), a edição não corrige. Fica para depois: "Recalcular com o perfil de hoje", se alguém pedir. | Um turno de semanas atrás muda de valor só porque foi editado, e o histórico deixa de bater com o que a pessoa viu na época. |
+
+- **Apagar:** o turno sai de vez, com as corridas e os aplicativos dele, e o dia inteiro também pode ser apagado. Os dois pedem uma tela de confirmação, sem JavaScript, que mostra o que vai sumir. Não há lixeira: se apagar por engano, é preciso fechar o turno de novo.
+- **Decisão (Gustavo, 16/12):** perfil da época; apagar o turno e o dia inteiro, sempre com confirmação. Critérios CA6.8 a CA6.11.
+- **Franciele:** *a confirmar.*
 
 ### O que a IA errou e como corrigimos
 

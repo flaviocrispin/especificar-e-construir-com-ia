@@ -103,11 +103,16 @@ A ideia nasceu da experiência de um integrante da dupla, que trabalha como entr
 - **CA6.2** — **Dado** que mudei o preço do combustível no perfil, **quando** abro um turno antigo, **então** ele continua com os valores calculados na época (premissa 6).
 - **CA6.3** — **Dado** dois usuários com turnos, **quando** cada um abre o histórico, **então** cada um vê só os próprios turnos; tentar abrir um turno de outra pessoa mostra "Turno não encontrado".
 - **CA6.4** — **Dado** que não tenho turnos, **quando** abro o histórico, **então** vejo "Nenhum turno fechado ainda" e um botão para fechar o primeiro.
-- **CA6.5** — **Dado** que fechei mais de um turno no mesmo dia, **quando** abro o histórico, **então** vejo o total do dia antes dos turnos desse dia: quantos turnos, o líquido somado, o R$/km líquido e o R$/hora líquido do dia. Um dia com um turno só não repete o total.
-- **CA6.6** — **Dado** que tenho turnos, **quando** abro o histórico, **então** vejo no topo o resumo da semana do turno mais recente, de segunda a domingo: as datas, quantos turnos, o líquido somado, o R$/km líquido, o R$/hora líquido, os km rodados e as horas.
+- **CA6.5** — **Dado** que fechei mais de um turno no mesmo dia, **quando** abro o histórico, **então** vejo o total do dia antes dos turnos desse dia: quantos turnos, o ganho bruto, o líquido somado e o R$/hora bruto e líquido do dia. Um dia com um turno só não repete o total. Tocar no total abre a página do dia (CA6.10).
+- **CA6.6** — **Dado** que tenho turnos, **quando** abro o histórico, **então** vejo no topo o resumo da semana do turno mais recente, de segunda a domingo: as datas, quantos turnos, a conta inteira (ganho bruto − combustível − manutenção = líquido), o R$/hora bruto e líquido, o R$/km bruto e líquido, os km rodados e as horas.
 - **CA6.7** — **Dado** que fechei mais de um turno no mesmo dia, **quando** vejo o resultado de um deles, **então** vejo também o total do dia: quantos turnos e o líquido somado, com um link para o histórico.
 
-As médias do dia e da semana são ponderadas: o líquido somado dividido pelos km somados e pelas horas somadas (revisão D23). O turno conta no dia em que começou. Sem km rodados, o R$/km aparece como "—".
+- **CA6.8** — **Dado** um turno fechado, **quando** toco em "Editar turno" no resultado, **então** vejo o formulário de fechar turno preenchido com data, horários, ganho, km e aplicativos. Ao salvar, o turno é recalculado com o combustível, a manutenção, o mínimo e a meta da época em que foi fechado (revisão D24), e as corridas lançadas continuam. Com erro, vejo a mensagem do fechar turno, o que digitei continua nos campos e nada muda.
+- **CA6.9** — **Dado** um turno, **quando** toco em "Apagar turno", **então** vejo "Apagar este turno?" com a data, o horário e o líquido. Só ao confirmar o turno some, junto com as corridas e os aplicativos dele, e volto ao histórico com "Turno apagado".
+- **CA6.10** — **Dado** um dia com turnos, **quando** abro a página do dia, **então** vejo o mesmo painel da semana, só com esse dia, e os turnos dele. "Apagar o dia" pede confirmação, com quantos turnos e o líquido, e só então apaga todos os turnos daquela data. Volto ao histórico com "Dia apagado".
+- **CA6.11** — **Dado** um turno ou um dia de outra pessoa (ou que não existe), **quando** tento editar, apagar ou abrir a página do dia, **então** vejo "Turno não encontrado" ou "Nenhum turno neste dia", e nada muda.
+
+As médias do dia e da semana são ponderadas: o ganho ou o líquido somados divididos pelos km somados e pelas horas somadas (revisão D23). O turno conta no dia em que começou. Sem km rodados, o R$/km aparece como "—".
 
 ### H7 — Custos de manutenção
 
@@ -150,7 +155,7 @@ As médias do dia e da semana são ponderadas: o líquido somado dividido pelos 
 ## Perguntas em aberto
 
 1. ~~O histórico deve mostrar um **resumo da semana** (soma do líquido e médias), ou isso fica para depois?~~ Resolvida em 16/12 (revisão D23): o resumo da semana e o total do dia entraram no H6 (CA6.5 a CA6.7).
-2. O usuário pode **editar** ou **excluir** um turno já fechado? Se puder editar, o cálculo usa o perfil da época ou o atual?
+2. ~~O usuário pode **editar** ou **excluir** um turno já fechado? Se puder editar, o cálculo usa o perfil da época ou o atual?~~ Resolvida em 16/12 (revisão D24): pode editar e apagar o turno, e apagar o dia inteiro; a edição usa o perfil da época (CA6.8 a CA6.11).
 3. Um turno pode durar **mais de 24 horas**? (Hoje o horário de fim menor que o de início sempre significa "dia seguinte".)
 
 ## Fora do escopo
