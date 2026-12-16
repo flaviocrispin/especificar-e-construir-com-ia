@@ -2,8 +2,9 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { classificarChave } from "../src/core/index.js";
 import { mensagens } from "../src/core/mensagens.js";
+import { processarLote } from "../src/lote/processamento.js";
 
-test("Cada mensagem do catálogo corresponde a um motivo emitido pelo núcleo", () => {
+test("Cada mensagem do catálogo corresponde a um motivo emitido pelo núcleo ou pelo lote", () => {
   const entradasInvalidas = [
     " ",
     "a".repeat(257),
@@ -21,5 +22,9 @@ test("Cada mensagem do catálogo corresponde a um motivo emitido pelo núcleo", 
     "+5561812345678",
   ];
   const motivos = new Set(entradasInvalidas.map((entrada) => classificarChave(entrada).motivo));
+
+  const lote = processarLote({ cabecalho: ["chave"], registros: [["52998224725;p.ix@exemplo.com"]] });
+  motivos.add(lote.resultados[0].motivo);
+
   assert.deepEqual(motivos, new Set(Object.keys(mensagens)));
 });

@@ -10,6 +10,7 @@ export const mensagens = {
   EMAIL_LONGO: "o e-mail excede 77 caracteres",
   EMAIL_NAO_ASCII: "o e-mail contém caracteres fora do ASCII",
   FORMATO_NAO_RECONHECIDO: "formato de chave PIX não reconhecido",
+  MULTIPLAS_CHAVES: "mais de uma chave na mesma célula",
   HIFENS_OBRIGATORIOS: "os hífens são obrigatórios na chave aleatória",
   TELEFONE_FORMATO_INVALIDO: "formato de telefone inválido",
   TELEFONE_NUMERO_INVALIDO: "número de telefone inválido para fixo ou celular",
