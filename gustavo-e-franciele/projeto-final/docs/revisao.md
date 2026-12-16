@@ -196,6 +196,7 @@ Usando o app no celular e no computador, o Gustavo pediu sete mudanças. Fizemos
 4. **Previsão errada no plano.** O plano marcava o C3 (guia de consumo) com ⚠, "deve passar de primeira". O teste falhou, porque o guia não estava no `perfil.html`. Mantivemos o ciclo normal, teste falhando e depois implementação.
 5. **Testes que passaram de primeira.** D7, D8, E3 e E4 passaram logo ao serem escritos, porque a implementação de um passo anterior já cobria o caso. Para não ficar com teste que não prova nada, cada um foi conferido por mutação: o Claude mudou de propósito a linha protegida, mostrou o teste falhando e desfez a mudança. Isso está anotado na mensagem de cada commit.
 6. **Testes de tela que passariam "no vazio".** No D5 (0 km sem veredito de km) e no D7 (sem meta, sem veredito de hora), um teste que só checasse a ausência do selo passaria mesmo sem nenhum veredito implementado. Os testes também conferem que o **outro** veredito aparece.
+7. **Telefone com +55 recusado.** No N2, o Claude decidiu aceitar só DDD e número e escreveu um teste exigindo erro para "+55 11 91234-5678". No uso real, o preenchimento automático do Chrome colocou "+5511985893420", e o cadastro mostrou "Telefone: informe com DDD". Corrigido em 16/12: `para_telefone` aceita "+55" ou "55" na frente e guarda só DDD e número. Com "+" de outro país, continua dando erro. O "55" só sai quando o número tem 12 ou 13 dígitos, porque 55 também é o DDD de Santa Maria (RS). O teste antigo mudou de propósito: o caso com "+55" passou para a lista de telefones válidos.
 
 ## Evidência
 

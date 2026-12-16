@@ -69,10 +69,21 @@ def validar_nome(texto):
 
 
 def para_telefone(texto):
-    """Telefone opcional (CA1.7): "(11) 91234-5678" vira "11912345678"; vazio vira ""."""
+    """Telefone opcional (CA1.7): "(11) 91234-5678" vira "11912345678"; vazio vira "".
+
+    Aceita o código do Brasil na frente, como o preenchimento automático do navegador
+    coloca ("+5511985893420"), e guarda só DDD e número. Com "+", só +55.
+    (revisão, "O que a IA errou": no N2 o +55 era recusado.)
+    """
     digitos = re.sub(r"[\s()\-]", "", texto or "")
     if digitos == "":
         return ""
+    if digitos.startswith("+"):
+        if not digitos.startswith("+55"):
+            raise ValueError("Telefone: informe com DDD, como (11) 91234-5678")
+        digitos = digitos[3:]
+    elif len(digitos) in (12, 13) and digitos.startswith("55"):
+        digitos = digitos[2:]  # 55 + DDD + número; com 10 ou 11 dígitos, 55 é o DDD do RS
     if not _TELEFONE.fullmatch(digitos):
         raise ValueError("Telefone: informe com DDD, como (11) 91234-5678")
     return digitos
