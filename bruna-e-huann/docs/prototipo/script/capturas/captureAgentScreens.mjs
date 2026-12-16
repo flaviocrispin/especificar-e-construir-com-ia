@@ -13,6 +13,7 @@ import { fileURLToPath } from 'node:url'
 import { assertOutput, readPngSize } from './lib/screens.mjs'
 import { openAgentPage } from './lib/session.mjs'
 import { readScreenList } from './lib/specContract.mjs'
+import { failureStates } from './states/failures.mjs'
 import { mainFlowStates } from './states/mainFlow.mjs'
 
 const BASE_URL = process.env.CAPTURE_BASE_URL ?? 'http://localhost:5173'
@@ -20,7 +21,7 @@ const SCREENS_DIR = fileURLToPath(new URL('./telas/', import.meta.url))
 const SPEC_PATH = fileURLToPath(new URL('../../../spec.md', import.meta.url))
 
 // Um registro por estado: { id, file, capture({ browser, baseUrl }) => Buffer }
-const STATES = [...mainFlowStates]
+const STATES = [...mainFlowStates, ...failureStates]
 
 // O script fica fora do workspace; o Playwright vem do node_modules do frontend.
 const frontendRequire = createRequire(
