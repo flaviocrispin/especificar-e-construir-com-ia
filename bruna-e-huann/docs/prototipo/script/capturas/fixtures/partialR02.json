@@ -1,0 +1,15 @@
+{
+  "data": {
+    "answer": "A **R02 (Segregação de funções)** impede que quem solicita uma compra aprove a própria solicitação: a autoaprovação é bloqueada (HTTP 409) e a compra permanece pendente.\n\nA base não define faixas de valor nem aprovador substituto.",
+    "sources": [
+      {
+        "id": "R02",
+        "title": "Segregação de funções",
+        "route": "/politicas-e-padroes",
+        "excerpt": "## Comportamento\n\nA autoaprovação é bloqueada (HTTP 409) e a compra permanece pendente. O fluxo registra alerta e evento de auditoria."
+      }
+    ],
+    "coverage": "partial",
+    "remaining": 28
+  }
+}

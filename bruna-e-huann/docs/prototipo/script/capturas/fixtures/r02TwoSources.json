@@ -1,0 +1,21 @@
+{
+  "data": {
+    "answer": "A referência ISO da **R02** é o controle **A.5.3 (Segregação de funções)** da ISO/IEC 27001:2022.",
+    "sources": [
+      {
+        "id": "R02",
+        "title": "Segregação de funções",
+        "route": "/politicas-e-padroes",
+        "excerpt": "## Objetivo\n\nSeparar a solicitação da decisão de aprovar uma compra."
+      },
+      {
+        "id": "ISO27001-REFERENCIAS",
+        "title": "Referências ISO/IEC 27001:2022 citadas pelo AuditTrace",
+        "route": "/politicas-e-padroes",
+        "excerpt": "## Controles citados\n\n- **A.5.3** — R02, Segregação de funções (`policyCatalog.js`)."
+      }
+    ],
+    "coverage": "full",
+    "remaining": 27
+  }
+}

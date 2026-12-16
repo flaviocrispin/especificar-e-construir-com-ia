@@ -1,0 +1,15 @@
+{
+  "data": {
+    "answer": "A **R01 (Revalidação de compras alteradas)** vincula a aprovação ao valor que o aprovador analisou.\n\n- **Quando dispara:** o valor de uma compra já aprovada muda.\n- **O que acontece:** a aprovação vigente é invalidada, a compra volta a pendente e precisa de nova aprovação.\n- **Histórico:** a aprovação invalidada é mantida, e o fluxo registra alerta e evento de auditoria.",
+    "sources": [
+      {
+        "id": "R01",
+        "title": "Revalidação de compras alteradas",
+        "route": "/politicas-e-padroes",
+        "excerpt": "## Comportamento\n\nA edição invalida a aprovação vigente, devolve a compra ao estado pendente e exige nova aprovação. O histórico da aprovação invalidada é mantido. O fluxo registra alerta e evento de auditoria."
+      }
+    ],
+    "coverage": "full",
+    "remaining": 29
+  }
+}
