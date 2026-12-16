@@ -1,6 +1,6 @@
 # Tarefas — Score de Aderência de Prospects
 
-**Entradas:** `docs/spec.md` · `docs/constituicao.md` · `docs/plan.md` · **Data:** 16/12/2026
+**Entradas:** `docs/spec.md` · `docs/constituicao.md` · `docs/plano.md` · **Data:** 16/12/2026
 
 ## Protocolo de cada tarefa
 

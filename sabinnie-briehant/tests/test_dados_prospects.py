@@ -1,6 +1,6 @@
 """Teste de integração da lista de demonstração.
 
-Todos os valores esperados vêm da tabela do docs/plan.md, seção 6, calculada à mão.
+Todos os valores esperados vêm da tabela do docs/plano.md, seção 6, calculada à mão.
 """
 from datetime import date
 

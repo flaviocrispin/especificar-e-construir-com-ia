@@ -1,4 +1,4 @@
-"""Lista fixa de demonstração (docs/plan.md, seção 6).
+"""Lista fixa de demonstração (docs/plano.md, seção 6).
 
 CNPJs e nomes são FICTÍCIOS. Os CNPJs usam um padrão repetido (01010101..., 02020202...)
 com dígitos verificadores válidos. CNAEs e datas reproduzem padrões vistos em registros

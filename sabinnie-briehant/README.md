@@ -36,7 +36,7 @@ A data de referência é obrigatória: ela torna o resultado reproduzível. Resu
 - 2 empresas descartadas por situação;
 - 3 empresas em dados incompletos a revisar.
 
-Os valores foram calculados à mão em `docs/plan.md`, seção 6.
+Os valores foram calculados à mão em `docs/plano.md`, seção 6.
 
 ## Estrutura
 
@@ -65,7 +65,7 @@ sabinnie-briehant/
 | Teste de clique (Aula 04) | [`docs/teste-de-clique.md`](docs/teste-de-clique.md) | Roteiro T1–T7 e tabelas de registro |
 | Especificação (Aula 07) | [`docs/spec.md`](docs/spec.md) | Regras R1–R9, histórias HS1–HS7 em Dado/Quando/Então, invariantes, erros e fora do escopo |
 | Constituição (Aula 07) | [`docs/constituicao.md`](docs/constituicao.md) | 5 princípios inegociáveis |
-| Plano (Aula 08) | [`docs/plan.md`](docs/plan.md) | Stack, contratos, lista de demonstração calculada à mão e rastreabilidade spec → testes |
+| Plano (Aula 08) | [`docs/plano.md`](docs/plano.md) | Stack, contratos, lista de demonstração calculada à mão e rastreabilidade spec → testes |
 | Tarefas (Aula 08) | [`docs/tasks.md`](docs/tasks.md) | T01–T12 no ciclo Red → Green → Diff → Commit |
 | Revisão (Aula 09) | [`docs/revisao.md`](docs/revisao.md) | Decisões rejeitadas, corrigidas e aceitas com ressalva, e a saída real do `pytest -v` |
 

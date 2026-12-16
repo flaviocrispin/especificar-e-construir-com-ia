@@ -1,4 +1,4 @@
-"""Modelos de entrada e saída do motor de score (docs/plan.md, seção 4)."""
+"""Modelos de entrada e saída do motor de score (docs/plano.md, seção 4)."""
 from dataclasses import dataclass
 from datetime import date
 from decimal import Decimal

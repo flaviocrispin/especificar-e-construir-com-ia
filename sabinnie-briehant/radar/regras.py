@@ -36,7 +36,7 @@ def anos_completos(abertura: date, referencia: date) -> int:
     """R3: anos completos até a data de referência.
 
     O ano se completa no dia do aniversário da abertura. Quem abriu em 29/02
-    completa o ano em 01/03 nos anos não bissextos (docs/plan.md, decisão 2).
+    completa o ano em 01/03 nos anos não bissextos (docs/plano.md, decisão 2).
     """
     anos = referencia.year - abertura.year
     if (referencia.month, referencia.day) < (abertura.month, abertura.day):
