@@ -13,6 +13,7 @@ O lote usa módulos ES e APIs nativas. As duas interfaces usam o mesmo leitor, p
 | `src/lote/exportacao.js` e `src/lote/mascaramento.js` | Serializar CSV ou JSON a partir do lote processado e aplicar a opção de máscara na exportação. |
 | `src/cli.js` | Ler o arquivo com Node.js, aplicar o limite de 100 mil linhas e tratar saída padrão, diagnósticos e gravação com `-o`. |
 | `web/lote.js` e `web/lote-worker.js` | Aplicar o limite de 10 mil linhas, processar localmente com Worker, permitir cancelamento e gerar download com `Blob`. |
+| `web/lote-execucao.js` e `web/lote-apresentacao.js` | Lógica da Web sem DOM, testada com `node --test`: limite e progresso, prévia de 50 linhas por filtro, rótulos do resumo e arquivo para download. |
 
 ## Interface da CLI
 

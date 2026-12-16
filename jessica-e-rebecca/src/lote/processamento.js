@@ -51,9 +51,20 @@ function resumir(resultados) {
 // Cabeçalho, separador e registros seguem intactos; os resultados ficam na
 // mesma ordem. Duas passadas: classificar e depois marcar todas as
 // ocorrências repetidas de uma chave válida, inclusive a primeira.
-export function processarLote({ separador, cabecalho, registros }) {
+// aoProgredir(processadas, total), opcional, é chamado a cada bloco de linhas
+// e ao final; a Web usa para mostrar o progresso (critério 4.5).
+const linhasPorAviso = 500;
+
+export function processarLote({ separador, cabecalho, registros }, { aoProgredir } = {}) {
   const indiceChave = cabecalho.indexOf("chave");
-  const classificados = registros.map((campos) => classificarCelula(campos[indiceChave]));
+  const classificados = registros.map((campos, indice) => {
+    const resultado = classificarCelula(campos[indiceChave]);
+    const processadas = indice + 1;
+    if (aoProgredir && (processadas % linhasPorAviso === 0 || processadas === registros.length)) {
+      aoProgredir(processadas, registros.length);
+    }
+    return resultado;
+  });
 
   const ocorrencias = new Map();
   for (const resultado of classificados) {
