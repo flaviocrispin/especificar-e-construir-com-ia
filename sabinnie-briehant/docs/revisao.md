@@ -1,50 +1,137 @@
 # Revisão — Radar de Aderência de Prospects com IA
 
-**Dupla:** Sabinnie e Briehant · **Início:** 16/12/2026
+**Dupla:** Sabinnie e Briehant · **Período:** 14/12 a 16/12/2026
 
-Registro feito **durante** o trabalho, a cada etapa *Diff* de `docs/tasks.md`. Cada item responde a três perguntas: **o que foi proposto**, **o que fizemos** e **por quê**. Quando há, citamos o teste ou o commit.
+Este relatório registra as decisões que tomamos sobre o que o agente (Claude Code) propôs, e também sobre o que nós mesmas propusemos. Cada item responde a três perguntas: **o que foi proposto**, **o que decidimos** e **por quê**. Quando há, citamos o teste ou o commit.
+
+**Resumo das decisões**
+
+| Tema | Decisão |
+|---|---|
+| Escopo | Caminho intermediário: motor determinístico testado offline sobre uma lista fixa, com a base real só como calibração |
+| Dados | `data/` fora do Git; a base de ativos convertida para Parquet com DuckDB |
+| LGPD | Da base real copiamos só padrões; CNPJs e nomes são fictícios |
+| Gatekeeper | Empresa não ativa não é pontuada nem ranqueada |
+| Dados incompletos | Capital R$ 0,00 conta como ausente e data de abertura futura como inválida: as duas vão para "dados incompletos a revisar". Sem CNAE, o item vale 0 e a empresa segue no ranking |
+| Desempate | Score objetivo → capital social → menor CNPJ |
+| Documentação | PRD (premissa 10 e H8) alinhado à spec; códigos de situação da Receita registrados no `design.md` |
 
 ## Rejeitado
 
-- **Empresa não ativa com "score zero" (spec, 16/12).**
-  - **Proposto:** o prompt de trabalho dizia que empresas não ativas "pontuam zero".
-  - **Feito:** rejeitamos. A empresa não ativa **não é pontuada nem ranqueada**; ela só entra no contador de descartadas (constituição, princípio 2; spec HS1).
-  - **Por quê:** com score 0, ela apareceria no ranking como faixa "baixa", misturada com prospects reais. Teste: `test_score.py::test_gatekeeper_*`.
+- **Base completa da Receita e IA ao vivo dentro do código do laboratório.**
+  - **Proposto:** com a base de 13 milhões de estabelecimentos ativos já convertida localmente, uma opção considerada era o motor ler o Parquet e chamar APIs de CNPJ e um modelo de IA em tempo real.
+  - **Decidimos:** rejeitar. O código e os testes não leem `data/` nem fazem chamadas externas.
+  - **Por quê:**
+    - a suíte ficaria lenta, instável e dependente de rede e de arquivos de gigabytes que não vão para o repositório;
+    - ninguém de fora conseguiria rodar os testes;
+    - o escopo não caberia em duas aulas.
+  - **Referências:** constituição, princípio 4; `spec.md`, seção 6.
+
+- **Corte total, só com dados fictícios (recomendação do professor), na forma literal.**
+  - **Proposto:** o feedback do laboratório sugeria implementar só o cálculo sobre uma lista fictícia, deixando de lado os dados reais.
+  - **Decidimos:** não seguir ao pé da letra (ver "Caminho intermediário" em *Aceito com ressalva*).
+  - **Por quê:** exemplos sem relação com dados reais escondem casos que existem na base, como empresas sem CNAE, capital zerado e datas inconsistentes. Copiar esses padrões deixa os testes mais próximos da realidade, sem custo de execução.
+
+- **Empresa não ativa com "score zero".**
+  - **Proposto:** o nosso próprio prompt de trabalho dizia que empresas não ativas "pontuam zero".
+  - **Decidimos:** a empresa não ativa **não é pontuada nem ranqueada**. Ela é barrada antes de qualquer cálculo e entra só no contador de descartadas.
+  - **Por quê:** com score 0, ela apareceria no ranking na faixa "baixa", misturada com prospects reais.
+  - **Referências:** constituição, princípio 2; spec, HS1; testes `test_score.py::test_gatekeeper_*`.
+
+- **Baixar o arquivo de Empresas da Receita e usar nomes e CNPJs reais.**
+  - **Proposto:** porte e capital social não estão no arquivo de Estabelecimentos. Para calibrá-los com dados reais, seria preciso baixar também o arquivo de Empresas, e os casos de teste poderiam usar empresas reais.
+  - **Decidimos:** não baixar o arquivo de Empresas nesta etapa. Da base local extraímos **só padrões** (CNAE, situação cadastral, UF e data de abertura). CNPJs e nomes da lista de demonstração são **fictícios**: os CNPJs têm padrão repetido e dígito verificador válido.
+  - **Por quê:** nomes de MEIs e de empresários individuais costumam conter nomes de pessoas (LGPD). Além disso, o arquivo de Empresas aumentaria o volume local sem mudar o que o laboratório testa.
+  - **Referências:** `radar/dados_prospects.py`; `plano.md`, seção 9.
 
 ## Corrigido
 
+- **Conversão da base com `encoding='latin1'` falhava.**
+  - **Proposto:** o comando DuckDB da conversão usava `encoding='latin1'`.
+  - **Decidimos:** corrigir. A primeira tentativa, já com `'latin-1'`, parou em 22% com `File is not latin-1 encoded`. O arquivo da Receita tem caracteres do Windows que não existem no latin-1. A conversão que funcionou usa `LOAD encodings;`, `encoding='windows-1252'` e `COMPRESSION ZSTD`, filtrando `situacao_cadastral = '02'` (ATIVA).
+  - **Resultado:** `data/estabelecimentos_ativos.parquet`, com cerca de 293 MB e 13.022.269 registros. Verificamos que há uma única situação cadastral, CNPJs sempre com 14 dígitos e acentos corretos.
+  - **Por quê:** sem a codificação certa, ou a conversão falha, ou os nomes saem corrompidos.
+
+- **Arquivo bruto de 7,5 GB fora de `data/`, a um `git add` do commit.**
+  - **Proposto:** a base bruta de Estabelecimentos tinha sido movida para `data/`, que ficaria fora do Git.
+  - **Decidimos:** corrigir. O `git status` mostrou que restava uma cópia idêntica, conferida por hash MD5, em `docs/prototipo/`. Ela não estava ignorada, e o GitHub recusa arquivos acima de 100 MB. Apagamos a cópia e incluímos no `.gitignore` as regras `data/`, `*.parquet` e `*.duckdb`.
+  - **Por quê:** proteger o repositório de arquivos pesados e de um push que falharia.
+  - **Referência:** commit `f81096f chore(gitignore): ignora pasta data e arquivos parquet/duckdb`.
+
 - **Empresa com dado faltando continuava no ranking (PRD, premissa 10 e H8).**
-  - **Proposto:** o PRD original dava 0 ao item e mantinha a empresa ranqueada, com a marca "dados incompletos a revisar".
-  - **Feito:** corrigimos. A empresa sem porte, capital (ou com capital R$ 0,00) ou data de abertura válida **sai do ranking**. O PRD foi alinhado à spec. Commit `fb3dd9e docs(prd): tira do ranking empresa com dados incompletos`.
-  - **Por quê:** um score parcial por falta de dado público colocava a empresa abaixo do que ela vale, sem que o comercial percebesse.
+  - **Proposto:** o PRD original dava 0 ao item faltante e mantinha a empresa ranqueada, com a marca "dados incompletos a revisar".
+  - **Decidimos:** sem porte, capital social ou data de abertura válida, a empresa **sai do ranking** e vai para "dados incompletos a revisar", com o motivo. Atualizamos a premissa 10 e a H8 do PRD e fizemos o commit junto com a spec, para os dois documentos não se contradizerem.
+  - **Por quê:** um score parcial por falta de dado público rebaixaria a empresa sem que o comercial percebesse.
+  - **Referência:** commit `fb3dd9e docs(prd): tira do ranking empresa com dados incompletos`.
 
 - **`True` passaria como "ponto inteiro" na validação da análise (T06).**
-  - **Proposto:** a checagem óbvia para "inteiro" seria `isinstance(pontos, int)`, como está no contrato do plano (`pontos: int`).
-  - **Feito:** em Python, `bool` é subclasse de `int`, então `pontos=True` seria aceito como 1 ponto. Acrescentamos um teste com `pontos=True` e a exclusão explícita de `bool`. Teste: `test_regras.py::test_analise_recusada[analise3]`.
-  - **Por quê:** R4 exige um número inteiro de 0 a 30. Um valor lógico vindo de uma resposta malformada da IA não pode virar ponto.
+  - **Proposto:** a checagem natural para "inteiro" seria `isinstance(pontos, int)`, como no contrato do plano (`pontos: int`).
+  - **Decidimos:** em Python, `bool` é subclasse de `int`, então `pontos=True` seria aceito como 1 ponto. Excluímos `bool` explicitamente e criamos um teste para isso.
+  - **Por quê:** a R4 exige um número inteiro de 0 a 30. Um valor lógico vindo de uma resposta malformada da IA não pode virar ponto.
+  - **Referência:** `test_regras.py::test_analise_recusada[analise3]`.
 
-- **Critérios R9 e HS5 só parcialmente testados (conferência do checklist de entrega).**
+- **Critérios R9 e HS5 só parcialmente testados.**
   - **Proposto:** o teste da demonstração (T11) conferia só a descrição do Score objetivo e o nome da 1ª empresa.
-  - **Feito:** ao conferir "cada critério de aceite tem pelo menos um teste", achamos a lacuna. Acrescentamos testes para as descrições do Score contextual e do Score de aderência (R9, HS6) e para o conteúdo de cada linha do ranking: faixa, objetivo, contextual e selo (HS5). Testes: `test_cli.py::test_cli_mostra_as_tres_descricoes_da_r9` e `test_cli_linha_do_ranking_tem_faixa_objetivo_e_contextual`.
-  - **Por quê:** um critério da spec sem teste pode quebrar sem ninguém perceber. Para ter certeza de que o teste novo pega o erro, trocamos de propósito a descrição da aderência no código: o teste falhou e o código foi restaurado.
+  - **Decidimos:** ao conferir o checklist de entrega ("cada critério de aceite tem pelo menos um teste"), encontramos a lacuna. Criamos testes para as descrições do Score contextual e do Score de aderência (R9, HS6) e para o conteúdo de cada linha do ranking: faixa, objetivo, contextual e selo (HS5). Para confirmar que o teste novo pega o erro, trocamos de propósito a descrição no código: o teste falhou, e o código foi restaurado.
+  - **Referência:** commit `550b5a8 test(cli): cobre descrições dos três scores e conteúdo da linha do ranking`.
+
+- **Entregáveis fora do formato do enunciado.**
+  - **Proposto:** o plano se chamava `plan.md`, o `design.md` não tinha não objetivos nem alternativas consideradas, e o README não seguia o Diátaxis.
+  - **Decidimos:**
+    - renomear para `plano.md`;
+    - incluir no `design.md` objetivos, não objetivos e alternativas (A × B e o escopo do laboratório);
+    - reorganizar o README em tutorial, guias, referência e explicação.
+  - **Referências:** commits `4c2dd6c`, `80e726f` e `8540e92`.
 
 ## Aceito com ressalva
 
+- **Caminho intermediário viável.**
+  - **Proposto:** um meio-termo entre o corte total sugerido pelo professor e o uso direto da base completa com IA ao vivo.
+  - **Decidimos:**
+    - o motor determinístico roda sobre uma lista fixa e versionada de 15 empresas, com casos fictícios e casos inspirados em padrões da base real;
+    - a análise contextual (IA) vem registrada na lista;
+    - a suíte de testes é rápida, isolada e offline;
+    - a base real fica preservada na máquina local, para calibrar regras e exemplos e sustentar a evolução do produto.
+  - **Ressalva:** o score contextual não é gerado de verdade nesta versão. Os testes cobrem só a validação da análise (R4) e a regra de pendência (R5, alternativa A).
+  - **Referências:** `design.md`, seções 9.2 e 10.
+
+- **Capital social de R$ 0,00 tratado como ausente.**
+  - **Decidimos:** a empresa vai para "dados incompletos a revisar", com "capital social não informado pela Receita".
+  - **Ressalva:** na base da Receita, zero costuma significar "não informado", mas pode haver casos de capital realmente nulo. Para o laboratório, preferimos não pontuar a pontuar errado.
+  - **Referência:** `test_score.py::test_incompleta_sai_do_ranking_com_motivos`.
+
+- **Data de abertura posterior à data de referência tratada como inválida.**
+  - **Decidimos:** o efeito é o mesmo de dado ausente, com o motivo "data de abertura inválida".
+  - **Ressalva:** com uma data de referência no passado, uma empresa real e válida aberta depois dessa data também cai aqui. Isso é aceitável, porque a data de referência é sempre a data da análise.
+
+- **Empresa sem CNAE continua no ranking.**
+  - **Decidimos:** o critério CNAE vale 0, a mesma lógica de CNAE fora da tabela, e a empresa segue ranqueada.
+  - **Ressalva:** é diferente do tratamento de porte, capital e data, que tiram a empresa do ranking. Aceitamos porque CNAE fora da tabela já vale 0 por regra, e a ausência não distorce os demais itens.
+  - **Referência:** `test_score.py::test_incompleta_sem_cnae_continua_no_ranking`.
+
+- **Desempate final pelo menor CNPJ.**
+  - **Decidimos:** a ordem do ranking é aderência → score objetivo → capital social → menor CNPJ.
+  - **Ressalva:** o CNPJ não tem significado comercial. Ele está ali só para garantir uma ordem reprodutível (invariante 8).
+  - **Referência:** `test_score.py::test_ranking_empate_total_desempata_por_menor_cnpj`.
+
 - **Aniversário de empresa aberta em 29/02 (T04).**
-  - **Proposto:** a spec diz que "a empresa completa o ano no dia do aniversário da abertura", mas não trata o 29/02.
-  - **Feito:** aceitamos a regra natural da comparação (mês, dia). Quem abriu em 29/02 completa o ano em **01/03** nos anos não bissextos. Testes: `test_regras.py::test_anos_completos` (28/02/2021 → 0 anos; 01/03/2021 → 1 ano).
-  - **Ressalva:** a escolha é nossa, não do negócio. Se o comercial preferir 28/02, muda uma linha e um teste.
+  - **Proposto:** a spec diz que a empresa completa o ano no dia do aniversário, mas não trata o 29/02.
+  - **Decidimos:** quem abriu em 29/02 completa o ano em **01/03** nos anos não bissextos.
+  - **Ressalva:** a escolha é técnica, não do negócio. Se o comercial preferir 28/02, muda uma linha e um teste.
+  - **Referência:** `test_regras.py::test_anos_completos`.
 
 - **Ordem das listas de descartadas e de dados incompletos (T09).**
-  - **Proposto:** a spec define a ordem só para o ranking (R7). As outras duas listas sairiam na ordem em que as empresas chegam.
-  - **Feito:** ordenamos as duas por CNPJ. Teste: `test_score.py::test_resultado_e_deterministico`, que inverte a entrada e espera o mesmo resultado.
-  - **Ressalva:** é uma regra de exibição que não está na spec. Ela foi adotada para cumprir a invariante 8 (mesmos dados → mesmo resultado). Se a dupla quiser outra ordem, ela deve entrar na spec primeiro.
+  - **Decidimos:** ordenar as duas listas por CNPJ.
+  - **Ressalva:** é uma regra de exibição que não está na spec. Ela foi adotada para cumprir a invariante 8. Outra ordem teria que entrar na spec primeiro.
+  - **Referência:** `test_score.py::test_resultado_e_deterministico`.
 
-- **Caminho intermediário em vez de base completa com IA ao vivo, ou de corte total (plano, 16/12).**
-  - **Proposto:** implementar busca na base da Receita (13 milhões de estabelecimentos ativos, já exportados localmente), consulta de CNPJ e IA em tempo real. O professor recomendou o contrário: só o cálculo do score sobre uma lista fixa.
-  - **Feito:** adotamos o caminho intermediário. O motor determinístico roda sobre uma lista fixa e versionada de 15 empresas fictícias, com padrões copiados de registros reais (CNAE, datas). A análise contextual vem registrada na lista. A base real fica só na máquina local, como insumo de calibração.
-  - **Ressalva:** o score contextual não é gerado de verdade nesta versão. Os testes cobrem só a validação da análise (R4) e a regra de pendência (R5).
-  - **Por quê:** os testes ficam rápidos, offline e reprodutíveis (princípio 4), e o escopo cabe em duas aulas.
+- **Commits antigos fora do padrão e teste de clique com 1 pessoa.**
+  - **Commits:** os 4 commits das Aulas 03 e 04 ficaram fora do padrão Conventional Commits e foram mantidos, para não reescrever um histórico já publicado. A branch segue sincronizada por rebase e push, sem force push.
+  - **Teste de clique:** foi reduzido de 3 pessoas para 1. Com uma pessoa só, os achados são indícios, não conclusões.
+
+- **Ambiente local.**
+  - **Decidimos:** instalar o DuckDB CLI pelo winget, que adiciona o `duckdb` ao PATH do usuário no Windows, e o Python 3.12 com `pytest`.
+  - **Pendência:** a pasta vazia `docs/` na raiz está marcada para remoção. Ela não pôde ser apagada enquanto a sessão do agente estava aberta dentro dela. A estrutura oficial fica em `sabinnie-briehant/docs/`.
 
 ## Evidência
 
