@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Alternativa A: faixa sobre o score parcial</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.t{width:100%;border-collapse:separate;border-spacing:0;overflow:clip;background:#FFFFFF;border:1px solid #E1E4E9;border-radius:12px}
+.t th,.t td{text-align:left;padding:10px 12px;border-bottom:1px solid #E9ECF0;vertical-align:middle;font-size:14px}
+.t thead th{font-size:11px;font-weight:600;color:#4A5361;background:#F8F9FB;text-transform:uppercase;letter-spacing:.04em}
+.t tbody tr:last-child td,.t tbody tr:last-child th{border-bottom:0}
+</style>
+</helmet>
+<div style="width:1200px;height:1000px;box-sizing:border-box;padding:40px;background:#F5F6F8;font-family:Inter,system-ui,sans-serif;color:#151A22;display:flex;flex-direction:column;gap:22px">
+<div style="display:flex;flex-direction:column;gap:8px">
+<div style="display:flex;gap:8px;align-items:center">
+<span style="padding:4px 12px;border-radius:999px;background:#1D4ED8;color:#FFFFFF;font-size:13px;font-weight:700">Alternativa A</span>
+<span style="padding:4px 12px;border-radius:999px;background:#DDF3EE;color:#0B5E57;font-size:13px;font-weight:700">✓ Escolhida em 16/12/2026</span>
+</div>
+<h1 style="margin:0;font-family:'Space Grotesk',Inter,sans-serif;font-size:34px;line-height:1.15">Faixa sobre o score parcial</h1>
+<p style="margin:0;font-size:16px;color:#3A4350;max-width:1000px">Se a IA não responde, o Score de aderência fica igual ao Score objetivo (máximo 70). A faixa e a posição no ranking usam esse valor. A empresa nunca chega à faixa alta até a análise da IA terminar.</p>
+</div>
+
+<div style="display:flex;gap:24px;align-items:flex-start">
+<section aria-label="Ranking" style="flex:1 1 640px;min-width:0;display:flex;flex-direction:column;gap:10px">
+<h2 style="margin:0;font-size:15px">Ranking · busca SP, Manufatura, EPP e Demais</h2>
+<table class="t">
+<thead><tr>
+<th scope="col" style="width:7%">#</th>
+<th scope="col" style="width:41%">Empresa</th>
+<th scope="col" style="width:13%">Objetivo</th>
+<th scope="col" style="width:13%">Contextual</th>
+<th scope="col" style="width:12%">Aderência</th>
+<th scope="col" style="width:14%">Faixa</th>
+</tr></thead>
+<tbody>
+<tr><td>1</td><th scope="row" style="font-weight:600">Autopeças Rota Paulista Ltda.</th><td>70/70</td><td>27/30</td><td style="font-weight:700;color:#1E3A8A">97</td><td><span style="padding:2px 10px;border-radius:999px;font-size:12px;font-weight:700;background:#DDF3EE;color:#0B5E57">Alta</span></td></tr>
+<tr><td>2</td><th scope="row" style="font-weight:600">Plásticos Horizonte S.A.</th><td>70/70</td><td>24/30</td><td style="font-weight:700;color:#1E3A8A">94</td><td><span style="padding:2px 10px;border-radius:999px;font-size:12px;font-weight:700;background:#DDF3EE;color:#0B5E57">Alta</span></td></tr>
+<tr><td>3</td><th scope="row" style="font-weight:600">Metalúrgica Vale Forte Ltda.</th><td>67/70</td><td>22/30</td><td style="font-weight:700;color:#1E3A8A">89</td><td><span style="padding:2px 10px;border-radius:999px;font-size:12px;font-weight:700;background:#DDF3EE;color:#0B5E57">Alta</span></td></tr>
+<tr><td>4</td><th scope="row" style="font-weight:600">Alimentos Serra Azul Ltda.</th><td>60/70</td><td>21/30</td><td style="font-weight:700;color:#1E3A8A">81</td><td><span style="padding:2px 10px;border-radius:999px;font-size:12px;font-weight:700;background:#DDF3EE;color:#0B5E57">Alta</span></td></tr>
+<tr><td style="background:#EEF3FF;font-weight:700">5</td><th scope="row" style="background:#EEF3FF;font-weight:700">Química Fina Paulista S.A.<div style="font-size:12px;font-weight:600;color:#3A4350">Análise da IA pendente</div></th><td style="background:#EEF3FF">70/70</td><td style="background:#EEF3FF;color:#4A5361">pendente</td><td style="background:#EEF3FF;font-weight:700;color:#1E3A8A">70</td><td style="background:#EEF3FF"><span style="padding:2px 10px;border-radius:999px;font-size:12px;font-weight:700;background:#FCEBD7;color:#7A3A06">Média</span></td></tr>
+<tr><td>6</td><th scope="row" style="font-weight:600">Têxtil Ipiranga Ltda.</th><td>52/70</td><td>18/30</td><td style="font-weight:700;color:#1E3A8A">70</td><td><span style="padding:2px 10px;border-radius:999px;font-size:12px;font-weight:700;background:#FCEBD7;color:#7A3A06">Média</span></td></tr>
+</tbody>
+</table>
+<p style="margin:0;font-size:13px;color:#4A5361">A Química Fina empata com a Têxtil Ipiranga em 70 e fica à frente pelo desempate (maior score objetivo).</p>
+</section>
+
+<section aria-label="Dossiê" style="flex:1 1 440px;min-width:0;background:#FFFFFF;border:1px solid #E1E4E9;border-radius:12px;padding:20px;display:flex;flex-direction:column;gap:12px">
+<div style="font-size:12px;color:#4A5361;text-transform:uppercase;letter-spacing:.04em;font-weight:600">Dossiê · posição 5</div>
+<div style="font-weight:700;font-size:19px">Química Fina Paulista S.A.</div>
+<div style="display:flex;align-items:center;justify-content:space-between;gap:12px">
+<div><div style="font-size:12px;font-weight:600;color:#3A4350">Score de aderência</div><div style="font-family:'Space Grotesk',Inter,sans-serif;font-size:44px;font-weight:700;line-height:1;color:#1E3A8A">70</div></div>
+<span style="padding:6px 14px;border-radius:999px;font-weight:700;font-size:14px;background:#FCEBD7;color:#7A3A06">Média</span>
+</div>
+<div style="padding:10px 12px;border-radius:8px;background:#EEF0F3;color:#3A4350;font-size:14px"><b>Análise da IA pendente.</b> O score mostra só o Score objetivo (Receita). A faixa foi calculada sobre esse valor parcial.</div>
+<div style="font-size:14px;display:flex;flex-direction:column;gap:4px">
+<div style="display:flex;justify-content:space-between"><span>Score objetivo (Receita)</span><b>70/70</b></div>
+<div style="display:flex;justify-content:space-between;color:#4A5361"><span>Score contextual (IA)</span><b>pendente</b></div>
+</div>
+</section>
+</div>
+
+<div style="display:flex;gap:24px">
+<div style="flex:1 1 0;background:#FFFFFF;border:1px solid #E1E4E9;border-radius:12px;padding:20px">
+<h2 style="margin:0 0 8px;font-size:15px;color:#0B5E57">A favor</h2>
+<ul style="margin:0;padding-left:20px;font-size:14px;display:flex;flex-direction:column;gap:6px">
+<li>Conservadora: nenhuma empresa sobe sem a análise completa.</li>
+<li>Uma escala só, de 0 a 100. O número mostrado é o que existe.</li>
+<li>Mais simples de explicar e de construir: nenhuma regra extra.</li>
+</ul>
+</div>
+<div style="flex:1 1 0;background:#FFFFFF;border:1px solid #E1E4E9;border-radius:12px;padding:20px">
+<h2 style="margin:0 0 8px;font-size:15px;color:#8F1D1D">Contra</h2>
+<ul style="margin:0;padding-left:20px;font-size:14px;display:flex;flex-direction:column;gap:6px">
+<li>Uma falha técnica derruba uma empresa forte: a Química Fina cai do possível topo para média.</li>
+<li>O comercial pode deixar de abordar um bom prospect até a IA voltar.</li>
+</ul>
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1200,"height":1000}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

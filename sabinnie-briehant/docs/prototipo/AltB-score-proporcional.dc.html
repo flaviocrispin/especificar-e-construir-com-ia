@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Alternativa B: faixa provisória proporcional</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.t{width:100%;border-collapse:separate;border-spacing:0;overflow:clip;background:#FFFFFF;border:1px solid #E1E4E9;border-radius:12px}
+.t th,.t td{text-align:left;padding:10px 12px;border-bottom:1px solid #E9ECF0;vertical-align:middle;font-size:14px}
+.t thead th{font-size:11px;font-weight:600;color:#4A5361;background:#F8F9FB;text-transform:uppercase;letter-spacing:.04em}
+.t tbody tr:last-child td,.t tbody tr:last-child th{border-bottom:0}
+</style>
+</helmet>
+<div style="width:1200px;height:1000px;box-sizing:border-box;padding:40px;background:#F5F6F8;font-family:Inter,system-ui,sans-serif;color:#151A22;display:flex;flex-direction:column;gap:22px">
+<div style="display:flex;flex-direction:column;gap:8px">
+<span style="align-self:flex-start;padding:4px 12px;border-radius:999px;background:#7A3A06;color:#FFFFFF;font-size:13px;font-weight:700">Alternativa B</span>
+<h1 style="margin:0;font-family:'Space Grotesk',Inter,sans-serif;font-size:34px;line-height:1.15">Faixa provisória proporcional</h1>
+<p style="margin:0;font-size:16px;color:#3A4350;max-width:1000px">Se a IA não responde, o sistema projeta o Score objetivo para a escala de 100 (objetivo ÷ 70 × 100). A faixa e a posição usam esse valor, sempre marcado como <b>provisório</b> até a análise da IA terminar.</p>
+</div>
+
+<div style="display:flex;gap:24px;align-items:flex-start">
+<section aria-label="Ranking" style="flex:1 1 640px;min-width:0;display:flex;flex-direction:column;gap:10px">
+<h2 style="margin:0;font-size:15px">Ranking · busca SP, Manufatura, EPP e Demais</h2>
+<table class="t">
+<thead><tr>
+<th scope="col" style="width:7%">#</th>
+<th scope="col" style="width:41%">Empresa</th>
+<th scope="col" style="width:13%">Objetivo</th>
+<th scope="col" style="width:13%">Contextual</th>
+<th scope="col" style="width:12%">Aderência</th>
+<th scope="col" style="width:14%">Faixa</th>
+</tr></thead>
+<tbody>
+<tr><td style="background:#FFF7EE;font-weight:700">1</td><th scope="row" style="background:#FFF7EE;font-weight:700">Química Fina Paulista S.A.<div style="font-size:12px;font-weight:600;color:#7A3A06">Provisório: análise da IA pendente</div></th><td style="background:#FFF7EE">70/70</td><td style="background:#FFF7EE;color:#4A5361">pendente</td><td style="background:#FFF7EE;font-weight:700;color:#7A3A06">100*</td><td style="background:#FFF7EE"><span style="padding:2px 10px;border-radius:999px;font-size:12px;font-weight:700;background:#FFFFFF;color:#0B5E57;border:1px dashed #0B5E57">Alta*</span></td></tr>
+<tr><td>2</td><th scope="row" style="font-weight:600">Autopeças Rota Paulista Ltda.</th><td>70/70</td><td>27/30</td><td style="font-weight:700;color:#1E3A8A">97</td><td><span style="padding:2px 10px;border-radius:999px;font-size:12px;font-weight:700;background:#DDF3EE;color:#0B5E57">Alta</span></td></tr>
+<tr><td>3</td><th scope="row" style="font-weight:600">Plásticos Horizonte S.A.</th><td>70/70</td><td>24/30</td><td style="font-weight:700;color:#1E3A8A">94</td><td><span style="padding:2px 10px;border-radius:999px;font-size:12px;font-weight:700;background:#DDF3EE;color:#0B5E57">Alta</span></td></tr>
+<tr><td>4</td><th scope="row" style="font-weight:600">Metalúrgica Vale Forte Ltda.</th><td>67/70</td><td>22/30</td><td style="font-weight:700;color:#1E3A8A">89</td><td><span style="padding:2px 10px;border-radius:999px;font-size:12px;font-weight:700;background:#DDF3EE;color:#0B5E57">Alta</span></td></tr>
+<tr><td>5</td><th scope="row" style="font-weight:600">Alimentos Serra Azul Ltda.</th><td>60/70</td><td>21/30</td><td style="font-weight:700;color:#1E3A8A">81</td><td><span style="padding:2px 10px;border-radius:999px;font-size:12px;font-weight:700;background:#DDF3EE;color:#0B5E57">Alta</span></td></tr>
+<tr><td>6</td><th scope="row" style="font-weight:600">Têxtil Ipiranga Ltda.</th><td>52/70</td><td>18/30</td><td style="font-weight:700;color:#1E3A8A">70</td><td><span style="padding:2px 10px;border-radius:999px;font-size:12px;font-weight:700;background:#FCEBD7;color:#7A3A06">Média</span></td></tr>
+</tbody>
+</table>
+<p style="margin:0;font-size:13px;color:#4A5361">* Provisório: 70 ÷ 70 × 100 = 100. Quando a IA responder, o valor vira objetivo + contextual (entre 70 e 100).</p>
+</section>
+
+<section aria-label="Dossiê" style="flex:1 1 440px;min-width:0;background:#FFFFFF;border:1px solid #E1E4E9;border-radius:12px;padding:20px;display:flex;flex-direction:column;gap:12px">
+<div style="font-size:12px;color:#4A5361;text-transform:uppercase;letter-spacing:.04em;font-weight:600">Dossiê · posição 1</div>
+<div style="font-weight:700;font-size:19px">Química Fina Paulista S.A.</div>
+<div style="display:flex;align-items:center;justify-content:space-between;gap:12px">
+<div><div style="font-size:12px;font-weight:600;color:#3A4350">Score de aderência (provisório)</div><div style="font-family:'Space Grotesk',Inter,sans-serif;font-size:44px;font-weight:700;line-height:1;color:#7A3A06">100*</div></div>
+<span style="padding:6px 14px;border-radius:999px;font-weight:700;font-size:14px;background:#FFFFFF;color:#0B5E57;border:1px dashed #0B5E57">Alta (provisória)</span>
+</div>
+<div style="padding:10px 12px;border-radius:8px;background:#FFF7EE;color:#7A3A06;font-size:14px"><b>Análise da IA pendente.</b> O score foi projetado do Score objetivo para a escala de 100. Ele muda quando a IA responder.</div>
+<div style="font-size:14px;display:flex;flex-direction:column;gap:4px">
+<div style="display:flex;justify-content:space-between"><span>Score objetivo (Receita)</span><b>70/70</b></div>
+<div style="display:flex;justify-content:space-between;color:#4A5361"><span>Score contextual (IA)</span><b>pendente</b></div>
+<div style="display:flex;justify-content:space-between;color:#4A5361"><span>Projeção provisória</span><b>70 ÷ 70 × 100 = 100</b></div>
+</div>
+</section>
+</div>
+
+<div style="display:flex;gap:24px">
+<div style="flex:1 1 0;background:#FFFFFF;border:1px solid #E1E4E9;border-radius:12px;padding:20px">
+<h2 style="margin:0 0 8px;font-size:15px;color:#0B5E57">A favor</h2>
+<ul style="margin:0;padding-left:20px;font-size:14px;display:flex;flex-direction:column;gap:6px">
+<li>Uma falha técnica não pune a empresa: a capacidade objetiva aparece inteira.</li>
+<li>O comercial não perde um prospect forte enquanto a IA está fora.</li>
+</ul>
+</div>
+<div style="flex:1 1 0;background:#FFFFFF;border:1px solid #E1E4E9;border-radius:12px;padding:20px">
+<h2 style="margin:0 0 8px;font-size:15px;color:#8F1D1D">Contra</h2>
+<ul style="margin:0;padding-left:20px;font-size:14px;display:flex;flex-direction:column;gap:6px">
+<li>Promove ao 1º lugar uma empresa que ainda não teve a aderência semântica verificada.</li>
+<li>Duas escalas convivem no ranking; o “*” precisa ser bem entendido.</li>
+<li>Regra extra para construir, testar e explicar.</li>
+</ul>
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1200,"height":1000}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>
