@@ -237,23 +237,27 @@ Uma dependência nova só PODE entrar se atender a **todos** os critérios:
 
 ### 4.1 Organização de diretórios
 
-Os artefatos e o código ficam na pasta da equipe, conforme o [README](../../../README.md) da equipe. A estrutura vem da Spec. A organização dentro de `src/` é livre, desde que respeite o PR-04.
+Os artefatos e o código ficam na pasta da equipe, conforme o [README](../../../README.md) da equipe. Assim como a stack (seção 3.1), a estrutura do laboratório é a do [plano da listagem](specs/listagem-produtos/plano.md), seção 2:
 
 ```text
 amanda-e-camilla/
 ├── README.md
 ├── MVP 1.0/             escopo construído e avaliado
-│   ├── docs/            PRD_v1.0 e specs/ (Constituição e uma pasta por funcionalidade)
+│   ├── docs/            PRD_v1.0, TechDesign, revisão e specs/ (Constituição e uma pasta por funcionalidade)
 │   ├── prototipo/       protótipo só com as telas do MVP
-│   ├── api/
-│   │   ├── src/         um diretório por módulo
-│   │   ├── migrations/
-│   │   └── tests/
-│   └── web/
-│       ├── src/
-│       └── e2e/
+│   ├── desapega/        código Python: dominio/ (regras puras), dados/ e web/
+│   ├── dados/           anuncios.json e fotos (só dados de teste)
+│   └── tests/           testes pytest, rodados dentro de MVP 1.0/
 └── MVP 2.0/             visão (Fase 2): PRD_2.0, TechDesign e protótipo completo
 ```
+
+**Organização dos testes:**
+
+- Os testes ficam em `MVP 1.0/tests/`, em arquivos `test_*.py`, para que o pytest os encontre sozinho.
+- PREFERENCIALMENTE, um arquivo por área: as regras puras da listagem ficam todas em `test_listagem.py`. A leitura do JSON e o servidor terão arquivos próprios quando forem construídos.
+- O nome de cada teste começa pelo ID do critério ou da invariante (`test_cs04_...`, `test_inv09_...`), para cumprir a seção 4.4 ("o teste cita o critério").
+
+Na visão completa (seção 3.1), o código se divide em `api/` (com `src/`, `migrations/` e `tests/`) e `web/` (com `src/` e `e2e/`).
 
 ### 4.2 Nomenclatura
 

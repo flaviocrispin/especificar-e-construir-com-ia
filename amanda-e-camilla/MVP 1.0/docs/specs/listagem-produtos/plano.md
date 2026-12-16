@@ -81,7 +81,7 @@ As categorias saem de uma constante única em `dominio/catalogo.py`: Moda, Casa,
 ## 2. Núcleo comum: regras e acesso aos dados
 
 ```
-app/
+MVP 1.0/
 ├── desapega/
 │   ├── dominio/
 │   │   ├── catalogo.py        categorias e condições do PRD
@@ -93,8 +93,8 @@ app/
 │   ├── anuncios.json          seed com dados de teste (Art. 5: só dados de teste)
 │   └── fotos/
 └── tests/
-    ├── conftest.py            fixtures: arquivo JSON temporário e fábrica de anúncios
-    ├── test_listagem.py       regras puras
+    ├── conftest.py            fixture do arquivo JSON temporário (T09)
+    ├── test_listagem.py       regras puras (T03 a T08), com o ajudante anuncio()
     └── test_repositorio.py    leitura, arquivo ausente e arquivo corrompido
 ```
 
@@ -129,7 +129,7 @@ A tela é uma página estática que busca a lista na API com `fetch` e monta os 
 ### 3.1 Estrutura
 
 ```
-app/desapega/web/
+MVP 1.0/desapega/web/
 ├── servidor.py      http.server.ThreadingHTTPServer + roteador simples
 ├── api.py           handlers das rotas abaixo (chamam o núcleo)
 └── estatico/
@@ -187,7 +187,7 @@ O próprio Python monta a página completa com `string.Template` e `html.escape`
 ### 4.1 Estrutura
 
 ```
-app/desapega/web/
+MVP 1.0/desapega/web/
 ├── servidor.py      http.server.ThreadingHTTPServer + roteador simples
 ├── paginas.py       monta o HTML de "/" e "/achados" a partir dos cards
 └── modelos/

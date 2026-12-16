@@ -14,22 +14,37 @@ Testes: [`tests/test_listagem.py`](../tests/test_listagem.py)
   que não existe no catálogo. Rejeitamos a exigência de uma exceção específica. A CS04 pede que o
   filtro considere todos os anúncios da categoria antes de aplicar o limite de oito. Esse é o
   comportamento que queremos garantir, e a spec não define como tratar uma categoria desconhecida.
-- **Botão de WhatsApp para falar com o anunciante** ([PRD_v1.0](PRD_v1.0.md), RN31: o MVP não tem
-  contato entre as partes). O agente sugeriu um botão de WhatsApp para o interessado falar com o
-  anunciante. Nós discordamos e deixamos o contato para o futuro, porque queríamos um MVP pequeno,
-  que desse para construir e testar no prazo. O custo é que o usuário encontra o produto, mas ainda
-  não consegue fechar a negociação. Se fôssemos refazer, reavaliaríamos esse ponto, porque um botão
-  simples já completaria o fluxo.
+- **Organização do MVP proposta no feedback da Aula 04** ([feedback-aula-04.md](../../feedback-aula-04.md),
+  atualização de 15/12/2026). A sugestão era manter um único PRD (v2.2) em duas camadas, MVP
+  (US01 a US14) e visão (Fase 2), e marcar as telas da Fase 2 com um selo no mesmo protótipo,
+  criando uma prancheta "Fluxo MVP". Rejeitamos: separamos cada versão em pastas próprias,
+  `MVP 1.0/` e `MVP 2.0/`, cada uma com seu PRD, suas specs e seu protótipo (commit `7402ada`).
+- **Botão de WhatsApp para falar com o anunciante.** O agente sugeriu um botão de WhatsApp para
+  o interessado falar com o anunciante. Nós discordamos e deixamos o contato para o futuro,
+  porque queríamos um MVP pequeno, que desse para construir e testar no prazo. O custo é que o
+  usuário encontra o produto, mas ainda não consegue fechar a negociação. Se fôssemos refazer,
+  reavaliaríamos esse ponto, porque um botão simples já completaria o fluxo. A decisão está
+  registrada na Q39 do [PRD](PRD_v1.0.md) (seção 2.3 e tabela de questões) e na INV-12 do
+  [TechDesign](TechDesign_1.0.md); a INV-09 e a CS15 já impedem o WhatsApp no card.
+- **Regra para doação com preço anterior** (`test_cs12_doacao_nao_mostra_preco_anterior`). O
+  agente exigiu que um produto para doação nunca exibisse preço riscado, mesmo que houvesse um
+  preço anterior salvo. Rejeitamos essa exigência adicional porque a CS12 define o que deve
+  aparecer para uma doação ("Doação" no lugar do preço), mas deixa em aberto o caso de um
+  anúncio que já teve preço. Preferimos manter o teste focado no comportamento definido até a
+  dupla decidir como esse histórico deve aparecer. O teste passou a se chamar
+  `test_cs12_doacao_mostra_doacao_no_lugar_do_preco` e só confere que o card mostra "Doação".
 
 ## Corrigido
 
 - **Local dos testes.** O agente criou `amanda-e-camilla/app/tests/test_listagem.py`, como
   previa o plano. Movemos para `MVP 1.0/tests/test_listagem.py` porque [motivo da dupla].
   Consequência: o código da fase verde fica em `MVP 1.0/desapega/`, e não em `app/desapega/`.
+  O plano e o `task.md` foram atualizados para `MVP 1.0/` e para um único `test_listagem.py`.
 - **Quantidade de testes.** O `task.md` previa cerca de 40 testes, em 22 tarefas. Pedimos ao
   agente só os testes de lógica mais importantes: ficaram 12 funções de teste, ligadas aos
-  critérios CS01 a CS20 e às invariantes INV-07, INV-09 e INV-14. Motivo: [tempo das
-  Aulas 08 e 09 / foco da dupla].
+  critérios CS01 a CS20 e às invariantes INV-07, INV-09 e INV-14. Motivo: viabilidade de
+  tempo do projeto; os 40 testes não caberiam no prazo. O plano e o `task.md` registram
+  essa redução, e a lista de testes de cada tarefa ficou só como referência.
 
 ## Aceito com ressalva
 
@@ -42,6 +57,9 @@ Testes: [`tests/test_listagem.py`](../tests/test_listagem.py)
 - **Doação sem preço riscado** (`test_cs12_doacao_nao_mostra_preco_anterior`). O agente exigiu
   que uma doação nunca mostre preço anterior, mesmo com valor salvo no arquivo. A spec não diz
   isso. Decisão: [manter / remover], porque [motivo].
+- **Categoria inválida gera erro** (`test_vitrine_categoria_invalida_gera_erro`). O agente
+  exigiu `ValueError` para a categoria "Carros". Está no plano (T07), mas não está na spec.
+  Decisão: [manter / remover], porque [motivo].
 - **`descricao` como campo proibido no card** (`test_inv09_cs15_card_sem_dados_do_anunciante`).
   A CS15 só proíbe e-mail, WhatsApp e CEP; o agente acrescentou `descricao` (e
   `anunciante_id`, que vem do plano). Decisão: [a descrição pode ou não aparecer no card],

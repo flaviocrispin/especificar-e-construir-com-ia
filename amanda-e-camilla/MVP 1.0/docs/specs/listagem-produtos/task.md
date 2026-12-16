@@ -18,7 +18,8 @@
   4. Rode `pytest` de novo: tudo verde.
   5. Faça o commit com a mensagem indicada.
 - O nome do teste começa pelo ID do critério ou da invariante, por exemplo `test_cs04_...`. Assim, `pytest -k cs04` encontra a verificação de cada critério.
-- Comando padrão para verificar, rodado dentro de `app/`: `python -m pytest -q`.
+- Comando padrão para verificar, rodado dentro de `MVP 1.0/`: `python -m pytest -q`.
+- Os testes de T03 a T08 ficam juntos em `tests/test_listagem.py`. A dupla escolheu 12 testes de lógica em vez de todos os listados abaixo (ver [revisao.md](../../revisao.md), seção Corrigido). Os nomes de teste de cada tarefa são a referência original, não a lista do que existe.
 - Se a equipe escolher a **variação B**, veja a seção "Se a escolha for a variação B" no fim.
 
 ---
@@ -38,14 +39,14 @@
 
 ### T01 — Esqueleto do projeto com pytest
 
-- **Arquivos:** `app/.python-version`, `app/requirements-dev.txt`, `app/pyproject.toml` (só `[tool.pytest.ini_options]`), `app/desapega/__init__.py`, `app/tests/test_esqueleto.py`.
+- **Arquivos:** `MVP 1.0/.python-version`, `MVP 1.0/requirements-dev.txt`, `MVP 1.0/pyproject.toml` (só `[tool.pytest.ini_options]`), `MVP 1.0/desapega/__init__.py`, `MVP 1.0/tests/test_esqueleto.py`.
 - **Teste que deve falhar antes:** `test_pacote_desapega_importa`, que faz `import desapega` e confere `desapega.__version__ == "0.1.0"`. Antes da tarefa falha com `ModuleNotFoundError`.
 - **Como verificar:** `python -m pytest -q` mostra `1 passed`. `pip install -r requirements-dev.txt` instala só o pytest.
 - **Commit:** `chore: cria o esqueleto do app Python com pytest`
 
 ### T02 — Catálogo de categorias e mensagens da spec
 
-- **Arquivos:** `app/desapega/dominio/__init__.py`, `dominio/catalogo.py`, `dominio/mensagens.py`, `tests/test_catalogo.py`.
+- **Arquivos:** `MVP 1.0/desapega/dominio/__init__.py`, `dominio/catalogo.py`, `dominio/mensagens.py`, `tests/test_catalogo.py`.
 - **Teste que deve falhar antes:**
   - `test_inv05_categorias_do_prd`: a tupla é exatamente `("Moda", "Casa", "Infantil", "Livros", "Eletrônicos", "Esporte e lazer")`.
   - `test_mensagens_com_texto_exato_da_spec`: compara `CARREGANDO`, `LISTA_VAZIA`, `FALHA` e `TENTAR_NOVAMENTE` com os textos de CS19 a CS21.
@@ -55,7 +56,7 @@
 
 ### T03 — Modelos `Anuncio` e `Card`
 
-- **Arquivos:** `dominio/modelos.py`, `tests/test_modelos.py`.
+- **Arquivos:** `dominio/modelos.py`, `tests/test_listagem.py`.
 - **Teste que deve falhar antes:**
   - `test_card_e_imutavel`: alterar um campo gera `FrozenInstanceError`.
   - `test_cs15_card_sem_campos_privados`: nenhum dos nomes de `dataclasses.fields(Card)` está em `{"email", "whatsapp", "cep", "anunciante_id"}`.
@@ -65,7 +66,7 @@
 
 ### T04 — Formatação de preço
 
-- **Arquivos:** `dominio/listagem.py` (só `formatar_preco`), `tests/test_preco.py`.
+- **Arquivos:** `dominio/listagem.py` (só `formatar_preco`), `tests/test_listagem.py`.
 - **Teste que deve falhar antes:** `test_formatar_preco`, parametrizado. Falha com `ImportError`.
 
   | Entrada (centavos) | Saída |
@@ -80,7 +81,7 @@
 
 ### T05 — Montar o card a partir do anúncio
 
-- **Arquivos:** `dominio/listagem.py` (`para_card`), `tests/test_card.py`, `tests/conftest.py` (fixture `fabrica_anuncio`, que cria anúncios com valores padrão e permite sobrescrever campos).
+- **Arquivos:** `dominio/listagem.py` (`para_card`), `tests/test_listagem.py`, com a função `anuncio()` no próprio arquivo, que cria anúncios com valores padrão e permite sobrescrever campos.
 - **Teste que deve falhar antes** (todos falham com `ImportError` de `para_card`):
   - `test_cs11_card_de_venda`: a jaqueta de R$ 89 tem foto (a 1ª do anúncio), título, `"R$ 89"`, `"Pinheiros, SP"` e `"Seminovo"`.
   - `test_cs12_card_de_doacao`: `preco == "Doação"` e `preco_anterior is None`.
@@ -91,7 +92,7 @@
 
 ### T06 — Disponibilidade e ordem
 
-- **Arquivos:** `dominio/listagem.py` (`disponiveis`, `ordenar_recentes`), `tests/test_ordem.py`.
+- **Arquivos:** `dominio/listagem.py` (`disponiveis`, `ordenar_recentes`), `tests/test_listagem.py`.
 - **Teste que deve falhar antes** (todos falham com `ImportError`):
   - `test_inv07_cs16_indisponivel_fica_fora`.
   - `test_inv14_mais_recente_primeiro`: 3 anúncios fora de ordem voltam ordenados por `publicado_em`, do mais novo para o mais antigo.
@@ -102,7 +103,7 @@
 
 ### T07 — Vitrine da página inicial
 
-- **Arquivos:** `dominio/listagem.py` (`vitrine`, `LIMITE_VITRINE`), `tests/test_vitrine.py`.
+- **Arquivos:** `dominio/listagem.py` (`vitrine`, `LIMITE_VITRINE`), `tests/test_listagem.py`.
 - **Teste que deve falhar antes** (todos falham com `ImportError`):
   - `test_cs01_oito_mais_recentes`: com 10 anúncios, voltam os 8 mais novos, em ordem.
   - `test_cs02_menos_de_oito`: com 3 anúncios, voltam os 3.
@@ -115,7 +116,7 @@
 
 ### T08 — Lista completa de "Achados"
 
-- **Arquivos:** `dominio/listagem.py` (`achados`), `tests/test_achados.py`.
+- **Arquivos:** `dominio/listagem.py` (`achados`), `tests/test_listagem.py`.
 - **Teste que deve falhar antes** (todos falham com `ImportError`):
   - `test_cs07_todos_os_disponiveis`: 30 anúncios disponíveis e 2 indisponíveis resultam em 30 cards, em ordem.
   - `test_cs10_meu_anuncio_recem_publicado_em_primeiro`.
@@ -129,7 +130,7 @@
 
 ### T09 — Repositório JSON: leitura
 
-- **Arquivos:** `app/desapega/dados/__init__.py`, `dados/repositorio_json.py`, `tests/test_repositorio.py`. A fixture `arquivo_anuncios(tmp_path, anuncios)` vai em `conftest.py`.
+- **Arquivos:** `MVP 1.0/desapega/dados/__init__.py`, `dados/repositorio_json.py`, `tests/test_repositorio.py`. A fixture `arquivo_anuncios(tmp_path, anuncios)` vai em `conftest.py`.
 - **Teste que deve falhar antes** (os dois falham com `ImportError`):
   - `test_lista_anuncios_do_arquivo`: preço em centavos, data com fuso e `fotos` como lista.
   - `test_cs18_excluido_nao_aparece`: depois de regravar o arquivo sem o anúncio, a próxima chamada de `listar()` não o traz. Isso prova que não há cache.
@@ -149,7 +150,7 @@
 
 ### T11 — Seed com dados de teste
 
-- **Arquivos:** `app/dados/anuncios.json`, `app/dados/fotos/.gitkeep`, `tests/test_seed.py`.
+- **Arquivos:** `MVP 1.0/dados/anuncios.json`, `MVP 1.0/dados/fotos/.gitkeep`, `tests/test_seed.py`.
 - **Teste que deve falhar antes** (todos falham porque o arquivo não existe):
   - `test_seed_carrega`: 12 anúncios.
   - `test_seed_cobre_os_casos`: ao menos 1 indisponível, 2 doações e 1 com preço anterior maior.
@@ -163,7 +164,7 @@
 
 ### T12 — Servidor HTTP e roteador mínimo
 
-- **Arquivos:** `app/desapega/web/__init__.py`, `web/servidor.py`, `tests/test_servidor.py`. A fixture `servidor` em `conftest.py` sobe o servidor numa porta livre, numa *thread*, e o derruba no fim.
+- **Arquivos:** `MVP 1.0/desapega/web/__init__.py`, `web/servidor.py`, `tests/test_servidor.py`. A fixture `servidor` em `conftest.py` sobe o servidor numa porta livre, numa *thread*, e o derruba no fim.
 - **Teste que deve falhar antes** (os dois falham com `ImportError`):
   - `test_health_responde_200`: `GET /health` retorna `{"ok": true}`.
   - `test_rota_desconhecida_404_em_json`: resposta 404 com `{"erro": "Não encontrado."}`.
@@ -251,7 +252,7 @@
 
 ### T21 — Roteiro manual dos critérios de tela
 
-- **Arquivos:** `app/tests/roteiro-tela.md`.
+- **Arquivos:** `MVP 1.0/tests/roteiro-tela.md`.
 - **Teste que deve falhar antes:** nenhum automático. O roteiro existe porque esses critérios não têm ferramenta de navegador (desvio registrado na T00). Ele cobre CS06, CS09, CS19, CS20, CS22, CS23 e CS24, com passos, resultado esperado e resultado observado.
 - **Como verificar:** a pessoa que **não** escreveu o código executa o roteiro, com leitor de tela (NVDA ou Narrador) para o CS23. Ela marca data e resultado de cada linha. Todas as linhas precisam passar.
 - **Commit:** `test(tela): adiciona e executa o roteiro manual da listagem`
