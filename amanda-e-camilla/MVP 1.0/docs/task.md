@@ -3,7 +3,7 @@
 | Campo | Valor |
 |---|---|
 | Plano | [plano.md](plano.md), **variação A** (API JSON + JavaScript puro), a recomendada |
-| Spec | [spec-listagem-de-produtos.md](spec-listagem-de-produtos.md), CS01 a CS24 |
+| Spec | [spec.md](spec.md), CS01 a CS24 |
 | Data | 15/12/2026 |
 | Situação | Rascunho; vale depois que a equipe confirmar a variação A |
 
@@ -19,7 +19,7 @@
   5. Faça o commit com a mensagem indicada.
 - O nome do teste começa pelo ID do critério ou da invariante, por exemplo `test_cs04_...`. Assim, `pytest -k cs04` encontra a verificação de cada critério.
 - Comando padrão para verificar, rodado dentro de `MVP 1.0/`: `python -m pytest -q`.
-- Os testes de T03 a T08 ficam juntos em `tests/test_listagem.py`. A dupla escolheu 12 testes de lógica em vez de todos os listados abaixo (ver [revisao.md](../../revisao.md), seção Corrigido). Os nomes de teste de cada tarefa são a referência original, não a lista do que existe.
+- Os testes de T03 a T08 ficam juntos em `tests/test_listagem.py`. A dupla escolheu 12 testes de lógica em vez de todos os listados abaixo (ver [revisao.md](revisao.md), seção Corrigido). Os nomes de teste de cada tarefa são a referência original, não a lista do que existe.
 - Se a equipe escolher a **variação B**, veja a seção "Se a escolha for a variação B" no fim.
 
 ---
@@ -28,7 +28,7 @@
 
 ### T00 — Registrar a troca de stack na Constituição
 
-- **Arquivos:** `MVP 1.0/docs/specs/constitution.md` (Art. 3.1, Art. 4.4 e Histórico).
+- **Arquivos:** `MVP 1.0/docs/constitution.md` (Art. 3.1, Art. 4.4 e Histórico).
 - **Teste que deve falhar antes:** nenhum, porque é uma mudança só de documento. É ela que libera as tarefas seguintes (Art. 6: "Não há exceção informal").
 - **Como verificar:** a Art. 3.1 lista Python 3.11+, arquivo JSON e pytest. O texto registra que os critérios de tela vão para roteiro manual até haver ferramenta de navegador. A versão sobe para 1.1.0 e o histórico tem a data. A outra pessoa da dupla aprova.
 - **Commit:** `docs: emenda a constituição para a stack Python + JSON do MVP`
@@ -259,7 +259,7 @@
 
 ### T22 — Rastreabilidade da spec
 
-- **Arquivos:** `spec-listagem-de-produtos.md`, `plano.md`.
+- **Arquivos:** `spec.md`, `plano.md`.
 - **Teste que deve falhar antes:** nenhum, porque é uma mudança só de texto (Art. 6.1).
 - **Como verificar:**
   - a spec ganha a tabela "Critério → teste" (a última seção deste arquivo);

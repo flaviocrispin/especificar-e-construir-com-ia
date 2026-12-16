@@ -36,7 +36,7 @@ O MVP 1.0 descreve dez funcionalidades. As outras nove, como cadastro, publicaç
 
 ## Spec selecionada
 
-O PRD do MVP 1.0 tem dez funcionalidades, e o laboratório só comporta uma. Selecionamos a **funcionalidade 5, Listagem de produtos** (US09), descrita na [spec da listagem](amanda-e-camilla/MVP%201.0/docs/specs/listagem-produtos/spec-listagem-de-produtos.md).
+O PRD do MVP 1.0 tem dez funcionalidades, e o laboratório só comporta uma. Selecionamos a **funcionalidade 5, Listagem de produtos** (US09), descrita na [spec da listagem](amanda-e-camilla/MVP%201.0/docs/spec.md).
 
 Escolhemos a listagem porque:
 
@@ -88,10 +88,10 @@ A aplicação ainda não tem tela própria: por enquanto, só a lógica da lista
 
 | Documento | Para que serve |
 |---|---|
-| [Constituição](amanda-e-camilla/MVP%201.0/docs/specs/constitution.md) | Os cinco princípios do projeto |
+| [Constituição](amanda-e-camilla/MVP%201.0/docs/constitution.md) | Os cinco princípios do projeto |
 | [PRD](amanda-e-camilla/MVP%201.0/docs/PRD_v1.0.md) | O que o produto faz e para quem |
-| [Spec da listagem](amanda-e-camilla/MVP%201.0/docs/specs/listagem-produtos/spec-listagem-de-produtos.md) | O quê e o porquê, com 24 critérios de sucesso |
-| [Plano](amanda-e-camilla/MVP%201.0/docs/specs/listagem-produtos/plano.md) e [tarefas](amanda-e-camilla/MVP%201.0/docs/specs/listagem-produtos/task.md) | Como construir e testar a listagem |
+| [Spec da listagem](amanda-e-camilla/MVP%201.0/docs/spec.md) | O quê e o porquê, com 24 critérios de sucesso |
+| [Plano](amanda-e-camilla/MVP%201.0/docs/plano.md) e [tarefas](amanda-e-camilla/MVP%201.0/docs/task.md) | Como construir e testar a listagem |
 | [TechDesign](amanda-e-camilla/MVP%201.0/docs/TechDesign_1.0.md) | Regras de negócio, padrões técnicos e segurança |
 | [CLAUDE.md](amanda-e-camilla/CLAUDE.md) | Processo de trabalho e regras para agentes de IA |
 
@@ -101,10 +101,11 @@ A aplicação ainda não tem tela própria: por enquanto, só a lógica da lista
 amanda-e-camilla/
 ├── CLAUDE.md               processo e regras para agentes de IA
 ├── MVP 1.0/                versão atual
-│   ├── docs/               PRD e TechDesign
-│   │   └── specs/          Constituição
-│   │       └── listagem-produtos/   spec, plano e tarefas
-│   └── prototipo/          protótipo navegável
+│   ├── docs/               Constituição, PRD, TechDesign, spec, plano, tarefas e revisão
+│   ├── desapega/           código Python da listagem (dominio/)
+│   ├── tests/              testes pytest, rodados dentro de MVP 1.0/
+│   ├── prototipo/          protótipo navegável
+│   └── pyproject.toml      configuração do projeto e do pytest
 ├── MVP 2.0/                registro da primeira etapa (não usar na correção)
 ├── anotacoes-aula.ipynb    anotações e prompts das aulas
 └── feedback-*.md           feedbacks do professor

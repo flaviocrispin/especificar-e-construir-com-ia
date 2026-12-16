@@ -1,7 +1,7 @@
 # Revisão — Desapega Aí (listagem de produtos)
 
 Registro das decisões em que a dupla revisou, corrigiu ou rejeitou o que o agente produziu.
-Spec: [spec-listagem-de-produtos.md](specs/listagem-produtos/spec-listagem-de-produtos.md) ·
+Spec: [spec.md](spec.md) ·
 Testes: [`tests/test_listagem.py`](../tests/test_listagem.py)
 
 > Itens marcados com **[A DECIDIR]** ainda dependem da revisão da dupla. Ao decidir, movam o
@@ -95,9 +95,12 @@ ERROR tests/test_listagem.py
 1 error in 0.19s
 ```
 
-### Fase verde: depois do código
+### Fase verde: depois do código (16/12/2026)
+
+Comando rodado dentro de `MVP 1.0/`, com o pacote `desapega` implementado.
 
 ```
 $ python -m pytest -q
-(colar aqui a saída real, sem editar)
+...................                                                      [100%]
+19 passed in 0.03s
 ```

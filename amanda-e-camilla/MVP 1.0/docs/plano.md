@@ -6,8 +6,8 @@
 | Situação | Rascunho, aguardando escolha da variação |
 | Data | 15/12/2026 |
 | Fase | MVP 1.0 |
-| Spec | [spec-listagem-de-produtos.md](spec-listagem-de-produtos.md), critérios CS01 a CS24 |
-| Regras invioláveis | [Constituição](../constitution.md): INV-07, INV-08, INV-09, INV-10 e INV-14 |
+| Spec | [spec.md](spec.md), critérios CS01 a CS24 |
+| Regras invioláveis | [Constituição](constitution.md): INV-07, INV-08, INV-09, INV-10 e INV-14 |
 | Direção técnica | Python 3, armazenamento em arquivo JSON, sem novas dependências, testes com pytest |
 
 A spec diz **o que** a listagem faz. Este plano diz **como** construí-la e oferece duas variações para a equipe escolher. As duas usam o mesmo núcleo, descrito na seção 2. Elas diferem na forma de entregar a lista à tela.

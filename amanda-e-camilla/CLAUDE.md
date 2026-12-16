@@ -6,10 +6,10 @@
 
 Em caso de conflito, vale o documento que vem primeiro:
 
-1. [Constituição](MVP%201.0/docs/specs/constitution.md): os cinco princípios.
+1. [Constituição](MVP%201.0/docs/constitution.md): os cinco princípios.
 2. [PRD_v1.0](MVP%201.0/docs/PRD_v1.0.md): o que o produto faz e em qual fase.
-3. [Spec da listagem](MVP%201.0/docs/specs/listagem-produtos/spec-listagem-de-produtos.md): o quê e o porquê.
-4. [Plano](MVP%201.0/docs/specs/listagem-produtos/plano.md) e [tarefas](MVP%201.0/docs/specs/listagem-produtos/task.md): como construir a listagem, inclusive a stack.
+3. [Spec da listagem](MVP%201.0/docs/spec.md): o quê e o porquê.
+4. [Plano](MVP%201.0/docs/plano.md) e [tarefas](MVP%201.0/docs/task.md): como construir a listagem, inclusive a stack.
 5. [TechDesign 1.0](MVP%201.0/docs/TechDesign_1.0.md): invariantes, padrões de código, testes, erros, logs, segurança e stack da visão.
 6. [Protótipo do MVP 1.0](MVP%201.0/prototipo/README.md): referência visual e de textos.
 

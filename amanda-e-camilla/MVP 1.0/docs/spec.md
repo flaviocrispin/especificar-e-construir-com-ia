@@ -7,8 +7,8 @@
 | Autoria | Amanda e Camilla |
 | Data | 15/12/2026 |
 | Fase | MVP |
-| Origem | [PRD_v1.0](../../PRD_v1.0.md): US09; RN08, RN31, RN44 e RN45; RF-DES-01, RF-DES-02 e RF-DES-13 |
-| Regras invioláveis | [Constituição](../constitution.md): INV-07, INV-08, INV-09, INV-10 e INV-14 |
+| Origem | [PRD_v1.0](PRD_v1.0.md): US09; RN08, RN31, RN44 e RN45; RF-DES-01, RF-DES-02 e RF-DES-13 |
+| Regras invioláveis | [Constituição](constitution.md): INV-07, INV-08, INV-09, INV-10 e INV-14 |
 | Protótipo | `MVP 1.0/prototipo/`: vitrine no Fluxo 1, "Achados" no Fluxo 2 |
 | Plano e tarefas | [plano.md](plano.md) e [task.md](task.md) |
 

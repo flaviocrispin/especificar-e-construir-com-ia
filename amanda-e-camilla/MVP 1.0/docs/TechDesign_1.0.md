@@ -6,23 +6,23 @@
 | Situação | Rascunho, aguardando revisão de Amanda e Camilla |
 | Data | 16/12/2026 |
 | Origem | Conteúdo técnico e de produto que estava na Constituição até 15/12/2026, separado conforme o [feedback da Aula 07](../../feedback-aula-07.md) |
-| Princípios | [Constituição](specs/constitution.md) |
+| Princípios | [Constituição](constitution.md) |
 | Processo e agentes | [CLAUDE.md](../../CLAUDE.md) |
 | Produto | [PRD_v1.0](PRD_v1.0.md) |
 | Visão técnica completa | [TechDesign 2.0](../../MVP%202.0/docs/TechDesign_2.0.md), citado abaixo como "TechDesign" |
 
 ## Escopo do laboratório
 
-O laboratório final implementa **somente a [listagem de produtos](specs/listagem-produtos/spec-listagem-de-produtos.md)** (US09). As outras nove funcionalidades do MVP 1.0 e todo o MVP 2.0 são visão futura: continuam documentados, mas não são construídos no laboratório.
+O laboratório final implementa **somente a [listagem de produtos](spec.md)** (US09). As outras nove funcionalidades do MVP 1.0 e todo o MVP 2.0 são visão futura: continuam documentados, mas não são construídos no laboratório.
 
 | Tema | O que vale no laboratório |
 |---|---|
 | Comportamento | A spec da listagem, critérios CS01 a CS24 |
 | Invariantes | INV-07, INV-08, INV-09, INV-10 e INV-14, as que a spec cita (seção 1.4) |
-| Stack, pastas, rotas e armazenamento | O [plano da listagem](specs/listagem-produtos/plano.md), ainda aguardando a escolha da variação |
+| Stack, pastas, rotas e armazenamento | O [plano da listagem](plano.md), ainda aguardando a escolha da variação |
 | Demais seções deste documento | Só o que se aplica à listagem e à stack do plano. O que depende de React, Express, PostgreSQL ou de outra funcionalidade é visão |
 
-A stack deixou de fazer parte da Constituição. Por isso, o aviso "Conflito com a Constituição" do plano e a tarefa T00 do [task.md](specs/listagem-produtos/task.md), escritos para o texto anterior, não bloqueiam mais a construção: a troca de stack se justifica no próprio plano.
+A stack deixou de fazer parte da Constituição. Por isso, o aviso "Conflito com a Constituição" do plano e a tarefa T00 do [task.md](task.md), escritos para o texto anterior, não bloqueiam mais a construção: a troca de stack se justifica no próprio plano.
 
 ## Como ler
 
@@ -92,7 +92,7 @@ O menu do topo (US33) entra apenas com os atalhos para essas telas.
 - notificações push, por e-mail ou por WhatsApp, nem alertas sobre produtos novos (FS14);
 - relatórios e indicadores avançados (FS15).
 
-A proibição de IA vale para as funcionalidades do produto. Agentes de IA PODEM ser usados no desenvolvimento, seguindo a [Constituição](specs/constitution.md) e o [CLAUDE.md](../../CLAUDE.md).
+A proibição de IA vale para as funcionalidades do produto. Agentes de IA PODEM ser usados no desenvolvimento, seguindo a [Constituição](constitution.md) e o [CLAUDE.md](../../CLAUDE.md).
 
 **Previsto para a Fase 2, e portanto fora do MVP** (PRD, seção 10.1):
 
@@ -192,7 +192,7 @@ Nenhuma spec, migração ou código PODE violar estas regras. Cada invariante do
 
 ### 3.1 Tecnologias da visão completa
 
-Esta tabela descreve a visão do produto completo. A stack do laboratório é a do [plano da listagem](specs/listagem-produtos/plano.md).
+Esta tabela descreve a visão do produto completo. A stack do laboratório é a do [plano da listagem](plano.md).
 
 | Camada | Tecnologia | Papel | Origem |
 |---|---|---|---|
@@ -237,13 +237,13 @@ Uma dependência nova só PODE entrar se atender a **todos** os critérios:
 
 ### 4.1 Organização de diretórios
 
-Os artefatos e o código ficam na pasta da equipe, conforme o [README](../../../README.md) da equipe. Assim como a stack (seção 3.1), a estrutura do laboratório é a do [plano da listagem](specs/listagem-produtos/plano.md), seção 2:
+Os artefatos e o código ficam na pasta da equipe, conforme o [README](../../../README.md) da equipe. Assim como a stack (seção 3.1), a estrutura do laboratório é a do [plano da listagem](plano.md), seção 2:
 
 ```text
 amanda-e-camilla/
 ├── README.md
 ├── MVP 1.0/             escopo construído e avaliado
-│   ├── docs/            PRD_v1.0, TechDesign, revisão e specs/ (Constituição e uma pasta por funcionalidade)
+│   ├── docs/            Constituição, PRD_v1.0, TechDesign, spec, plano, tarefas e revisão
 │   ├── prototipo/       protótipo só com as telas do MVP
 │   ├── desapega/        código Python: dominio/ (regras puras), dados/ e web/
 │   ├── dados/           anuncios.json e fotos (só dados de teste)
