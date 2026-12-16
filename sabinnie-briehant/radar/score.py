@@ -3,7 +3,9 @@ from datetime import date
 
 from radar.modelos import Avaliacao, Empresa, ItemScore, Situacao
 from radar.regras import (
+    analise_valida,
     anos_completos,
+    faixa,
     pontos_capital,
     pontos_cnae,
     pontos_maturidade,
@@ -11,6 +13,7 @@ from radar.regras import (
 )
 
 FONTE_RECEITA = "Receita Federal — cadastro CNPJ"
+FONTE_IA = "Análise contextual (IA)"
 
 RANKING = "ranking"
 DESCARTADA_SITUACAO = "descartada_situacao"
@@ -56,4 +59,25 @@ def avaliar_empresa(empresa: Empresa, referencia: date) -> Avaliacao:
     if motivos:
         return Avaliacao(empresa=empresa, grupo=DADOS_INCOMPLETOS, itens=itens, motivos=motivos)
 
-    return Avaliacao(empresa=empresa, grupo=RANKING, itens=itens)
+    objetivo = sum(i.pontos for i in itens)
+    analise = empresa.analise
+    if analise is not None and analise_valida(analise):
+        contextual, pendente = analise.pontos, False
+        topicos, alertas = analise.topicos, analise.alertas
+    else:
+        # R5 / alternativa A: sem análise aceita, vale só o score objetivo.
+        contextual, pendente, topicos, alertas = 0, True, (), ()
+
+    aderencia = objetivo + contextual
+    return Avaliacao(
+        empresa=empresa,
+        grupo=RANKING,
+        itens=itens + (ItemScore("Contextual", contextual, 30, FONTE_IA),),
+        score_objetivo=objetivo,
+        score_contextual=contextual,
+        score_aderencia=aderencia,
+        faixa=faixa(aderencia),
+        ia_pendente=pendente,
+        topicos=topicos,
+        alertas=alertas,
+    )
