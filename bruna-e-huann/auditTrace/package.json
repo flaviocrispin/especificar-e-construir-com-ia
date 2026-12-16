@@ -23,8 +23,6 @@
     "test:alerts-queue": "npm run test:alerts-queue --workspace=@audittrace/backend",
     "lint": "eslint . --ext .js,.jsx,.mjs",
     "test:infra": "node --test src/backend/test/infrastructure.test.js src/frontend/test/apiClient.test.js",
-    "capture:agent": "node ../docs/prototipo/script/capturas/captureAgentScreens.mjs",
-    "test:prototipo": "node --test \"../docs/prototipo/script/capturas/test/*.test.js\" \"../docs/test/*.test.js\"",
     "format": "prettier --write .",
     "format:check": "prettier --check ."
   },
