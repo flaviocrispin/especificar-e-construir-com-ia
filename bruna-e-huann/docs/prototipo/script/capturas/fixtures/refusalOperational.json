@@ -1,9 +1,0 @@
-{
-  "data": {
-    "answer": "Não consulto dados de compras, alertas, fornecedores nem da trilha de auditoria. Para ver o status de uma compra, abra o módulo Compras.",
-    "sources": [],
-    "coverage": "none",
-    "remaining": 28,
-    "suggestedRoute": "/compras"
-  }
-}
