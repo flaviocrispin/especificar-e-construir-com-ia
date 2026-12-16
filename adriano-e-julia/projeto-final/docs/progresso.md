@@ -93,6 +93,16 @@ Status possíveis: `pendente`, `em andamento`, `validada`.
 
 ## Registro: backend (Adriano)
 
+### 2026-12-16 · Feedback da aula 07 · Spec autossuficiente e constituição com 5 princípios
+- **Quem:** Adriano com Claude Code, conferido por um revisor independente contra o PRD e o código
+- **O que mudou:**
+  - **`docs/spec.md`:** deixou de ser um resumo do PRD. Traz o quê, o porquê, a funcionalidade principal (encerramento com alertas), as jornadas, uma tabela com os limites de R1, R2 e R3, 16 critérios em Dado/Quando/Então (com e sem alerta para cada regra) e o fora do escopo, sem detalhes técnicos.
+  - **`docs/constituicao.md`:** de 10 para 5 princípios (os antigos 1, 2, 3, 7 e 10). As regras técnicas (RLS, centavos, motor puro, simplicidade e segredos) foram para "Regras de design", no `docs/design.md` (TD-20).
+  - **Coerência:** PRD, `AGENTS.md` e os dois READMEs citam a spec e os 5 princípios; se a spec e o PRD divergirem, vale o PRD.
+- **Arquivos principais:** `docs/spec.md`, `docs/constituicao.md`, `docs/design.md`, `docs/tradeoffs.md`, `docs/prd.md`, `AGENTS.md`, `README.md`, `../README.md`
+- **Testes:** só documentos mudaram; a varredura de segredos (`tests/servidor/sem-senha.test.ts`) continua passando.
+- **Impacto na outra trilha:** nenhum no código. A constituição citada pelo agente da Julia agora tem 5 princípios.
+
 ### 2026-12-16 · X2 a X5 e lentidão · Revisão final, README, capturas e site mais rápido
 - **Quem:** Adriano com Claude Code, com o OK da Julia (o design dela não foi alterado)
 - **O que mudou:**

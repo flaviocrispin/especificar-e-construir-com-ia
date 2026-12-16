@@ -91,6 +91,15 @@ O sigilo do prazo não depende desse fluxo: a RLS de `propostas` já recusa escr
 - **Contras:** o motor precisaria da service role, passaria a ter I/O, e os testes precisariam de banco.
 - **Decisão:** rejeitada. O motor recebe tudo pelo contrato.
 
+## Regras de design
+
+Saíram da constituição em 16/12/2026 (TD-20), porque são decisões técnicas, e não princípios. Continuam valendo para todo o código:
+- **Autorização vive no banco.** Toda regra de acesso é uma política RLS. Esconder um botão na interface não conta como controle de acesso.
+- **Dinheiro é inteiro.** Centavos em `int` ou `bigint`; `float` nunca toca dinheiro.
+- **O motor é puro.** `motor/` não faz I/O, não acessa banco nem rede e não lê o relógio.
+- **Simplicidade acima de generalidade.** Nada de abstração, dependência ou configuração "para o futuro".
+- **Segredos ficam no servidor.** Nenhum segredo em `NEXT_PUBLIC_*`, no repositório ou em logs.
+
 ## Preocupações transversais
 
 ### Segurança

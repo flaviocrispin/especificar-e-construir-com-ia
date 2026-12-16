@@ -1,6 +1,6 @@
 # PRD: Bid Shield, detector de conluio em cotações
 
-> Resumo de uma página para a entrega do laboratório: [`docs/spec.md`](spec.md). Este PRD é a fonte detalhada; em caso de divergência, ele vence.
+> A especificação, com o quê, por quê, jornadas e os critérios centrais, está em [`docs/spec.md`](spec.md). Este PRD detalha todas as histórias e os casos de borda; os dois precisam concordar. Se divergirem, vale o PRD, e a spec é corrigida no mesmo commit.
 
 ## Dados do projeto
 

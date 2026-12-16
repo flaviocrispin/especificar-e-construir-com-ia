@@ -134,4 +134,4 @@ Os detalhes ficam em [`docs/prd.md`](docs/prd.md). As ações que as telas usam 
 - **Alerta é indício, não acusação.** Os textos falam em "padrão compatível com" e a decisão é sempre do compliance. Alertas repetidos são agrupados por uma impressão digital, e o reprocessamento nunca muda uma triagem já feita.
 - **Dinheiro em centavos inteiros.** Nunca `float`: o total oficial é recalculado no servidor a cada envio.
 
-A especificação resumida está em [`docs/spec.md`](docs/spec.md); o teste ponta a ponta com capturas, em [`docs/capturas/`](docs/capturas/README.md); e o que a dupla rejeitou ou corrigiu do agente, em [`docs/revisao.md`](docs/revisao.md).
+A especificação (o quê, por quê, jornadas e critérios centrais) está em [`docs/spec.md`](docs/spec.md); o teste ponta a ponta com capturas, em [`docs/capturas/`](docs/capturas/README.md); e o que a dupla rejeitou ou corrigiu do agente, em [`docs/revisao.md`](docs/revisao.md).

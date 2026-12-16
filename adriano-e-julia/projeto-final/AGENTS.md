@@ -20,8 +20,8 @@ O **Bid Shield** é uma aplicação web de cotações B2B (laboratório ADA e Me
 
 ## Fontes da verdade (em ordem de precedência)
 
-1. `docs/constituicao.md`: regras do projeto.
-2. `docs/prd.md`: o quê e por quê; histórias e critérios de aceite; fora do escopo.
+1. `docs/constituicao.md`: os 5 princípios do projeto (as regras técnicas ficam em "Regras de design", no `docs/design.md`).
+2. `docs/spec.md` e `docs/prd.md`: o quê e por quê; a spec traz as jornadas e os critérios centrais, e o PRD, todas as histórias e casos de borda; fora do escopo. Se divergirem, vale o PRD.
 3. `docs/design.md`: arquitetura, RLS e alternativas; detalhes em `docs/modelo-dados.md`, `docs/contrato-motor.md` (motor ↔ backend) e `docs/contrato-acoes.md` (backend ↔ frontend).
 4. `docs/tradeoffs.md`: decisões tomadas (TD-xx) e por quê.
 5. `docs/plano.md`: tarefas, dono de cada tarefa (Adriano ou Julia) e "pronto quando".

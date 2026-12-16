@@ -1,68 +1,169 @@
 # Especificação: Bid Shield
 
-Resumo de entrega do laboratório (Aula 10). A fonte detalhada é o [`docs/prd.md`](prd.md), com todos os critérios de aceite no formato Dado/Quando/Então; em caso de divergência, o PRD vence. As regras do projeto estão em [`docs/constituicao.md`](constituicao.md), e a arquitetura em [`docs/design.md`](design.md).
+Esta especificação diz o que o sistema faz e por quê, sem decidir como. Os princípios do projeto estão em [`docs/constituicao.md`](constituicao.md). O PRD ([`docs/prd.md`](prd.md)) detalha as 17 histórias com todos os casos de borda; se os dois divergirem, vale o PRD, e esta spec é corrigida. A arquitetura fica no [`docs/design.md`](design.md).
 
 ## O quê
 
-Uma aplicação web de cotações B2B com propostas lacradas e detecção de possível conluio entre fornecedores. Ela tem três perfis:
+Um sistema de cotações entre empresas, com propostas lacradas e detecção de possível conluio entre fornecedores. Ele tem três perfis:
 - o **comprador** cria a cotação e convida fornecedores;
 - o **fornecedor** envia uma proposta que ninguém vê até o prazo;
 - o **compliance** recebe alertas explicáveis quando o histórico da categoria mostra um padrão suspeito.
 
-Publicada em https://bid-shield-cotacoes.vercel.app, só com dados fictícios.
+**Funcionalidade principal:** o encerramento da cotação com os alertas. Quando o prazo passa, a cotação encerra sozinha, o vencedor é definido por uma regra fixa e o histórico da categoria é analisado em busca de três padrões. O cadastro, as propostas e a triagem existem para alimentar e usar esse momento.
 
 ## Por quê
 
-Num acordo entre fornecedores, cada cotação isolada parece legítima: o padrão só aparece no histórico. Hoje essa análise, quando existe, é manual e feita depois do fato. O Bid Shield faz a cotação dentro do sistema e, a cada encerramento, compara o histórico da categoria com três padrões descritos pelos guias do Cade e da OCDE. O sistema não acusa ninguém: gera um indício com os números que o justificam, e quem decide é uma pessoa do compliance.
+Num acordo entre fornecedores, cada cotação isolada parece legítima: o padrão só aparece no histórico. Hoje essa análise, quando existe, é manual e feita depois do fato. O Bid Shield faz a cotação dentro do sistema e, a cada encerramento, compara o histórico da categoria com três padrões descritos pelos guias do Cade e da OCDE:
+- **R1, proposta de cobertura:** um fornecedor participa sempre, nunca vence e fica sempre um pouco acima do vencedor;
+- **R2, rodízio de vencedores:** o mesmo grupo de fornecedores se reveza na vitória;
+- **R3, preços próximos demais:** as propostas de uma cotação são quase iguais.
 
-**Métrica de sucesso:** com o cenário de demonstração, cada regra (R1, R2 e R3) gera exatamente o alerta esperado, e mudar um único preço faz o alerta correspondente desaparecer.
+O sistema não acusa ninguém: gera um indício com os números que o justificam, e quem decide é uma pessoa do compliance.
+
+**Limites das regras** (valem só cotações encerradas com vencedor; "participar" é ter enviado proposta):
+
+| Regra | Gera alerta quando |
+|---|---|
+| R1 | o fornecedor participou de pelo menos 5 cotações da categoria, nunca venceu, e em pelo menos 80% delas ficou entre 5% e 20% acima do vencedor (5% e 20% contam) |
+| R2 | pelo menos 6 cotações seguidas da categoria têm o mesmo grupo de pelo menos 3 fornecedores, todos venceram ao menos uma vez no trecho, e nenhum venceu duas seguidas |
+| R3 | a cotação tem pelo menos 3 propostas e o coeficiente de variação dos totais (o desvio dos totais em relação à média, em proporção a ela) é menor que 1%; exatamente 1% não gera |
+
+**Métrica de sucesso:** com o cenário de demonstração, cada regra gera exatamente o alerta esperado, e mudar um único preço faz o alerta correspondente desaparecer.
 
 ## Jornadas
 
 1. **Comprador**
-   1. Entra no sistema e cria uma cotação com itens, quantidades, categoria, prazo e ao menos dois fornecedores convidados.
+   1. Cria uma cotação com título, categoria, ao menos um item com quantidade, prazo futuro e ao menos dois fornecedores convidados.
    2. Até o prazo, vê só quantas propostas chegaram.
-   3. No encerramento, vê o ranking, o vencedor e avalia o vencedor de 1 a 5.
+   3. Depois do prazo, vê todas as propostas em ordem e o vencedor, e avalia o vencedor de 1 a 5.
 2. **Fornecedor**
    1. Faz o próprio cadastro com CNPJ válido.
-   2. Vê os convites e envia preço unitário de todos os itens mais o frete. O total é calculado no servidor.
+   2. Vê os convites e envia o preço unitário de todos os itens mais o frete. O total é calculado pelo sistema, nunca informado pelo fornecedor.
    3. Pode alterar a proposta até o prazo.
-   4. Depois do prazo, vê só se venceu ou não, nunca os valores ou nomes dos concorrentes.
+   4. Depois do prazo, vê só se venceu ou não, nunca os valores ou os nomes dos concorrentes.
 3. **Encerramento**
-   1. Quando o prazo passa, a cotação encerra pelo relógio do banco.
-   2. O motor de regras define o vencedor: menor total, com desempate fixo.
-   3. O motor analisa o histórico da categoria e grava os alertas sem duplicar e sem mexer na triagem já feita.
+   1. A cotação encerra sozinha no prazo, sem ninguém precisar apertar um botão.
+   2. Vence o menor total. No empate, vence quem tem a maior avaliação na categoria, depois quem alterou a proposta há mais tempo; se ainda empatar, vale uma ordem fixa entre os fornecedores.
+   3. O histórico da categoria é analisado, e cada padrão encontrado vira um alerta para o compliance, sem duplicar alertas e sem desfazer uma triagem já feita.
 4. **Compliance**
-   1. Abre a fila de alertas, filtra por status e regra, e abre as evidências e as cotações envolvidas.
+   1. Abre a fila de alertas, filtra por status e por regra, e vê as evidências e as cotações envolvidas.
    2. Muda o status para Em análise, Descartado ou Procedente. Nos dois últimos, a justificativa é obrigatória.
-   3. Cada decisão fica no histórico.
-5. **Demonstração:** na tela de login, o botão de demonstração abre os perfis fictícios (comprador, compliance e um fornecedor), que entram com as mesmas permissões de um login normal.
+   3. Cada decisão fica no histórico do alerta, com quem decidiu e quando.
+5. **Demonstração:** na tela de entrada, um botão abre os perfis fictícios (comprador, compliance e um fornecedor). Quem entra por ali tem exatamente as permissões de um usuário comum daquele perfil, e nenhuma senha aparece na tela.
 
-## Critérios de aceite (resumo)
+## Critérios de aceite centrais
 
-Cada linha resume uma história do PRD. Os casos completos, com os valores calculados à mão, estão no PRD.
+Os valores esperados foram calculados à mão. O PRD traz os demais casos de cada história, inclusive os de borda.
 
-| História | O sistema aceita a entrega quando |
-|---|---|
-| H1 Cadastro do fornecedor | cria conta de fornecedor com CNPJ válido; recusa "CNPJ inválido" e "CNPJ já cadastrado"; não há como escolher outro perfil |
-| H2 Acesso por perfil | cada papel vê só a própria área; o papel vem do banco, nunca do cliente |
-| H3 Criar cotação | exige ao menos 1 item com quantidade inteira positiva, prazo futuro ("O prazo deve ser futuro") e ao menos 2 convidados |
-| H4 Acompanhar com sigilo | cotação aberta mostra só a quantidade de propostas; encerrada mostra todas as propostas e o vencedor; comprador nunca vê alertas |
-| H5 Ver convites | o fornecedor convidado vê itens e prazo; o não convidado não recebe nenhum dado |
-| H6 Enviar proposta | todos os itens com preço > 0 e frete ≥ 0; total calculado no servidor (10 × R$ 12,35 + 3 × R$ 0,10 + R$ 5,00 = 12.880 centavos) |
-| H7 Corrigir proposta | altera até o prazo; depois do prazo, recusa, inclusive pela API |
-| H8 Resultado sigiloso | o fornecedor vê só "venceu" ou "não venceu", no detalhe e na lista de convites |
-| H9 Encerramento | menor total vence; desempate por avaliação, depois pela alteração mais antiga, depois pelo menor id; vencedor nunca muda; reprocessar não altera nada |
-| H10 R3 | ≥ 3 propostas e CV populacional estritamente < 1% (R$ 1.000, 1.002 e 1.004 geram alerta com CV 0,1630%) |
-| H11 R1 | ≥ 5 participações sem vitória, ≥ 80% delas entre 5% e 20% acima do vencedor, extremos inclusos |
-| H12 R2 | ≥ 6 cotações seguidas com o mesmo grupo de ≥ 3 fornecedores, todos vencendo, sem vencedor repetido em sequência |
-| H13 Alertas confiáveis | sem duplicar alerta, triagem preservada no reprocessamento, texto neutro ("indício") |
-| H14 Fila do compliance | filtros por status e regra; detalhe com todas as propostas; outros papéis não veem alertas |
-| H15 Triagem | justificativa obrigatória para Descartado e Procedente; histórico com autor, data e status |
-| H16 Avaliação | nota inteira de 1 a 5, só do comprador dono, só em cotação com vencedor, uma vez |
-| H17 Demonstração | um botão abre os perfis fictícios (comprador, compliance e um fornecedor); desligada, some e a ação é recusada; nenhuma senha no navegador nem no repositório |
+### Sigilo e propostas
 
-A rastreabilidade entre critério e teste está em [`docs/revisao.md`](revisao.md).
+```
+Dado uma cotação aberta que já recebeu 3 propostas
+Quando o comprador abre a cotação
+Então vê "3 propostas recebidas", sem valores e sem os nomes de quem enviou
+```
+
+```
+Dado uma cotação com 10 unidades do item A e 3 do item B
+Quando o fornecedor envia R$ 12,35 para A, R$ 0,10 para B e R$ 5,00 de frete
+Então o total registrado é R$ 128,80 (10 × 12,35 + 3 × 0,10 + 5,00)
+```
+
+```
+Dado uma cotação cujo prazo já passou
+Quando um fornecedor convidado tenta enviar ou alterar a proposta, por qualquer meio
+Então nada é registrado, e uma proposta anterior, se houver, continua valendo
+```
+
+```
+Dado uma cotação encerrada em que a proposta do fornecedor não venceu
+Quando ele abre o resultado
+Então vê só "não venceu", sem a posição, os valores ou os nomes dos concorrentes
+```
+
+### Encerramento e vencedor
+
+```
+Dado uma cotação com propostas de R$ 320,00 e R$ 355,00
+Quando o prazo passa
+Então o comprador vê a cotação encerrada, com o fornecedor de R$ 320,00 como vencedor e o outro 10,94% acima
+```
+
+```
+Dado duas propostas com o mesmo total, de fornecedores com avaliação média 4 e 5 na categoria
+Quando a cotação encerra
+Então vence o fornecedor com avaliação 5
+```
+
+```
+Dado uma cotação que já tem vencedor
+Quando as avaliações da categoria mudam e o histórico é analisado de novo
+Então o vencedor não muda
+```
+
+### Alertas (casos com e sem alerta para cada regra)
+
+```
+R3, preços próximos demais
+Dado três propostas de R$ 1.000, R$ 1.002 e R$ 1.004 numa cotação encerrada
+Quando o histórico da categoria é analisado
+Então o compliance recebe um alerta de preços próximos demais, com o coeficiente de variação de 0,16%
+```
+
+```
+R3, sem alerta
+Dado uma cotação encerrada com só 2 propostas, ou com coeficiente de variação de exatamente 1%
+Quando o histórico da categoria é analisado
+Então nenhum alerta de preços próximos é gerado
+```
+
+```
+R1, proposta de cobertura
+Dado um fornecedor que participou de 5 cotações da categoria, nunca venceu e ficou 10% acima do vencedor em todas
+Quando o histórico da categoria é analisado
+Então o compliance recebe um alerta de proposta de cobertura, com as 5 cotações e a diferença média de 10%
+```
+
+```
+R1, sem alerta
+Dado o mesmo fornecedor com só 4 participações, ou com uma vitória entre elas
+Quando o histórico da categoria é analisado
+Então nenhum alerta de cobertura é gerado para ele
+```
+
+```
+R2, rodízio de vencedores
+Dado 6 cotações seguidas da categoria com os mesmos fornecedores A, B e C, e vencedores A, B, C, A, B, C
+Quando o histórico da categoria é analisado
+Então o compliance recebe um alerta de rodízio, com o grupo e as 6 cotações
+```
+
+```
+R2, sem alerta
+Dado as mesmas 6 cotações com um vencedor repetido em seguida no meio (A, B, B, C, A, B), ou um grupo de só 2 fornecedores
+Quando o histórico da categoria é analisado
+Então nenhum alerta de rodízio é gerado
+```
+
+### Triagem
+
+```
+Dado um alerta de cobertura já marcado como "Em análise"
+Quando o mesmo fornecedor perde mais uma cotação da categoria nas mesmas condições
+Então a fila continua com um alerta só, atualizado com a cotação nova, e o status "Em análise" é mantido
+```
+
+```
+Dado um alerta novo
+Quando o compliance tenta marcá-lo como "Descartado" sem justificativa
+Então a mudança é recusada com "Obrigatória para Descartado e Procedente"
+```
+
+```
+Dado um usuário comprador ou fornecedor
+Quando ele tenta abrir a fila ou um alerta
+Então não vê nenhum dado do alerta e volta para a própria área
+```
 
 ## Alternativa considerada
 
@@ -70,14 +171,14 @@ O protótipo ([`docs/prototipo/index.html`](prototipo/index.html)) comparou duas
 - **Versão A:** só "venceu" ou "não venceu".
 - **Versão B:** a posição no ranking, por exemplo "2º de 4".
 
-Ficou a Versão A, porque a posição revelaria quantas empresas participaram e onde cada uma ficou, e isso ajuda um acordo entre fornecedores a conferir se foi cumprido. As demais alternativas técnicas e o motivo de cada escolha estão em [`docs/tradeoffs.md`](tradeoffs.md).
+Ficou a Versão A, porque a posição revelaria quantas empresas participaram e onde cada uma ficou, e isso ajuda um acordo entre fornecedores a conferir se foi cumprido.
 
 ## Fora do escopo
 
 - R4 (supressão de propostas) e qualquer regra além de R1 a R3.
 - Machine learning, score de risco e limites configuráveis.
 - Ação automática contra fornecedor.
-- Multi-tenant e cadastro público de comprador ou compliance.
+- Várias empresas compradoras no mesmo sistema, e cadastro público de comprador ou compliance.
 - Importação de histórico e integração com o Mercado Eletrônico ou com a Sefaz.
 - E-mail e notificações.
 - Leilão e lances.
@@ -86,5 +187,3 @@ Ficou a Versão A, porque a posição revelaria quantas empresas participaram e 
 - Pedido, nota fiscal e pagamento.
 - Dashboards, gráficos e relatórios exportáveis.
 - Aplicativo móvel.
-
-A lista completa está no PRD.

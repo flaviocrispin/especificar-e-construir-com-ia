@@ -134,3 +134,9 @@ Status possíveis: **Aceita**, **Substituída por TD-xx** ou **Em aberto**.
 - **Perdas:** `encerrada_em` não diz quando a leitura aconteceu; `analisada_em` cobre a hora da análise.
 - **Linhas antigas:** as cotações encerradas antes da mudança mantêm a hora da leitura. Reescrevê-las mudaria o histórico de alertas já triados, e o banco na nuvem só tem dados fictícios. Numa categoria com cotações dos dois tipos, uma antiga encerrada por uma leitura tardia pode ficar, na ordem, depois de uma nova com prazo anterior; o `demo:restaurar` recria o cenário já com o prazo.
 
+### TD-20. Constituição com 5 princípios; as regras técnicas vão para o design
+- **Status:** Aceita (Adriano e Julia, 16/12/2026)
+- **Contexto:** o feedback da aula 07 pediu de 3 a 5 princípios. A constituição tinha 10, e cinco deles eram decisões técnicas: RLS, centavos, motor puro, simplicidade e segredos.
+- **Ganhos:** a constituição fica curta e só com o que guia o trabalho da dupla (especificação, TDD, testes, alertas neutros e responsabilidade pelo código). As decisões técnicas ficam junto da arquitetura, onde quem altera o código as procura.
+- **Perdas:** nenhuma regra deixou de valer. As cinco foram copiadas, sem mudança de sentido, para a seção "Regras de design" do `docs/design.md`, e o `AGENTS.md` continua repetindo as de segurança e de domínio.
+

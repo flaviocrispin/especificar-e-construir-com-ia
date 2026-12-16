@@ -38,7 +38,8 @@ Testes: 152 no `pytest` (motor), 202 no `npm test` (servidor e telas, sem Docker
 | [Contrato do motor](projeto-final/docs/contrato-motor.md) | Formato da chamada entre a aplicação e o motor de regras |
 | [Trade-offs](projeto-final/docs/tradeoffs.md) | Registro das decisões técnicas, com ganhos e perdas |
 | [Plano](projeto-final/docs/plano.md) | Tarefas divididas entre backend (Adriano) e frontend (Julia) |
-| [Constituição](projeto-final/docs/constituicao.md) | Regras do projeto |
+| [Especificação](projeto-final/docs/spec.md) | O quê, por quê, jornadas e critérios de aceite centrais |
+| [Constituição](projeto-final/docs/constituicao.md) | Os 5 princípios do projeto |
 | [Progresso](projeto-final/docs/progresso.md) | Status de cada tarefa e registro do que mudou em cada entrega |
 | [AGENTS.md](projeto-final/AGENTS.md) | Contexto para agentes de IA |
 | [Enunciado](projeto-final/docs/referencia/10_Laboratorio_miniaplicacao.md) | Enunciado do laboratório (material do curso) |
