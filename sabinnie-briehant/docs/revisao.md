@@ -48,7 +48,9 @@ Registro feito **durante** o trabalho, a cada etapa *Diff* de `docs/tasks.md`. C
 
 ## Evidência
 
-Saída real do comando, rodado em 16/12/2026 a partir de `sabinnie-briehant/` depois do commit `e98b99c` (T11). Colada sem edição.
+### Saída dos testes
+
+Saída real do comando, rodado em 16/12/2026 a partir de `sabinnie-briehant/` no commit `8540e92`. Colada sem edição.
 
 ```
 $ python -m pytest -v
@@ -58,57 +60,59 @@ cachedir: .pytest_cache
 rootdir: C:\Users\DiverseDev\especificar-e-construir-com-ia\sabinnie-briehant
 configfile: pyproject.toml
 testpaths: tests
-collecting ... collected 100 items
+collecting ... collected 102 items
 
-tests/test_cli.py::test_cli_mostra_ranking_contadores_e_composicao PASSED [  1%]
-tests/test_cli.py::test_cli_sem_data_de_referencia_encerra_com_erro PASSED [  2%]
-tests/test_cli.py::test_cli_data_invalida_encerra_com_erro PASSED        [  3%]
-tests/test_dados_prospects.py::test_demo_tem_15_empresas_com_cnpj_valido_e_unico PASSED [  4%]
-tests/test_dados_prospects.py::test_demo_ordem_do_ranking PASSED         [  5%]
-tests/test_dados_prospects.py::test_demo_scores_calculados_a_mao PASSED  [  6%]
-tests/test_dados_prospects.py::test_demo_pendentes_de_ia PASSED          [  7%]
-tests/test_dados_prospects.py::test_demo_contagem_por_faixa PASSED       [  8%]
-tests/test_dados_prospects.py::test_demo_descartadas_por_situacao PASSED [  9%]
-tests/test_dados_prospects.py::test_demo_dados_incompletos_e_motivos PASSED [ 10%]
-tests/test_dados_prospects.py::test_demo_nenhuma_mensagem_de_lista_vazia PASSED [ 11%]
-tests/test_regras.py::test_faixa_por_score[0-Faixa.BAIXA] PASSED         [ 12%]
-tests/test_regras.py::test_faixa_por_score[49-Faixa.BAIXA] PASSED        [ 13%]
-tests/test_regras.py::test_faixa_por_score[50-Faixa.MEDIA] PASSED        [ 14%]
-tests/test_regras.py::test_faixa_por_score[70-Faixa.MEDIA] PASSED        [ 15%]
-tests/test_regras.py::test_faixa_por_score[71-Faixa.ALTA] PASSED         [ 16%]
-tests/test_regras.py::test_faixa_por_score[100-Faixa.ALTA] PASSED        [ 17%]
-tests/test_regras.py::test_porte_pontos[Porte.DEMAIS-15] PASSED          [ 18%]
-tests/test_regras.py::test_porte_pontos[Porte.EPP-8] PASSED              [ 19%]
-tests/test_regras.py::test_porte_pontos[Porte.ME-3] PASSED               [ 20%]
-tests/test_regras.py::test_capital_pontos_nas_fronteiras[10000000.00-10] PASSED [ 21%]
-tests/test_regras.py::test_capital_pontos_nas_fronteiras[12000000-10] PASSED [ 22%]
-tests/test_regras.py::test_capital_pontos_nas_fronteiras[9999999.99-7] PASSED [ 23%]
-tests/test_regras.py::test_capital_pontos_nas_fronteiras[1000000.00-7] PASSED [ 24%]
-tests/test_regras.py::test_capital_pontos_nas_fronteiras[999999.99-4] PASSED [ 25%]
-tests/test_regras.py::test_capital_pontos_nas_fronteiras[100000.00-4] PASSED [ 26%]
-tests/test_regras.py::test_capital_pontos_nas_fronteiras[99999.99-1] PASSED [ 27%]
-tests/test_regras.py::test_capital_pontos_nas_fronteiras[50000-1] PASSED [ 28%]
-tests/test_regras.py::test_anos_completos[abertura0-referencia0-10] PASSED [ 29%]
-tests/test_regras.py::test_anos_completos[abertura1-referencia1-9] PASSED [ 30%]
-tests/test_regras.py::test_anos_completos[abertura2-referencia2-18] PASSED [ 31%]
-tests/test_regras.py::test_anos_completos[abertura3-referencia3-0] PASSED [ 32%]
-tests/test_regras.py::test_anos_completos[abertura4-referencia4-0] PASSED [ 33%]
-tests/test_regras.py::test_anos_completos[abertura5-referencia5-1] PASSED [ 34%]
-tests/test_regras.py::test_maturidade_pontos[25-15] PASSED               [ 35%]
-tests/test_regras.py::test_maturidade_pontos[10-15] PASSED               [ 36%]
-tests/test_regras.py::test_maturidade_pontos[9-10] PASSED                [ 37%]
-tests/test_regras.py::test_maturidade_pontos[5-10] PASSED                [ 38%]
-tests/test_regras.py::test_maturidade_pontos[4-5] PASSED                 [ 39%]
-tests/test_regras.py::test_maturidade_pontos[2-5] PASSED                 [ 40%]
-tests/test_regras.py::test_maturidade_pontos[1-0] PASSED                 [ 41%]
-tests/test_regras.py::test_maturidade_pontos[0-0] PASSED                 [ 42%]
-tests/test_regras.py::test_cnae_pontos[2229-3/99-secundarios0-30] PASSED [ 43%]
-tests/test_regras.py::test_cnae_pontos[4120-4/00-secundarios1-22] PASSED [ 44%]
-tests/test_regras.py::test_cnae_pontos[5510-8/01-secundarios2-15] PASSED [ 45%]
-tests/test_regras.py::test_cnae_pontos[6911-7/01-secundarios3-15] PASSED [ 46%]
-tests/test_regras.py::test_cnae_pontos[6920-6/01-secundarios4-0] PASSED  [ 47%]
-tests/test_regras.py::test_cnae_pontos[6911701-secundarios5-15] PASSED   [ 48%]
-tests/test_regras.py::test_cnae_pontos[9511-8/00-secundarios6-15] PASSED [ 49%]
+tests/test_cli.py::test_cli_mostra_ranking_contadores_e_composicao PASSED [  0%]
+tests/test_cli.py::test_cli_sem_data_de_referencia_encerra_com_erro PASSED [  1%]
+tests/test_cli.py::test_cli_data_invalida_encerra_com_erro PASSED        [  2%]
+tests/test_cli.py::test_cli_mostra_as_tres_descricoes_da_r9 PASSED       [  3%]
+tests/test_cli.py::test_cli_linha_do_ranking_tem_faixa_objetivo_e_contextual PASSED [  4%]
+tests/test_dados_prospects.py::test_demo_tem_15_empresas_com_cnpj_valido_e_unico PASSED [  5%]
+tests/test_dados_prospects.py::test_demo_ordem_do_ranking PASSED         [  6%]
+tests/test_dados_prospects.py::test_demo_scores_calculados_a_mao PASSED  [  7%]
+tests/test_dados_prospects.py::test_demo_pendentes_de_ia PASSED          [  8%]
+tests/test_dados_prospects.py::test_demo_contagem_por_faixa PASSED       [  9%]
+tests/test_dados_prospects.py::test_demo_descartadas_por_situacao PASSED [ 10%]
+tests/test_dados_prospects.py::test_demo_dados_incompletos_e_motivos PASSED [ 11%]
+tests/test_dados_prospects.py::test_demo_nenhuma_mensagem_de_lista_vazia PASSED [ 12%]
+tests/test_regras.py::test_faixa_por_score[0-Faixa.BAIXA] PASSED         [ 13%]
+tests/test_regras.py::test_faixa_por_score[49-Faixa.BAIXA] PASSED        [ 14%]
+tests/test_regras.py::test_faixa_por_score[50-Faixa.MEDIA] PASSED        [ 15%]
+tests/test_regras.py::test_faixa_por_score[70-Faixa.MEDIA] PASSED        [ 16%]
+tests/test_regras.py::test_faixa_por_score[71-Faixa.ALTA] PASSED         [ 17%]
+tests/test_regras.py::test_faixa_por_score[100-Faixa.ALTA] PASSED        [ 18%]
+tests/test_regras.py::test_porte_pontos[Porte.DEMAIS-15] PASSED          [ 19%]
+tests/test_regras.py::test_porte_pontos[Porte.EPP-8] PASSED              [ 20%]
+tests/test_regras.py::test_porte_pontos[Porte.ME-3] PASSED               [ 21%]
+tests/test_regras.py::test_capital_pontos_nas_fronteiras[10000000.00-10] PASSED [ 22%]
+tests/test_regras.py::test_capital_pontos_nas_fronteiras[12000000-10] PASSED [ 23%]
+tests/test_regras.py::test_capital_pontos_nas_fronteiras[9999999.99-7] PASSED [ 24%]
+tests/test_regras.py::test_capital_pontos_nas_fronteiras[1000000.00-7] PASSED [ 25%]
+tests/test_regras.py::test_capital_pontos_nas_fronteiras[999999.99-4] PASSED [ 26%]
+tests/test_regras.py::test_capital_pontos_nas_fronteiras[100000.00-4] PASSED [ 27%]
+tests/test_regras.py::test_capital_pontos_nas_fronteiras[99999.99-1] PASSED [ 28%]
+tests/test_regras.py::test_capital_pontos_nas_fronteiras[50000-1] PASSED [ 29%]
+tests/test_regras.py::test_anos_completos[abertura0-referencia0-10] PASSED [ 30%]
+tests/test_regras.py::test_anos_completos[abertura1-referencia1-9] PASSED [ 31%]
+tests/test_regras.py::test_anos_completos[abertura2-referencia2-18] PASSED [ 32%]
+tests/test_regras.py::test_anos_completos[abertura3-referencia3-0] PASSED [ 33%]
+tests/test_regras.py::test_anos_completos[abertura4-referencia4-0] PASSED [ 34%]
+tests/test_regras.py::test_anos_completos[abertura5-referencia5-1] PASSED [ 35%]
+tests/test_regras.py::test_maturidade_pontos[25-15] PASSED               [ 36%]
+tests/test_regras.py::test_maturidade_pontos[10-15] PASSED               [ 37%]
+tests/test_regras.py::test_maturidade_pontos[9-10] PASSED                [ 38%]
+tests/test_regras.py::test_maturidade_pontos[5-10] PASSED                [ 39%]
+tests/test_regras.py::test_maturidade_pontos[4-5] PASSED                 [ 40%]
+tests/test_regras.py::test_maturidade_pontos[2-5] PASSED                 [ 41%]
+tests/test_regras.py::test_maturidade_pontos[1-0] PASSED                 [ 42%]
+tests/test_regras.py::test_maturidade_pontos[0-0] PASSED                 [ 43%]
+tests/test_regras.py::test_cnae_pontos[2229-3/99-secundarios0-30] PASSED [ 44%]
+tests/test_regras.py::test_cnae_pontos[4120-4/00-secundarios1-22] PASSED [ 45%]
+tests/test_regras.py::test_cnae_pontos[5510-8/01-secundarios2-15] PASSED [ 46%]
+tests/test_regras.py::test_cnae_pontos[6911-7/01-secundarios3-15] PASSED [ 47%]
+tests/test_regras.py::test_cnae_pontos[6920-6/01-secundarios4-0] PASSED  [ 48%]
+tests/test_regras.py::test_cnae_pontos[6911701-secundarios5-15] PASSED   [ 49%]
+tests/test_regras.py::test_cnae_pontos[9511-8/00-secundarios6-15] PASSED [ 50%]
 tests/test_regras.py::test_cnae_pontos[9511-8/00-secundarios7-11] PASSED [ 50%]
 tests/test_regras.py::test_cnae_pontos[9511-8/00-secundarios8-7] PASSED  [ 51%]
 tests/test_regras.py::test_cnae_pontos[4120-4/00-secundarios9-22] PASSED [ 52%]
@@ -161,5 +165,26 @@ tests/test_score.py::test_resultado_exige_data_de_referencia PASSED      [ 98%]
 tests/test_score.py::test_resultado_e_deterministico PASSED              [ 99%]
 tests/test_score.py::test_ranking_filtro_por_faixa_mantem_ordem PASSED   [100%]
 
-============================= 100 passed in 0.15s =============================
+============================= 102 passed in 0.18s =============================
 ```
+
+### Teste de mutação: os testes falham quando o código está errado?
+
+Em 16/12/2026 introduzimos de propósito um erro por vez no código, rodamos `pytest -q` e restauramos o arquivo (`git checkout`). Todas as 10 mutações foram detectadas.
+
+| Mutação introduzida | Resultado |
+|---|---|
+| Faixa alta a partir de 70, em vez de 71 | 7 failed, 95 passed |
+| Capital: `>` em vez de `>=` na fronteira de R$ 10 mi | 2 failed, 100 passed |
+| CNAE secundário arredondado, em vez de para baixo | 1 failed, 101 passed |
+| Sem a exceção do Jurídico (grupo 691) | 4 failed, 98 passed |
+| Anos completos sem descontar o aniversário que ainda não chegou | 3 failed, 99 passed |
+| Validação aceita `bool` como ponto | 1 failed, 101 passed |
+| Gatekeeper só descarta situação ausente | 14 failed, 88 passed |
+| Capital R$ 0,00 aceito como dado | 7 failed, 95 passed |
+| Desempate por CNPJ antes do capital | 1 failed, 101 passed |
+| Tópicos de análise recusada exibidos | 1 failed, 101 passed |
+
+### Execução por uma pessoa de fora
+
+Seguindo só o tutorial do `README.md`: clone do GitHub, `checkout` da branch, ambiente Python limpo, `pip install -r requirements-dev.txt`, `py -m radar --data-referencia 2026-12-16` e `py -m pytest -q`. Tudo levou **30 segundos** em 16/12/2026.
