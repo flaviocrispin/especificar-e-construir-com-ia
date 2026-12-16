@@ -1,11 +1,17 @@
 """Servidor HTTP da listagem: http.server da biblioteca padrão e um roteador simples."""
 
+import logging
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlsplit
 
+from desapega.dados.repositorio_json import ErroDeArmazenamento
+from desapega.dominio.mensagens import FALHA
 from desapega.web import api
 from desapega.web.protocolo import Requisicao, Resposta, resposta_json
 from desapega.web.sessao import ninguem_logado
+
+
+log = logging.getLogger("desapega.web")
 
 
 def _health(requisicao: Requisicao) -> Resposta:
@@ -37,8 +43,19 @@ def criar_servidor(
             if handler is None:
                 resposta = resposta_json(404, {"erro": "Não encontrado."})
             else:
-                resposta = handler(requisicao)
+                resposta = self._executar(handler, requisicao)
             self._enviar(resposta)
+
+        def _executar(self, handler, requisicao: Requisicao) -> Resposta:
+            """Erros viram respostas genéricas. O detalhe vai só para o log (stderr)."""
+            try:
+                return handler(requisicao)
+            except ErroDeArmazenamento:
+                log.exception("Falha ao ler os anúncios em %s", requisicao.caminho)
+                return resposta_json(503, {"erro": FALHA})
+            except Exception:
+                log.exception("Erro inesperado em %s", requisicao.caminho)
+                return resposta_json(500, {"erro": "Erro interno."})
 
         def _enviar(self, resposta: Resposta):
             self.send_response(resposta.status)
