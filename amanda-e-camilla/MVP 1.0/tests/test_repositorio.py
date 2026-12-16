@@ -91,60 +91,34 @@ PASTA_DADOS = Path(__file__).resolve().parent.parent / "dados"
 SEED = PASTA_DADOS / "anuncios.json"
 
 
-# Caso: carregamento dos dados de demonstração.
-# A leitura de dados/anuncios.json deve devolver os 12 anúncios previstos.
-def test_seed_carrega():
-    """O repositório lê o seed sem erro: 12 anúncios, como no protótipo."""
-    assert len(RepositorioJSON(SEED).listar()) == 12
-
-
-# Caso: CS16, CS12 e CS13 nos dados de demonstração.
-# O arquivo precisa ter pelo menos um indisponível, duas doações e um produto que baixou de preço.
-def test_seed_cobre_os_casos():
-    """A demonstração precisa mostrar os casos da spec: CS16, CS12 e CS13."""
+# Caso: dados da demonstração (CS12, CS13, CS16; INV-03, INV-04, INV-05 e INV-09).
+# O arquivo dados/anuncios.json precisa ter os 12 anúncios do protótipo, válidos,
+# com os casos que a demonstração mostra e sem dados de contato.
+def test_seed_da_demonstracao():
     anuncios = RepositorioJSON(SEED).listar()
-    indisponiveis = [a for a in anuncios if not a.disponivel]
-    doacoes = [a for a in anuncios if a.modalidade == "doacao"]
-    baixaram = [
-        a for a in anuncios
-        if a.preco_anterior_centavos is not None
-        and a.preco_centavos is not None
+    assert len(anuncios) == 12
+
+    # Casos mostrados na demonstração: indisponível, doação e preço que baixou.
+    assert any(not a.disponivel for a in anuncios)  # CS16
+    assert sum(a.modalidade == "doacao" for a in anuncios) >= 2  # CS12
+    assert any(
+        a.preco_centavos and a.preco_anterior_centavos
         and a.preco_anterior_centavos > a.preco_centavos
-    ]
-    assert len(indisponiveis) >= 1
-    assert len(doacoes) >= 2
-    assert len(baixaram) >= 1
+        for a in anuncios
+    )  # CS13
 
-
-# Caso: INV-03, INV-04 e INV-05 (cadastro dos anúncios de exemplo).
-# Cada anúncio precisa ter título, fotos existentes, categoria e condição válidas.
-# Vendas devem ter preço positivo e doações devem ter os dois campos de preço vazios.
-def test_inv03_inv04_inv05_seed_valido():
-    """Cada anúncio respeita as invariantes do cadastro.
-
-    - INV-03: de 1 a 5 fotos, e cada foto existe em dados/.
-    - INV-04: doação sem preço; venda com preço maior que zero.
-    - INV-05: categoria e condição das listas do PRD.
-    """
-    for a in RepositorioJSON(SEED).listar():
-        assert 1 <= len(a.fotos) <= 5, a.id
-        for foto in a.fotos:
-            assert (PASTA_DADOS / foto).is_file(), foto
-        if a.modalidade == "doacao":
+    for a in anuncios:
+        assert a.titulo.strip(), a.id
+        assert 1 <= len(a.fotos) <= 5, a.id  # INV-03
+        assert all((PASTA_DADOS / foto).is_file() for foto in a.fotos), a.id
+        if a.modalidade == "doacao":  # INV-04
             assert a.preco_centavos is None and a.preco_anterior_centavos is None, a.id
         else:
-            assert a.modalidade == "venda", a.id
-            assert a.preco_centavos > 0, a.id
-        assert a.categoria in CATEGORIAS, a.id
-        assert a.condicao in CONDICOES, a.id
-        assert a.titulo.strip(), a.id
+            assert a.modalidade == "venda" and a.preco_centavos > 0, a.id
+        assert a.categoria in CATEGORIAS and a.condicao in CONDICOES, a.id  # INV-05
 
-
-# Caso: INV-09 (privacidade nos dados de exemplo).
-# O arquivo deve passar pela verificação de chaves de contato e do caractere @.
-def test_inv09_seed_sem_dados_de_contato():
-    """Os dados de contato não ficam no arquivo de anúncios (plano, seção 1.1)."""
+    # INV-09: os dados de contato não ficam no arquivo de anúncios.
     texto = SEED.read_text(encoding="utf-8")
+    assert "@" not in texto
     for chave in ("email", "whatsapp", "cep", "telefone"):
         assert f'"{chave}"' not in texto
-    assert "@" not in texto

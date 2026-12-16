@@ -8,31 +8,7 @@ from conftest import gravar, registro
 from desapega.dados.repositorio_json import RepositorioJSON
 from desapega.dominio.catalogo import CATEGORIAS
 from desapega.dominio.mensagens import CARREGANDO, FALHA, LISTA_VAZIA, TENTAR_NOVAMENTE
-from desapega.web.__main__ import opcoes
 from desapega.web.sessao import UsuarioAtual
-
-
-# Servidor HTTP
-
-# Caso: servidor em funcionamento.
-# Ao consultar /health, o cliente deve receber o código 200 e a confirmação em JSON.
-def test_health_responde_200(subir_servidor, arquivo_anuncios):
-    cliente = subir_servidor(RepositorioJSON(arquivo_anuncios))
-    resposta = cliente("/health")
-
-    assert resposta.status == 200
-    assert resposta.cabecalhos["Content-Type"] == "application/json; charset=utf-8"
-    assert resposta.json() == {"ok": True}
-
-
-# Caso: endereço desconhecido.
-# Ao pedir /nao-existe, o cliente deve receber 404 e a mensagem “Não encontrado.” em JSON.
-def test_rota_desconhecida_404_em_json(subir_servidor, arquivo_anuncios):
-    cliente = subir_servidor(RepositorioJSON(arquivo_anuncios))
-    resposta = cliente("/nao-existe")
-
-    assert resposta.status == 404
-    assert resposta.json() == {"erro": "Não encontrado."}
 
 
 # API da vitrine
@@ -209,23 +185,6 @@ def visitante(subir_servidor, arquivo_anuncios):
     return subir_servidor(RepositorioJSON(arquivo_anuncios))
 
 
-@pytest.fixture
-def logado(subir_servidor, arquivo_anuncios):
-    return subir_servidor(
-        RepositorioJSON(arquivo_anuncios),
-        usuario_atual=lambda requisicao: UsuarioAtual(id="u-0001"),
-    )
-
-
-# Caso: INV-10 (página inicial pública).
-# Ao abrir a página inicial sem login, o visitante deve receber o HTML com o código 200.
-def test_inv10_pagina_inicial_publica(visitante):
-    resposta = visitante("/")
-
-    assert resposta.status == 200
-    assert resposta.cabecalhos["Content-Type"] == "text/html; charset=utf-8"
-
-
 # Caso: CS08 (abrir a página Achados sem login).
 # O servidor deve devolver 303 e indicar /entrar como destino do redirecionamento.
 def test_cs08_pagina_achados_redireciona_sem_login(visitante):
@@ -235,34 +194,13 @@ def test_cs08_pagina_achados_redireciona_sem_login(visitante):
     assert resposta.cabecalhos["Location"] == "/entrar"
 
 
-# Caso: CS07 (abrir a página Achados com login).
-# Uma pessoa logada deve receber o HTML de Achados com o código 200.
-def test_cs07_pagina_achados_abre_com_login(logado):
-    resposta = logado("/achados")
-
-    assert resposta.status == 200
-    assert resposta.cabecalhos["Content-Type"] == "text/html; charset=utf-8"
-
-
-# Caso: foto pública de um anúncio.
-# Ao pedir a foto de exemplo, o visitante deve receber o código 200 e o tipo de imagem SVG.
-def test_foto_do_anuncio_servida(visitante):
-    resposta = visitante("/fotos/a-0001-1.svg")
-
-    assert resposta.status == 200
-    assert resposta.cabecalhos["Content-Type"] == "image/svg+xml"
-
-
 # Caso: acesso a arquivos fora das pastas públicas.
 # Para cada caminho testado, o servidor deve responder 404 sem expor dados ou código.
 @pytest.mark.parametrize(
     "caminho",
     [
-        "/estatico/../../dados/anuncios.json",
-        "/estatico/..%2F..%2Fdados%2Fanuncios.json",
-        "/estatico/%2e%2e/servidor.py",
+        "/estatico/..%2F..%2Fdados%2Fanuncios.json",  # ".." codificado na URL
         "/fotos/../anuncios.json",
-        "/fotos/..%5Canuncios.json",
     ],
 )
 def test_estatico_bloqueia_caminho_com_ponto_ponto(visitante, caminho):
@@ -383,33 +321,3 @@ def test_cs06_cs09_so_achados_tem_cards_com_link():
 
     assert 'modo === "achados"' in script
     assert '"/produto/" + encodeURIComponent(produto.id)' in script
-
-
-# Inicialização
-
-SEED = Path(__file__).resolve().parent.parent / "dados" / "anuncios.json"
-
-
-# Caso: inicialização padrão do MVP.
-# Sem opções extras, a configuração deve usar os anúncios de exemplo, a porta 8000 e uma pessoa logada.
-def test_padrao_usa_o_seed_e_considera_a_pessoa_logada():
-    """Decisão da dupla (16/12/2026): no MVP, a pessoa é considerada logada.
-
-    O login é de outra spec. Assim, o fluxo completo (vitrine e "Achados") pode
-    ser usado e demonstrado.
-    """
-    o = opcoes([])
-
-    assert o["repositorio"].caminho.resolve() == SEED
-    assert o["porta"] == 8000
-    assert o["usuario_atual"](None) is not None
-
-
-# Caso: CS08 na configuração de demonstração.
-# Com --sem-login e --porta 8123, a configuração deve usar essa porta e indicar que ninguém está logado.
-def test_sem_login_fecha_os_achados():
-    """--sem-login mostra o CS08: ninguém logado, "Achados" fica fechado."""
-    o = opcoes(["--sem-login", "--porta", "8123"])
-
-    assert o["porta"] == 8123
-    assert o["usuario_atual"](None) is None

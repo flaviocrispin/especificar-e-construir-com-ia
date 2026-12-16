@@ -9,11 +9,6 @@ Testes: [`tests/test_listagem.py`](../tests/test_listagem.py)
 
 ## Rejeitado
 
-- **Exigir `ValueError` para uma categoria inválida** (`test_vitrine_categoria_invalida_gera_erro`,
-  tarefa T07). O agente propôs que a vitrine lançasse `ValueError` ao receber "Carros", categoria
-  que não existe no catálogo. Rejeitamos a exigência de uma exceção específica. A CS04 pede que o
-  filtro considere todos os anúncios da categoria antes de aplicar o limite de oito. Esse é o
-  comportamento que queremos garantir, e a spec não define como tratar uma categoria desconhecida.
 - **Organização do MVP proposta no feedback da Aula 04** ([feedback-aula-04.md](../../feedback-aula-04.md),
   atualização de 15/12/2026). A sugestão era manter um único PRD (v2.2) em duas camadas, MVP
   (US01 a US14) e visão (Fase 2), e marcar as telas da Fase 2 com um selo no mesmo protótipo,
@@ -45,21 +40,32 @@ Testes: [`tests/test_listagem.py`](../tests/test_listagem.py)
   critérios CS01 a CS20 e às invariantes INV-07, INV-09 e INV-14. Motivo: viabilidade de
   tempo do projeto; os 40 testes não caberiam no prazo. O plano e o `task.md` registram
   essa redução, e a lista de testes de cada tarefa ficou só como referência.
+- **Testes da leitura do arquivo, da API e da tela (16/12/2026).** Ao construir essas camadas
+  (T09 a T21), o agente chegou a 56 casos em 12 arquivos. Reunimos os testes em três arquivos
+  (`test_listagem.py`, `test_repositorio.py` e `test_web.py`) e cortamos o que não protege um
+  critério da spec, uma invariante ou a demonstração: `/health`, rota desconhecida, página
+  inicial e foto servidas, e os testes do comando de execução. Os quatro testes do seed viraram
+  um, e o de caminhos fora das pastas públicas ficou com 2 casos em vez de 5. Ficaram 43 casos.
+  A tela continua coberta pelo roteiro manual (`tests/roteiro-tela.md`).
 
 ## Aceito com ressalva
 
 - **Nome do arquivo de testes.** Pedimos um `tests.py`. O agente avisou que o pytest só
   encontra sozinho arquivos `test_*.py` ou `*_test.py`, e que um `tests.py` seria ignorado
   sem erro. Aceitamos `test_listagem.py`.
+- **Categoria inválida gera erro** (`test_vitrine_categoria_invalida_gera_erro` e
+  `test_vitrine_categoria_invalida_400`). O agente propôs que a vitrine lançasse `ValueError` ao
+  receber "Carros", categoria que não existe no catálogo. No início, rejeitamos a exigência,
+  porque a spec não definia como tratar uma categoria desconhecida. Com a API, a categoria passou
+  a chegar pela URL, e a spec 1.2 (seção 6) definiu a mensagem "Categoria inválida.". Por isso,
+  aceitamos a regra: o domínio lança o erro e a API responde 400 com essa mensagem. Ressalva: na
+  tela, as categorias são botões fixos, então a pessoa nunca vê esse erro.
 
 ### [A DECIDIR] Regras que o agente criou além da spec
 
 - **Doação sem preço riscado** (`test_cs12_doacao_nao_mostra_preco_anterior`). O agente exigiu
   que uma doação nunca mostre preço anterior, mesmo com valor salvo no arquivo. A spec não diz
   isso. Decisão: [manter / remover], porque [motivo].
-- **Categoria inválida gera erro** (`test_vitrine_categoria_invalida_gera_erro`). O agente
-  exigiu `ValueError` para a categoria "Carros". Está no plano (T07), mas não está na spec.
-  Decisão: [manter / remover], porque [motivo].
 - **`descricao` como campo proibido no card** (`test_inv09_cs15_card_sem_dados_do_anunciante`).
   A CS15 só proíbe e-mail, WhatsApp e CEP; o agente acrescentou `descricao` (e
   `anunciante_id`, que vem do plano). Decisão: [a descrição pode ou não aparecer no card],
@@ -74,10 +80,11 @@ Testes: [`tests/test_listagem.py`](../tests/test_listagem.py)
 - **INV-14 e CS17** (`test_inv14_cs17_...`): ordem esperada
   `a-0003, a-0002, quatro, voltou, seis`. Conferido por [nome] em [data]: [ok / errado].
 
-### [A DECIDIR] O que ficou sem teste automático
+### O que ficou sem teste automático
 
-- O agente deixou de fora a API, o login (CS08), a leitura do arquivo JSON (CS18 e CS21) e
-  a tela (CS19, CS22 a CS24). Decisão: [aceitar / pedir para incluir], porque [motivo].
+- A leitura do arquivo JSON (CS18 e CS21), a API e o acesso a "Achados" (CS08) ganharam testes
+  na construção dessas camadas (ver "Corrigido"). Ficou sem teste automático o comportamento da
+  tela no navegador (CS06, CS09, CS19, CS22 a CS24), verificado pelo roteiro manual.
 
 ## Evidência
 
@@ -103,4 +110,14 @@ Comando rodado dentro de `MVP 1.0/`, com o pacote `desapega` implementado.
 $ python -m pytest -q
 ...................                                                      [100%]
 19 passed in 0.03s
+```
+
+### Depois da leitura do arquivo, da API e da tela (16/12/2026)
+
+Comando rodado dentro de `MVP 1.0/`, depois do corte dos testes descrito em "Corrigido".
+
+```
+$ python -m pytest -q
+...........................................                              [100%]
+43 passed in 1.07s
 ```

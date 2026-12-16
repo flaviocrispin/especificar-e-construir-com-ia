@@ -196,7 +196,8 @@ def test_cs04_categoria_filtra_antes_de_cortar_em_8():
     assert ids(vitrine(lista, "Livros")) == ["livro"]
 
 
-# Caso: regra do plano (T07), não da spec. Está em [A DECIDIR] no docs/revisao.md.
+# Caso: regra do plano (T07), definida na spec 1.2, seção 6 ("Categoria inválida.").
+# Ver docs/revisao.md, seção Aceito com ressalva.
 # Uma categoria que não existe no PRD, como "Carros", gera erro em vez de lista vazia.
 def test_vitrine_categoria_invalida_gera_erro():
     """Categoria fora do PRD não pode virar lista vazia em silêncio (vira 400 na API)."""
