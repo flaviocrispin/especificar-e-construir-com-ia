@@ -1,0 +1,125 @@
+import { resolveMockResponse } from './mockApi.mjs'
+import { EXPECTED_SIZE } from './screens.mjs'
+
+const AGENT_SESSION_STORAGE_KEY = 'audittrace-agent-session'
+const ACTOR_STORAGE_KEY = 'audittrace-demo-actor'
+const DEMO_ACTOR_ID = 'USR-003'
+const FIXED_SESSION_ID = '6f1c2a4e-1b2c-4d3e-8f4a-5b6c7d8e9f01'
+const FIXED_TIME = new Date('2026-12-14T10:00:00-03:00')
+
+/** Opções do contexto do navegador: as mesmas para todos os prints. */
+function contextOptions() {
+  return {
+    viewport: { width: EXPECTED_SIZE.width, height: EXPECTED_SIZE.height },
+    deviceScaleFactor: 1,
+    locale: 'pt-BR',
+    timezoneId: 'America/Sao_Paulo',
+    reducedMotion: 'reduce',
+  }
+}
+
+/**
+ * Valores iniciais do armazenamento do navegador: identidade demonstrativa e
+ * estado do store do agent no formato do middleware `persist` do Zustand.
+ */
+function initialStorage({
+  conversations = [],
+  activeConversationId = null,
+  remaining = null,
+} = {}) {
+  return {
+    localStorage: { [ACTOR_STORAGE_KEY]: DEMO_ACTOR_ID },
+    sessionStorage: {
+      [AGENT_SESSION_STORAGE_KEY]: JSON.stringify({
+        state: {
+          sessionId: FIXED_SESSION_ID,
+          conversations,
+          activeConversationId,
+          remaining,
+        },
+        version: 0,
+      }),
+    },
+  }
+}
+
+function seedStorage({ localStorage: local, sessionStorage: session }) {
+  for (const [key, value] of Object.entries(local)) {
+    window.localStorage.setItem(key, value)
+  }
+  // Só na primeira carga: depois, o próprio app atualiza o sessionStorage.
+  if (window.sessionStorage.getItem('capture-seeded')) return
+  for (const [key, value] of Object.entries(session)) {
+    window.sessionStorage.setItem(key, value)
+  }
+  window.sessionStorage.setItem('capture-seeded', '1')
+}
+
+/**
+ * Abre /agent num contexto novo, com a API simulada por `resolveMockResponse`.
+ * Requisições com `{ hold: true }` ficam pendentes até `release()`.
+ *
+ * @param {import('playwright').Browser} browser
+ */
+async function openAgentPage(
+  browser,
+  { baseUrl, scenario = 'default', storage = initialStorage(), pauseClock = false },
+) {
+  const context = await browser.newContext(contextOptions())
+  const page = await context.newPage()
+  const held = []
+  const session = { context, page, scenario }
+
+  await page.clock.install({ time: FIXED_TIME })
+  if (pauseClock) await page.clock.pauseAt(FIXED_TIME)
+  await page.addInitScript(seedStorage, storage)
+
+  async function fulfill(route, response) {
+    await route.fulfill({
+      status: response.status,
+      contentType: 'application/json',
+      body: JSON.stringify(response.body ?? {}),
+    })
+  }
+
+  // Só a API: um glob como **/api/** também pegaria módulos do Vite
+  // (por exemplo /src/shared/api/apiClient.js).
+  const isApiRequest = (url) => url.pathname.startsWith('/api/')
+  await page.route(isApiRequest, async (route) => {
+    const request = route.request()
+    const mockRequest = {
+      method: request.method(),
+      path: new URL(request.url()).pathname,
+      body: request.postData() ? request.postDataJSON() : undefined,
+    }
+    const response = resolveMockResponse(session.scenario, mockRequest)
+    if (response.hold) {
+      held.push({ route, mockRequest })
+      return
+    }
+    await fulfill(route, response)
+  })
+
+  session.setScenario = (next) => {
+    session.scenario = next
+  }
+  session.heldCount = () => held.length
+  session.release = async (releaseScenario = 'default') => {
+    for (const { route, mockRequest } of held.splice(0)) {
+      await fulfill(route, resolveMockResponse(releaseScenario, mockRequest))
+    }
+  }
+
+  await page.goto(new URL('/agent', baseUrl).href)
+  await page.evaluate(() => document.fonts.ready)
+  return session
+}
+
+export {
+  AGENT_SESSION_STORAGE_KEY,
+  contextOptions,
+  FIXED_SESSION_ID,
+  FIXED_TIME,
+  initialStorage,
+  openAgentPage,
+}
