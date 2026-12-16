@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Histórico: duas alternativas · Protótipo FechaTurno</title>
+<link rel="stylesheet" href="../../fechaturno/static/estilo.css">
+<style>
+  /* Só para esta página de comparação: as duas telas em 375 px, lado a lado. */
+  .lado-a-lado { display: flex; flex-wrap: wrap; gap: var(--e5); }
+  .lado-a-lado figure { margin: 0; }
+  .lado-a-lado figcaption { font-weight: 700; margin-bottom: var(--e2); }
+  .lado-a-lado iframe { width: 375px; height: 760px; border: 1px solid var(--borda); border-radius: 12px; background: var(--fundo, #fff); }
+  main.largo { max-width: none; }
+</style>
+</head>
+<body>
+<header class="topo">
+  <a class="marca" href="index.html">Fecha<span>Turno</span></a>
+</header>
+<main class="largo">
+  <div>
+    <h1>Histórico: duas alternativas</h1>
+    <p class="sub">Pergunta em aberto 1 do PRD: o histórico deve mostrar um resumo da semana (soma do líquido e médias), ou isso fica para depois? Os mesmos três turnos de exemplo nas duas telas.</p>
+  </div>
+  <div class="lado-a-lado">
+    <figure>
+      <figcaption>A: só a lista (como hoje)</figcaption>
+      <iframe src="historico-alternativa-a.html" title="Alternativa A: só a lista"></iframe>
+    </figure>
+    <figure>
+      <figcaption>B: com o resumo da semana</figcaption>
+      <iframe src="historico-alternativa-b.html" title="Alternativa B: com o resumo da semana"></iframe>
+    </figure>
+  </div>
+</main>
+</body>
+</html>
