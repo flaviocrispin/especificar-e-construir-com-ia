@@ -250,6 +250,10 @@ Não entra no bundle de produção, então o critério 4 não se aplica.
 | CA5.3 | Teste do passo a passo contra o projeto | Automatizado | Bruna |
 | CA5.4 | Teste da tabela de problemas comuns | Automatizado | Bruna |
 
+**Conferência D3:** em 16/12/2026, executada por Copilot via navegador integrado; tempo total de 3 min 54 s desde a criação do clone até concluir o roteiro. Clone fixado no commit `65ee7d3`.
+
+Como as portas 3000 e 5173 já estavam ocupadas por serviços preservados, o backend demo foi iniciado na porta 3001 e o frontend em 5174, com o proxy local ajustado em runtime; nenhum arquivo do clone foi alterado. A execução não pediu credenciais. Passaram R01 com fonte, pergunta de acompanhamento, recusa de e-mail, pedido para recusar a compra #12 recusado com link para Compras e criação de nova conversa.
+
 Ao final, cada pessoa confere os CA da outra frente antes do último commit.
 
 ## Perguntas em aberto

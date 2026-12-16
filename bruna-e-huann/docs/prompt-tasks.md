@@ -4,8 +4,8 @@ Para usar: copie o bloco abaixo, troque `{{PESSOA}}` por `Huann` ou `Bruna` e co
 
 - `bruna-e-huann/docs/constitution.md`
 - `bruna-e-huann/docs/spec.md`
-- `bruna-e-huann/docs/plano.md`
-- `bruna-e-huann/docs/tarefas.md`
+- `bruna-e-huann/docs/plan.md`
+- `bruna-e-huann/docs/tasks.md`
 
 Cada pessoa gera o próprio arquivo:
 
@@ -24,8 +24,8 @@ Você vai gerar o plano de execução atômico de {{PESSOA}} para a funcionalida
 
 1. bruna-e-huann/docs/constitution.md: regras que prevalecem sobre tudo.
 2. bruna-e-huann/docs/spec.md: histórias, critérios de aceite (CA) e a lista de prints.
-3. bruna-e-huann/docs/plano.md: trilhas, mapa de arquivos e donos, passos C1–C12 e D1–D8.
-4. bruna-e-huann/docs/tarefas.md: tarefas detalhadas das duas trilhas.
+3. bruna-e-huann/docs/plan.md: trilhas, mapa de arquivos e donos, passos C1–C12 e D1–D8.
+4. bruna-e-huann/docs/tasks.md: tarefas detalhadas das duas trilhas.
 
 ## Escopo
 
@@ -51,7 +51,7 @@ Escreva em português do Brasil, em Markdown, seguindo exatamente esta estrutura
 ```
 # Plano de Execução Atômico (Tasks): Prints das telas do Assistente — {{PESSOA}}
 
-**Baseado em:** `spec.md`, `plano.md` e `tarefas.md`
+**Baseado em:** `spec.md`, `plan.md` e `tasks.md`
 **Responsável:** {{PESSOA}}
 **Protocolo obrigatório:** TDD estrito (`Red -> Green -> Diff -> Commit`). Não avançar para a próxima tarefa enquanto a suíte atual não estiver verde e o `git diff` auditado.
 
@@ -78,7 +78,7 @@ Escreva em português do Brasil, em Markdown, seguindo exatamente esta estrutura
   links", "Teste de clique", "Conferência dos prints").
 - Comandos de teste com node:test, rodados da pasta bruna-e-huann/:
   - Huann: `node --test docs/prototipo/script/capturas/test/`
-  - Bruna: `node --test docs/test/`
+  - Bruna: `node --test "docs/test/*.test.js"`
   - Depois do C5: `npm run test:prototipo` (na pasta auditTrace/)
 - Tarefas manuais (sem teste automatizado) usam "Critério Red: manual —
   <o que está faltando antes>" e "Critério Green: <o que fica registrado>".

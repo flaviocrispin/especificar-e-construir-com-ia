@@ -90,6 +90,8 @@ flowchart LR
 | :--------------------------------- | :--------------------------------------------------------------------------------------------- |
 | [PRD](../docs/prd.md)              | Objetivos, premissas, 8 histórias com critérios de aceite, perguntas em aberto e fora de escopo. |
 | [Design doc](../docs/design.md)    | Arquitetura, fluxo de uma pergunta, alternativas consideradas, segurança, privacidade e observabilidade. |
+| [Índice dos prints](../docs/prototipo/script/capturas/telas/README.md) | Prints versionados das telas do Assistente. |
+| [Como rodar localmente](../docs/spec.md#como-rodar-localmente) | Passo a passo local e roteiro de conferência. |
 
 **Limitação atual:** o adaptador `fake` atende ao modo demonstrativo e aos testes; ainda não há integração com um provedor real de LLM.
 

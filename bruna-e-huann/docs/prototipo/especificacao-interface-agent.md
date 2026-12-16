@@ -6,7 +6,8 @@
 
 O protótipo da rota `/agent` mostra, em 13 pranchetas de desktop (1440 × 900), como o Assistente de regras responde dúvidas sobre as regras R01 a R04 sem nenhuma ação de escrita no sistema. Ele cobre o fluxo pedido na Aula 04, os sete estados exigidos, dois estados acrescentados depois e a escolha entre duas alternativas para uma pergunta em aberto do [PRD](../prd.md).
 
-- **Design:** [Protótipo /agent — Assistente de regras](https://claude.ai/artifact/JtyZuFP7Nb2qgQ2XFPKCxB)
+- **Design:** [Protótipo /agent — Assistente de regras](https://claude.ai/artifact/JtyZuFP7Nb2qgQ2XFPKCxB) (referência secundária)
+- **Prints versionados:** [Índice das telas reais](script/capturas/telas/README.md). O protótipo do Claude Design é uma referência secundária; os links abaixo apontam para as telas reais quando os prints forem gerados.
 - **Visual:** usa a identidade real do AuditTrace (azul `#140C87`, ciano e lima; Manrope nos títulos e Inter no texto), o cabeçalho, o menu lateral e a mascote Trace.
 - **Componentes de referência:** Button, Badge, Card, Input, Skeleton, EmptyState e PageHeader, de `src/frontend/src/shared/components`, redesenhados com os mesmos estilos.
 
@@ -17,6 +18,26 @@ O protótipo da rota `/agent` mostra, em 13 pranchetas de desktop (1440 × 900),
 | Formato da citação | Alternativas A e B | Comparação que levou à escolha da B, usada no resto do protótipo |
 
 Para ver erro ou timeout dentro do fluxo clicável, mude a opção **falha** nos Tweaks da prancheta 1. A nova tentativa sempre funciona.
+
+### Prints das pranchetas
+
+| Prancheta | Print da tela real |
+| --- | --- |
+| Nenhuma conversa ainda | [01-vazio.png](script/capturas/telas/01-vazio.png) |
+| Carregando resposta | [02-carregando.png](script/capturas/telas/02-carregando.png) |
+| Resposta sobre R01 com fonte | [03-resposta-r01.png](script/capturas/telas/03-resposta-r01.png) |
+| Pergunta de acompanhamento | [04-acompanhamento.png](script/capturas/telas/04-acompanhamento.png) |
+| Erro e nova tentativa | [05-erro.png](script/capturas/telas/05-erro.png) |
+| Timeout de 60 s | [06-timeout.png](script/capturas/telas/06-timeout.png) |
+| Pergunta fora da base | [07-fora-da-base.png](script/capturas/telas/07-fora-da-base.png) |
+| Limite de 500 caracteres | [08-limite-500.png](script/capturas/telas/08-limite-500.png) |
+| Limite de 30 perguntas | [09-limite-30.png](script/capturas/telas/09-limite-30.png) |
+| Resposta parcial e norma ausente | [10-parcial-e-norma-ausente.png](script/capturas/telas/10-parcial-e-norma-ausente.png) |
+| Cold start | [11-cold-start.png](script/capturas/telas/11-cold-start.png) |
+| Alternativa A: fonte no rodapé | [A-fonte-rodape.png](script/capturas/telas/A-fonte-rodape.png) |
+| Alternativa B: trecho expansível | [B-trecho-expansivel.png](script/capturas/telas/B-trecho-expansivel.png) |
+
+> **Comparação visual:** pendente até Huann gerar os 13 arquivos (C12). Depois, registrar nesta especificação as diferenças encontradas em cada prancheta ou declarar que não há diferenças.
 
 ## Estrutura da tela
 
@@ -149,3 +170,13 @@ Os pontos de interface estão fechados: a dupla confirmou o formato da citação
 - **Cold start:** a tela "Preparando o assistente" ocupa o lugar do estado vazio, com o campo bloqueado e o aviso de até 75 s. O design doc prevê reaproveitar `apiReadiness.js`; se a espera passar do prazo, valem os botões que o AuditTrace já usa (Tentar novamente e Abrir modo demonstração).
 
 Não há pontos de interface em aberto. As perguntas 1 a 4, 6 e 7 do PRD são técnicas e continuam no design doc.
+
+## Teste de clique
+
+**Participantes:** [PERGUNTA: nomes das pessoas da outra dupla que fizeram o teste de clique].
+
+**Data:** [PERGUNTA: data do teste de clique].
+
+O fluxo principal do Assistente foi relatado como concluído sem travar na interface. No teste, a pergunta sobre a “regra 5” recebeu uma resposta sobre R04. Como a regra 5 não existe na base, o comportamento esperado pelo **CA3.4** é informar que o conteúdo não está na base, sem responder sobre outra regra.
+
+**Status: Pendente.** Confirmar os participantes e a data do teste e corrigir ou validar a resposta sobre a regra 5 antes de encerrar este item.
