@@ -311,7 +311,7 @@ a:hover { color: var(--color-accent-800); }
 
 .table-card { background: var(--color-surface); border-radius: 28px; padding: 10px 12px 12px; }
 .grid-row {
-  display: grid; grid-template-columns: 40px 1.4fr 0.8fr 0.8fr 0.9fr 2.1fr; gap: 12px; align-items: center;
+  display: grid; grid-template-columns: 40px 1.4fr 0.8fr 0.8fr 0.9fr 2.1fr auto; gap: 12px; align-items: center;
   padding: 13px 12px; border-radius: 999px; font-size: 14px; font-variant-numeric: tabular-nums;
 }
 .grid-head { font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--color-neutral-700); padding: 10px 12px; }
@@ -321,6 +321,8 @@ label.grid-row.is-sel { background: var(--color-accent-100); }
 .check { accent-color: var(--color-accent); width: 17px; height: 17px; margin: 0; cursor: pointer; }
 .tags { display: flex; gap: 6px; flex-wrap: wrap; }
 .cell-label, .mobile-all { display: none; }
+.c-acao { justify-self: end; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .footnote { margin: 0; font-size: 13px; color: var(--color-neutral-700); max-width: 720px; text-wrap: pretty; }
 
 .empty { background: var(--color-surface); border-radius: 32px; padding: 56px 48px; display: flex; align-items: center; gap: 40px; flex-wrap: wrap; }
@@ -382,9 +384,10 @@ label.grid-row.is-sel { background: var(--color-accent-100); }
 
 /* — telas médias — */
 @media (max-width: 1100px) {
-  .grid-row { grid-template-columns: 40px 1.4fr 0.8fr 0.8fr 0.9fr; }
-  .grid-head > span:last-child { display: none; }
+  .grid-row { grid-template-columns: 40px 1.4fr 0.8fr 0.8fr 0.9fr auto; }
+  .grid-head > .h-status { display: none; }
   label.grid-row { border-radius: 22px; }
+  label.grid-row .c-acao { grid-column: 6; grid-row: 1; }
   label.grid-row .c-status { grid-column: 2 / -1; }
   .hist-row { grid-template-columns: 140px minmax(0, 1fr) minmax(0, 1fr); }
   .sim-grid { grid-template-columns: 300px minmax(0, 1fr); }
@@ -413,6 +416,7 @@ label.grid-row.is-sel { background: var(--color-accent-100); }
   label.grid-row { grid-template-columns: 28px minmax(0, 1fr) minmax(0, 1fr); align-items: start; gap: 8px 12px; padding: 14px; margin-top: 6px; background: var(--color-bg); }
   label.grid-row .check { grid-row: 1 / span 4; margin-top: 2px; }
   label.grid-row .c-cep, label.grid-row .c-status { grid-column: 2 / -1; }
+  label.grid-row .c-acao { grid-column: 2 / -1; grid-row: auto; justify-self: start; }
   label.grid-row .c-cep { font-weight: 600; }
   .cell-label { display: block; font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--color-neutral-700); }
   label.grid-row .c-cep .cell-label { font-weight: 400; }
