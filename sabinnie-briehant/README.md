@@ -1,76 +1,122 @@
 # Radar de Aderência de Prospects com IA
 
+Calcula, para cada empresa, um **Score de Aderência de 0 a 100** a uma plataforma Source-to-Pay e entrega um ranking explicado, com regras fixas sobre dados públicos da Receita Federal.
+
 **Dupla:** Sabinnie e Briehant · **Módulo:** Especificar e Construir com IA · **Branch:** `aluno/sabinnie-briehant`
 
-Ferramenta interna para o time comercial (SDR, executivo de contas e gestor) priorizar prospects de uma plataforma Source-to-Pay. Cada empresa recebe um **Score de Aderência de 0 a 100**:
+## Comece aqui (tutorial)
 
-- **Score objetivo (Receita), até 70 pontos:** regra fixa sobre dados públicos (CNAE, porte, capital social e tempo de abertura), com fonte citada.
-- **Score contextual (IA), até 30 pontos:** análise da IA validada por regra. A IA explica e resume, mas não decide sozinha.
-- **Gatekeeper:** empresa com situação cadastral diferente de **ATIVA** não é pontuada nem ranqueada. Empresa sem porte, capital ou data de abertura válida vai para **"dados incompletos a revisar"**.
-- **Faixas:** baixa (0–49), média (50–70) e alta (71–100). Sem análise da IA válida, vale só o score objetivo (alternativa A): a empresa fica no máximo em "média".
+Pré-requisitos: Git e Python 3.10 ou mais recente. No Windows, o comando `py` vem com o instalador do python.org; em Linux e macOS, troque `py` por `python3`.
 
-## O que foi implementado: caminho intermediário
+1. Baixe o projeto e entre na pasta da dupla:
+   ```powershell
+   git clone https://github.com/flaviocrispin/especificar-e-construir-com-ia.git
+   cd especificar-e-construir-com-ia
+   git checkout aluno/sabinnie-briehant
+   cd sabinnie-briehant
+   ```
+2. Instale a única dependência, o `pytest`, usado nos testes:
+   ```powershell
+   py -m pip install -r requirements-dev.txt
+   ```
+3. Gere o ranking da lista de demonstração:
+   ```powershell
+   py -m radar --data-referencia 2026-12-16
+   ```
+4. Confira o resultado:
+   - **2 empresas descartadas** por situação cadastral;
+   - **3 empresas em dados incompletos a revisar**, com o motivo de cada uma;
+   - um **ranking de 10 empresas**, da Plásticos Horizonte (94, alta) à Contábil Norte (14, baixa);
+   - no fim, a composição do score da 1ª colocada, item a item, com a fonte de cada ponto.
 
-| Dentro do laboratório | Fora (documentado em `docs/spec.md`, seção 6) |
-|---|---|
-| Motor determinístico do score: gatekeeper, cadastro completo, R1–R9, faixas, ranking com desempates e composição explicada | Busca por região, segmento e porte (Tela 1 do PRD) |
-| Lista fixa de **15 empresas fictícias**, com CNAEs e datas inspirados em registros reais da Receita | Consulta de CNPJ em APIs públicas |
-| Análise contextual **já registrada** na lista e validada pela regra R4 | Chamada a modelo de IA em tempo real |
-| Demonstração em texto no terminal | Interface gráfica, histórico e cache de 30 dias |
+## Como fazer (guias)
 
-A base real da Receita (13 milhões de estabelecimentos ativos, convertidos para Parquet com DuckDB) fica **só na máquina local**, em `data/`, que o Git ignora. Ela serviu para calibrar os exemplos. **O código e os testes não dependem dela** (constituição, princípio 4).
-
-## Como rodar
-
-Pré-requisito: Python 3.10 ou mais recente. Todos os comandos rodam a partir desta pasta (`sabinnie-briehant/`).
-
+**Rodar os testes**
 ```powershell
-py -m pip install -r requirements-dev.txt     # instala o pytest (única dependência)
-py -m pytest -q                               # 100 testes
-py -m radar --data-referencia 2026-12-16      # demonstração do ranking
+py -m pytest -q        # resumo: 102 passed
+py -m pytest -v        # um teste por linha
 ```
 
-A data de referência é obrigatória: ela torna o resultado reproduzível. Resultado esperado com 16/12/2026:
-
-- ranking de 10 empresas, com aderências 94, 89, 74, 70, 70, 67, 44, 37, 34 e 14;
-- 2 empresas descartadas por situação;
-- 3 empresas em dados incompletos a revisar.
-
-Os valores foram calculados à mão em `docs/plano.md`, seção 6.
-
-## Estrutura
-
-```
-sabinnie-briehant/
-├── README.md                 # este arquivo
-├── pyproject.toml            # configuração do pytest
-├── requirements-dev.txt
-├── radar/
-│   ├── modelos.py            # Empresa, AnaliseContextual, Avaliacao, Resultado
-│   ├── regras.py             # regras puras: faixas, porte, capital, maturidade, CNAE, validação da análise
-│   ├── score.py              # avaliar_empresa, gerar_resultado, filtrar_por_faixa
-│   ├── dados_prospects.py    # lista fixa de demonstração (fictícia)
-│   └── __main__.py           # demonstração no terminal
-├── tests/                    # test_regras, test_score, test_dados_prospects, test_cli
-└── docs/                     # artefatos SDD (abaixo)
+**Calcular com outra data de referência.** O tempo de abertura é contado até a data informada, então a mesma lista pode mudar de pontos e de posição.
+```powershell
+py -m radar --data-referencia 2030-01-01
 ```
 
-## Artefatos
+**Ver por que uma empresa está em determinada posição.** Leia a linha dela no ranking: faixa, score objetivo + score contextual = aderência. O selo `[análise da IA pendente]` indica que só o score objetivo foi somado. A composição detalhada é impressa para a 1ª colocada.
 
-| Etapa | Arquivo | Conteúdo |
+**Incluir uma empresa na lista de demonstração**
+1. Acrescente um `Empresa(...)` em `radar/dados_prospects.py`, com CNPJ e nome **fictícios**.
+2. Calcule à mão o score esperado, pelas tabelas de [`docs/spec.md`](docs/spec.md).
+3. Atualize os valores esperados em `tests/test_dados_prospects.py`.
+4. Rode `py -m pytest -q`.
+
+## Referência
+
+### Linha de comando
+
+```
+py -m radar --data-referencia AAAA-MM-DD
+```
+
+| Opção | Descrição | Padrão |
 |---|---|---|
-| Produto (Aula 03) | [`docs/prd.md`](docs/prd.md) | Objetivos, contexto, premissas, histórias H1–H9 e perguntas em aberto |
-| Design (Aula 03) | [`docs/design.md`](docs/design.md) | Visão técnica da versão completa: pipeline, fontes de dados, tabelas e telas |
-| Protótipo (Aula 04) | [`docs/prototipo/`](docs/prototipo/README.md) | Fluxo navegável em 2 telas e alternativas A e B do score sem IA |
-| Teste de clique (Aula 04) | [`docs/teste-de-clique.md`](docs/teste-de-clique.md) | Roteiro T1–T7 e tabelas de registro |
-| Especificação (Aula 07) | [`docs/spec.md`](docs/spec.md) | Regras R1–R9, histórias HS1–HS7 em Dado/Quando/Então, invariantes, erros e fora do escopo |
-| Constituição (Aula 07) | [`docs/constituicao.md`](docs/constituicao.md) | 5 princípios inegociáveis |
-| Plano (Aula 08) | [`docs/plano.md`](docs/plano.md) | Stack, contratos, lista de demonstração calculada à mão e rastreabilidade spec → testes |
-| Tarefas (Aula 08) | [`docs/tasks.md`](docs/tasks.md) | T01–T12 no ciclo Red → Green → Diff → Commit |
-| Revisão (Aula 09) | [`docs/revisao.md`](docs/revisao.md) | Decisões rejeitadas, corrigidas e aceitas com ressalva, e a saída real do `pytest -v` |
+| `--data-referencia` | Data até a qual se contam os anos de abertura (formato ISO, ex.: `2026-12-16`) | Nenhum: **obrigatória** |
+| `-h`, `--help` | Mostra a ajuda | — |
 
-**Protótipo no Claude Design:** https://claude.ai/artifact/GyxnaB1g5XB2qVSNWbwvnV
+| Código de saída | Quando |
+|---|---|
+| `0` | Ranking gerado |
+| `2` | Data ausente ("A data de referência é obrigatória.") ou fora do formato AAAA-MM-DD |
 
-## Commits
+### Regras de pontuação (resumo da spec)
+
+| Item | Máximo | Regra |
+|---|---|---|
+| CNAE | 30 | Pelo segmento da divisão (2 dígitos; Jurídico pelo grupo `691`). Secundário vale metade, para baixo. Usa o maior |
+| Porte | 15 | Demais 15, EPP 8, ME 3 |
+| Capital social | 10 | A partir de R$ 10 mi: 10. De R$ 1 mi: 7. De R$ 100 mil: 4. Abaixo: 1 |
+| Tempo de abertura | 15 | 10 anos ou mais: 15. 5 a 9: 10. 2 a 4: 5. 0 a 1: 0 (anos completos) |
+| Contextual (IA) | 30 | Análise registrada, aceita só com pontos inteiros de 0 a 30, de 2 a 5 tópicos e até 3 alertas. Sem ela, vale 0 e a empresa fica "pendente" |
+
+**Faixas:** baixa 0–49, média 50–70 e alta 71–100.
+
+**Ranking:** maior aderência; em empate, maior objetivo, depois maior capital, depois menor CNPJ.
+
+**Fora do ranking:**
+- empresa com situação diferente de ATIVA: descartada por situação;
+- empresa sem porte, capital (ou com capital R$ 0) ou data de abertura válida: vai para dados incompletos a revisar.
+
+### Código
+
+| Módulo | Conteúdo |
+|---|---|
+| `radar/modelos.py` | `Empresa`, `AnaliseContextual`, `Avaliacao`, `Resultado`, `ItemScore`, `Situacao`, `Porte`, `Faixa` |
+| `radar/regras.py` | Regras puras: `faixa`, `pontos_porte`, `pontos_capital`, `anos_completos`, `pontos_maturidade`, `pontos_cnae`, `analise_valida` |
+| `radar/score.py` | `avaliar_empresa`, `gerar_resultado`, `filtrar_por_faixa` |
+| `radar/dados_prospects.py` | `EMPRESAS_DEMO`: 15 empresas fictícias |
+| `radar/__main__.py` | Demonstração no terminal |
+| `tests/` | `test_regras.py`, `test_score.py`, `test_dados_prospects.py`, `test_cli.py` |
+
+## Por que funciona assim (explicação)
+
+- **Regra fixa e IA validada.** A IA explica e resume, mas não decide: o score objetivo é calculado por regra, e a análise da IA só soma depois de validada. Sem análise válida, vale o score parcial (alternativa A), e uma falha da IA nunca promove uma empresa. Ver [`docs/constituicao.md`](docs/constituicao.md) e [`docs/design.md`](docs/design.md), seção 9.1.
+- **Data de referência obrigatória.** Sem ela, o resultado mudaria a cada dia que passa. Com ela, os mesmos dados dão sempre o mesmo resultado (constituição, princípio 4).
+- **Caminho intermediário.** O laboratório implementa só o motor de score, sobre uma lista fixa. A base real da Receita (13 milhões de estabelecimentos ativos, num Parquet local em `data/`, que o Git ignora) serviu para calibrar os exemplos. O código e os testes não dependem dela. Ver [`docs/design.md`](docs/design.md), seções 9.2 e 10.
+- **Decisões e correções** feitas durante o desenvolvimento: [`docs/revisao.md`](docs/revisao.md).
+
+### Artefatos
+
+| Etapa | Arquivo |
+|---|---|
+| Produto (Aula 03) | [`docs/prd.md`](docs/prd.md) |
+| Design (Aula 03) | [`docs/design.md`](docs/design.md) |
+| Protótipo (Aula 04) | [`docs/prototipo/`](docs/prototipo/README.md) · [Claude Design](https://claude.ai/artifact/GyxnaB1g5XB2qVSNWbwvnV) |
+| Teste de clique (Aula 04) | [`docs/teste-de-clique.md`](docs/teste-de-clique.md) |
+| Especificação (Aula 07) | [`docs/spec.md`](docs/spec.md) |
+| Constituição (Aula 07) | [`docs/constituicao.md`](docs/constituicao.md) |
+| Plano (Aula 08) | [`docs/plano.md`](docs/plano.md) e [`docs/tasks.md`](docs/tasks.md) |
+| Revisão (Aula 09) | [`docs/revisao.md`](docs/revisao.md) |
+
+### Histórico de commits
 
 Os commits seguem **Conventional Commits** (`tipo(escopo): descrição`, em português), com um commit por tarefa do `tasks.md`. Os 4 primeiros commits da dupla (Aulas 03 e 04) são anteriores à adoção do padrão. Eles foram mantidos como estão, para não reescrever um histórico já publicado.
