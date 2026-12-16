@@ -30,7 +30,7 @@ def guia(pagina):
 
 
 def test_moto_ve_o_guia_de_moto_com_seis_passos_desenhados(app_teste, conn):
-    pagina = entrar(app_teste, conn, "moto").get("/perfil").get_data(as_text=True)
+    pagina = entrar(app_teste, conn, "moto").get("/perfil/combustivel").get_data(as_text=True)
     trecho = guia(pagina)
 
     assert '<ol class="passos-guia" data-veiculo="moto">' in pagina
@@ -41,7 +41,7 @@ def test_moto_ve_o_guia_de_moto_com_seis_passos_desenhados(app_teste, conn):
 
 
 def test_carro_ve_o_guia_de_carro(app_teste, conn):
-    pagina = entrar(app_teste, conn, "carro").get("/perfil").get_data(as_text=True)
+    pagina = entrar(app_teste, conn, "carro").get("/perfil/combustivel").get_data(as_text=True)
     trecho = guia(pagina)
 
     assert '<ol class="passos-guia" data-veiculo="carro">' in pagina
@@ -50,13 +50,13 @@ def test_carro_ve_o_guia_de_carro(app_teste, conn):
 
 
 def test_conta_sem_veiculo_ve_o_guia_de_moto(app_teste, conn):
-    pagina = entrar(app_teste, conn, None).get("/perfil").get_data(as_text=True)
+    pagina = entrar(app_teste, conn, None).get("/perfil/combustivel").get_data(as_text=True)
 
     assert '<ol class="passos-guia" data-veiculo="moto">' in pagina
 
 
 def test_cada_desenho_tem_descricao_para_leitor_de_tela(app_teste, conn):
-    trecho = guia(entrar(app_teste, conn, "moto").get("/perfil").get_data(as_text=True))
+    trecho = guia(entrar(app_teste, conn, "moto").get("/perfil/combustivel").get_data(as_text=True))
 
     assert trecho.count('aria-label="') >= 6
     assert 'aria-label=""' not in trecho

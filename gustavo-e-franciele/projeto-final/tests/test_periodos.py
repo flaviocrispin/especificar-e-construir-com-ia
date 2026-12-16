@@ -79,7 +79,7 @@ def test_periodo_invalido_explica_o_erro(troca, mensagem):
 
 # Perfil
 def test_perfil_mostra_os_quatro_periodos(cliente):
-    pagina = html(cliente.get("/perfil"))
+    pagina = html(cliente.get("/perfil/turnos"))
 
     for rotulo in ("Manhã", "Almoço", "Janta", "Madrugada"):
         assert rotulo in pagina
@@ -88,10 +88,7 @@ def test_perfil_mostra_os_quatro_periodos(cliente):
 
 
 def test_perfil_salva_os_periodos(cliente, conn, ana):
-    cliente.post("/perfil", data={
-        "tipo_veiculo": "moto", "apelido": "", "consumo": "40", "preco_combustivel": "6,00",
-        "minimo_km": "", "meta_hora": "", **textos(janta_inicio="17:30"),
-    })
+    cliente.post("/perfil/turnos", data=textos(janta_inicio="17:30"))
 
     assert repositorio.obter_periodos(conn, ana)["janta"] == (time(17, 30), time(23, 0))
 
@@ -99,8 +96,8 @@ def test_perfil_salva_os_periodos(cliente, conn, ana):
 def test_perfil_sem_os_campos_de_periodo_mantem_os_horarios(cliente, conn, ana):
     repositorio.salvar_periodos(conn, ana, {**PADRAO, "manha": (time(7, 0), time(12, 0))})
 
-    cliente.post("/perfil", data={"tipo_veiculo": "moto", "apelido": "", "consumo": "40",
-                                  "preco_combustivel": "6,00", "minimo_km": "", "meta_hora": ""})
+    # D25: salvar outra parte do perfil não mexe nos horários.
+    cliente.post("/perfil/combustivel", data={"consumo": "40", "preco_combustivel": "6,50"})
 
     assert repositorio.obter_periodos(conn, ana)["manha"] == (time(7, 0), time(12, 0))
 

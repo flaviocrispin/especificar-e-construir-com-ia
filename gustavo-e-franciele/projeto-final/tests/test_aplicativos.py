@@ -230,13 +230,10 @@ def test_tela_de_fechar_turno_ja_traz_os_apps_do_perfil(cliente, conn, ana):
 
 
 def test_perfil_salva_os_apps_marcados(cliente, conn, ana):
-    cliente.post("/perfil", data={
-        "tipo_veiculo": "moto", "apelido": "", "consumo": "40", "preco_combustivel": "6,00",
-        "minimo_km": "", "meta_hora": "", "apps": ["iFood", "Uber"], "outro_app": "",
-    })
+    cliente.post("/perfil/aplicativos", data={"apps": ["iFood", "Uber"], "outro_app": ""})
 
     assert repositorio.obter_apps(conn, ana) == ["iFood", "Uber"]
-    assert 'name="apps" value="iFood" checked' in html(cliente.get("/perfil"))
+    assert 'name="apps" value="iFood" checked' in html(cliente.get("/perfil/aplicativos"))
 
 
 def test_tela_aplicativos_compara_os_apps(cliente, conn, ana):

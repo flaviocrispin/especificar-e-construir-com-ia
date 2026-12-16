@@ -103,7 +103,7 @@ def test_cadastro_com_carro_ja_mostra_o_carro(cliente, conn):
     assert resposta.headers["Location"] == "/perfil"
     pagina = html(cliente.get("/perfil"))
     assert '<p class="ola">Olá, Ana · Carro</p>' in pagina
-    assert 'name="tipo_veiculo" value="carro" checked' in pagina
+    assert 'name="tipo_veiculo" value="carro" checked' in html(cliente.get("/perfil/veiculo"))
 
 
 def test_cadastro_sem_tipo_mostra_erro_e_mantem_o_que_foi_digitado(cliente, conn):

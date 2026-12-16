@@ -79,7 +79,7 @@ def test_passos_aparecem_na_ordem(cliente):
 
 
 def test_configurar_veiculo_liga_para_o_guia_de_consumo(cliente):
-    assert 'href="/perfil#guia-consumo"' in html(cliente.get("/como-usar"))
+    assert 'href="/perfil/combustivel#guia-consumo"' in html(cliente.get("/como-usar"))
 
 
 def test_resultado_explica_liquido_rs_km_rs_hora_e_vereditos(cliente):

@@ -251,31 +251,33 @@ def test_sair_limpa_a_sessao_e_vai_para_entrar(cliente, logado):
 # F4: perfil do veículo (CA2.1, CA2.2)
 
 
-def test_perfil_vazio_mostra_os_quatro_campos_e_sair(cliente, logado):
-    pagina = html(cliente.get("/perfil"))
-
-    for campo in ("consumo", "preco_combustivel", "minimo_km", "meta_hora"):
+def test_perfil_vazio_mostra_os_quatro_campos_e_sair(cliente, conn, logado):
+    # D25: cada parte do perfil tem a própria tela; a lista do perfil tem o "Sair".
+    pagina = html(cliente.get("/perfil/combustivel"))
+    for campo in ("consumo", "preco_combustivel"):
         assert f'name="{campo}" inputmode="decimal" value=""' in pagina
-    assert 'action="/sair"' in pagina
+    repositorio.salvar_perfil(conn, logado, Perfil(Decimal("40"), Decimal("6.00")))
+    metas = html(cliente.get("/perfil/metas"))
+    for campo in ("minimo_km", "meta_hora"):
+        assert f'name="{campo}" inputmode="decimal" value=""' in metas
+    assert 'action="/sair"' in html(cliente.get("/perfil"))
 
 
 def test_salvar_perfil_e_ver_preenchido(cliente, conn, logado):
-    resposta = cliente.post(
-        "/perfil",
-        data={"tipo_veiculo": "moto", "apelido": "Crosser 150",
-              "consumo": "40", "preco_combustivel": "6,00", "minimo_km": "1.30", "meta_hora": ""},
-    )
-
+    resposta = cliente.post("/perfil/combustivel", data={"consumo": "40", "preco_combustivel": "6,00"})
     assert resposta.status_code == 302
     assert resposta.headers["Location"] == "/perfil"
+    cliente.post("/perfil/metas", data={"minimo_km": "1.30", "meta_hora": "", "meta_semana": ""})
+
     assert repositorio.obter_perfil(conn, logado) == Perfil(
         Decimal("40"), Decimal("6.00"), Decimal("1.30"), None
     )
-    pagina = html(cliente.get("/perfil"))
+    pagina = html(cliente.get("/perfil/combustivel"))
     assert 'name="consumo" inputmode="decimal" value="40"' in pagina
     assert 'name="preco_combustivel" inputmode="decimal" value="6,00"' in pagina
-    assert 'name="minimo_km" inputmode="decimal" value="1,30"' in pagina
-    assert 'name="meta_hora" inputmode="decimal" value=""' in pagina
+    metas = html(cliente.get("/perfil/metas"))
+    assert 'name="minimo_km" inputmode="decimal" value="1,30"' in metas
+    assert 'name="meta_hora" inputmode="decimal" value=""' in metas
 
 
 @pytest.mark.parametrize(
@@ -287,11 +289,7 @@ def test_salvar_perfil_e_ver_preenchido(cliente, conn, logado):
     ],
 )
 def test_perfil_invalido_mostra_erro_e_nao_salva(cliente, conn, logado, consumo, preco, mensagem):
-    resposta = cliente.post(
-        "/perfil",
-        data={"tipo_veiculo": "moto", "apelido": "",
-              "consumo": consumo, "preco_combustivel": preco, "minimo_km": "", "meta_hora": "30"},
-    )
+    resposta = cliente.post("/perfil/combustivel", data={"consumo": consumo, "preco_combustivel": preco})
 
     pagina = html(resposta)
     assert resposta.status_code == 200
@@ -299,7 +297,6 @@ def test_perfil_invalido_mostra_erro_e_nao_salva(cliente, conn, logado, consumo,
     assert mensagem in pagina
     assert f'name="consumo" inputmode="decimal" value="{consumo}"' in pagina
     assert f'name="preco_combustivel" inputmode="decimal" value="{preco}"' in pagina
-    assert 'name="meta_hora" inputmode="decimal" value="30"' in pagina
     assert repositorio.obter_perfil(conn, logado) is None
 
 
@@ -307,7 +304,7 @@ def test_perfil_invalido_mostra_erro_e_nao_salva(cliente, conn, logado, consumo,
 
 
 def test_perfil_tem_tipo_de_veiculo_e_apelido(cliente, logado):
-    pagina = html(cliente.get("/perfil"))
+    pagina = html(cliente.get("/perfil/veiculo"))
 
     assert 'name="tipo_veiculo" value="moto"' in pagina
     assert 'name="tipo_veiculo" value="carro"' in pagina
@@ -317,32 +314,23 @@ def test_perfil_tem_tipo_de_veiculo_e_apelido(cliente, logado):
 
 
 def test_salvar_veiculo_e_ver_marcado(cliente, conn, logado):
-    cliente.post(
-        "/perfil",
-        data={"tipo_veiculo": "carro", "apelido": "Onix", "consumo": "12",
-              "preco_combustivel": "6,00", "minimo_km": "", "meta_hora": ""},
-    )
+    cliente.post("/perfil/veiculo", data={"tipo_veiculo": "carro", "apelido": "Onix"})
 
     assert repositorio.obter_veiculo(conn, logado) == validacao.Veiculo("carro", "Onix")
-    pagina = html(cliente.get("/perfil"))
+    pagina = html(cliente.get("/perfil/veiculo"))
     assert 'name="tipo_veiculo" value="carro" checked' in pagina
     assert 'name="tipo_veiculo" value="moto" checked' not in pagina
     assert 'name="apelido" maxlength="40" value="Onix"' in pagina
 
 
 def test_perfil_sem_tipo_mostra_erro_e_nao_salva(cliente, conn, logado):
-    resposta = cliente.post(
-        "/perfil",
-        data={"tipo_veiculo": "", "apelido": "Crosser 150", "consumo": "40",
-              "preco_combustivel": "6,00", "minimo_km": "", "meta_hora": ""},
-    )
+    resposta = cliente.post("/perfil/veiculo", data={"tipo_veiculo": "", "apelido": "Crosser 150"})
 
     pagina = html(resposta)
     assert resposta.status_code == 200
     assert "Tipo de veículo: escolha moto ou carro" in pagina
     assert 'name="apelido" maxlength="40" value="Crosser 150"' in pagina
-    assert 'name="consumo" inputmode="decimal" value="40"' in pagina
-    assert repositorio.obter_perfil(conn, logado) is None
+    assert repositorio.obter_veiculo(conn, logado) is None
 
 
 # N4: topo com "Olá", primeiro nome e veículo (CA1.8)
@@ -356,11 +344,7 @@ def test_topo_mostra_o_primeiro_nome(cliente, logado):
 
 
 def test_topo_mostra_o_veiculo_depois_de_salvar_o_perfil(cliente, logado):
-    cliente.post(
-        "/perfil",
-        data={"tipo_veiculo": "moto", "apelido": "Crosser 150", "consumo": "40",
-              "preco_combustivel": "6,00", "minimo_km": "", "meta_hora": ""},
-    )
+    cliente.post("/perfil/veiculo", data={"tipo_veiculo": "moto", "apelido": "Crosser 150"})
 
     pagina = html(cliente.get("/perfil"))
     assert '<p class="ola">Olá, Ana · Moto · Crosser 150</p>' in pagina
@@ -699,13 +683,13 @@ def test_turno_de_outra_pessoa_responde_404(cliente, conn, com_perfil):
 
 
 def test_perfil_tem_guia_de_consumo(cliente, logado):
-    pagina = html(cliente.get("/perfil"))
+    pagina = html(cliente.get("/perfil/combustivel"))
 
-    # Abre e fecha sem JavaScript; "Como usar" aponta para /perfil#guia-consumo.
+    # Abre e fecha sem JavaScript; "Como usar" aponta para /perfil/combustivel#guia-consumo (D25).
     assert '<details class="guia" id="guia-consumo">' in pagina
     assert "<summary>Não sei quanto meu veículo faz por litro</summary>" in pagina
-    # Fica abaixo dos campos do veículo e acima do consumo.
-    assert pagina.index('name="apelido"') < pagina.index('id="guia-consumo"') < pagina.index('name="consumo"')
+    # Fica acima do consumo, na tela do combustível.
+    assert pagina.index('id="guia-consumo"') < pagina.index('name="consumo"')
     for passo in (
         "Encha o tanque até o automático da bomba",
         "Zere o hodômetro parcial (trip)",

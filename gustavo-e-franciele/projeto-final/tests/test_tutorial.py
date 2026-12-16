@@ -80,14 +80,14 @@ def test_convite_some_depois_que_o_perfil_e_salvo(logado, conn, ana):
 
 
 def test_todas_as_telas_carregam_o_script_do_tutorial(logado):
-    for caminho in ("/perfil", "/manutencao", "/como-usar"):
+    for caminho in ("/perfil", "/perfil/combustivel", "/manutencao", "/como-usar"):
         assert "tutorial.js" in html(logado.get(caminho)), caminho
 
 
 @pytest.mark.parametrize(
     "caminho, quantidade, proxima",
     [
-        ("/perfil", 5, "/manutencao"),
+        ("/perfil/combustivel", 3, "/manutencao"),  # D25: o tutorial passa pela tela do combustível
         ("/manutencao", 3, "/turnos/novo"),
     ],
 )
