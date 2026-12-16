@@ -19,6 +19,24 @@ function contextOptions() {
 }
 
 /**
+ * Opções do Chromium. Rasterização por software, perfil de cor fixo e texto
+ * sem subpixel: sem isso, a suavização de bordas e de letras varia entre
+ * execuções (CA1.3).
+ */
+function launchOptions() {
+  return {
+    args: [
+      '--disable-gpu',
+      '--disable-gpu-rasterization',
+      '--disable-partial-raster',
+      '--force-color-profile=srgb',
+      '--disable-lcd-text',
+      '--font-render-hinting=none',
+    ],
+  }
+}
+
+/**
  * Valores iniciais do armazenamento do navegador: identidade demonstrativa e
  * estado do store do agent no formato do middleware `persist` do Zustand.
  */
@@ -75,6 +93,21 @@ function disableSmoothScroll() {
   }
 }
 
+// Só a API: um glob como **/api/** também pegaria módulos do Vite
+// (por exemplo /src/shared/api/apiClient.js).
+function isApiRequest(url) {
+  return url.pathname.startsWith('/api/')
+}
+
+/** Requisição do navegador no formato que `resolveMockResponse` recebe. */
+function toMockRequest({ method, url, postData }) {
+  return {
+    method,
+    path: new URL(url).pathname,
+    body: postData ? JSON.parse(postData) : undefined,
+  }
+}
+
 /**
  * Abre /agent num contexto novo, com a API simulada por `resolveMockResponse`.
  * Requisições com `{ hold: true }` ficam pendentes até `release()`.
@@ -102,16 +135,13 @@ async function openAgentPage(
     })
   }
 
-  // Só a API: um glob como **/api/** também pegaria módulos do Vite
-  // (por exemplo /src/shared/api/apiClient.js).
-  const isApiRequest = (url) => url.pathname.startsWith('/api/')
   await page.route(isApiRequest, async (route) => {
     const request = route.request()
-    const mockRequest = {
+    const mockRequest = toMockRequest({
       method: request.method(),
-      path: new URL(request.url()).pathname,
-      body: request.postData() ? request.postDataJSON() : undefined,
-    }
+      url: request.url(),
+      postData: request.postData(),
+    })
     const response = resolveMockResponse(session.scenario, mockRequest)
     if (response.hold) {
       held.push({ route, mockRequest })
@@ -174,21 +204,28 @@ async function waitForStableLayout(page) {
   }
 }
 
+/**
+ * Rolagem que põe o topo do elemento 16 px abaixo do cabeçalho fixo, em pixel
+ * inteiro: uma rolagem fracionária muda a suavização do texto.
+ */
+function anchorScrollTop({ elementTop, scrollY, headerHeight }) {
+  return Math.round(elementTop + scrollY - headerHeight - 16)
+}
+
 async function settleScroll(page, anchor) {
   // Espera o app terminar a própria rolagem depois de renderizar.
   await waitForStableLayout(page)
   if (anchor) {
-    // Alinha o topo do elemento logo abaixo do cabeçalho fixo do app.
-    await anchor.evaluate((element) => {
-      const headerHeight =
-        document.querySelector('header')?.getBoundingClientRect().height ?? 0
-      const top = element.getBoundingClientRect().top + window.scrollY
-      // Posição inteira: uma rolagem fracionária muda a suavização do texto.
-      window.scrollTo({
-        top: Math.round(top - headerHeight - 16),
-        behavior: 'instant',
-      })
-    })
+    const measures = await anchor.evaluate((element) => ({
+      elementTop: element.getBoundingClientRect().top,
+      scrollY: window.scrollY,
+      headerHeight:
+        document.querySelector('header')?.getBoundingClientRect().height ?? 0,
+    }))
+    await page.evaluate(
+      (top) => window.scrollTo({ top, behavior: 'instant' }),
+      anchorScrollTop(measures),
+    )
     return
   }
   await page.evaluate(() =>
@@ -210,15 +247,44 @@ async function screenshot(page, { anchor } = {}) {
   return page.screenshot({ animations: 'disabled', caret: 'hide' })
 }
 
+// Mesmo com launchOptions, cerca de 1 print em 70 sai com ruído de
+// suavização (centenas de pixels espalhados). Cada estado é capturado até
+// duas tentativas concordarem; assim, rodar de novo não muda os PNGs (CA1.3).
+const MAX_ATTEMPTS = 3
+
+/**
+ * @param {{ file: string, capture: (env: object) => Promise<Buffer> }} state
+ * @param {object} env
+ */
+async function captureStable(state, env) {
+  const attempts = []
+  for (let attempt = 0; attempt < MAX_ATTEMPTS; attempt += 1) {
+    const png = await state.capture(env)
+    if (attempts.some((previous) => previous.equals(png))) return png
+    attempts.push(png)
+  }
+  throw new Error(
+    `print instável: ${state.file} saiu diferente em ${MAX_ATTEMPTS} tentativas`,
+  )
+}
+
 export {
   AGENT_SESSION_STORAGE_KEY,
+  anchorScrollTop,
   askQuestion,
+  captureStable,
   contextOptions,
+  disableSmoothScroll,
   FIXED_SESSION_ID,
   FIXED_TIME,
   initialStorage,
+  isApiRequest,
+  launchOptions,
   openAgentPage,
   screenshot,
+  seedStorage,
+  toMockRequest,
   waitForRemaining,
+  waitForStableLayout,
   waitUntilReady,
 }

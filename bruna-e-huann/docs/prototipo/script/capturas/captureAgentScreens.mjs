@@ -11,7 +11,7 @@ import { join } from 'node:path'
 import process from 'node:process'
 import { fileURLToPath } from 'node:url'
 import { assertOutput, readPngSize } from './lib/screens.mjs'
-import { openAgentPage } from './lib/session.mjs'
+import { captureStable, launchOptions, openAgentPage } from './lib/session.mjs'
 import { readScreenList } from './lib/specContract.mjs'
 import { citationStates } from './states/citation.mjs'
 import { failureStates } from './states/failures.mjs'
@@ -86,23 +86,6 @@ async function captureDraft(browser) {
   console.log(`Rascunho: ${file} (${width}×${height})`)
 }
 
-// Mesmo com os ajustes do navegador, cerca de 1 print em 70 sai com ruído de
-// suavização (centenas de pixels espalhados). Cada estado é capturado até
-// duas tentativas concordarem; assim, rodar de novo não muda os PNGs (CA1.3).
-const MAX_ATTEMPTS = 3
-
-async function captureStable(state, env) {
-  const attempts = []
-  for (let attempt = 0; attempt < MAX_ATTEMPTS; attempt += 1) {
-    const png = await state.capture(env)
-    if (attempts.some((previous) => previous.equals(png))) return png
-    attempts.push(png)
-  }
-  throw new Error(
-    `print instável: ${state.file} saiu diferente em ${MAX_ATTEMPTS} tentativas`,
-  )
-}
-
 async function checkOutput() {
   await assertOutput(SCREENS_DIR, await readScreenList(SPEC_PATH))
   console.log('Os prints batem com a lista da spec.')
@@ -121,18 +104,7 @@ async function main(args) {
   }
 
   const { chromium } = frontendRequire('playwright')
-  // Rasterização por software, perfil de cor fixo e texto sem subpixel: sem
-  // isso, a suavização de bordas e de letras varia entre execuções (CA1.3).
-  const browser = await chromium.launch({
-    args: [
-      '--disable-gpu',
-      '--disable-gpu-rasterization',
-      '--disable-partial-raster',
-      '--force-color-profile=srgb',
-      '--disable-lcd-text',
-      '--font-render-hinting=none',
-    ],
-  })
+  const browser = await chromium.launch(launchOptions())
   try {
     if (options.draft) return await captureDraft(browser)
 
