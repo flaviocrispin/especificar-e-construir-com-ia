@@ -40,8 +40,7 @@ function hashSessionId(sessionId) {
 
 function getSessionIdHeader(request) {
   const sessionHeader =
-    request.get?.('X-Agent-Session') ??
-    request.headers?.['x-agent-session']
+    request.get?.('X-Agent-Session') ?? request.headers?.['x-agent-session']
   return typeof sessionHeader === 'string' ? sessionHeader.trim() : ''
 }
 
@@ -99,7 +98,9 @@ function buildSystemPrompt(chunks) {
 }
 
 function getLastUserQuestion(history) {
-  return [...history].reverse().find(({ role }) => role === 'user')?.content ?? ''
+  return (
+    [...history].reverse().find(({ role }) => role === 'user')?.content ?? ''
+  )
 }
 
 function getOperationalRoute(question) {
@@ -226,8 +227,10 @@ function createAgentController({
       if (headerSessionId && headerSessionId.length <= 128) {
         sessionHash = hashSessionId(headerSessionId)
       }
-      const { question, history, sessionId } =
-        validateRequest(request, headerSessionId)
+      const { question, history, sessionId } = validateRequest(
+        request,
+        headerSessionId,
+      )
       sessionHash = hashSessionId(sessionId)
       reservation = limiter.reserveRequest({
         sessionId,
@@ -317,10 +320,7 @@ function createAgentController({
         generated = await generateWithTimeout({
           adapter,
           system: buildSystemPrompt(chunks),
-          messages: [
-            ...history,
-            { role: 'user', content: question },
-          ],
+          messages: [...history, { role: 'user', content: question }],
           timeoutMs,
         })
       } catch (error) {
@@ -382,10 +382,7 @@ function createAgentController({
         outputTokens: getTokenCount(generated?.usage, 'outputTokens'),
         coverage: data.coverage,
         sourceIds: data.sources.map(({ id }) => id),
-        outcome:
-          data.coverage === 'none'
-            ? 'rejected_no_source'
-            : 'ok',
+        outcome: data.coverage === 'none' ? 'rejected_no_source' : 'ok',
       })
       return sendSuccess(response, data)
     } catch (error) {
@@ -401,12 +398,7 @@ function createAgentController({
           sourceIds: [],
           outcome: 'validation_error',
         })
-        return sendAgentError(
-          response,
-          400,
-          'VALIDATION_ERROR',
-          error.message,
-        )
+        return sendAgentError(response, 400, 'VALIDATION_ERROR', error.message)
       }
       if (error instanceof AgentRateLimitError) {
         logRequest(logger, {

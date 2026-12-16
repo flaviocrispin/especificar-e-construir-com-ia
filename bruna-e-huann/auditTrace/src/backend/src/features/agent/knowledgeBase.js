@@ -5,13 +5,7 @@ import { fileURLToPath } from 'node:url'
 const DEFAULT_KNOWLEDGE_DIRECTORY = fileURLToPath(
   new URL('./knowledge/', import.meta.url),
 )
-const FRONTMATTER_FIELDS = new Set([
-  'id',
-  'title',
-  'kind',
-  'refs',
-  'route',
-])
+const FRONTMATTER_FIELDS = new Set(['id', 'title', 'kind', 'refs', 'route'])
 const KNOWLEDGE_KINDS = new Set(['rule', 'reference', 'faq'])
 
 function documentError(filename, message) {
@@ -70,7 +64,10 @@ function parseFrontmatter(source, filename) {
       try {
         refs = JSON.parse(rawValue)
       } catch {
-        throw documentError(filename, 'frontmatter field "refs" must be an array')
+        throw documentError(
+          filename,
+          'frontmatter field "refs" must be an array',
+        )
       }
       if (
         !Array.isArray(refs) ||
@@ -117,7 +114,10 @@ function parseFrontmatter(source, filename) {
 function splitSections(body, metadata, filename) {
   const headings = [...body.matchAll(/^##[ \t]+(.+?)\s*$/gm)]
   if (headings.length === 0) {
-    throw documentError(filename, 'document must contain at least one "##" section')
+    throw documentError(
+      filename,
+      'document must contain at least one "##" section',
+    )
   }
 
   return headings.map((heading, index) => {
@@ -138,9 +138,7 @@ function splitSections(body, metadata, filename) {
   })
 }
 
-function loadKnowledgeBase({
-  directory = DEFAULT_KNOWLEDGE_DIRECTORY,
-} = {}) {
+function loadKnowledgeBase({ directory = DEFAULT_KNOWLEDGE_DIRECTORY } = {}) {
   const filenames = readdirSync(directory)
     .filter((filename) => filename.endsWith('.md'))
     .sort()

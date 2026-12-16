@@ -15,7 +15,9 @@ class LlmAdapterConfigurationError extends Error {
 }
 
 function getLlmProviderName({ env = process.env, demo = false } = {}) {
-  return demo && !env.LLM_API_KEY ? 'fake' : env.LLM_PROVIDER?.trim() || 'unconfigured'
+  return demo && !env.LLM_API_KEY
+    ? 'fake'
+    : env.LLM_PROVIDER?.trim() || 'unconfigured'
 }
 
 function assertGenerateInput({ system, messages, signal }) {
@@ -45,9 +47,7 @@ function getFakeChunks(system) {
   const markerIndex = system.indexOf(KNOWLEDGE_MARKER)
   if (markerIndex < 0) return []
 
-  const chunks = JSON.parse(
-    system.slice(markerIndex + KNOWLEDGE_MARKER.length),
-  )
+  const chunks = JSON.parse(system.slice(markerIndex + KNOWLEDGE_MARKER.length))
   if (
     !Array.isArray(chunks) ||
     chunks.some(
@@ -80,8 +80,9 @@ function getFakeResponse({ system, messages }) {
 
   const normalizedQuestion = normalizeText(question)
   const chunks = getFakeChunks(system)
-  const mentionsPurchase =
-    /\b(?:compra|compras|pedido|pedidos)\b/.test(normalizedQuestion)
+  const mentionsPurchase = /\b(?:compra|compras|pedido|pedidos)\b/.test(
+    normalizedQuestion,
+  )
   const asksForOperationalData =
     /\b(?:status|situacao|andamento|numero|id|atual)\b/.test(
       normalizedQuestion,
@@ -118,7 +119,9 @@ function getFakeResponse({ system, messages }) {
       ? [...userMessages]
           .slice(0, -1)
           .reverse()
-          .map(({ content }) => content.match(/\bR0?[1-4]\b/i)?.[0].toUpperCase())
+          .map(({ content }) =>
+            content.match(/\bR0?[1-4]\b/i)?.[0].toUpperCase(),
+          )
           .find(Boolean)
       : undefined)
   const chunk =
@@ -130,9 +133,10 @@ function getFakeResponse({ system, messages }) {
     normalizedQuestion,
   )
   return {
-    answer: isReferenceQuestion && chunk.kind !== 'reference'
-      ? `A referência de ${chunk.id} é ${chunk.refs.join(', ')}.`
-      : `${chunk.title} (${chunk.id})\n\n${excerpt}`,
+    answer:
+      isReferenceQuestion && chunk.kind !== 'reference'
+        ? `A referência de ${chunk.id} é ${chunk.refs.join(', ')}.`
+        : `${chunk.title} (${chunk.id})\n\n${excerpt}`,
     sourceIds: [chunk.id],
     coverage: isPartial ? 'partial' : 'full',
   }

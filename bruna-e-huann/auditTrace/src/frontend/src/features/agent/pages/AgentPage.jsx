@@ -11,12 +11,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router'
 import { waitForApiReady } from '@/shared/api/apiReadiness'
 import { EmptyState, PageHeader, TraceMascot } from '@/shared/components'
-import {
-  Badge,
-  Button,
-  Card,
-  Skeleton,
-} from '@/shared/components/ui'
+import { Badge, Button, Card, Skeleton } from '@/shared/components/ui'
 import { useAgentStore } from '../agentStore.js'
 import { sendAgentMessage } from '../services/agentApi.js'
 import { AgentMessage } from '../components/AgentMessage.jsx'
@@ -340,7 +335,10 @@ function AgentPage() {
         return
       }
 
-      const history = getConversationHistory(store.conversations, conversationId)
+      const history = getConversationHistory(
+        store.conversations,
+        conversationId,
+      )
       payload = { conversationId, question: trimmedQuestion, history }
       store.addMessage(conversationId, {
         role: 'user',
@@ -472,7 +470,10 @@ function AgentPage() {
             </p>
           )}
           {panelNotice && (
-            <p role="status" className="border-b px-4 py-3 text-xs text-risk-moderate">
+            <p
+              role="status"
+              className="border-b px-4 py-3 text-xs text-risk-moderate"
+            >
               {panelNotice}
             </p>
           )}
@@ -483,12 +484,12 @@ function AgentPage() {
                 <button
                   type="button"
                   aria-current={
-                    conversation.id === activeConversationId ? 'page' : undefined
+                    conversation.id === activeConversationId
+                      ? 'page'
+                      : undefined
                   }
                   onClick={() => {
-                    useAgentStore
-                      .getState()
-                      .selectConversation(conversation.id)
+                    useAgentStore.getState().selectConversation(conversation.id)
                     setPanelNotice('')
                   }}
                   className="w-full rounded-lg px-3 py-3 text-left transition-colors hover:bg-muted/70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring aria-[current=page]:bg-primary-soft"
@@ -498,7 +499,9 @@ function AgentPage() {
                   </span>
                   <span className="mt-1 block text-xs text-text-secondary">
                     {conversation.questionCount}{' '}
-                    {conversation.questionCount === 1 ? 'pergunta' : 'perguntas'}
+                    {conversation.questionCount === 1
+                      ? 'pergunta'
+                      : 'perguntas'}
                   </span>
                 </button>
               </li>
@@ -611,9 +614,7 @@ function AgentPage() {
                 value={draft}
                 onChange={(event) => setDraft(event.target.value)}
                 disabled={
-                  readiness.status !== 'ready' ||
-                  isSending ||
-                  remaining === 0
+                  readiness.status !== 'ready' || isSending || remaining === 0
                 }
                 placeholder={
                   readiness.status === 'checking'
@@ -652,8 +653,8 @@ function AgentPage() {
 
             <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 text-xs">
               <p className="text-text-secondary">
-                O assistente só lê a base de regras e não altera nada no sistema.
-                Não digite dados pessoais.
+                O assistente só lê a base de regras e não altera nada no
+                sistema. Não digite dados pessoais.
               </p>
               <div className="flex shrink-0 items-center gap-3">
                 <span className={characterTone}>
@@ -687,9 +688,4 @@ function AgentPage() {
   )
 }
 
-export {
-  AgentPage,
-  getConversationHistory,
-  getRefusalKind,
-  suggestedQuestions,
-}
+export { AgentPage, getConversationHistory, getRefusalKind, suggestedQuestions }

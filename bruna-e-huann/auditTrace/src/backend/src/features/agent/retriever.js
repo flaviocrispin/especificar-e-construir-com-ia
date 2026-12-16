@@ -1,9 +1,11 @@
 function tokenize(value) {
-  return value
-    .normalize('NFD')
-    .replace(/\p{M}/gu, '')
-    .toLocaleLowerCase('pt-BR')
-    .match(/[\p{L}\p{N}]+/gu) ?? []
+  return (
+    value
+      .normalize('NFD')
+      .replace(/\p{M}/gu, '')
+      .toLocaleLowerCase('pt-BR')
+      .match(/[\p{L}\p{N}]+/gu) ?? []
+  )
 }
 
 function scoreDocuments(documents, queryTerms) {
@@ -50,11 +52,7 @@ function scoreDocuments(documents, queryTerms) {
   })
 }
 
-function retrieveKnowledge(
-  documents,
-  query,
-  { limit = 5, minScore = 0 } = {},
-) {
+function retrieveKnowledge(documents, query, { limit = 5, minScore = 0 } = {}) {
   if (!Array.isArray(documents)) {
     throw new TypeError('documents must be an array')
   }

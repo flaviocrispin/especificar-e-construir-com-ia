@@ -59,10 +59,9 @@ test('selects the fake adapter by configuration and returns deterministic JSON',
 })
 
 test('uses the fake adapter for demo without a key and rejects missing or unsupported providers', () => {
-  assert.deepEqual(
-    Object.keys(createLlmAdapter({ env: {}, demo: true })),
-    ['generate'],
-  )
+  assert.deepEqual(Object.keys(createLlmAdapter({ env: {}, demo: true })), [
+    'generate',
+  ])
   assert.throws(
     () => createLlmAdapter({ env: {} }),
     /LLM_PROVIDER must be configured/,
@@ -84,7 +83,10 @@ test('fake adapter validates its inputs and honors an aborted signal', async () 
     /system must be a non-empty string/,
   )
   await assert.rejects(
-    adapter.generate({ ...request, messages: [{ role: 'system', content: 'x' }] }),
+    adapter.generate({
+      ...request,
+      messages: [{ role: 'system', content: 'x' }],
+    }),
     /messages must contain user or assistant messages/,
   )
 
@@ -146,9 +148,7 @@ test('fake adapter refuses unsupported standards and operational questions with 
 
   const operational = await adapter.generate({
     system,
-    messages: [
-      { role: 'user', content: 'Qual o status da compra #12?' },
-    ],
+    messages: [{ role: 'user', content: 'Qual o status da compra #12?' }],
   })
   assert.deepEqual(JSON.parse(operational.text), {
     answer: DEFAULT_REFUSAL,
@@ -195,14 +195,11 @@ test('refuses malformed JSON, invalid shapes, unknown sources, and unsupported r
   ]
 
   for (const text of invalidResponses) {
-    assert.deepEqual(
-      validateGeneratedResponse({ text, retrievedChunks }),
-      {
-        answer: DEFAULT_REFUSAL,
-        sources: [],
-        coverage: 'none',
-      },
-    )
+    assert.deepEqual(validateGeneratedResponse({ text, retrievedChunks }), {
+      answer: DEFAULT_REFUSAL,
+      sources: [],
+      coverage: 'none',
+    })
   }
 })
 

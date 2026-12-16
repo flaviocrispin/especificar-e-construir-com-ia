@@ -109,8 +109,4 @@ function validateGeneratedResponse({ text, retrievedChunks } = {}) {
   }
 }
 
-export {
-  AGENT_ALLOWED_ROUTES,
-  DEFAULT_REFUSAL,
-  validateGeneratedResponse,
-}
+export { AGENT_ALLOWED_ROUTES, DEFAULT_REFUSAL, validateGeneratedResponse }

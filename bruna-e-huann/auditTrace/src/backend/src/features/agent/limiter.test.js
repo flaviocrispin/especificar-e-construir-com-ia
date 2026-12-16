@@ -60,8 +60,7 @@ test('session and IP reservations are debited only when committed', () => {
         sessionId: 'session-one',
         ip: '203.0.113.10',
       }),
-    (error) =>
-      error instanceof AgentRateLimitError && error.scope === 'ip',
+    (error) => error instanceof AgentRateLimitError && error.scope === 'ip',
   )
   request.release()
 
@@ -76,8 +75,7 @@ test('session and IP reservations are debited only when committed', () => {
         sessionId: 'another-session',
         ip: '203.0.113.10',
       }),
-    (error) =>
-      error instanceof AgentRateLimitError && error.scope === 'ip',
+    (error) => error instanceof AgentRateLimitError && error.scope === 'ip',
   )
 
   now += 60 * 60 * 1000
@@ -126,8 +124,7 @@ test('counts actual LLM calls toward the global UTC-day cap and resets the next 
   assert.deepEqual(limiter.getHealth(), { globalLimitReached: true })
   assert.throws(
     () => limiter.recordLlmCall(),
-    (error) =>
-      error instanceof AgentRateLimitError && error.scope === 'global',
+    (error) => error instanceof AgentRateLimitError && error.scope === 'global',
   )
 
   now += 2_000

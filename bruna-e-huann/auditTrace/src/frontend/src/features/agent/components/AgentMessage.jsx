@@ -12,7 +12,11 @@ const refusalSuggestions = [
 ]
 
 function getInternalDestination(href) {
-  if (typeof href !== 'string' || !href.startsWith('/') || href.startsWith('//')) {
+  if (
+    typeof href !== 'string' ||
+    !href.startsWith('/') ||
+    href.startsWith('//')
+  ) {
     return null
   }
 
@@ -41,10 +45,14 @@ function MarkdownAnswer({ answer }) {
                 {children}
               </Link>
             ) : (
-              <span className="font-medium text-text-secondary">{children}</span>
+              <span className="font-medium text-text-secondary">
+                {children}
+              </span>
             )
           },
-          p: ({ children }) => <p className="my-2 first:mt-0 last:mb-0">{children}</p>,
+          p: ({ children }) => (
+            <p className="my-2 first:mt-0 last:mb-0">{children}</p>
+          ),
           ul: ({ children }) => (
             <ul className="my-2 list-disc space-y-1 pl-5">{children}</ul>
           ),
@@ -183,7 +191,10 @@ function AgentMessage({
       <MarkdownAnswer answer={message.content} />
 
       {message.sources?.length > 0 && (
-        <section aria-label="Fontes citadas" className="space-y-2 border-t pt-3">
+        <section
+          aria-label="Fontes citadas"
+          className="space-y-2 border-t pt-3"
+        >
           <h3 className="text-xs font-semibold tracking-wide text-text-secondary uppercase">
             Fontes
           </h3>

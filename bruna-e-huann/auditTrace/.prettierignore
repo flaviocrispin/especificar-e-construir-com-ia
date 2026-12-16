@@ -7,3 +7,7 @@ package-lock.json
 README.md
 
 /references/
+
+# Base do Assistente: o frontmatter é lido como JSON (aspas duplas) por
+# knowledgeBase.js; o Prettier trocaria por aspas simples e quebraria a carga.
+src/backend/src/features/agent/knowledge/

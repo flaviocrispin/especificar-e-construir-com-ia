@@ -63,7 +63,8 @@ async function postMessage(
     ip = '203.0.113.10',
     body = {
       conversationId: 'conversation-001',
-      question: 'O que acontece quando o solicitante tenta aprovar a própria compra?',
+      question:
+        'O que acontece quando o solicitante tenta aprovar a própria compra?',
       history: [],
     },
   } = {},
@@ -99,7 +100,8 @@ test('POST returns a grounded response, remaining quota, and structured logs wit
   )
   t.after(() => server.close())
 
-  const question = 'O que acontece quando o solicitante tenta aprovar a própria compra?'
+  const question =
+    'O que acontece quando o solicitante tenta aprovar a própria compra?'
   const { response, payload } = await postMessage(server, {
     body: {
       conversationId: 'conversation-001',
@@ -149,7 +151,10 @@ test('POST returns a grounded response, remaining quota, and structured logs wit
   assert.match(logs.entries[0].requestId, /^[0-9a-f-]{36}$/)
   assert.equal(logs.entries[0].sessionHash.length, 16)
   assert.equal(JSON.stringify(logs.entries[0]).includes(question), false)
-  assert.equal(JSON.stringify(logs.entries[0]).includes(payload.data.answer), false)
+  assert.equal(
+    JSON.stringify(logs.entries[0]).includes(payload.data.answer),
+    false,
+  )
 })
 
 test('logs invalid agent requests without including the submitted question', async (t) => {
@@ -312,7 +317,10 @@ test('refuses requests to perform write actions without calling the LLM', async 
     })
 
     assert.equal(response.status, 200)
-    assert.match(payload.data.answer, /Não posso executar ações nem alterar dados/)
+    assert.match(
+      payload.data.answer,
+      /Não posso executar ações nem alterar dados/,
+    )
     assert.equal(payload.data.coverage, 'none')
     assert.equal(payload.data.sources.length, 0)
     assert.equal(payload.data.suggestedRoute, action.route)
@@ -555,7 +563,8 @@ test('returns 504 on timeout, aborts the provider, and releases session and IP r
       llmAdapter: {
         generate({ signal }) {
           calls += 1
-          if (calls > 1) return Promise.resolve({ text: fakeSourceAnswer, usage: {} })
+          if (calls > 1)
+            return Promise.resolve({ text: fakeSourceAnswer, usage: {} })
           return new Promise(() => {
             signal.addEventListener(
               'abort',

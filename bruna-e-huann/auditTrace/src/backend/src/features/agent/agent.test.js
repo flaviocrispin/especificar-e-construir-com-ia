@@ -6,7 +6,9 @@ import test from 'node:test'
 import { fileURLToPath } from 'node:url'
 import { loadKnowledgeBase, retrieveKnowledge } from './index.js'
 
-const KNOWLEDGE_DIRECTORY = fileURLToPath(new URL('./knowledge/', import.meta.url))
+const KNOWLEDGE_DIRECTORY = fileURLToPath(
+  new URL('./knowledge/', import.meta.url),
+)
 
 function withKnowledgeDirectory(run) {
   const directory = mkdtempSync(path.join(os.tmpdir(), 'audittrace-agent-'))
@@ -51,9 +53,7 @@ test('loads validated rules and ISO reference sections from the knowledge base',
     ),
   )
 
-  const isoReference = knowledge.find(
-    ({ id }) => id === 'ISO27001-REFERENCIAS',
-  )
+  const isoReference = knowledge.find(({ id }) => id === 'ISO27001-REFERENCIAS')
   assert.equal(isoReference.kind, 'reference')
   assert.match(isoReference.text, /A\.8\.15/)
   assert.match(isoReference.text, /sem vinculá-lo a uma regra específica/)

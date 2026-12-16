@@ -89,7 +89,9 @@ function AppRoutes() {
           path="/agent"
           element={
             <Suspense
-              fallback={<LoadingState label="Carregando Assistente de regras" />}
+              fallback={
+                <LoadingState label="Carregando Assistente de regras" />
+              }
             >
               <AgentPage />
             </Suspense>

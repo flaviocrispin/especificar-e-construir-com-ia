@@ -65,7 +65,9 @@ before(async () => {
     server: { middlewareMode: true },
     appType: 'custom',
   })
-  agentApi = await vite.ssrLoadModule('/src/features/agent/services/agentApi.js')
+  agentApi = await vite.ssrLoadModule(
+    '/src/features/agent/services/agentApi.js',
+  )
   agentStoreFactory = await vite.ssrLoadModule(
     '/src/features/agent/storeFactory.js',
   )
@@ -81,7 +83,9 @@ before(async () => {
   ;({ useIdentityStore: identityStore } = await vite.ssrLoadModule(
     '/src/shared/stores/identityStore.js',
   ))
-  ;({ demoActors } = await vite.ssrLoadModule('/src/shared/mocks/demoActors.js'))
+  ;({ demoActors } = await vite.ssrLoadModule(
+    '/src/shared/mocks/demoActors.js',
+  ))
 })
 
 after(async () => {
@@ -155,10 +159,7 @@ test('agent API sends the session header, JSON request and a 60-second timeout',
   assert.deepEqual(response, serverResponse)
   assert.equal(requestUrl.pathname, '/api/agent/messages')
   assert.equal(requestOptions.method, 'POST')
-  assert.equal(
-    requestOptions.headers.get('x-agent-session'),
-    request.sessionId,
-  )
+  assert.equal(requestOptions.headers.get('x-agent-session'), request.sessionId)
   assert.deepEqual(JSON.parse(requestOptions.body), {
     conversationId: request.conversationId,
     question: request.question,
@@ -280,7 +281,10 @@ test('agent message renders markdown without raw HTML and restricts links to int
   assert.doesNotMatch(markup, /href="https:\/\/outside\.example"/)
   assert.doesNotMatch(markup, /href="javascript:/i)
   assert.equal((markup.match(/<details open=""/g) ?? []).length, 1)
-  assert.equal(getInternalDestination('/compras?fonte=api'), '/compras?fonte=api')
+  assert.equal(
+    getInternalDestination('/compras?fonte=api'),
+    '/compras?fonte=api',
+  )
   assert.equal(getInternalDestination('https://outside.example'), null)
   assert.equal(getInternalDestination('//outside.example'), null)
 })
@@ -302,7 +306,9 @@ test('agent store persists UUID session, conversations and server remaining', ()
   assert.equal(agentStore.getState().remaining, null)
   agentStore.getState().setRemainingFromServer(24)
 
-  const persisted = JSON.parse(sessionStorage.getItem('audittrace-agent-session'))
+  const persisted = JSON.parse(
+    sessionStorage.getItem('audittrace-agent-session'),
+  )
   assert.equal(persisted.state.sessionId, initial.sessionId)
   assert.equal(persisted.state.remaining, 24)
   assert.equal(persisted.state.conversations.length, 1)
