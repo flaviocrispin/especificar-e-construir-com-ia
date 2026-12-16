@@ -81,6 +81,19 @@ def test_nenhuma_linha_preenchida_devolve_lista_vazia():
     assert validacao.validar_ganhos_app(["", ""], ["", ""], ["", ""]) == []
 
 
+def test_app_do_perfil_sem_ganho_nem_corridas_e_ignorado():
+    # A tela já traz uma linha para cada app do perfil; quem não rodou num deles
+    # deixa o ganho em branco (revisão, "O que a IA errou": isso dava erro).
+    ganhos = validacao.validar_ganhos_app(["iFood", "99Food", "Keeta"], ["120,00", "", " "], ["14", "", ""])
+
+    assert ganhos == [GanhoApp("iFood", Decimal("120.00"), 14)]
+
+
+def test_app_com_corridas_mas_sem_ganho_continua_dando_erro():
+    with pytest.raises(ValueError, match="Aplicativo 2: Ganho: informe um número, como 12,50"):
+        validacao.validar_ganhos_app(["iFood", "99Food"], ["120,00", ""], ["14", "6"])
+
+
 @pytest.mark.parametrize(
     "apps, valores, corridas, mensagem",
     [
@@ -182,6 +195,18 @@ def test_fechar_turno_por_aplicativo_soma_o_ganho(cliente, conn, ana):
     assert "R$ 180,00 − R$ 18,00 combustível" in pagina
     assert '<section class="cartao por-app">' in pagina
     assert "<td>iFood</td><td>R$ 120,00</td><td>14</td><td>R$ 8,57</td>" in pagina  # 120 ÷ 14
+
+
+def test_fechar_turno_com_um_app_do_perfil_em_branco(cliente, conn, ana):
+    repositorio.salvar_apps(conn, ana, ["iFood", "99Food"])
+
+    resposta = cliente.post("/turnos/novo", data={
+        **TURNO, "app": ["iFood", "99Food", ""], "valor_app": ["120,00", "", ""], "corridas_app": ["14", "", ""],
+    })
+
+    assert resposta.status_code == 302
+    turno = repositorio.listar_turnos(conn, ana)[0]
+    assert turno.resultado.ganho == Decimal("120.00")
 
 
 def test_erro_num_aplicativo_mantem_o_que_foi_digitado(cliente, conn, ana):
