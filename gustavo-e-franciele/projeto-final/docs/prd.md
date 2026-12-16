@@ -101,7 +101,7 @@ A ideia nasceu da experiência de um integrante da dupla, que trabalha como entr
 
 - **CA6.1** — **Dado** que fechei vários turnos, **quando** abro o histórico, **então** vejo a lista do mais recente para o mais antigo, com data, horário, líquido, R$/km líquido e R$/hora líquido.
 - **CA6.2** — **Dado** que mudei o preço do combustível no perfil, **quando** abro um turno antigo, **então** ele continua com os valores calculados na época (premissa 6).
-- **CA6.3** — **Dado** dois usuários com turnos, **quando** cada um abre o histórico, **então** cada um vê só os próprios turnos; abrir o endereço de um turno de outra pessoa mostra "Turno não encontrado".
+- **CA6.3** — **Dado** dois usuários com turnos, **quando** cada um abre o histórico, **então** cada um vê só os próprios turnos; tentar abrir um turno de outra pessoa mostra "Turno não encontrado".
 - **CA6.4** — **Dado** que não tenho turnos, **quando** abro o histórico, **então** vejo "Nenhum turno fechado ainda" e um botão para fechar o primeiro.
 
 ### H7 — Custos de manutenção
