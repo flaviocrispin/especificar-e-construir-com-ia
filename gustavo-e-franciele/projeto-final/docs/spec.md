@@ -1,9 +1,9 @@
 # Especificação: fechar um turno e entender quanto sobrou de verdade
 
-> Autoria: Franciele (Pessoa A). Revisão: Gustavo (Pessoa B). Atualizada em 15/12/2026.
-> Base: [`prd.md`](prd.md) (H2 a H7), o protótipo em [`prototipo/`](prototipo/index.html) e as decisões em [`revisao.md`](revisao.md) (D1 a D12).
+> Autoria: Franciele (Pessoa A). Revisão: Gustavo (Pessoa B). Atualizada em 16/12/2026.
+> Base: [`prd.md`](prd.md) (H2 a H10), o protótipo em [`prototipo/`](prototipo/index.html) e as decisões em [`revisao.md`](revisao.md) (D1 a D22).
 > Esta spec é só de produto: o que a pessoa faz e o que ela vê. Como as telas foram construídas está em [`spec-tecnica.md`](spec-tecnica.md).
-> Conta, login e a página "Como usar" (H1 e H8 do PRD) não entram aqui: em todos os critérios abaixo, a pessoa já criou a conta e entrou.
+> Conta, login e a página "Como usar" (H1 e H8 do PRD) não entram aqui: em todos os critérios abaixo, a pessoa já criou a conta e entrou. As exceções são a navegação (seção 6) e a escolha do veículo no cadastro (S7.4).
 
 ## Por quê
 
@@ -52,7 +52,7 @@ A personagem é a Ana, entregadora de moto. Nas jornadas, ela usa mínimo de R$ 
 
 ## Critérios de sucesso
 
-A numeração entre parênteses é a dos critérios de aceite do PRD (ex.: CA3.1) ou a da decisão no [`revisao.md`](revisao.md) (ex.: D10). Os critérios marcados **(novo)** vieram do redesenho de 15/12 (D10 a D12) e ainda não têm critério no PRD.
+A numeração entre parênteses é a dos critérios de aceite do PRD (ex.: CA3.1) ou a da decisão no [`revisao.md`](revisao.md) (ex.: D10).
 
 ### 1. Configurar o veículo
 
@@ -70,10 +70,10 @@ A numeração entre parênteses é a dos critérios de aceite do PRD (ex.: CA3.1
 
   O guia termina com a dica de repetir duas ou três vezes e usar a média. Cada passo tem um desenho, com versão de moto e de carro (revisão D21).
 - **S1.6 (CA7.2, CA2.7, D5)** — **Dado** que ainda não salvei itens de manutenção, **quando** abro a manutenção, **então** vejo a lista pronta do tipo do meu veículo, com o aviso "Exemplo: confira no manual e na sua oficina". A lista de moto tem óleo e filtro, pneu dianteiro, pneu traseiro, pastilhas de freio, relação e fluido de freio. A de carro tem óleo e filtro, filtro de ar, jogo de pneus, pastilhas de freio, alinhamento e balanceamento, correia dentada e fluido de freio. Enquanto a lista é de exemplo, posso trocar para a do outro tipo.
-- **S1.7 (spec técnica P6, D12)** — **Dado** que a lista pronta está na tela, **quando** ainda não toquei em "Salvar itens", **então** ela não entra na conta dos turnos (manutenção R$ 0,00), e o aviso diz isso: "A lista só entra na conta dos turnos depois que você toca em Salvar itens".
-- **S1.8 (CA7.1)** — **Dado** um item "Óleo e filtro" de R$ 120,00 a cada 1.000 km, **quando** salvo, **então** vejo o custo do item: R$ 12,00 a cada 100 km (revisão D16). O custo por km aparece com 4 casas (revisão D1), e o total de todos os itens aparece no fim.
-- **S1.9 (CA7.3, spec técnica P5)** — **Dado** um item com custo negativo, ou km entre trocas igual a zero, negativo ou que não é número, **quando** salvo a lista, **então** vejo qual item e qual campo estão inválidos (ex.: "Item 2: Km entre trocas: precisa ser maior que zero"), **nenhum** item é salvo e a lista volta como eu digitei.
-- **S1.10 (spec técnica P4, D6)** — **Dado** a lista de manutenção, **quando** toco em "Adicionar item", **então** aparece uma linha em branco e nada é salvo.
+- **S1.7 (D12)** — **Dado** que a lista pronta está na tela, **quando** ainda não toquei em "Salvar itens", **então** ela não entra na conta dos turnos (manutenção R$ 0,00), e o aviso diz isso: "A lista só entra na conta dos turnos depois que você toca em Salvar itens".
+- **S1.8 (CA7.1)** — **Dado** um item "Óleo e filtro" de R$ 120,00 a cada 1.000 km, **quando** salvo, **então** vejo o custo do item: R$ 12,00 a cada 100 km (revisão D16), e o total de todos os itens aparece no fim, também a cada 100 km.
+- **S1.9 (CA7.3)** — **Dado** um item com custo negativo, ou km entre trocas igual a zero, negativo ou que não é número, **quando** salvo a lista, **então** vejo qual item e qual campo estão inválidos (ex.: "Item 2: Km entre trocas: precisa ser maior que zero"), **nenhum** item é salvo e a lista volta como eu digitei.
+- **S1.10 (D6)** — **Dado** a lista de manutenção, **quando** toco em "Adicionar item", **então** aparece uma linha em branco e nada é salvo.
   - **Item marcado em "Remover":** sai da lista quando salvo.
   - **Linha deixada em branco:** salvar mostra o erro daquele item.
   - **Todos os itens removidos:** a manutenção passa a R$ 0,00 e a lista de exemplo volta a aparecer.
@@ -81,7 +81,7 @@ A numeração entre parênteses é a dos critérios de aceite do PRD (ex.: CA3.1
 ### 2. Fechar um turno
 
 - **S2.1 (CA3.7)** — **Dado** que ainda não configurei o perfil, **quando** tento fechar um turno, **então** sou levado ao perfil com o aviso "Configure seu veículo antes de fechar um turno".
-- **S2.2 (novo, D10)** — **Dado** que abro a tela de fechar turno, **quando** vejo o formulário, **então** a data já vem com o dia de hoje e posso trocá-la. São seis campos: data, início, fim, ganho bruto, km inicial e km final.
+- **S2.2 (CA10.3, D10)** — **Dado** que abro a tela de fechar turno, **quando** vejo o formulário, **então** a data já vem com o dia de hoje e posso trocá-la (ex.: para fechar o turno de ontem). São seis campos: data, início, fim, ganho bruto, km inicial e km final.
 - **S2.3 (CA3.1)** — **Dado** perfil de 40 km/l com combustível a R$ 6,00 e sem itens de manutenção, **quando** fecho um turno com ganho de R$ 180,00, km de 12.000 a 12.120 e horário das 18:00 às 23:00, **então** o turno é salvo e vejo o resultado dele (critérios da seção 3).
 - **S2.4 (CA3.2)** — **Dado** início às 19:00 e fim à 01:30, **quando** fecho o turno, **então** a duração é 6h30 e o turno fica com a data do dia em que começou.
 - **S2.5 (CA3.5)** — **Dado** km final igual ao inicial (0 km rodado), **quando** fecho o turno, **então** o turno é salvo, o combustível é R$ 0,00 e o R$/km aparece como "—", sem veredito de km.
@@ -94,7 +94,7 @@ A numeração entre parênteses é a dos critérios de aceite do PRD (ex.: CA3.1
   | Km final menor que o inicial | "O km final não pode ser menor que o inicial" |
   | Ganho negativo | "Ganho: não pode ser negativo" |
   | Ganho que não é número | "Ganho: informe um número, como 12,50" |
-- **S2.8 (novo, D10)** — **Dado** que ainda não fiz tudo o que o app precisa (configurar o veículo, salvar a manutenção e fechar o primeiro turno), **quando** abro a tela de fechar turno, **então** vejo o cartão "Primeiros passos" com os três passos nessa ordem, o progresso (ex.: "1 de 3") e os passos já feitos marcados.
+- **S2.8 (CA3.9, D10)** — **Dado** que já configurei o veículo, mas ainda não salvei a manutenção ou não fechei nenhum turno, **quando** abro a tela de fechar turno, **então** vejo o cartão "Primeiros passos" com os três passos nessa ordem, o progresso (ex.: "1 de 3") e os passos já feitos marcados.
   - **Turno fechado sem manutenção salva:** o cartão continua pedindo a manutenção ("2 de 3").
   - **Os três passos feitos:** o cartão some.
 
@@ -112,7 +112,7 @@ A numeração entre parênteses é a dos critérios de aceite do PRD (ex.: CA3.1
 - **S3.5 (CA4.3)** — **Dado** meta de R$ 30,00 por hora, **quando** o turno tem R$ 32,40 por hora líquido, **então** o veredito de hora é "atingiu". Com R$ 29,99, é "abaixo".
 - **S3.6 (CA4.4)** — **Dado** perfil sem mínimo por km (ou sem meta por hora), **quando** vejo o resultado, **então** os números aparecem normalmente e aquele veredito não aparece.
 - **S3.7 (CA3.6)** — **Dado** que o combustível custou mais do que o ganho (R$ 10,50 com 100 km, sem manutenção), **quando** vejo o resultado, **então** o combustível é R$ 15,00, o líquido aparece negativo e em vermelho (−R$ 4,50), e os vereditos são "abaixo".
-- **S3.8 (novo, D11)** — **Dado** mínimo de R$ 1,40 por km e meta de R$ 30,00 por hora, **quando** vejo o resultado do turno do S2.3, **então**:
+- **S3.8 (CA4.6, D11)** — **Dado** mínimo de R$ 1,40 por km e meta de R$ 30,00 por hora, **quando** vejo o resultado do turno do S2.3, **então**:
   - um medidor compara o R$ 1,35 por km com o mínimo de R$ 1,40 e aparece como "abaixo";
   - outro compara o R$ 32,40 por hora com a meta de R$ 30,00 e aparece como "atingiu";
   - sem mínimo nem meta, não há medidor.
@@ -135,12 +135,24 @@ A numeração entre parênteses é a dos critérios de aceite do PRD (ex.: CA3.1
 
 - **S5.1 (CA6.1)** — **Dado** que fechei vários turnos, **quando** abro o histórico, **então** vejo a lista do mais recente para o mais antigo, cada um com data, horário, líquido, R$/km líquido e R$/hora líquido. Tocar num turno abre o resultado dele.
 - **S5.2 (CA6.4)** — **Dado** que não tenho turnos, **quando** abro o histórico, **então** vejo "Nenhum turno fechado ainda" e um botão para fechar o primeiro.
-- **S5.3 (CA6.3, spec técnica P7)** — **Dado** dois usuários com turnos, **quando** cada um abre o histórico, **então** cada um vê só os próprios turnos. Abrir o endereço de um turno de outra pessoa mostra "Turno não encontrado", igual a um turno que não existe, e também não deixa lançar corrida nele.
+- **S5.3 (CA6.3)** — **Dado** dois usuários com turnos, **quando** cada um abre o histórico, **então** cada um vê só os próprios turnos. Tentar abrir um turno de outra pessoa mostra "Turno não encontrado", igual a um turno que não existe, e também não deixa lançar corrida nele.
 
-### 6. Em todas as telas (novo, D10)
+### 6. Em todas as telas (CA1.10, D10)
 
-- **S6.1** — **Dado** que estou dentro do app no celular, **quando** quero mudar de tela, **então** encontro abas fixas embaixo, ao alcance do polegar: Fechar turno, Histórico, Manutenção e Perfil.
+- **S6.1** — **Dado** que estou dentro do app, **quando** quero mudar de tela, **então** encontro Fechar turno, Histórico, Manutenção e Perfil sempre à mão: no celular, em abas fixas embaixo, ao alcance do polegar; no computador, num menu lateral.
 - **S6.2** — **Dado** que quero sair da conta, **quando** procuro "Sair", **então** ele fica na tela do perfil, e não nas abas. "Como usar" fica no topo.
+
+### 7. Melhorias de 15/12 (Gustavo, depois de usar o app)
+
+Critérios no PRD: CA1.9, CA7.8, CA8.3, H9 e H10. Resumo para quem lê a spec:
+
+- **S7.1 (CA9.1, CA9.3)** — **Dado** que trabalho no iFood e no 99Food, **quando** fecho o turno, **então** informo o total de cada aplicativo e em quantas corridas, sem lançar corrida por corrida; a soma vira o ganho.
+- **S7.2 (CA9.4)** — **Dado** turnos separados por aplicativo, **quando** abro Histórico → Aplicativos, **então** vejo qual aplicativo rendeu mais, com valor por corrida e parte do ganho.
+- **S7.3 (CA10.1, CA10.2)** — **Dado** que trabalho na janta, **quando** toco em "Janta", **então** início e fim são preenchidos com os horários que defini no perfil.
+- **S7.4 (CA1.9)** — **Dado** que estou criando a conta, **quando** escolho moto ou carro, **então** a lista de manutenção e o guia de consumo já vêm do meu tipo.
+- **S7.5 (CA8.3)** — **Dado** que nunca usei o app, **quando** começo o tutorial, **então** ele me leva pelas telas de verdade, destacando o que fazer em cada uma.
+
+**Fora desta spec, mas no PRD:** criar conta, entrar, sair, nome e telefone (H1) e a página "Como usar" (H8).
 
 ## Fora do escopo
 
@@ -159,15 +171,3 @@ A numeração entre parênteses é a dos critérios de aceite do PRD (ex.: CA3.1
 - importar ganhos e km das plataformas automaticamente;
 - gráficos, exportação para planilha e app instalável no celular;
 - vários veículos por usuário.
-
-### 7. Melhorias de 15/12 (Gustavo, depois de usar o app)
-
-Critérios no PRD: CA1.9, CA7.8, CA8.3, H9 e H10. Resumo para quem lê a spec:
-
-- **S7.1 (CA9.1, CA9.3)** — **Dado** que trabalho no iFood e no 99Food, **quando** fecho o turno, **então** informo o total de cada aplicativo e em quantas corridas, sem lançar corrida por corrida; a soma vira o ganho.
-- **S7.2 (CA9.4)** — **Dado** turnos separados por aplicativo, **quando** abro Histórico → Aplicativos, **então** vejo qual aplicativo rendeu mais, com valor por corrida e parte do ganho.
-- **S7.3 (CA10.1, CA10.2)** — **Dado** que trabalho na janta, **quando** toco em "Janta", **então** início e fim são preenchidos com os horários que defini no perfil.
-- **S7.4 (CA1.9)** — **Dado** que estou criando a conta, **quando** escolho moto ou carro, **então** a lista de manutenção e o guia de consumo já vêm do meu tipo.
-- **S7.5 (CA8.3)** — **Dado** que nunca usei o app, **quando** começo o tutorial, **então** ele me leva pelas telas de verdade, destacando o que fazer em cada uma.
-
-**Fora desta spec, mas no PRD:** criar conta, entrar, sair, nome e telefone (H1) e a página "Como usar" (H8).

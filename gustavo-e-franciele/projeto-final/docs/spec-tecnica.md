@@ -1,6 +1,6 @@
 # Especificação técnica: FechaTurno
 
-> Autoria: Franciele (Pessoa A). Revisão: Gustavo (Pessoa B). Atualizada em 15/12/2026.
+> Autoria: Franciele (Pessoa A). Revisão: Gustavo (Pessoa B). Atualizada em 16/12/2026.
 > **O que é este arquivo:** como as telas foram construídas. São as rotas, os formatos, os requisitos de tela e as decisões P1 a P8, citadas no código e nos testes como "spec técnica P…".
 > **Onde está o resto:**
 > - o produto (por quê, jornadas, critérios de sucesso e fora do escopo) está em [`spec.md`](spec.md);
@@ -8,7 +8,7 @@
 > - a arquitetura e a segurança estão em [`design.md`](design.md);
 > - o contrato entre front-end e back-end está no `CLAUDE.md`;
 > - a ligação de cada critério ao teste está em [`plano.md`](plano.md) (grupos A a G) e em `tests/test_painel.py`, para o redesenho de 15/12;
-> - as decisões de tela estão em [`revisao.md`](revisao.md) (D1 a D15).
+> - as decisões de tela estão em [`revisao.md`](revisao.md) (D1 a D22).
 
 ## Telas e rotas
 

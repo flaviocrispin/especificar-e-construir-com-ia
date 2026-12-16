@@ -137,7 +137,7 @@ As telas e os testes da Franciele foram mantidos. As mudanças vieram por cima.
 #### D14 — Redesenho de 15/12 na spec antes de estar no PRD
 
 - **Dúvida:** os primeiros passos, a data de hoje, os medidores e as abas (D10 a D12) estão implementados e testados (`tests/test_painel.py`), mas não têm critério de aceite no PRD.
-- **Decisão:** entram na spec marcados como **(novo)** (S2.2, S2.8, S3.8 e seção 6). **Pendência:** escrever os critérios correspondentes no PRD (H3 e H4). *Resolvida em 15/12 pelo Gustavo: CA3.9 (primeiros passos), CA4.6 (medidores) e CA10.3 (data de hoje).*
+- **Decisão:** entram na spec marcados como **(novo)** (S2.2, S2.8, S3.8 e seção 6). **Pendência:** escrever os critérios correspondentes no PRD (H3 e H4). *Resolvida em 15/12 pelo Gustavo: CA3.9 (primeiros passos), CA4.6 (medidores) e CA10.3 (data de hoje). Completada pela Franciele em 15/12 (`e6239cd`): o CA3.9 passou a exigir o perfil salvo, como no CA3.7, o CA10.3 ganhou a data que volta quando há erro, e a navegação virou o CA1.10. Em 16/12, a spec trocou os "(novo)" por esses critérios (S2.2, S2.8, S3.8 e seção 6).*
 - **Decidido por:** Franciele.
 
 #### D15 — Meta de R$ 25,00 por hora nas jornadas
