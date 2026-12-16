@@ -188,6 +188,23 @@ Usando o app no celular e no computador, o Gustavo pediu sete mudanças. Fizemos
 - **Teste mudado:** `test_pagina_nao_tem_javascript` virou `test_javascript_so_do_proprio_app_e_como_extra`: só scripts de `/static/`, com `defer`, e nenhum código escrito dentro da página.
 - **Como conferimos o JavaScript:** o pytest não roda JavaScript. O tutorial foi percorrido do cadastro ao resultado num Chrome automatizado (Playwright), sem nenhum erro no console.
 
+### Alternativas do protótipo (16/12/2026)
+
+#### D23 — Resumo da semana no histórico
+
+- **Pergunta:** a pergunta em aberto 1 do PRD diz: "O histórico deve mostrar um resumo da semana (soma do líquido e médias), ou isso fica para depois?". O retorno da aula 4 pediu duas alternativas lado a lado.
+- **Alternativas no protótipo:** os mesmos três turnos (09, 10 e 11/12/2026) nas duas telas, lado a lado em [`prototipo/historico-alternativas.html`](prototipo/historico-alternativas.html):
+  - **A, só a lista** ([`historico-alternativa-a.html`](prototipo/historico-alternativa-a.html)): é o app de hoje;
+  - **B, com o resumo da semana** ([`historico-alternativa-b.html`](prototipo/historico-alternativa-b.html)): um painel antes da lista, com a semana de 07/12 a 13/12, 3 turnos, R$ 386,00 de líquido, R$ 1,17 por km, R$ 24,90 por hora, 330 km e 15h30.
+
+| | A: só a lista | B: com o resumo da semana |
+|---|---|---|
+| Prós | Já existe e está testada (CA6.1, CA6.4). A lista aparece inteira na primeira tela do celular. Não cria regra nova. | Responde direto "quanto sobrou na semana?", que hoje exige somar de cabeça. As médias ponderadas mostram a semana como ela foi, sem um turno curto pesar igual a um longo. |
+| Contras | Para saber o total da semana, a pessoa soma os turnos sozinha. | Cria duas regras que o PRD não define: o que é "semana" (de segunda a domingo ou os últimos 7 dias) e como calcular a média (ponderada, como no protótipo, ou simples). Exige critérios novos no PRD, funções e testes no back-end e mudanças na tela. No celular, o painel empurra a lista de turnos para fora da primeira tela. |
+
+- **Recomendação (Claude):** ficar com **A** até a apresentação e deixar **B** registrada para depois, com as duas regras já propostas: semana de segunda a domingo e médias ponderadas, que são o líquido somado dividido pelo total de km e pelo total de horas. A recomendação segue o retorno do professor de 16/12 ("nada novo sem estar na spec") e a spec, que já põe o resumo da semana em "Fica para depois".
+- **Decisão:** *pendente: Franciele e Gustavo.*
+
 ### O que a IA errou e como corrigimos
 
 1. **Dublê diferente da função real.** Enquanto `para_horario` não existia, os testes de rota usavam um dublê com a mensagem "Início: informe um horário, como 18:00". A função real diz "Início: informe o horário como 18:30". Como nenhum teste conferia essa mensagem, a diferença passaria despercebida. Corrigido no `refactor(rotas)` (`e57e0f8`): o dublê saiu e o teste de turno inválido ganhou os casos de horário e data com as mensagens reais, conferidos por mutação.
