@@ -167,14 +167,16 @@ def validar_item(nome, custo, km_intervalo, marca=""):
 def validar_ganhos_app(apps, valores, corridas):
     """Linhas "aplicativo, ganho, corridas" do formulário viram GanhoApp (revisão D18).
 
-    Linha toda em branco é ignorada. Corridas em branco valem 0 (não informado).
+    Linha sem ganho e sem corridas é ignorada, mesmo com o nome do app: a tela já traz
+    os apps do perfil, e quem não rodou num deles deixa a linha assim.
+    Corridas em branco valem 0 (não informado).
     Os erros dizem a linha: "Aplicativo 2: escolha o aplicativo".
     """
     ganhos, vistos = [], {}  # nome em minúsculas -> nome como apareceu primeiro
     for numero, (app, valor, qtd) in enumerate(zip(apps, valores, corridas), start=1):
         app, valor, qtd = (app or "").strip(), (valor or "").strip(), (qtd or "").strip()
-        if not (app or valor or qtd):
-            continue
+        if not (valor or qtd):
+            continue  # linha em branco ou app do perfil em que a pessoa não rodou hoje
         prefixo = f"Aplicativo {numero}"
         if not app:
             raise ValueError(f"{prefixo}: escolha o aplicativo")
