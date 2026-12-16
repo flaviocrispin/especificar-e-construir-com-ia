@@ -3,7 +3,7 @@
 **ID:** SPEC-002  
 **Status:** Pronto para revisão do trio  
 **Domínio:** Homologação de fornecedores (regras de homologação)  
-**Origem:** `docs/prd.md` (Histórias 1, 2, 3 e 5; Critério 4.4)  
+**Origem:** `docs/prd.md` (Histórias 1, 2, 3 e 5; Critérios 2.5, 4.1, 4.2 e 4.4)  
 **Depende de:** SPEC-001 (consulta à Receita Federal)
 
 ## 1. Visão Geral e Objetivo
@@ -33,9 +33,17 @@ O CNPJ é conferido primeiro. Se for válido, as três regras seguintes são **t
 | 2 | Tempo de abertura | 180 dias corridos ou mais até a data da consulta, no horário de Brasília | `Empresa aberta há <N> dias (mínimo: 180 dias)` |
 | 3 | Ramo da compra | CNAE principal ou pelo menos um CNAE secundário entre os ramos aceitos para o tipo de compra | `Nenhum CNAE da empresa atende ao tipo de compra <nome do tipo>` |
 
+Com o CNPJ válido, a Receita Federal é consultada (SPEC-001), e o resultado da consulta decide o que acontece:
+
+| Resultado da consulta (SPEC-001) | Decisão |
+| :--- | :--- |
+| Dados obtidos | As regras 1, 2 e 3 são aplicadas |
+| CNPJ não encontrado | **INAPTO** com o único motivo `CNPJ não encontrado na Receita Federal`, sem razão social |
+| Falha com causa | **NÃO VERIFICADO** com a causa exatamente como a SPEC-001 informou, sem motivos e sem razão social |
+
 Se a Receita Federal informa uma data de abertura posterior à data da consulta, o dado é inconsistente: o resultado é **NÃO VERIFICADO**, e as regras 1, 2 e 3 não são aplicadas.
 
-Resultado: **APTO** quando nenhuma regra falha (informa o CNAE que atendeu ao ramo e se é o principal ou um secundário); **INAPTO** quando ao menos uma falha (lista de 1 a 3 motivos); **NÃO VERIFICADO** quando a consulta à Receita Federal falha ou a data de abertura é inconsistente.
+Resultado: **APTO** quando nenhuma regra falha (informa o CNAE que atendeu ao ramo e se é o principal ou um secundário); **INAPTO** quando ao menos uma regra falha (lista de 1 a 3 motivos), quando o CNPJ é inválido ou quando a Receita Federal confirma que o CNPJ não existe (um único motivo); **NÃO VERIFICADO** quando a consulta à Receita Federal falha ou a data de abertura é inconsistente.
 
 Tipos de compra e ramos aceitos usados nos exemplos:
 
@@ -71,7 +79,7 @@ Em todos os critérios abaixo, a data da consulta é **10/12/2026**. Todos os da
   1. `Situação cadastral: BAIXADA (exigido: ATIVA)`
   2. `Empresa aberta há 90 dias (mínimo: 180 dias)`
   3. `Nenhum CNAE da empresa atende ao tipo de compra Informática`
-* **CA-02.5 (PRD 4.4):** **Dado** a empresa Comercial Vale Azul Ltda do CA-02.4, mas com a Receita Federal informando abertura em `11/12/2026`, um dia depois da data da consulta, **Quando** for validada para o tipo Informática, **Então** o resultado é NÃO VERIFICADO, informando que a data de abertura é inconsistente, **E** nenhum motivo de reprovação é listado.
+* **CA-02.5 (PRD 4.4):** **Dado** a empresa Comercial Vale Azul Ltda do CA-02.4, mas com a Receita Federal informando abertura em `11/12/2026`, um dia depois da data da consulta, **Quando** for validada para o tipo Informática, **Então** o resultado é NÃO VERIFICADO com a causa `Data de abertura inconsistente: a Receita Federal informou uma data posterior à consulta.` **E** nenhum motivo de reprovação é listado.
 
 ### US-03 — CNPJ conferido antes da consulta
 **Como** analista de homologação,  
@@ -93,11 +101,20 @@ Em todos os critérios abaixo, a data da consulta é **10/12/2026**. Todos os da
 * **CA-04.3 (PRD 5.3):** **Dado** que a lista de tipos de compra não existe ou está com erro, **Quando** uma validação for pedida, **Então** nenhuma validação é feita, a Receita Federal não é consultada **E** o problema na lista é informado, com o detalhe do que está errado.
 * **CA-04.4 (PRD 3.3):** **Dado** um tipo de compra que não está na lista, como `moveis`, **Quando** uma validação for pedida, **Então** a validação não acontece, a Receita Federal não é consultada **E** é informado `Tipo de compra inválido`.
 
+### US-05 — Decisão a partir do resultado da consulta
+**Como** analista de homologação,  
+**Quero** que só um CNPJ comprovadamente inexistente reprove o fornecedor, e que uma falha da consulta nunca decida por ele,  
+**Para** reprovar com segurança e saber quando preciso tentar de novo.
+
+* **CA-05.1 (PRD 2.5):** **Dado** o CNPJ `99.888.777/0001-00`, com dígitos verificadores válidos, **E** a Receita Federal confirmando que ele não existe (SPEC-001, CA-02.1), **Quando** for validado para o tipo Informática, **Então** o resultado é INAPTO com o único motivo `CNPJ não encontrado na Receita Federal`, o CNPJ `99.888.777/0001-00`, o tipo Informática **E** nenhuma razão social.
+* **CA-05.2 (PRD 4.2):** **Dado** o CNPJ `44.333.222/0001-00` **E** a consulta à Receita Federal falhando com a causa `Limite de consultas da API atingido. Aguarde alguns minutos.` (SPEC-001, CA-03.2), **Quando** for validado para o tipo Limpeza, **Então** o resultado é NÃO VERIFICADO com essa causa, sem nenhuma alteração no texto, **E** sem motivos de reprovação nem razão social.
+* **CA-05.3 (PRD 4.1):** **Dado** o CNPJ `22.111.000/0001-00` **E** a consulta à Receita Federal falhando com a causa `A Receita Federal não respondeu corretamente (erro 503). Tente novamente.` (SPEC-001, CA-03.3), **Quando** for validado para o tipo Material de escritório, **Então** o resultado é NÃO VERIFICADO com essa causa, sem nenhuma alteração no texto, **E** nenhuma regra de homologação é aplicada.
+
 ## 6. Invariantes de Domínio
 1. **Todas as regras avaliadas:** com CNPJ válido e data de abertura consistente, as regras 1, 2 e 3 são sempre avaliadas, mesmo que uma anterior já tenha falhado. Os motivos aparecem na ordem da tabela da seção 4.
-2. **No máximo 3 motivos:** um INAPTO tem de 1 a 3 motivos. CNPJ inválido gera um único motivo.
-3. **Textos exatos:** os motivos usam exatamente os textos da seção 4, que são os do PRD.
-4. **Falha técnica nunca decide:** sem os dados da Receita Federal ou com dados inconsistentes, o resultado é NÃO VERIFICADO, nunca APTO nem INAPTO.
+2. **No máximo 3 motivos:** um INAPTO tem de 1 a 3 motivos. CNPJ inválido e CNPJ não encontrado geram um único motivo.
+3. **Textos exatos:** os motivos usam exatamente os textos da seção 4, que são os do PRD. As causas de falha da consulta são repassadas exatamente como a SPEC-001 as informa.
+4. **Falha técnica nunca decide:** só a confirmação da Receita Federal de que o CNPJ não existe reprova sem os dados da empresa. Qualquer falha da consulta ou dado inconsistente resulta em NÃO VERIFICADO, nunca APTO nem INAPTO.
 5. **Comparação por dígitos:** CNPJ e CNAEs são comparados só pelos dígitos, com ou sem pontuação.
 6. **Os CNAEs vêm da Receita Federal:** a validação confere o CNAE principal e todos os secundários da empresa, qualquer que seja a quantidade. A analista nunca informa CNAEs.
 
@@ -107,9 +124,11 @@ Em todos os critérios abaixo, a data da consulta é **10/12/2026**. Todos os da
 * **Tipo inexistente:** a validação não acontece e é informado `Tipo de compra inválido` (CA-04.4).
 * **Data de abertura no futuro:** resultado NÃO VERIFICADO, antes das regras 1 a 3 (CA-02.5).
 * **CNPJ inválido não é erro técnico:** é um resultado INAPTO com o único motivo `CNPJ inválido`, sem consultar a Receita Federal.
+* **CNPJ não encontrado:** resultado INAPTO com o único motivo `CNPJ não encontrado na Receita Federal` (CA-05.1).
+* **Falha da consulta:** resultado NÃO VERIFICADO com a causa informada pela SPEC-001, sem aplicar as regras (CA-05.2 e CA-05.3).
 
 ## 8. Fora do Escopo (Restrições Negativas)
-* **Não** consultar a Receita Federal nem tratar as falhas da consulta: isso é da SPEC-001.
+* **Não** consultar a Receita Federal nem definir as causas das falhas da consulta: isso é da SPEC-001. Esta spec só converte o resultado da consulta na decisão (seção 4).
 * **Não** definir como o formulário e o resultado aparecem para a analista: isso é da SPEC-003.
 * **Não** validar vários CNPJs de uma vez (validação em lote).
 * **Não** aceitar CNAEs informados pela analista nem permitir editá-los.

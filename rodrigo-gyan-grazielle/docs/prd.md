@@ -150,7 +150,12 @@ uma irregular por falha técnica.
 **Critério 4.1**
 Dado que a API está fora do ar, retorna erro ou não responde dentro do tempo limite
 Quando valido um CNPJ válido
-Então vejo NÃO VERIFICADO com uma descrição curta do erro e o botão Tentar novamente, que repete a mesma consulta
+Então vejo NÃO VERIFICADO com a causa e o botão Tentar novamente, que repete a mesma consulta
+E a causa é:
+- "A Receita Federal não respondeu corretamente (erro <código>). Tente novamente." quando a API está fora do ar, responde com erro ou diz "não encontrado" sem confirmar que o CNPJ não existe (ex.: erro 503, erro 404);
+- "Não foi possível conectar à Receita Federal. Verifique a conexão e tente novamente." quando não há conexão com a API;
+- "A resposta da API não pôde ser lida." quando a resposta não pode ser lida;
+- a do Critério 4.5, quando a API não responde dentro do tempo limite.
 
 **Critério 4.2**
 Dado que a API recusa a consulta por excesso de requisições (429)
@@ -165,7 +170,8 @@ Então vejo NÃO VERIFICADO indicando qual informação faltou, como "A resposta
 **Critério 4.4**
 Dado que a API retorna uma data de abertura posterior à data da consulta
 Quando valido o fornecedor
-Então vejo NÃO VERIFICADO informando que a data de abertura é inconsistente
+Então vejo NÃO VERIFICADO com a causa "Data de abertura inconsistente: a Receita Federal informou uma data posterior à consulta."
+E nenhum motivo de reprovação é listado
 
 **Critério 4.5**
 Dado que a API não responde em até 10 segundos
