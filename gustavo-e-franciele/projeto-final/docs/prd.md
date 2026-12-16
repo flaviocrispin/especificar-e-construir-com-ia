@@ -103,6 +103,11 @@ A ideia nasceu da experiência de um integrante da dupla, que trabalha como entr
 - **CA6.2** — **Dado** que mudei o preço do combustível no perfil, **quando** abro um turno antigo, **então** ele continua com os valores calculados na época (premissa 6).
 - **CA6.3** — **Dado** dois usuários com turnos, **quando** cada um abre o histórico, **então** cada um vê só os próprios turnos; tentar abrir um turno de outra pessoa mostra "Turno não encontrado".
 - **CA6.4** — **Dado** que não tenho turnos, **quando** abro o histórico, **então** vejo "Nenhum turno fechado ainda" e um botão para fechar o primeiro.
+- **CA6.5** — **Dado** que fechei mais de um turno no mesmo dia, **quando** abro o histórico, **então** vejo o total do dia antes dos turnos desse dia: quantos turnos, o líquido somado, o R$/km líquido e o R$/hora líquido do dia. Um dia com um turno só não repete o total.
+- **CA6.6** — **Dado** que tenho turnos, **quando** abro o histórico, **então** vejo no topo o resumo da semana do turno mais recente, de segunda a domingo: as datas, quantos turnos, o líquido somado, o R$/km líquido, o R$/hora líquido, os km rodados e as horas.
+- **CA6.7** — **Dado** que fechei mais de um turno no mesmo dia, **quando** vejo o resultado de um deles, **então** vejo também o total do dia: quantos turnos e o líquido somado, com um link para o histórico.
+
+As médias do dia e da semana são ponderadas: o líquido somado dividido pelos km somados e pelas horas somadas (revisão D23). O turno conta no dia em que começou. Sem km rodados, o R$/km aparece como "—".
 
 ### H7 — Custos de manutenção
 
@@ -144,7 +149,7 @@ A ideia nasceu da experiência de um integrante da dupla, que trabalha como entr
 
 ## Perguntas em aberto
 
-1. O histórico deve mostrar um **resumo da semana** (soma do líquido e médias), ou isso fica para depois?
+1. ~~O histórico deve mostrar um **resumo da semana** (soma do líquido e médias), ou isso fica para depois?~~ Resolvida em 16/12 (revisão D23): o resumo da semana e o total do dia entraram no H6 (CA6.5 a CA6.7).
 2. O usuário pode **editar** ou **excluir** um turno já fechado? Se puder editar, o cálculo usa o perfil da época ou o atual?
 3. Um turno pode durar **mais de 24 horas**? (Hoje o horário de fim menor que o de início sempre significa "dia seguinte".)
 

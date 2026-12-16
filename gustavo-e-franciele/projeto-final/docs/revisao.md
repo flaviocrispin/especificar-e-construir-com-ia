@@ -206,7 +206,10 @@ Usando o app no celular e no computador, o Gustavo pediu sete mudanças. Fizemos
 | Contras | Para saber o total da semana, a pessoa soma os turnos sozinha. | Cria duas regras que o PRD não define: o que é "semana" (de segunda a domingo ou os últimos 7 dias) e como calcular a média (ponderada, como no protótipo, ou simples). Exige critérios novos no PRD, funções e testes no back-end e mudanças na tela. No celular, o painel empurra a lista de turnos para fora da primeira tela. |
 
 - **Recomendação (Claude):** ficar com **A** até a apresentação e deixar **B** registrada para depois, com as duas regras já propostas: semana de segunda a domingo e médias ponderadas, que são o líquido somado dividido pelo total de km e pelo total de horas. A recomendação segue o retorno do professor de 16/12 ("nada novo sem estar na spec") e a spec, que já põe o resumo da semana em "Fica para depois".
-- **Decisão:** *pendente: Franciele e Gustavo.*
+- **Decisão (Gustavo, 16/12):** **B**, com o total do dia. Usando o app no celular, o Gustavo fez o almoço na Keeta e a janta no iFood, em dois turnos, e não achou em lugar nenhum quanto sobrou no dia. Para quem trabalha em vários turnos, o total do dia é a pergunta mais comum, e a semana vem logo depois. Por isso a recomendação de esperar não foi seguida.
+- **Regras:** semana de segunda a domingo, a do turno mais recente; médias ponderadas (líquido somado ÷ km somados e ÷ horas somadas); o turno conta no dia em que começou; o total do dia só aparece quando o dia tem dois turnos ou mais.
+- **Como respeitamos o "nada novo sem estar na spec":** os critérios CA6.5 a CA6.7 e a jornada J6 entraram no PRD e na spec num commit `docs` antes de qualquer teste. Depois veio o TDD de sempre: `test(historico)` vermelho e `feat(historico)` verde.
+- **Franciele:** *a confirmar.*
 
 ### O que a IA errou e como corrigimos
 

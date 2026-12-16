@@ -178,6 +178,7 @@ Commits de B: `test(validacao): ...` e `feat(validacao): ...`, mais `docs: adici
 | Marca da peça | D20 | `test`/`feat(manutencao)` |
 | Guia de consumo com desenhos | D21 | `test`/`feat(perfil)` |
 | Tutorial guiado | D22 | `test`/`feat(tutorial)` |
+| Total do dia e resumo da semana (16/12) | D23 | `docs(spec)`, depois `test`/`feat(historico)` |
 
 #### Grupo H: redesenho de 15/12 (Gustavo, `tests/test_painel.py`)
 
@@ -279,6 +280,6 @@ python -c "import re,pathlib; [print(f,l) for f in pathlib.Path('.').rglob('*.md
 - **15 e 16/12:**
   - Dupla: T0 primeiro, porque muda o que o README (G4) vai dizer; depois T4.
   - Franciele: F3 e F4; F5 → F6; F7 → F8. Combinar o horário da outra dupla logo.
-  - Nenhuma funcionalidade nova até a apresentação (retorno do professor de 16/12).
+  - Nenhuma funcionalidade nova até a apresentação (retorno do professor de 16/12). Exceção: o total do dia e o resumo da semana (D23), pedidos depois de usar o app, entraram primeiro na spec (CA6.5 a CA6.7, J6) e só depois no código.
   - Gustavo: G6 (revisão) e G7; o README e o roteiro já têm rascunho.
 - **17/12:** ensaio do roteiro (G5), depois T1 → T2 → T3.

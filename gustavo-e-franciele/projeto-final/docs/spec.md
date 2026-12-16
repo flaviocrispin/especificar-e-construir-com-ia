@@ -50,6 +50,12 @@ A personagem é a Ana, entregadora de moto. Nas jornadas, ela usa mínimo de R$ 
 - Vê os turnos do mais recente ao mais antigo, cada um com data, horário, líquido, R$/km líquido e R$/hora líquido.
 - Toca no turno de 11/12 para rever o detalhe. Mesmo depois de ter mudado o preço do combustível no perfil, esse turno continua com os valores da época.
 
+**J6. Dois turnos no mesmo dia.** Na terça, 15/12, Ana faz o almoço só na Keeta e a janta só no iFood. O perfil é o da J1 (combustível e manutenção somam R$ 0,30 por km).
+- Almoço, das 11:00 às 15:00: R$ 80,00 e 40 km. Sobram R$ 68,00.
+- Janta, das 18:00 às 23:00: R$ 120,00 e 60 km. Sobram R$ 102,00. No resultado da janta, ela já vê o total do dia: 2 turnos, R$ 170,00.
+- No Histórico, o dia 15/12 aparece com o total antes dos dois turnos: R$ 170,00, R$ 1,70 por km (170 ÷ 100 km) e R$ 18,89 por hora (170 ÷ 9h).
+- No topo, a semana de 14/12 a 20/12 soma também o turno de segunda, 14/12 (das 18:00 às 22:00, R$ 100,00 e 80 km, que sobram R$ 76,00): 3 turnos, R$ 246,00, R$ 1,37 por km (246 ÷ 180 km), R$ 18,92 por hora (246 ÷ 13h), 180 km e 13h.
+
 ## Critérios de sucesso
 
 A numeração entre parênteses é a dos critérios de aceite do PRD (ex.: CA3.1) ou a da decisão no [`revisao.md`](revisao.md) (ex.: D10).
@@ -135,6 +141,10 @@ A numeração entre parênteses é a dos critérios de aceite do PRD (ex.: CA3.1
 
 - **S5.1 (CA6.1)** — **Dado** que fechei vários turnos, **quando** abro o histórico, **então** vejo a lista do mais recente para o mais antigo, cada um com data, horário, líquido, R$/km líquido e R$/hora líquido. Tocar num turno abre o resultado dele.
 - **S5.2 (CA6.4)** — **Dado** que não tenho turnos, **quando** abro o histórico, **então** vejo "Nenhum turno fechado ainda" e um botão para fechar o primeiro.
+- **S5.4 (CA6.5)** — **Dado** dois turnos no mesmo dia, **quando** abro o histórico, **então** vejo o total do dia antes deles, com o líquido somado e as médias do dia. Dia com um turno só não repete o total.
+- **S5.5 (CA6.6)** — **Dado** que tenho turnos, **quando** abro o histórico, **então** vejo no topo a semana do turno mais recente, de segunda a domingo, com o líquido somado, as médias, os km e as horas.
+- **S5.6 (CA6.7)** — **Dado** dois turnos no mesmo dia, **quando** vejo o resultado de um deles, **então** vejo o total do dia e um link para o histórico.
+- As médias são ponderadas: líquido somado ÷ km somados e ÷ horas somadas (D23). Um turno curto não pesa igual a um longo.
 - **S5.3 (CA6.3)** — **Dado** dois usuários com turnos, **quando** cada um abre o histórico, **então** cada um vê só os próprios turnos. Tentar abrir um turno de outra pessoa mostra "Turno não encontrado", igual a um turno que não existe, e também não deixa lançar corrida nele.
 
 ### 6. Em todas as telas (CA1.10, D10)
@@ -157,7 +167,6 @@ Critérios no PRD: CA1.9, CA7.8, CA8.3, H9 e H10. Resumo para quem lê a spec:
 ## Fora do escopo
 
 **Fica para depois** (perguntas em aberto do PRD):
-- resumo da semana no histórico, com a soma do líquido e as médias;
 - editar ou excluir um turno ou uma corrida já lançados;
 - turno com mais de 24 horas: hoje, fim menor que o início sempre significa "dia seguinte".
 
