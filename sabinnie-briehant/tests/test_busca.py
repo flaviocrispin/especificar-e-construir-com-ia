@@ -109,3 +109,91 @@ def test_busca_nao_altera_dados_nem_score():
     for a in r.resultado.ranking:
         assert a == sem_filtro[a.empresa.cnpj]
         assert a.empresa in EMPRESAS_DEMO
+
+
+# --- R13, R14: relaxamento com aviso e panorama (HS9, HS10; plano 10.3) -------
+
+def test_relaxa_municipio_uf_e_regiao_em_ordem():
+    r = buscar(EMPRESAS_DEMO, Filtros(ufs=("SP",), municipio="Campinas",
+                                      segmento_ou_cnae="Hotelaria"), REF)
+    assert [(a.empresa.nome, a.score_aderencia) for a in r.resultado.ranking] == [
+        ("Hotel Serra Gaúcha", 57), ("Pousada Recanto", 34)]
+    assert r.avisos == (
+        "Nenhuma empresa no ranking para município Campinas; filtro de município removido",
+        "Nenhuma empresa no ranking para UF SP; UF trocada pela macrorregião Sudeste",
+        "Nenhuma empresa no ranking para macrorregião Sudeste; filtro de macrorregião removido",
+    )
+    assert r.aproximado is True
+    assert r.filtros_usados == Filtros(segmento_ou_cnae="Hotelaria")
+
+
+def test_relaxa_so_o_municipio_quando_basta():
+    r = buscar(EMPRESAS_DEMO, Filtros(municipio="Campinas", portes=("ME",)), REF)
+    assert [a.empresa.nome for a in r.resultado.ranking] == [
+        "Laticínios Minas", "Clínica Sorriso", "Advocacia Prado",
+        "Mercadinho Bom Preço", "Pousada Recanto"]
+    assert r.avisos == (
+        "Nenhuma empresa no ranking para município Campinas; filtro de município removido",)
+    assert r.aproximado is True
+
+
+def test_segmento_nao_reconhecido_e_removido_com_aviso():
+    r = buscar(EMPRESAS_DEMO, Filtros(segmento_ou_cnae="Tecnologia"), REF)
+    assert len(r.resultado.ranking) == 25
+    assert r.avisos == ("segmento 'Tecnologia' não reconhecido; filtro de segmento removido",)
+    assert r.aproximado is True
+
+
+def test_relaxa_porte_antes_da_uf():
+    # PA + Demais: nenhuma (PA só tem EPP) -> sem porte: Transportadora (51), Contábil (14)
+    r = buscar(EMPRESAS_DEMO, Filtros(ufs=("PA",), portes=("Demais",)), REF)
+    assert [a.empresa.nome for a in r.resultado.ranking] == [
+        "Transportadora Rota Norte", "Contábil Norte"]
+    assert r.avisos == ("Nenhuma empresa no ranking para porte Demais; filtro de porte removido",)
+
+
+def test_cnae_especifico_vira_segmento_antes_de_sair():
+    # 8650-0/01 (outra atividade de saúde) não existe na lista -> segmento Saúde
+    r = buscar(EMPRESAS_DEMO, Filtros(segmento_ou_cnae="8650-0/01"), REF)
+    assert [a.empresa.nome for a in r.resultado.ranking] == ["Hospital Vida Plena", "Clínica Sorriso"]
+    assert r.avisos == (
+        "Nenhuma empresa no ranking para CNAE 8650001; CNAE trocado pelo segmento Saúde",)
+
+
+def test_sem_filtro_traz_panorama_sem_aviso():
+    r = buscar(EMPRESAS_DEMO, Filtros(), REF)
+    assert len(r.resultado.ranking) == 25
+    assert r.avisos == ()
+    assert r.aproximado is False
+
+
+def test_busca_e_deterministica():
+    f = Filtros(ufs=("SP",), municipio="Campinas", segmento_ou_cnae="Hotelaria")
+    assert buscar(EMPRESAS_DEMO, f, REF) == buscar(EMPRESAS_DEMO, f, REF)
+    assert buscar(EMPRESAS_DEMO, f, REF) == buscar(tuple(reversed(EMPRESAS_DEMO)), f, REF)
+
+
+REGIOES = (None, "Norte", "Nordeste", "Centro-Oeste", "Sudeste", "Sul")
+UFS = ((), ("AC",), ("AM",), ("PA",), ("BA",), ("CE",), ("MA",), ("PE",), ("DF",),
+       ("GO",), ("MT",), ("MG",), ("RJ",), ("SP",), ("PR",), ("RS",))
+SEGS = (None, "Manufatura", "Distribuição", "Varejo", "Saúde", "Serviços", "Construção",
+        "Agronegócio", "Logística", "Serviços Financeiros", "Jurídico", "Educacional", "Hotelaria")
+PORTES = ((), ("ME",), ("EPP",), ("Demais",))
+
+
+def test_nenhuma_combinacao_de_filtros_termina_vazia_nem_altera_dados():
+    # HS9 + invariantes 10 e 11: 6 x 16 x 13 x 4 = 4.992 combinações
+    originais = {e.cnpj: e for e in EMPRESAS_DEMO}
+    sem_filtro = {a.empresa.cnpj: a for a in gerar_resultado(EMPRESAS_DEMO, REF).ranking}
+    for regiao in REGIOES:
+        for ufs in UFS:
+            for seg in SEGS:
+                for portes in PORTES:
+                    f = Filtros(macrorregiao=regiao, ufs=ufs, segmento_ou_cnae=seg, portes=portes)
+                    r = buscar(EMPRESAS_DEMO, f, REF)
+                    assert r.resultado.ranking, f
+                    assert r.aproximado == bool(
+                        [a for a in r.avisos if not a.startswith("UF ")]), f
+                    for a in r.resultado.ranking:
+                        assert a.empresa is originais[a.empresa.cnpj]
+                        assert a == sem_filtro[a.empresa.cnpj]
