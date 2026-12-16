@@ -39,6 +39,27 @@ Projeto Integrador da formação **Ada DiverseDEV**, em parceria com o **Mercado
 > [!IMPORTANT]
 > **Status: implementado.** Para iniciar localmente em modo demonstrativo, siga a seção de execução local abaixo.
 
+### O que foi feito no laboratório
+
+O AuditTrace já existia: foi construído por uma equipe de cinco pessoas no Projeto Integrador. No laboratório da disciplina **Especificar e Construir com IA** (dezembro de 2026), a dupla **Bruna e Huann** especificou e construiu **só o Assistente de regras (`/agent`)**.
+
+| Feito no laboratório (Bruna e Huann) | Já existia no AuditTrace (Projeto Integrador) |
+| :--- | :--- |
+| Documentos do ciclo SDD em [`docs/`](../docs/): PRD, design doc, protótipo, constituição, spec, plano, tarefas, rastreabilidade e revisão | Compras com R01 e R02, Alertas com fila FIFO, Auditoria com lista ligada, Fornecedores com R03 e R04 (DFS), Políticas e Dashboard |
+| Backend `src/backend/src/features/agent/`: base de regras em Markdown, busca BM25, cotas, adaptador de LLM, validador de respostas, controller e rotas `/api/agent` | Arquitetura do monorepo, composição da API em `app.js`, modos padrão e demonstrativo, envelope de respostas e Supabase |
+| Frontend `src/frontend/src/features/agent/`: tela `/agent`, store da sessão, cliente da API e componente de mensagem | Design System, layout logado, identidades demonstrativas e `apiReadiness` (reaproveitado pelo Assistente para preparar a API) |
+| Ligações nos arquivos existentes: rota em `App.jsx`, item em `navigation.js` e montagem em `app.js` | Testes das demais features |
+| Testes do Assistente (`agent*.test.js`, `limiter.test.js`, `llm.test.js`, `evaluation.test.js` e o teste do frontend) e o script `npm test` | — |
+
+### Documentação do Assistente nas 4 formas
+
+| Forma | Para quem | Onde está |
+| :--- | :--- | :--- |
+| **Tutorial** (aprender fazendo) | Quem nunca usou o Assistente | [Rodar localmente e fazer as primeiras perguntas](#assistente-de-regras-agent--rodar-localmente) |
+| **Guia prático** (resolver uma tarefa) | Quem precisa conferir ou alterar algo | [Conferir os critérios com o roteiro manual](../docs/agent-acceptance-traceability.md#roteiro-manual-de-interface) · [Rodar os testes](#testes-e-validações) · [Adicionar ou editar uma regra da base](#como-adicionar-ou-editar-uma-regra-da-base) |
+| **Referência** (consultar fatos) | Quem precisa de um valor exato | [Limites de uso](#limites-de-uso) · [Endpoints da API](#endpoints-da-api) · [Scripts](#scripts-disponíveis) · [Spec](../docs/spec.md) · [Plano técnico, com o contrato da API](../docs/plano.md) |
+| **Explicação** (entender o porquê) | Quem quer entender as decisões | [Princípios de segurança](#princípios-de-segurança) · [Como funciona](#como-funciona) · [Design doc](../docs/design.md) · [Revisão das decisões sobre o código gerado](../docs/revisao.md) |
+
 Hoje, para entender o que uma regra faz, quando é disparada e qual é a sua referência ISO, a pessoa precisa navegar por **Políticas e padrões** ou pela documentação. O chatbot permite perguntar em linguagem natural, por exemplo _"O que é R01 e quando ela é disparada?"_, e receber uma resposta **fundamentada e com a fonte citada**.
 
 ### O que ele faz
@@ -94,6 +115,13 @@ flowchart LR
 | [Plano técnico](../docs/plano.md)  | Direção técnica, contrato da API, ordem de execução, verificação e riscos. |
 | [Protótipo](<../docs/prototipo/Protótipo agent — Assistente de regras.html>) | HTML exportado do Claude Design, com os estados de tela e as alternativas. |
 | [Como rodar localmente](#assistente-de-regras-agent--rodar-localmente) | Passo a passo do modo demonstrativo, sem chave de API. |
+
+### Como adicionar ou editar uma regra da base
+
+1. Crie ou edite um arquivo em `src/backend/src/features/agent/knowledge/`, seguindo o formato dos existentes (`R01.md`, por exemplo).
+2. No frontmatter, preencha `id`, `title`, `kind` (`rule`, `reference` ou `faq`), `refs` e `route`. O campo `refs` é lido como JSON e precisa de aspas duplas: `refs: ["A.5.3"]`. Por isso essa pasta fica fora do Prettier.
+3. Divida o corpo em seções `##` (objetivo, gatilho e referência). Seção vazia ou frontmatter inválido impedem a API de iniciar, e o erro mostra o nome do arquivo.
+4. Rode `npm test` e confira se o `evaluation.test.js` continua passando. Uma regra nova também deve ganhar casos de avaliação.
 
 **Limitação atual:** o adaptador `fake` atende ao modo demonstrativo e aos testes; ainda não há integração com um provedor real de LLM.
 
@@ -183,7 +211,7 @@ auditTrace/
 └── render.yaml              # serviço da API demonstrativa no Render
 ```
 
-A feature `agent` entrará em `src/frontend/src/features/agent/` e `src/backend/src/features/agent/`, sem dependência de nenhuma outra feature de negócio.
+A feature `agent` fica em `src/frontend/src/features/agent/` e `src/backend/src/features/agent/`, sem dependência de nenhuma outra feature de negócio.
 
 ### Fluxo de comunicação
 
@@ -238,7 +266,7 @@ _\*Alertas já tem um repository Supabase implementado, com reidratação da fil
 | `/api/purchases`    | Cadastro, consulta, aprovação, alteração de valor, histórico e rastro.         | Demonstrativo          |
 | `/api/alerts`       | Consulta com filtros, cabeça da fila, recorte da fila e revisão.               | Demonstrativo          |
 | `/api/dashboard`    | `GET /api/dashboard/summary`.                                                  | Demonstrativo          |
-| `/api/agent`        | `POST /api/agent/messages` e `GET /api/agent/health`.                          | **Planejado**          |
+| `/api/agent`        | `POST /api/agent/messages` e `GET /api/agent/health`. Fora do modo demonstrativo, exige `LLM_PROVIDER`. | Padrão e demonstrativo |
 
 As respostas usam o envelope `{ data: ... }`. No modo demonstrativo, o cabeçalho `X-AuditTrace-Persistence: memory-demo` indica dados em memória.
 
@@ -332,7 +360,9 @@ Copie `src/backend/.env.example` para `src/backend/.env`, preencha `SUPABASE_URL
 | `npm run start:backend:demo` | API demonstrativa sem recarga (usada no Render).             |
 | `npm run build`              | Build de produção do frontend.                               |
 | `npm run preview`            | Serve o build localmente.                                    |
+| `npm test`                   | Suítes do backend e do frontend, em sequência.               |
 | `npm run test:backend`       | Toda a suíte do backend.                                     |
+| `npm run test:frontend`      | Testes do frontend (`src/frontend/test/`).                   |
 | `npm run test:alerts-queue`  | Testes da fila FIFO com `console.assert`.                    |
 | `npm run test:infra`         | Testes de infraestrutura (configuração e cliente HTTP).      |
 | `npm run lint`               | ESLint.                                                      |
@@ -375,11 +405,14 @@ Também são usados `Map` (indexação por ID), `Set` (deduplicação, filtros e
 As estruturas usam `console.assert` (silenciosos quando passam); serviços, rotas e infraestrutura usam `node:test`.
 
 ```bash
-npm run test:backend        # suíte do backend
+npm test                    # backend e frontend, incluindo o Assistente
+npm run test:backend        # só o backend
+npm run test:frontend       # só o frontend
 npm run test:alerts-queue   # fila FIFO
 npm run test:infra          # infraestrutura
-node --test "src/frontend/test/*.test.js" "src/frontend/src/**/*.test.js"   # frontend
 ```
+
+Dois testes do frontend rodam num navegador real e ficam como `skipped` sem a variável `AUDITTRACE_BROWSER_BIN`.
 
 Antes de enviar alterações:
 
@@ -389,7 +422,7 @@ npm run format:check
 npm run build
 ```
 
-Para o chatbot, cerca de 30 perguntas de avaliação (com fonte e cobertura esperadas, incluindo recusas e tentativas de injeção) rodam contra o adaptador `fake`.
+Para o chatbot, 30 perguntas de avaliação (com fonte e cobertura esperadas, incluindo recusas e tentativas de injeção) rodam contra o adaptador `fake`. A [matriz de rastreabilidade](../docs/agent-acceptance-traceability.md) liga cada critério da spec ao seu teste.
 
 ---
 
@@ -419,7 +452,7 @@ Para o chatbot, cerca de 30 perguntas de avaliação (com fonte e cobertura espe
 | [Julia Neves](https://github.com/junevz) (`@junevz`)                     | Compras e governança: aprovação, atores simulados e R01/R02.                      |
 | [Victória Maciel](https://github.com/victorialm-dev) (`@victorialm-dev`) | Arquitetura, UI/UX e integração: Design System, App Shell e Dashboard.            |
 
-O AuditTrace foi desenvolvido pela equipe de cinco pessoas no Projeto Integrador. A especificação do chatbot (PRD e design doc) é a entrega da dupla Bruna e Huann na disciplina Especificar e Construir com IA.
+O AuditTrace foi desenvolvido pela equipe de cinco pessoas no Projeto Integrador. O Assistente de regras (`/agent`), da especificação ao código e aos testes, é a entrega da dupla Bruna e Huann na disciplina Especificar e Construir com IA (veja [O que foi feito no laboratório](#o-que-foi-feito-no-laboratório)).
 
 ## Uso responsável de IA
 
