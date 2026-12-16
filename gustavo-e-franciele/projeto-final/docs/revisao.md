@@ -240,6 +240,19 @@ Usando o app no celular e no computador, o Gustavo pediu sete mudanças. Fizemos
 - **Testes mudados de propósito:** os que enviavam o perfil inteiro num só formulário passaram a usar a tela de cada parte; os que editavam a lista inteira de manutenção numa só tela passaram a usar a tela do item; o histórico só lista a semana escolhida.
 - **Franciele:** *a confirmar.*
 
+#### D26 — Ajustes do redesenho depois de usar (16/12)
+
+- **Pedido (Gustavo, 16/12), ainda com o iFood como referência:**
+  - no topo, só o ponto de interrogação no lugar de "Como usar";
+  - na Manutenção, a explicação recolhida (abre com uma seta) e a lista só com o nome das peças; o custo fica na tela da peça;
+  - sem o fundo preto nos painéis, em todas as telas, deixando só o botão "Ver relatório" colorido;
+  - tirar do Histórico a lista de dias e turnos, porque o relatório já mostra isso;
+  - no relatório, km rodados e horas junto de corridas, bruto e líquido, e o R$/hora e o R$/km atrás de um toque.
+- **O que o Claude acrescentou, para não perder função:** a lista de turnos era o caminho para abrir um turno (editar e apagar, D24) e a página do dia (apagar o dia). Ela foi para o relatório, embaixo do detalhe, em Dia, Semana e Mês, com o total do dia como antes. O CA6.1 e o CA6.5 passaram a falar do relatório.
+- **O botão do topo** continua com o nome "Como usar" para leitor de tela (`aria-label`), só sem o texto visível.
+- **Testes mudados de propósito:** os que procuravam a lista de turnos e o total do dia no histórico passaram a procurá-los no relatório; os que procuravam o custo de cada peça na lista da manutenção passaram a procurá-lo na tela da peça.
+- **Franciele:** *a confirmar.*
+
 ### O que a IA errou e como corrigimos
 
 1. **Dublê diferente da função real.** Enquanto `para_horario` não existia, os testes de rota usavam um dublê com a mensagem "Início: informe um horário, como 18:00". A função real diz "Início: informe o horário como 18:30". Como nenhum teste conferia essa mensagem, a diferença passaria despercebida. Corrigido no `refactor(rotas)` (`e57e0f8`): o dublê saiu e o teste de turno inválido ganhou os casos de horário e data com as mensagens reais, conferidos por mutação.
