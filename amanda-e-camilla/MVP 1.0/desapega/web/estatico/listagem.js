@@ -17,7 +17,7 @@
 
   var lista = document.getElementById("lista");
   var aviso = document.getElementById("aviso");
-  var modo = lista.getAttribute("data-modo"); // "vitrine"
+  var modo = lista.getAttribute("data-modo"); // "vitrine" ou "achados"
   var categoria = "";
   var pedidoAtual = 0;
 
@@ -70,8 +70,15 @@
   }
 
   // CS11 a CS14: foto, condição no canto da foto, nome, preço (ou "Doação") e local.
+  // CS06: na vitrine o card não é link. CS09 e CS24: em "Achados", é um link que o teclado aciona.
   function criarCard(produto) {
-    var card = el("article", "da-card");
+    var card;
+    if (modo === "achados") {
+      card = el("a", "da-card");
+      card.href = "/produto/" + encodeURIComponent(produto.id);
+    } else {
+      card = el("article", "da-card");
+    }
 
     var midia = el("div", "da-card-media da-bg-" + tom(produto.id));
     var foto = el("img");
@@ -116,6 +123,7 @@
   }
 
   function endereco() {
+    if (modo === "achados") return "/api/achados";
     var url = "/api/vitrine";
     return categoria ? url + "?categoria=" + encodeURIComponent(categoria) : url;
   }
@@ -125,6 +133,10 @@
     mostrarCarregando();
     fetch(endereco(), { headers: { Accept: "application/json" } })
       .then(function (resposta) {
+        if (resposta.status === 401) {
+          window.location.assign("/entrar"); // CS08: a sessão acabou
+          return new Promise(function () {});
+        }
         if (!resposta.ok) throw new Error("HTTP " + resposta.status);
         return resposta.json();
       })

@@ -1,5 +1,32 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
-<head><meta charset="utf-8"><title>Desapega Aí</title></head>
-<body></body>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Achados — Desapega Aí</title>
+  <link rel="stylesheet" href="/estatico/tokens.css">
+  <link rel="stylesheet" href="/estatico/componentes.css">
+  <link rel="stylesheet" href="/estatico/listagem.css">
+</head>
+<body>
+  <header class="topo">
+    <a class="marca" href="/">Desapega Aí</a>
+    <nav aria-label="Principal">
+      <a href="/achados" aria-current="page">Achados</a>
+    </nav>
+  </header>
+
+  <main>
+    <section aria-labelledby="titulo-achados">
+      <p class="caption">Achados</p>
+      <h1 class="h1 titulo-secao" id="titulo-achados">Tudo o que está disponível</h1>
+      <p class="body chamada">Os anúncios mais recentes aparecem primeiro.</p>
+
+      <div id="aviso" class="aviso" role="status" aria-live="polite"></div>
+      <ul id="lista" class="grade" data-modo="achados" aria-labelledby="titulo-achados"></ul>
+    </section>
+  </main>
+
+  <script src="/estatico/listagem.js"></script>
+</body>
 </html>

@@ -84,3 +84,26 @@ def test_cs19_cs20_cs21_textos_no_script():
     assert "outerHTML" not in script
     assert "insertAdjacentHTML" not in script
     assert "textContent" in script
+
+
+def test_cs09_cs24_achados_estrutura():
+    """Achados: região de aviso e a lista que o script preenche no modo "achados"."""
+    pagina = ler("achados.html")
+
+    assert pagina.com(role="status", aria_live="polite")  # CS23
+    assert pagina.com("ul", id="lista", data_modo="achados")
+    assert any(h["texto"].strip() == "Tudo o que está disponível" for h in pagina.com("h1"))
+    assert pagina.com("script", src="/estatico/listagem.js")
+    # Achados não tem filtro de categoria nem ordenação (spec, seção 5; INV-14).
+    assert not pagina.com("button")
+
+
+def test_cs06_cs09_so_achados_tem_cards_com_link():
+    """O script só cria link para o detalhe no modo "achados" (CS09).
+
+    Na vitrine, o card não é link e não abre nada (CS06).
+    """
+    script = (ESTATICO / "listagem.js").read_text(encoding="utf-8")
+
+    assert 'modo === "achados"' in script
+    assert '"/produto/" + encodeURIComponent(produto.id)' in script
