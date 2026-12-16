@@ -4,7 +4,6 @@ Os dados são os do protótipo do MVP 1.0 (Achados.dc.html). Só dados de teste:
 nenhum e-mail ou telefone (Constituição, princípio 4).
 """
 
-import json
 from pathlib import Path
 
 from desapega.dados.repositorio_json import RepositorioJSON

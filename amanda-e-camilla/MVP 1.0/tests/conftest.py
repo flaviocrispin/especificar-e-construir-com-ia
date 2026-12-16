@@ -45,3 +45,57 @@ def arquivo_anuncios(tmp_path):
         ],
     )
     return caminho
+
+
+# ---------------------------------------------------------------------------
+# Servidor HTTP (T12 em diante)
+# ---------------------------------------------------------------------------
+
+class Resposta:
+    """Resposta HTTP já lida: status, cabeçalhos e corpo em texto."""
+
+    def __init__(self, status, cabecalhos, corpo):
+        self.status = status
+        self.cabecalhos = cabecalhos
+        self.corpo = corpo
+
+    def json(self):
+        return json.loads(self.corpo)
+
+
+@pytest.fixture
+def subir_servidor():
+    """Sobe o servidor numa porta livre, numa thread, e o derruba no fim do teste.
+
+    Uso: `cliente = subir_servidor(repositorio, usuario_atual=...)`, e depois
+    `cliente("/health")`. O cliente não segue redirecionamentos.
+    """
+    import http.client
+    import threading
+
+    from desapega.web.servidor import criar_servidor
+
+    ligados = []
+
+    def subir(repositorio, **opcoes):
+        servidor = criar_servidor(repositorio, porta=0, **opcoes)
+        threading.Thread(target=servidor.serve_forever, daemon=True).start()
+        ligados.append(servidor)
+        host, porta = servidor.server_address[:2]
+
+        def cliente(caminho):
+            conexao = http.client.HTTPConnection(host, porta, timeout=5)
+            try:
+                conexao.request("GET", caminho)
+                r = conexao.getresponse()
+                return Resposta(r.status, dict(r.getheaders()), r.read().decode("utf-8"))
+            finally:
+                conexao.close()
+
+        return cliente
+
+    yield subir
+
+    for servidor in ligados:
+        servidor.shutdown()
+        servidor.server_close()
