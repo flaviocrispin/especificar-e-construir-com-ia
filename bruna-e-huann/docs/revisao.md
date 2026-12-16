@@ -88,6 +88,15 @@ Este documento registra as decisões em que a dupla discordou do que o agente de
 - **O que fizemos:** mantivemos esses critérios no roteiro manual.
 - **Por quê:** são estados visuais da tela. As regras por trás deles já têm teste automatizado no servidor: o limite de 500 caracteres é validado de novo no backend, e o teste de timeout e erro garante que a falha não desconta a cota. Testar a tela exigiria uma ferramenta de navegador, que é uma dependência nova (Artigo 3.2). A ressalva é que uma regressão visual nesses estados só é pega rodando o roteiro.
 
+### A3. Adaptador `fake` no lugar de um provedor real de LLM
+
+- **O que o agente propôs:** um adaptador `fake` determinístico em `llmAdapter.js`, usado no modo demonstrativo e nos testes. Ele não entende a pergunta: se ela cita "R1" a "R4" ou "R01" a "R04", responde com o trecho dessa regra; senão, responde com o primeiro trecho trazido pela busca. A resposta usa sempre **um único trecho** e marca a cobertura como `full`. Não há implementação de provedor real.
+- **O que fizemos:** mantivemos o `fake`, sem tentar torná-lo mais "esperto". No teste manual no navegador (16/12), duas perguntas mostraram o limite dele:
+  - "qual a diferença entre as regras 4 e 3?" recebeu só o trecho da R04, sem a R03 e sem o aviso de resposta parcial;
+  - "qual são as 4 regras?" recebeu só o trecho da R04, em vez da lista das quatro regras.
+- **Por quê:** o plano e a Constituição (P4) pedem que a feature rode sem rede, sem chave e de forma reproduzível, e o `fake` é o que permite isso e os 30 casos da avaliação. Ensiná-lo a comparar ou listar regras seria simular uma inteligência que ele não tem e mudaria a avaliação. As garantias que importam (fonte validada no servidor, recusa sem chamar o modelo, somente leitura) não dependem do adaptador.
+- **Ressalva:** no modo demonstrativo, perguntas de comparação ou de lista recebem resposta incompleta marcada como completa. Por isso a demonstração usa perguntas sobre uma regra por vez e as recusas. Integrar um provedor real está no Roadmap do README, e só com ele dá para avaliar essas perguntas de verdade.
+
 ---
 
 ## Evidência
