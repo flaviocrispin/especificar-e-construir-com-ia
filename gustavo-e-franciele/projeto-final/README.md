@@ -61,18 +61,15 @@ O terminal mostra `Running on http://127.0.0.1:5000`. Deixe-o aberto e abra esse
 ### 5. Criar a conta e configurar a moto (jornada J1)
 
 1. Toque em **Criar conta**. Preencha seu nome, e-mail e uma senha de pelo menos 8 caracteres, escolha **moto** e crie a conta.
-2. Você cai no **Perfil**. Preencha:
-   - consumo: **40** km/l;
-   - combustível: **6,00**;
-   - mínimo por km: **1,30**;
-   - meta por hora: **25,00**.
+2. Você cai no **Perfil**, uma lista com uma linha para cada parte. Toque em cada linha, preencha e toque em **Salvar**:
+   - **Combustível:** consumo **40** km/l e preço **6,00**. Não sabe o consumo do seu veículo? Abra "Não sei quanto meu veículo faz por litro", na mesma tela;
+   - **Seus aplicativos:** marque **iFood** e **99Food**;
+   - **Suas metas:** mínimo por km **1,30** e meta por hora **25,00** (a meta da semana é opcional).
+3. Abra a aba **Manutenção**. A lista que aparece é um exemplo, com uma linha por item. Deixe só estes dois:
+   - **Óleo e filtro:** já vem com **120,00** a cada **1000** km;
+   - **Relação:** toque nela, troque para **300,00** a cada **10000** km e salve.
 
-   Marque **iFood** e **99Food** nos aplicativos e salve. Não sabe o consumo do seu veículo? Abra "Não sei quanto meu veículo faz por litro", no próprio perfil.
-3. Abra a aba **Manutenção**. A lista que aparece é um exemplo. Troque-a por estes dois itens:
-   - Óleo e filtro: **120,00** a cada **1000** km;
-   - Relação: **300,00** a cada **10000** km.
-
-   Remova os outros itens e toque em **Salvar itens**. A manutenção passa a custar R$ 15,00 a cada 100 km. A lista de exemplo só entra na conta dos turnos depois de salva.
+   Depois toque em cada um dos outros itens e em **Remover este item**. A manutenção passa a custar R$ 15,00 a cada 100 km. A lista de exemplo só entra na conta dos turnos depois que você salva um item ou toca em **Usar esta lista**.
 
 ### 6. Fechar o turno da noite (jornada J2)
 
@@ -132,7 +129,7 @@ Na próxima vez que o app subir, ele cria um banco vazio.
 
 ### Descobrir o consumo do seu veículo
 
-No **Perfil**, abra "Não sei quanto meu veículo faz por litro". O guia mostra os passos, com desenho e com exemplo de moto ou de carro:
+No **Perfil**, toque em **Combustível** e abra "Não sei quanto meu veículo faz por litro". O guia mostra os passos, com desenho e com exemplo de moto ou de carro:
 1. encher o tanque e zerar o hodômetro parcial (trip);
 2. rodar até precisar abastecer;
 3. encher de novo no mesmo posto;
@@ -141,22 +138,22 @@ No **Perfil**, abra "Não sei quanto meu veículo faz por litro". O guia mostra 
 ### Ajustar a manutenção
 
 Na aba **Manutenção**:
-- **Para editar um item,** toque nele e informe quanto custa a troca (peça e mão de obra) e a cada quantos km ela é feita. A marca da peça é opcional e não entra na conta.
-- **Para mudar a lista,** use "Adicionar item" e a caixa "Remover".
-- **Para aplicar,** toque em **Salvar itens**.
+- **Para editar um item,** toque nele, informe quanto custa a troca (peça e mão de obra) e a cada quantos km ela é feita e toque em **Salvar**. A marca da peça é opcional e não entra na conta.
+- **Para mudar a lista,** use **Adicionar item**, ou abra um item e toque em **Remover este item**.
+- **Para aplicar a lista de exemplo como está,** toque em **Usar esta lista**.
 
 O custo de cada item aparece "a cada 100 km". Turnos já fechados continuam com a manutenção da época.
 
 ### Informar o ganho de um turno
 
-- **Por aplicativo:** marque no **Perfil** os aplicativos em que você trabalha. Eles aparecem em linhas prontas na tela de fechar turno, e a soma vira o ganho.
+- **Por aplicativo:** marque em **Perfil → Seus aplicativos** os aplicativos em que você trabalha. Eles aparecem em linhas prontas na tela de fechar turno, e a soma vira o ganho.
 - **Só o total:** na tela de fechar turno, abra "Prefere informar só o total do turno?".
 
 Para comparar os aplicativos em todos os turnos, abra **Histórico → Aplicativos**.
 
 ### Mudar os horários dos turnos do dia
 
-No **Perfil**, troque os horários de manhã, almoço, janta e madrugada. Os botões da tela de fechar turno passam a usar os novos horários.
+Em **Perfil → Seus turnos**, troque os horários de manhã, almoço, janta e madrugada. Os botões da tela de fechar turno passam a usar os novos horários.
 
 ### Lançar corridas uma a uma (opcional)
 
