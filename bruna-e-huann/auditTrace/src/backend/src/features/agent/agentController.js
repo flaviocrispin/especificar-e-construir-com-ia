@@ -226,7 +226,7 @@ function createAgentController({
       if (headerSessionId && headerSessionId.length <= 128) {
         sessionHash = hashSessionId(headerSessionId)
       }
-      const { conversationId, question, history, sessionId } =
+      const { question, history, sessionId } =
         validateRequest(request, headerSessionId)
       sessionHash = hashSessionId(sessionId)
       reservation = limiter.reserveRequest({

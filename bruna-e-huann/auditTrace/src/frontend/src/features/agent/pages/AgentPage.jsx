@@ -15,7 +15,6 @@ import {
   Badge,
   Button,
   Card,
-  Input,
   Skeleton,
 } from '@/shared/components/ui'
 import { useAgentStore } from '../agentStore.js'
@@ -210,6 +209,7 @@ function AgentPage() {
   const [requestState, setRequestState] = useState(null)
   const [retryRequest, setRetryRequest] = useState(null)
   const [panelNotice, setPanelNotice] = useState('')
+  const [renderedSessionId, setRenderedSessionId] = useState(sessionId)
   const [readiness, setReadiness] = useState({
     status: 'checking',
     attempt: 0,
@@ -285,10 +285,17 @@ function AgentPage() {
     })
   }, [activeConversationId, messages.length, requestState?.status])
 
-  useEffect(() => {
+  // Ao trocar de identidade, a sessão muda: limpa o estado local durante a
+  // renderização (padrão do React para ajustar estado a uma prop) e cancela a
+  // requisição em andamento no efeito abaixo.
+  if (renderedSessionId !== sessionId) {
+    setRenderedSessionId(sessionId)
     setDraft('')
     setRequestState(null)
     setRetryRequest(null)
+  }
+
+  useEffect(() => {
     activeRequestRef.current?.abort()
   }, [sessionId])
 
