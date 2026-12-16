@@ -79,7 +79,7 @@ def subir_servidor():
 
     def subir(repositorio, **opcoes):
         servidor = criar_servidor(repositorio, porta=0, **opcoes)
-        threading.Thread(target=servidor.serve_forever, daemon=True).start()
+        threading.Thread(target=servidor.serve_forever, args=(0.05,), daemon=True).start()
         ligados.append(servidor)
         host, porta = servidor.server_address[:2]
 
