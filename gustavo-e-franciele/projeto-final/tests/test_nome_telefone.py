@@ -23,6 +23,12 @@ def test_nome_em_branco_e_erro(nome):
         ("11912345678", "11912345678"),
         ("11 91234 5678", "11912345678"),
         ("(11) 3456-7890", "1134567890"),
+        # Com o código do Brasil, como o preenchimento automático do Chrome coloca
+        # (revisão, "O que a IA errou": no N2 o +55 era recusado):
+        ("+5511985893420", "11985893420"),
+        ("+55 11 91234-5678", "11912345678"),
+        ("55 (11) 3456-7890", "1134567890"),
+        ("(55) 99123-4567", "55991234567"),  # DDD 55 (RS) sem o código do país fica como está
         ("", ""),
         ("   ", ""),
         (None, ""),
@@ -34,7 +40,7 @@ def test_telefone_vira_so_digitos_ou_vazio(texto, esperado):
 
 @pytest.mark.parametrize(
     "texto",
-    ["91234-5678", "123", "(11) 91234-56789", "+55 11 91234-5678", "onze nove", "11.91234.5678"],
+    ["91234-5678", "123", "(11) 91234-56789", "+1 202 555 0100", "+55 91234-5678", "onze nove", "11.91234.5678"],
 )
 def test_telefone_invalido_e_erro(texto):
     with pytest.raises(ValueError) as erro:
