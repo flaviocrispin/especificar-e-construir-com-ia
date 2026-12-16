@@ -1,9 +1,10 @@
 /** Apoio às ações reais: sessão e papel lidos no servidor, nunca enviados pelo frontend. */
 import "server-only";
 import { unstable_rethrow } from "next/navigation";
+import { cache } from "react";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Papel, Resultado, Sessao } from "../acoes/tipos";
-import { usuarioDaSessao } from "../supabase";
+import { clienteDoUsuario, usuarioDaSessao } from "../supabase";
 
 /** Perfil do usuário da sessão, lido de `perfis` com a RLS (cada um lê o próprio). */
 export async function perfilDaSessao(cliente: SupabaseClient): Promise<Sessao | null> {
@@ -30,8 +31,14 @@ export async function perfilDoLogin(cliente: SupabaseClient): Promise<Sessao | n
 }
 
 /** O perfil, se o usuário da sessão tiver o papel pedido; senão null (a ação responde "Acesso negado"). */
-export async function exigirPapel(cliente: SupabaseClient, papel: Papel): Promise<Sessao | null> {
-  const perfil = await perfilDaSessao(cliente);
+/**
+ * Perfil da sessão, lido uma vez por requisição: o layout e a página de uma mesma tela perguntam o papel, e cada
+ * pergunta custava uma ida ao banco. Fora de uma renderização (testes, scripts), o `cache` do React não memoriza.
+ */
+export const perfilDaRequisicao = cache(async (): Promise<Sessao | null> => perfilDaSessao(await clienteDoUsuario()));
+
+export async function exigirPapel(papel: Papel): Promise<Sessao | null> {
+  const perfil = await perfilDaRequisicao();
   return perfil?.papel === papel ? perfil : null;
 }
 

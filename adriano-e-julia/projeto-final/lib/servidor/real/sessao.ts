@@ -4,7 +4,7 @@ import type { EntradaCadastro, EntradaEntrar, Papel, Resultado, Sessao } from ".
 import { cnpjValido, normalizarCnpj } from "../cnpj";
 import { ehObjeto, ehTexto, entradaInvalida } from "../comum";
 import { clienteDoUsuario } from "../supabase";
-import { perfilDaSessao, perfilDoLogin, registrar } from "./comum";
+import { perfilDaRequisicao, perfilDoLogin, registrar } from "./comum";
 
 const FALHA_CADASTRO = { ok: false as const, erros: { geral: "Não foi possível concluir o cadastro. Tente de novo." } };
 
@@ -74,6 +74,5 @@ export async function sair(): Promise<Resultado<Record<string, never>>> {
 }
 
 export async function obterSessao(): Promise<Resultado<Sessao | null>> {
-  const cliente = await clienteDoUsuario();
-  return { ok: true, dados: await perfilDaSessao(cliente) };
+  return { ok: true, dados: await perfilDaRequisicao() };
 }

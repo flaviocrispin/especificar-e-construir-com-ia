@@ -21,14 +21,23 @@ type CotacaoComItens = {
 const itensEmOrdem = (c: CotacaoComItens): Item[] =>
   [...c.cotacao_itens].sort((a, b) => a.ordem - b.ordem).map(({ id, descricao, quantidade }) => ({ id, descricao, quantidade }));
 
+/**
+ * Só quem enviou proposta tem resultado (H8), e só "venceu" ou "não venceu". Enquanto o motor não definiu o
+ * vencedor (análise pendente ou falhou), não há resultado: nunca um "não venceu" provisório.
+ * O vencedor_id só é usado para comparar com o próprio id: nenhum dado do concorrente sai daqui.
+ */
+function resultadoDe(c: { status: StatusCotacao; vencedor_id: string | null }, enviou: boolean, eu: string): Convite["resultado"] {
+  return c.status === "encerrada" && enviou && c.vencedor_id ? (c.vencedor_id === eu ? "venceu" : "nao_venceu") : null;
+}
+
 export async function listarConvites(): Promise<Resultado<Convite[]>> {
   const cliente = await clienteDoUsuario();
-  const eu = await exigirPapel(cliente, "fornecedor");
+  const eu = await exigirPapel("fornecedor");
   if (!eu) return acessoNegado();
   await processarPendentes();
   const { data, error } = await cliente.from("convites")
-    .select("cotacao_id, cotacoes(titulo, prazo, status)").eq("fornecedor_id", eu.id)
-    .returns<{ cotacao_id: string; cotacoes: { titulo: string; prazo: string; status: StatusCotacao } }[]>();
+    .select("cotacao_id, cotacoes(titulo, prazo, status, vencedor_id)").eq("fornecedor_id", eu.id)
+    .returns<{ cotacao_id: string; cotacoes: { titulo: string; prazo: string; status: StatusCotacao; vencedor_id: string | null } }[]>();
   if (error) return FALHA("listarConvites");
   const { data: minhas, error: erroMinhas } = await cliente.from("propostas").select("cotacao_id").eq("fornecedor_id", eu.id);
   if (erroMinhas) return FALHA("listarConvites");
@@ -37,6 +46,7 @@ export async function listarConvites(): Promise<Resultado<Convite[]>> {
     .map((c) => ({
       cotacaoId: c.cotacao_id, titulo: c.cotacoes.titulo, prazo: new Date(c.cotacoes.prazo).toISOString(),
       status: c.cotacoes.status, propostaEnviada: enviadas.has(c.cotacao_id),
+      resultado: resultadoDe(c.cotacoes, enviadas.has(c.cotacao_id), eu.id),
     }))
     .sort((a, b) => b.prazo.localeCompare(a.prazo));
   return { ok: true, dados };
@@ -44,7 +54,7 @@ export async function listarConvites(): Promise<Resultado<Convite[]>> {
 
 export async function obterCotacaoFornecedor(id: string): Promise<Resultado<CotacaoDoFornecedor>> {
   const cliente = await clienteDoUsuario();
-  const eu = await exigirPapel(cliente, "fornecedor");
+  const eu = await exigirPapel("fornecedor");
   if (!eu || !ehUuid(id)) return acessoNegado();
   await processarPendentes();
   // A RLS só devolve a cotação para quem foi convidado (H5).
@@ -72,16 +82,14 @@ export async function obterCotacaoFornecedor(id: string): Promise<Resultado<Cota
             atualizadaEm: new Date(minha.atualizada_em).toISOString(),
           }
         : null,
-      // Só quem enviou proposta tem resultado (H8), e só "venceu" ou "não venceu". Enquanto o motor não
-      // definiu o vencedor (análise pendente ou falhou), não há resultado: nunca um "não venceu" provisório.
-      resultado: c.status === "encerrada" && minha && c.vencedor_id ? (c.vencedor_id === eu.id ? "venceu" : "nao_venceu") : null,
+      resultado: resultadoDe(c, !!minha, eu.id),
     },
   };
 }
 
 export async function salvarProposta(entrada: EntradaSalvarProposta): Promise<Resultado<PropostaSalva>> {
   const cliente = await clienteDoUsuario();
-  if (!(await exigirPapel(cliente, "fornecedor"))) return acessoNegado();
+  if (!(await exigirPapel("fornecedor"))) return acessoNegado();
   if (!formatoPropostaOk(entrada)) return entradaInvalida();
   if (!ehUuid(entrada.cotacaoId)) return acessoNegado();
 

@@ -70,6 +70,8 @@ export type Convite = {
   prazo: DataIso;
   status: StatusCotacao;
   propostaEnviada: boolean;
+  /** O mesmo `resultado` de obterCotacaoFornecedor: só da própria proposta, nunca dados dos concorrentes (H8). */
+  resultado: "venceu" | "nao_venceu" | null;
 };
 export type MinhaProposta = {
   precos: PrecoItem[];

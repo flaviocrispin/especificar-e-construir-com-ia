@@ -69,7 +69,7 @@ Erros de `avaliarFornecedor`: `nota` ("A nota deve ser de 1 a 5"), `geral` ("Est
 
 | Ação | Entrada | Dados em caso de sucesso |
 |---|---|---|
-| `listarConvites` | nenhuma | `[{ cotacaoId, titulo, prazo, status, propostaEnviada }]` |
+| `listarConvites` | nenhuma | `[{ cotacaoId, titulo, prazo, status, propostaEnviada, resultado }]`; `resultado` segue a mesma regra de `obterCotacaoFornecedor`, para a lista não precisar abrir cada cotação |
 | `obterCotacaoFornecedor` | `id` | `{ titulo, prazo, status, itens, minhaProposta \| null, resultado: "venceu" \| "nao_venceu" \| null }`; `resultado` só vem preenchido em cotação encerrada para quem enviou proposta |
 | `salvarProposta` | `cotacaoId`, `precos: [{ itemId, precoUnitarioCentavos }]`, `freteCentavos` | `{ totalCentavos, atualizadaEm }` |
 

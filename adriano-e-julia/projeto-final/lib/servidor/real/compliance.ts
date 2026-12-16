@@ -44,7 +44,7 @@ const COLUNAS = "id, regra, status, criado_em, fornecedores, cotacoes, evidencia
 
 export async function listarAlertas(filtro: FiltroAlertas = {}): Promise<Resultado<AlertaResumo[]>> {
   const cliente = await clienteDoUsuario();
-  if (!(await exigirPapel(cliente, "compliance"))) return acessoNegado();
+  if (!(await exigirPapel("compliance"))) return acessoNegado();
   if (!ehObjeto(filtro)
     || (filtro.status !== undefined && !STATUS.includes(filtro.status))
     || (filtro.regra !== undefined && !REGRAS.includes(filtro.regra))) {
@@ -61,7 +61,7 @@ export async function listarAlertas(filtro: FiltroAlertas = {}): Promise<Resulta
 
 export async function obterAlerta(id: string): Promise<Resultado<AlertaDetalhe>> {
   const cliente = await clienteDoUsuario();
-  if (!(await exigirPapel(cliente, "compliance"))) return acessoNegado();
+  if (!(await exigirPapel("compliance"))) return acessoNegado();
   if (!ehUuid(id)) return NAO_ENCONTRADO;
   await processarPendentes();
   const { data: a, error } = await cliente.from("alertas").select(COLUNAS).eq("id", id).returns<LinhaAlerta[]>().maybeSingle();
@@ -109,7 +109,7 @@ export async function obterAlerta(id: string): Promise<Resultado<AlertaDetalhe>>
 
 export async function mudarStatusAlerta(entrada: EntradaMudarStatus): Promise<Resultado<{ status: StatusAlerta }>> {
   const cliente = await clienteDoUsuario();
-  if (!(await exigirPapel(cliente, "compliance"))) return acessoNegado();
+  if (!(await exigirPapel("compliance"))) return acessoNegado();
   if (!ehObjeto(entrada) || !ehTexto(entrada.alertaId) || !ehTexto(entrada.para)
     || (entrada.justificativa !== undefined && !ehTexto(entrada.justificativa))) {
     return entradaInvalida();

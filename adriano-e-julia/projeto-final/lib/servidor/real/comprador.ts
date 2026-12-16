@@ -22,7 +22,7 @@ type LinhaCotacao = {
 
 export async function listarCategorias(): Promise<Resultado<Categoria[]>> {
   const cliente = await clienteDoUsuario();
-  if (!(await exigirPapel(cliente, "comprador"))) return acessoNegado();
+  if (!(await exigirPapel("comprador"))) return acessoNegado();
   const { data, error } = await cliente.from("categorias").select("id, nome").order("nome");
   if (error) return FALHA("listarCategorias");
   return { ok: true, dados: data };
@@ -30,7 +30,7 @@ export async function listarCategorias(): Promise<Resultado<Categoria[]>> {
 
 export async function listarFornecedores(): Promise<Resultado<FornecedorResumo[]>> {
   const cliente = await clienteDoUsuario();
-  if (!(await exigirPapel(cliente, "comprador"))) return acessoNegado();
+  if (!(await exigirPapel("comprador"))) return acessoNegado();
   const { data, error } = await cliente.from("fornecedores").select("id, razao_social").order("razao_social");
   if (error) return FALHA("listarFornecedores");
   return { ok: true, dados: data.map((f) => ({ id: f.id, razaoSocial: f.razao_social })) };
@@ -38,7 +38,7 @@ export async function listarFornecedores(): Promise<Resultado<FornecedorResumo[]
 
 export async function criarCotacao(entrada: EntradaCriarCotacao): Promise<Resultado<{ id: string }>> {
   const cliente = await clienteDoUsuario();
-  if (!(await exigirPapel(cliente, "comprador"))) return acessoNegado();
+  if (!(await exigirPapel("comprador"))) return acessoNegado();
   if (!formatoCotacaoOk(entrada)) return entradaInvalida();
 
   const busca = ehUuid(entrada.categoriaId)
@@ -84,7 +84,7 @@ async function contarPropostas(cliente: Awaited<ReturnType<typeof clienteDoUsuar
 
 export async function listarCotacoesComprador(): Promise<Resultado<CotacaoResumoComprador[]>> {
   const cliente = await clienteDoUsuario();
-  const comprador = await exigirPapel(cliente, "comprador");
+  const comprador = await exigirPapel("comprador");
   if (!comprador) return acessoNegado();
   await processarPendentes();
   const { data, error } = await cliente.from("cotacoes")
@@ -105,7 +105,7 @@ export async function listarCotacoesComprador(): Promise<Resultado<CotacaoResumo
 
 export async function obterCotacaoComprador(id: string): Promise<Resultado<CotacaoDoComprador>> {
   const cliente = await clienteDoUsuario();
-  const comprador = await exigirPapel(cliente, "comprador");
+  const comprador = await exigirPapel("comprador");
   if (!comprador || !ehUuid(id)) return acessoNegado();
   await processarPendentes();
   const { data: c, error: erroCotacao } = await cliente.from("cotacoes")
@@ -162,7 +162,7 @@ function ordenarPrecos(itens: Item[], precos: { item_id: string; preco_unitario_
 
 export async function avaliarFornecedor(entrada: EntradaAvaliar): Promise<Resultado<{ nota: number }>> {
   const cliente = await clienteDoUsuario();
-  if (!(await exigirPapel(cliente, "comprador"))) return acessoNegado();
+  if (!(await exigirPapel("comprador"))) return acessoNegado();
   if (!ehObjeto(entrada) || typeof entrada.cotacaoId !== "string") return entradaInvalida();
   if (!Number.isInteger(entrada.nota) || entrada.nota < 1 || entrada.nota > 5) {
     return { ok: false, erros: { nota: "A nota deve ser de 1 a 5" } };

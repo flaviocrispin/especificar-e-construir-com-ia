@@ -27,7 +27,14 @@ async function Lista() {
       </Aviso>
     );
   }
-  return <CotacoesFiltradas cotacoes={r.dados} />;
+  // Só relê sozinha enquanto há cotação aberta: sem nada a mudar, a releitura a cada 30 s era custo à toa.
+  const acompanhar = r.dados.some((c) => c.status === "aberta");
+  return (
+    <>
+      {acompanhar && <AtualizacaoAutomatica />}
+      <CotacoesFiltradas cotacoes={r.dados} />
+    </>
+  );
 }
 
 export default function CotacoesDoComprador() {
@@ -49,7 +56,6 @@ export default function CotacoesDoComprador() {
         Defina itens, prazo e fornecedores convidados. Até o encerramento, você verá apenas a quantidade de propostas recebidas.
       </OrientacaoPapel>
       <ComoFunciona />
-      <AtualizacaoAutomatica />
       <Suspense fallback={<Esqueleto linhas={5} rotulo="Carregando as cotações…" />}>
         <Lista />
       </Suspense>

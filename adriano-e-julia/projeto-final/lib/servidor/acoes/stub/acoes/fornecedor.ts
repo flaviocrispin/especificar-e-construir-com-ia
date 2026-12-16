@@ -12,6 +12,12 @@ function encerrou(c: CotacaoStub): boolean {
   return c.status === "encerrada" || Date.parse(c.prazo) <= Date.now();
 }
 
+/** Só quem enviou proposta tem resultado (H8: "se a sua proposta venceu"). */
+function resultadoDe(c: CotacaoStub, fornecedorId: string): Convite["resultado"] {
+  const enviou = c.propostas.some((p) => p.fornecedorId === fornecedorId);
+  return c.status === "encerrada" && enviou ? (c.vencedorId === fornecedorId ? "venceu" : "nao_venceu") : null;
+}
+
 
 export async function listarConvites(): Promise<Resultado<Convite[]>> {
   const usuario = await exigirPapel("fornecedor");
@@ -23,6 +29,7 @@ export async function listarConvites(): Promise<Resultado<Convite[]>> {
     .map((c) => ({
       cotacaoId: c.id, titulo: c.titulo, prazo: c.prazo, status: c.status,
       propostaEnviada: c.propostas.some((p) => p.fornecedorId === usuario.fornecedorId),
+      resultado: resultadoDe(c, usuario.fornecedorId!),
     }));
   return { ok: true, dados };
 }
@@ -41,8 +48,7 @@ export async function obterCotacaoFornecedor(id: string): Promise<Resultado<Cota
       minhaProposta: minha
         ? { precos: minha.precos.map((p) => ({ ...p })), freteCentavos: minha.freteCentavos, totalCentavos: minha.totalCentavos, atualizadaEm: minha.atualizadaEm }
         : null,
-      // Só quem enviou proposta tem resultado (H8: "se a sua proposta venceu").
-      resultado: c.status === "encerrada" && minha ? (c.vencedorId === usuario.fornecedorId ? "venceu" : "nao_venceu") : null,
+      resultado: resultadoDe(c, usuario.fornecedorId!),
     },
   };
 }

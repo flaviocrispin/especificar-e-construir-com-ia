@@ -2,8 +2,9 @@
  * S5 (H9, H13): encerramento "sob leitura" e idempotente (docs/design.md, "Fluxo de encerramento").
  * É o único lugar do app que usa a chave secreta, porque precisa ler o histórico inteiro da categoria.
  *
- * 1. Reivindica as cotações vencidas pelo relógio do banco (encerrar_vencidas).
- * 2. Para cada categoria com cotações encerradas e ainda não analisadas, monta o histórico (historico_categoria)
+ * 1. Numa única ida ao banco (pendentes_para_analise), encerra as cotações vencidas pelo relógio do banco e
+ *    devolve todas as encerradas ainda não analisadas.
+ * 2. Para cada categoria com pendentes, monta o histórico (historico_categoria)
  *    e chama o motor.
  * 3. Grava vencedores e alertas numa transação (aplicar_resultado_motor), sem trocar vencedor já decidido nem o
  *    status de triagem, e marca as cotações como analisadas.
@@ -12,22 +13,24 @@
  */
 import "server-only";
 import { randomUUID } from "node:crypto";
+import { cache } from "react";
 import { chamarMotor, type RequisicaoMotor } from "./motor";
 import { registrar } from "./real/comum";
 import { clienteServico } from "./supabase";
 
-export async function processarPendentes(): Promise<void> {
+/**
+ * Roda uma vez por requisição: se uma tela chama várias leituras, só a primeira paga o encerramento. Fora de
+ * uma renderização (testes, Server Action isolada), o `cache` do React não memoriza e cada chamada roda de novo.
+ */
+export const processarPendentes = cache(async function processarPendentes(): Promise<void> {
   const correlationId = randomUUID();
   const inicio = Date.now();
   try {
     const servico = clienteServico();
     // Encerra pelo relógio do banco, o mesmo que salvar_proposta usa para recusar proposta fora do prazo.
-    const { data: reivindicadas, error: e1 } = await servico.rpc("encerrar_vencidas");
+    const { data, error: e1 } = await servico.rpc("pendentes_para_analise");
     if (e1) throw e1;
-
-    const { data: pendentes, error: e2 } = await servico.from("cotacoes")
-      .select("id, categoria_id").eq("status", "encerrada").is("analisada_em", null);
-    if (e2) throw e2;
+    const pendentes = data as { id: string; categoria_id: string }[];
     const porCategoria = new Map<string, string[]>();
     for (const c of pendentes) porCategoria.set(c.categoria_id, [...(porCategoria.get(c.categoria_id) ?? []), c.id]);
 
@@ -50,16 +53,15 @@ export async function processarPendentes(): Promise<void> {
         registrar("analise_falhou", { correlation_id: correlationId, categoria_id: categoria, erro: motivo(erro) });
       }
     }));
-    const encerradas = (reivindicadas as string[] | null)?.length ?? 0;
-    if (encerradas || porCategoria.size) {
+    if (porCategoria.size) {
       registrar("encerramento", {
-        correlation_id: correlationId, n_encerradas: encerradas, n_categorias: porCategoria.size, duracao_ms: Date.now() - inicio,
+        correlation_id: correlationId, n_pendentes: pendentes.length, n_categorias: porCategoria.size, duracao_ms: Date.now() - inicio,
       });
     }
   } catch (erro) {
     registrar("encerramento_falhou", { correlation_id: correlationId, erro: motivo(erro) });
   }
-}
+});
 
 /** Código do erro do Postgres, ou a mensagem dos erros do próprio app (que não carregam dados do usuário). */
 function motivo(erro: unknown): string {

@@ -8,21 +8,17 @@ import { Vazio } from "@/components/ui/Vazio";
 import { ListaConvites } from "./ListaConvites";
 import { PainelIndicadores } from "@/components/ui/PainelIndicadores";
 
-type Props = {
-  convites: Convite[];
-  /** Resultado da própria proposta por cotação (obterCotacaoFornecedor). Nunca traz dados de concorrentes. */
-  resultados: Record<string, "venceu" | "nao_venceu" | null | undefined>;
-};
+/** Cada convite já traz o resultado da própria proposta (listarConvites), nunca dados de concorrentes. */
+type Props = { convites: Convite[] };
 
 /** H5 e H8: convites do fornecedor com filtros pela situação da própria proposta e busca por título. */
-export function ConvitesFiltrados({ convites, resultados }: Props) {
+export function ConvitesFiltrados({ convites }: Props) {
   const [ativo, setAtivo] = useState(FILTROS_CONVITE[0].chave);
   const [busca, setBusca] = useState("");
   if (convites.length === 0) return <ListaConvites convites={convites} />;
 
-  const itens = convites.map((c) => ({ ...c, resultado: resultados[c.cotacaoId] ?? null }));
-  const totais = contarPorFiltro(FILTROS_CONVITE, itens);
-  const visiveis = filtrar(itens, FILTROS_CONVITE.find((f) => f.chave === ativo), busca, (c) => [c.titulo]);
+  const totais = contarPorFiltro(FILTROS_CONVITE, convites);
+  const visiveis = filtrar(convites, FILTROS_CONVITE.find((f) => f.chave === ativo), busca, (c) => [c.titulo]);
   const limpar = () => {
     setAtivo(FILTROS_CONVITE[0].chave);
     setBusca("");
