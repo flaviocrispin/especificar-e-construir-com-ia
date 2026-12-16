@@ -115,11 +115,62 @@ async function openAgentPage(
   return session
 }
 
+const QUESTION_PLACEHOLDER = 'Escreva sua pergunta sobre as regras...'
+
+/** Espera o assistente sair do "Preparando o assistente". */
+async function waitUntilReady(page) {
+  await page.getByPlaceholder(QUESTION_PLACEHOLDER).waitFor()
+}
+
+/** Digita a pergunta no campo e clica em Enviar. */
+async function askQuestion(page, question) {
+  await page.getByPlaceholder(QUESTION_PLACEHOLDER).fill(question)
+  await page.getByRole('button', { name: 'Enviar' }).click()
+}
+
+/** Espera o contador de perguntas mostrar o valor indicado. */
+async function waitForRemaining(page, remaining) {
+  await page.getByText(`${remaining} de 30 perguntas restantes`).waitFor()
+}
+
+/**
+ * Espera a rolagem suave do app terminar e fixa a página no fim.
+ * Na tela real, a conversa cresce a página (não rola dentro do painel);
+ * fixar no fim deixa o campo e os contadores sempre visíveis e torna o
+ * print igual a cada execução.
+ */
+async function settleScroll(page) {
+  await page.waitForFunction(
+    () =>
+      new Promise((resolve) => {
+        const before = window.scrollY
+        setTimeout(() => resolve(window.scrollY === before), 150)
+      }),
+  )
+  await page.evaluate(() =>
+    window.scrollTo({
+      top: document.scrollingElement.scrollHeight,
+      behavior: 'instant',
+    }),
+  )
+}
+
+/** Print da área visível, sem animações nem cursor. */
+async function screenshot(page) {
+  await page.evaluate(() => document.fonts.ready)
+  await settleScroll(page)
+  return page.screenshot({ animations: 'disabled', caret: 'hide' })
+}
+
 export {
   AGENT_SESSION_STORAGE_KEY,
+  askQuestion,
   contextOptions,
   FIXED_SESSION_ID,
   FIXED_TIME,
   initialStorage,
   openAgentPage,
+  screenshot,
+  waitForRemaining,
+  waitUntilReady,
 }
