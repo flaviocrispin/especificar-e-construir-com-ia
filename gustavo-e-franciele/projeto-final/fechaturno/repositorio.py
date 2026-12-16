@@ -289,6 +289,8 @@ class TurnoSalvo:
     corridas: list  # lista de CorridaSalva, na ordem em que foram lançadas
     avisos: list  # textos de conferir_corridas (CA5.3, CA5.4)
     apps: list = field(default_factory=list)  # GanhoApp de cada aplicativo (revisão D18)
+    km_inicial: Decimal | None = None  # o que foi digitado, para a tela de editar (CA6.8)
+    km_final: Decimal | None = None
 
 
 def salvar_turno(conn, usuario_id, data, ganho, km_inicial, km_final, inicio, fim, perfil, apps=()):
@@ -380,7 +382,77 @@ def _montar_turno(conn, linha):
         corridas=corridas,
         avisos=avisos,
         apps=_apps_do_turno(conn, linha["id"]),
+        km_inicial=_decimal(linha["km_inicial"]),
+        km_final=_decimal(linha["km_final"]),
     )
+
+
+def editar_turno(conn, usuario_id, turno_id, data, ganho, km_inicial, km_final, inicio, fim, apps=()):
+    """Troca o que foi digitado no turno e recalcula com o perfil da época (CA6.8, revisão D24).
+
+    Devolve False se o turno não existe ou é de outra pessoa (CA6.11). Com erro, levanta
+    ValueError como salvar_turno e nada muda. As corridas lançadas continuam.
+    """
+    turno = obter_turno(conn, usuario_id, turno_id)
+    if turno is None:
+        return False
+    fechar_turno(ganho, km_inicial, km_final, inicio, fim, turno.perfil)
+    if apps and sum((a.valor for a in apps), Decimal("0")) != ganho:
+        raise ValueError("A soma dos aplicativos precisa ser igual ao ganho do turno")
+    with conn:
+        conn.execute(
+            """
+            UPDATE turnos SET data = ?, inicio = ?, fim = ?, ganho = ?, km_inicial = ?, km_final = ?
+            WHERE id = ? AND usuario_id = ?
+            """,
+            (
+                data.isoformat(),
+                inicio.isoformat(timespec="minutes"),
+                fim.isoformat(timespec="minutes"),
+                _texto(ganho),
+                _texto(km_inicial),
+                _texto(km_final),
+                turno_id,
+                usuario_id,
+            ),
+        )
+        conn.execute("DELETE FROM turno_apps WHERE turno_id = ?", (turno_id,))
+        conn.executemany(
+            "INSERT INTO turno_apps (turno_id, app, valor, corridas) VALUES (?, ?, ?, ?)",
+            [(turno_id, a.app, _texto(a.valor), a.corridas) for a in apps],
+        )
+    log.info("Turno editado: turno %s, usuário %s", turno_id, usuario_id)
+    return True
+
+
+def _apagar_turnos(conn, ids):
+    """Apaga os turnos e o que é deles (corridas e aplicativos), numa transação só."""
+    with conn:
+        for tabela in ("corridas", "turno_apps"):
+            conn.executemany(f"DELETE FROM {tabela} WHERE turno_id = ?", [(i,) for i in ids])
+        conn.executemany("DELETE FROM turnos WHERE id = ?", [(i,) for i in ids])
+
+
+def apagar_turno(conn, usuario_id, turno_id):
+    """Apaga um turno da pessoa (CA6.9); False se não existe ou é de outra pessoa (CA6.11)."""
+    if obter_turno(conn, usuario_id, turno_id) is None:
+        return False
+    _apagar_turnos(conn, [turno_id])
+    log.info("Turno apagado: turno %s, usuário %s", turno_id, usuario_id)
+    return True
+
+
+def apagar_dia(conn, usuario_id, dia):
+    """Apaga todos os turnos da pessoa naquela data (CA6.10); devolve quantos."""
+    ids = [
+        linha["id"]
+        for linha in conn.execute(
+            "SELECT id FROM turnos WHERE usuario_id = ? AND data = ?", (usuario_id, dia.isoformat())
+        ).fetchall()
+    ]
+    _apagar_turnos(conn, ids)
+    log.info("Dia apagado: %s, %s turnos, usuário %s", dia.isoformat(), len(ids), usuario_id)
+    return len(ids)
 
 
 def obter_turno(conn, usuario_id, turno_id):

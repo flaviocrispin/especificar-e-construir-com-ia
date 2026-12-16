@@ -1,0 +1,24 @@
+{#- Painel com a conta inteira de vários turnos: a semana no histórico (CA6.6) e a página do dia (CA6.10). -#}
+{% macro painel_soma(soma, rotulo, aria) %}
+  <section class="painel semana" aria-label="{{ aria }}">
+    <div class="destaque">
+      <span class="rotulo">{{ rotulo }}</span>
+      <span class="valor{% if soma.liquido < 0 %} negativo{% endif %}">{{ soma.liquido | reais }}</span>
+      <span class="conta">{{ soma.ganho | reais }} − {{ soma.combustivel | reais }} combustível − {{ soma.manutencao | reais }} manutenção</span>
+    </div>
+    <dl class="resumo">
+      <div><dt>R$/hora líquido</dt><dd>{{ soma.rs_hora_liquido | reais }}</dd></div>
+      <div><dt>R$/hora bruto</dt><dd>{{ soma.rs_hora_bruto | reais }}</dd></div>
+      <div><dt>R$/km líquido</dt><dd>{{ soma.rs_km_liquido | reais if soma.rs_km_liquido is not none else "—" }}</dd></div>
+      <div><dt>R$/km bruto</dt><dd>{{ soma.rs_km_bruto | reais if soma.rs_km_bruto is not none else "—" }}</dd></div>
+      <div><dt>Km rodados</dt><dd>{{ soma.km | km_br }}</dd></div>
+      <div><dt>Horas</dt><dd>{{ soma.duracao | horas }}</dd></div>
+    </dl>
+  </section>
+{% endmacro %}
+
+{#- Linha de um turno, no formato que os testes de CA6.1 conferem; o visual vem do CSS. -#}
+{% macro linha_turno(t) %}
+{%- set r = t.resultado -%}
+<li{% if r.liquido < 0 %} class="prejuizo"{% endif %}><a href="/turnos/{{ t.id }}"><span class="principal">{{ t.data | data_br }} · {{ t.inicio | horario }}–{{ t.fim | horario }}</span><span class="principal">{{ r.liquido | reais }}</span><span class="detalhe">{{ r.rs_km_liquido | reais if r.rs_km_liquido is not none else "—" }}/km · {{ r.rs_hora_liquido | reais }}/h</span></a></li>
+{%- endmacro %}

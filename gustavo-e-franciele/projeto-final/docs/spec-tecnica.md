@@ -26,9 +26,13 @@ Fora as páginas públicas, todas exigem login e, sem ele, levam a `/entrar` (CA
 | Sair | `/sair` | POST | Limpa a sessão e vai para `/entrar` |
 | Manutenção | `/manutencao` | GET, POST | Itens salvos ou lista pronta (`itens_para_editar`). O `?tipo=` troca entre moto e carro enquanto a lista é de exemplo (D5). O botão enviado (`acao=salvar` ou `acao=adicionar`) e as caixas "Remover" decidem o que acontece (P4) |
 | Fechar turno | `/turnos/novo` | GET, POST | Data (hoje já preenchida), início e fim com os botões de turno do dia (D19), uma linha por aplicativo com ganho e corridas, ou só o total (D18), e km. Cartão "Primeiros passos" (D10). Um POST com `periodo` só preenche os horários e volta, sem salvar. Sem perfil, vai para `/perfil` com aviso (CA3.7). Com sucesso, vai para `/turnos/<id>` |
-| Resultado | `/turnos/<id>` | GET | Painel com o líquido, o resumo, bruto × líquido com vereditos, os medidores (D11), o ganho por aplicativo (D18), as corridas (recolhidas) e os avisos |
+| Resultado | `/turnos/<id>` | GET | Painel com o líquido, o resumo, bruto × líquido com vereditos, os medidores (D11), o ganho por aplicativo (D18), as corridas (recolhidas) e os avisos. Com dois turnos ou mais no dia, o total do dia (CA6.7). Botões "Editar turno" e "Apagar turno" (D24) |
+| Editar turno | `/turnos/<id>/editar` | GET, POST | O formulário de fechar turno, preenchido. Salva com `repositorio.editar_turno`, que recalcula com o perfil copiado no turno (D24) e mantém as corridas. Um POST com `periodo` só preenche os horários. Com sucesso, volta para `/turnos/<id>` com "Turno atualizado" |
+| Apagar turno | `/turnos/<id>/apagar` | GET, POST | GET mostra a confirmação; só o POST apaga, com as corridas e os aplicativos, e vai para `/turnos` com "Turno apagado" (CA6.9) |
+| Dia | `/dias/<aaaa-mm-dd>` | GET | Painel com a conta inteira do dia e os turnos dele (CA6.10). Sem turnos da pessoa ou com data inválida: 404, "Nenhum turno neste dia" |
+| Apagar dia | `/dias/<aaaa-mm-dd>/apagar` | GET, POST | Confirmação e, no POST, `repositorio.apagar_dia`, só com os turnos da pessoa naquela data (CA6.10, CA6.11) |
 | Lançar corrida | `/turnos/<id>/corridas` | POST | Salva a corrida e volta para `/turnos/<id>`. Com erro, mostra o resultado com o erro no cartão de corridas |
-| Histórico | `/turnos` | GET | Do mais recente ao mais antigo. Vazio mostra o botão do primeiro turno. Abas "Turnos" e "Aplicativos" |
+| Histórico | `/turnos` | GET | Do mais recente ao mais antigo. Vazio mostra o botão do primeiro turno. Abas "Turnos" e "Aplicativos". No topo, a semana do turno mais recente com a conta inteira (`calculos.somar` e `calculos.semana_de`, D23); dia com dois turnos ou mais ganha a linha do total, que abre `/dias/<data>` |
 | Aplicativos | `/aplicativos` | GET | Comparação entre aplicativos em todos os turnos (D18) |
 | Criar conta | `/criar-conta` | GET, POST | Inclui moto ou carro (D17). Com `?tutorial=1`, segue no tutorial depois do cadastro (D22) |
 

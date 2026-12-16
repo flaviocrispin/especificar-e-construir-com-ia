@@ -1,9 +1,9 @@
 {% extends "base.html" %}
 {% set pagina = "historico" %}
-{% block titulo %}Turno não encontrado{% endblock %}
+{% block titulo %}{{ mensagem or "Turno não encontrado" }}{% endblock %}
 {% block conteudo %}
   <section class="cartao vazio">
-    <p>Turno não encontrado</p>
+    <p>{{ mensagem or "Turno não encontrado" }}</p>
     <a class="botao secundario" href="/turnos">Voltar ao histórico</a>
   </section>
 {% endblock %}

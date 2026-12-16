@@ -176,31 +176,40 @@ class Soma:
 
     turnos: int
     ganho: Decimal
+    combustivel: Decimal
+    manutencao: Decimal
     liquido: Decimal
     km: Decimal
     duracao: timedelta
-    rs_km_liquido: Decimal | None  # None quando não houve km rodado
+    rs_km_bruto: Decimal | None  # None quando não houve km rodado
+    rs_km_liquido: Decimal | None
+    rs_hora_bruto: Decimal
     rs_hora_liquido: Decimal
 
 
 def somar(resultados) -> Soma:
-    """Soma os turnos com médias ponderadas: líquido ÷ km somados e líquido ÷ horas somadas.
+    """Soma os turnos com médias ponderadas: ganho ou líquido ÷ km somados e ÷ horas somadas.
 
     Média das linhas daria peso igual a um turno de 1h e a um de 8h; a ponderada mostra o dia
     como ele foi. Cada líquido já vem arredondado, então a soma bate com a lista da tela.
     """
     resultados = list(resultados)
+    ganho = sum((r.ganho for r in resultados), Decimal("0"))
     liquido = sum((r.liquido for r in resultados), Decimal("0"))
     km = sum((r.km for r in resultados), Decimal("0"))
     tempo = sum((r.duracao for r in resultados), timedelta())
     horas = Decimal(int(tempo.total_seconds())) / Decimal(3600)
     return Soma(
         turnos=len(resultados),
-        ganho=sum((r.ganho for r in resultados), Decimal("0")),
+        ganho=ganho,
+        combustivel=sum((r.combustivel for r in resultados), Decimal("0")),
+        manutencao=sum((r.manutencao for r in resultados), Decimal("0")),
         liquido=liquido,
         km=km,
         duracao=tempo,
+        rs_km_bruto=_reais(ganho / km) if km else None,
         rs_km_liquido=_reais(liquido / km) if km else None,
+        rs_hora_bruto=_reais(ganho / horas),
         rs_hora_liquido=_reais(liquido / horas),
     )
 

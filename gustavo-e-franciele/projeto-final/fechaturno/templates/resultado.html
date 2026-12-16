@@ -114,4 +114,10 @@
   <div class="acoes" data-tour="3" data-tour-fim data-tour-titulo="É isso" data-tour-texto="No fim de cada turno, feche aqui. No Histórico, a aba Aplicativos mostra onde vale mais a pena trabalhar. O tutorial fica sempre em Como usar.">
     <a class="botao" href="/turnos/novo">Fechar outro turno</a>
   </div>
+
+  {# CA6.8 e CA6.9: corrigir ou apagar este turno. #}
+  <div class="acoes gerenciar">
+    <a class="botao secundario" href="/turnos/{{ turno.id }}/editar">{{ icone("pencil") }}Editar turno</a>
+    <a class="botao perigo" href="/turnos/{{ turno.id }}/apagar">{{ icone("trash") }}Apagar turno</a>
+  </div>
 {% endblock %}

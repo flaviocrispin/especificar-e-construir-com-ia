@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% from "_icones.html" import icone %}
+{% set pagina = "historico" %}
+{% block titulo %}{{ titulo }}{% endblock %}
+{% block conteudo %}
+  {# CA6.9 e CA6.10: abrir esta tela não apaga nada; só o botão, que envia um POST. #}
+  <section class="cartao confirmar">
+    <span class="alerta">{{ icone("alert-triangle") }}</span>
+    <h1>{{ titulo }}</h1>
+    <p class="o-que">{{ descricao }} · sobrou <span class="junto">{{ liquido | reais }}</span></p>
+    <p class="sub">{{ aviso }}</p>
+    <form method="post" action="{{ acao }}">
+      <button class="botao perigo" type="submit">{{ icone("trash") }}{{ botao }}</button>
+    </form>
+    <a class="botao secundario" href="{{ voltar }}">Cancelar</a>
+  </section>
+{% endblock %}

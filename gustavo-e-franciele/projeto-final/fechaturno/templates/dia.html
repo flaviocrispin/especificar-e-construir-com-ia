@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% from "_icones.html" import icone %}
+{% from "_resumo.html" import painel_soma, linha_turno %}
+{% set pagina = "historico" %}
+{% block titulo %}Dia {{ data | data_br }}{% endblock %}
+{% block conteudo %}
+  {# CA6.10: a conta inteira do dia e os turnos dele. #}
+  <div class="titulo-pagina">
+    <a class="voltar" href="/turnos">{{ icone("arrow-left") }}Histórico</a>
+    <h1>Dia {{ data | data_br }}</h1>
+  </div>
+
+  {{ painel_soma(soma, soma.turnos ~ (" turnos" if soma.turnos > 1 else " turno") ~ " · o que sobrou no dia", "Resumo do dia") }}
+
+  <ul class="lista turnos">
+    {% for t in turnos %}
+    {{ linha_turno(t) }}
+    {% endfor %}
+  </ul>
+
+  <div class="acoes gerenciar">
+    <a class="botao perigo" href="/dias/{{ data.isoformat() }}/apagar">{{ icone("trash") }}Apagar o dia</a>
+  </div>
+{% endblock %}

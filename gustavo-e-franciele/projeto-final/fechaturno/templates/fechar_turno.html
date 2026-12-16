@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% from "_icones.html" import icone %}
-{% set pagina = "fechar" %}
+{% set pagina = "historico" if editando else "fechar" %}
 {% block titulo %}Fechar turno{% endblock %}
 {% block conteudo %}
   {% if passos %}
@@ -25,13 +25,21 @@
   {% endif %}
 
   <div class="titulo-pagina">
+    {% if editando %}
+    {# CA6.8 e D24: recalculado com o combustível, a manutenção, o mínimo e a meta da época. #}
+    <a class="voltar" href="/turnos/{{ editando.id }}">{{ icone("arrow-left") }}Voltar ao turno</a>
+    <h1 id="fechar">Editar turno</h1>
+    <p class="sub">Os custos continuam com o combustível e a manutenção de quando o turno foi fechado.</p>
+    {% else %}
     <h1 id="fechar">Fechar turno</h1>
     <p class="sub">Leva menos de um minuto. O turno fica no dia em que começou.</p>
+    {% endif %}
   </div>
 
-  <form class="formulario" method="post" action="/turnos/novo">
+  {% set texto_botao = "Salvar alterações" if editando else "Fechar turno" %}
+  <form class="formulario" method="post" action="{{ "/turnos/%s/editar" % editando.id if editando else "/turnos/novo" }}">
     {# Enter num campo usa o primeiro botão do formulário: este, que fecha o turno (e não um período). #}
-    <button class="padrao" type="submit" tabindex="-1" aria-hidden="true">Fechar turno</button>
+    <button class="padrao" type="submit" tabindex="-1" aria-hidden="true">{{ texto_botao }}</button>
     {% if erro %}<p class="erro">{{ erro }}</p>{% endif %}
 
     <fieldset class="cartao grupo" data-tour="1" data-tour-titulo="Quando foi o turno" data-tour-texto="A data de hoje já vem preenchida. Toque no turno do dia para preencher início e fim, ou digite os horários.">
@@ -81,7 +89,7 @@
     </fieldset>
 
     <div class="barra-acao" data-tour="4" data-tour-proxima="enviar" data-tour-titulo="Feche o turno" data-tour-texto="Toque em Fechar turno para ver quanto sobrou de verdade.">
-      <button class="botao" type="submit">Fechar turno</button>
+      <button class="botao" type="submit">{{ texto_botao }}</button>
     </div>
   </form>
   <script src="{{ url_for('static', filename='fechar_turno.js') }}" defer></script>

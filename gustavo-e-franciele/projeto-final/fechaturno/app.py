@@ -226,24 +226,8 @@ def criar_app(conn, secret_key=None):
             return render_template("fechar_turno.html", **tela, passos=_primeiros_passos(conn, usuario_id))
         if request.method == "POST":
             try:
-                data = validacao.para_data(valores["data"], "Data")
-                ganhos = validacao.validar_ganhos_app(
-                    [l["app"] for l in linhas_app], [l["valor"] for l in linhas_app], [l["corridas"] for l in linhas_app]
-                )
-                # Com aplicativos, o ganho é a soma deles; sem, vale o campo "Ganho" (como antes).
-                ganho = sum((g.valor for g in ganhos), Decimal("0")) if ganhos else validacao.para_decimal(valores["ganho"], "Ganho")
-                turno_id = repositorio.salvar_turno(
-                    conn,
-                    usuario_id,
-                    data,
-                    ganho,
-                    validacao.para_decimal(valores["km_inicial"], "Km inicial"),
-                    validacao.para_decimal(valores["km_final"], "Km final"),
-                    validacao.para_horario(valores["inicio"], "Início"),
-                    validacao.para_horario(valores["fim"], "Fim"),
-                    perfil_atual,
-                    apps=ganhos,
-                )
+                digitado = _turno_digitado(valores, linhas_app)
+                turno_id = repositorio.salvar_turno(conn, usuario_id, perfil=perfil_atual, **digitado)
             except ValueError as erro:
                 return render_template(
                     "fechar_turno.html", **tela, erro=str(erro), passos=_primeiros_passos(conn, usuario_id),
@@ -264,6 +248,87 @@ def criar_app(conn, secret_key=None):
         return render_template(
             "resultado.html", turno=turno, corrida={}, por_app=aplicativos.resumir([turno.apps]),
             total_do_dia=_total_do_dia(conn, session["usuario_id"], turno.data),
+        )
+
+    @app.route("/turnos/<int:turno_id>/editar", methods=["GET", "POST"])
+    def editar_turno(turno_id):
+        """CA6.8: o formulário de fechar turno, preenchido; salva com o perfil da época (D24)."""
+        usuario_id = session["usuario_id"]
+        turno = repositorio.obter_turno(conn, usuario_id, turno_id)
+        if turno is None:
+            return _turno_nao_encontrado()  # CA6.11
+        if request.method == "GET":
+            valores, linhas_app = _valores_do_turno(turno)
+        else:
+            valores = {campo: request.form.get(campo, "") for campo in CAMPOS_TURNO}
+            linhas_app = _linhas_app_do_formulario()
+        linhas_app = linhas_app + [{"app": "", "valor": "", "corridas": ""}] * max(0, 1 - _linhas_vazias(linhas_app))
+        tela = {
+            "valores": valores, "linhas_app": linhas_app, "sugestoes": aplicativos.APLICATIVOS, "editando": turno,
+            "periodos": _periodos_para_tela(repositorio.obter_periodos(conn, usuario_id)),
+        }
+        escolhido = request.form.get("periodo")
+        if request.method == "POST" and escolhido:
+            for periodo in tela["periodos"]:
+                if periodo["nome"] == escolhido:
+                    valores["inicio"], valores["fim"] = periodo["inicio"], periodo["fim"]
+            return render_template("fechar_turno.html", **tela)
+        if request.method == "POST":
+            try:
+                repositorio.editar_turno(conn, usuario_id, turno_id, **_turno_digitado(valores, linhas_app))
+            except ValueError as erro:
+                return render_template("fechar_turno.html", **tela, erro=str(erro))
+            flash("Turno atualizado")
+            return redirect(f"/turnos/{turno_id}")
+        return render_template("fechar_turno.html", **tela)
+
+    @app.route("/turnos/<int:turno_id>/apagar", methods=["GET", "POST"])
+    def apagar_turno(turno_id):
+        """CA6.9: GET mostra o que vai sumir; só o POST do botão de confirmar apaga."""
+        usuario_id = session["usuario_id"]
+        turno = repositorio.obter_turno(conn, usuario_id, turno_id)
+        if turno is None:
+            return _turno_nao_encontrado()  # CA6.11
+        if request.method == "POST":
+            repositorio.apagar_turno(conn, usuario_id, turno_id)
+            flash("Turno apagado")
+            return redirect("/turnos")
+        return render_template(
+            "confirmar_apagar.html",
+            titulo="Apagar este turno?",
+            descricao=f"{data_br(turno.data)} · {horario(turno.inicio)}–{horario(turno.fim)}",
+            liquido=turno.resultado.liquido,
+            aviso="As corridas e os aplicativos deste turno também somem. Não dá para desfazer.",
+            acao=f"/turnos/{turno_id}/apagar", botao="Apagar turno", voltar=f"/turnos/{turno_id}",
+        )
+
+    @app.get("/dias/<dia>")
+    def ver_dia(dia):
+        """CA6.10: o painel com a conta inteira do dia e os turnos dele."""
+        data, turnos = _turnos_do_dia(conn, session["usuario_id"], dia)
+        if not turnos:
+            return _dia_vazio()
+        soma = calculos.somar(t.resultado for t in turnos)
+        return render_template("dia.html", data=data, turnos=turnos, soma=soma)
+
+    @app.route("/dias/<dia>/apagar", methods=["GET", "POST"])
+    def apagar_dia(dia):
+        usuario_id = session["usuario_id"]
+        data, turnos = _turnos_do_dia(conn, usuario_id, dia)
+        if not turnos:
+            return _dia_vazio()  # CA6.11: dia sem turnos da pessoa, mesmo que outra tenha
+        if request.method == "POST":
+            repositorio.apagar_dia(conn, usuario_id, data)
+            flash("Dia apagado")
+            return redirect("/turnos")
+        soma = calculos.somar(t.resultado for t in turnos)
+        plural = "turno" if soma.turnos == 1 else "turnos"
+        return render_template(
+            "confirmar_apagar.html",
+            titulo=f"Apagar o dia {data_br(data)}?",
+            descricao=f"{soma.turnos} {plural}", liquido=soma.liquido,
+            aviso="Todos os turnos deste dia somem, com as corridas e os aplicativos. Não dá para desfazer.",
+            acao=f"/dias/{dia}/apagar", botao="Apagar o dia", voltar=f"/dias/{dia}",
         )
 
     @app.post("/turnos/<int:turno_id>/corridas")
@@ -434,6 +499,57 @@ def _semana(turnos):
     inicio, fim = calculos.semana_de(turnos[0].data)
     da_semana = [t.resultado for t in turnos if inicio <= t.data <= fim]
     return {"inicio": inicio, "fim": fim, "soma": calculos.somar(da_semana)}
+
+
+def _turno_digitado(valores, linhas_app):
+    """Converte o formulário de turno (fechar ou editar); levanta ValueError citando o campo.
+
+    Com aplicativos, o ganho é a soma deles; sem, vale o campo "Ganho" (revisão D18).
+    """
+    data = validacao.para_data(valores["data"], "Data")
+    ganhos = validacao.validar_ganhos_app(
+        [l["app"] for l in linhas_app], [l["valor"] for l in linhas_app], [l["corridas"] for l in linhas_app]
+    )
+    ganho = sum((g.valor for g in ganhos), Decimal("0")) if ganhos else validacao.para_decimal(valores["ganho"], "Ganho")
+    return {
+        "data": data,
+        "ganho": ganho,
+        "km_inicial": validacao.para_decimal(valores["km_inicial"], "Km inicial"),
+        "km_final": validacao.para_decimal(valores["km_final"], "Km final"),
+        "inicio": validacao.para_horario(valores["inicio"], "Início"),
+        "fim": validacao.para_horario(valores["fim"], "Fim"),
+        "apps": ganhos,
+    }
+
+
+def _valores_do_turno(turno):
+    """O turno salvo como apareceria no formulário (CA6.8): números com vírgula."""
+    valores = {
+        "data": turno.data.isoformat(),
+        "inicio": horario(turno.inicio),
+        "fim": horario(turno.fim),
+        "ganho": "" if turno.apps else numero_br(turno.resultado.ganho),
+        "km_inicial": numero_br(turno.km_inicial),
+        "km_final": numero_br(turno.km_final),
+    }
+    linhas_app = [
+        {"app": a.app, "valor": numero_br(a.valor), "corridas": str(a.corridas) if a.corridas else ""}
+        for a in turno.apps
+    ]
+    return valores, linhas_app
+
+
+def _turnos_do_dia(conn, usuario_id, texto):
+    """Data do endereço ("2026-12-15") e os turnos da pessoa nela; data inválida não tem turnos."""
+    try:
+        data = date.fromisoformat(texto)
+    except ValueError:
+        return None, []
+    return data, [t for t in repositorio.listar_turnos(conn, usuario_id) if t.data == data]
+
+
+def _dia_vazio():
+    return render_template("nao_encontrado.html", mensagem="Nenhum turno neste dia"), 404
 
 
 def _total_do_dia(conn, usuario_id, dia):
