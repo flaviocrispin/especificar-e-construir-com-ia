@@ -36,7 +36,7 @@ Para código existente, os testes de caracterização podem passar na primeira e
   - **Verificação** Rodar `node --test tests/cli-avulsa.test.js`.
   - **Commit** `test(cli): cobre saida da validacao avulsa`
 
-- [ ] **T04 — Criar o formulário Web · Rebecca**
+- [x] **T04 — Criar o formulário Web · Rebecca**
   - **Arquivos** `web/index.html`, `web/styles.css`.
   - **Aceite** jornada avulsa e parte Web de 4.4.
   - **Ação** Criar a página Web com aviso, campo de chave e botão de validar.
@@ -44,7 +44,7 @@ Para código existente, os testes de caracterização podem passar na primeira e
   - **Verificação** Servir a pasta do projeto e abrir a página no navegador.
   - **Commit** `feat(web): cria formulario de chave avulsa`
 
-- [ ] **T05 — Mostrar o resultado válido no navegador · Rebecca**
+- [x] **T05 — Mostrar o resultado válido no navegador · Rebecca**
   - **Arquivos** `web/index.html`, `web/avulsa.js`.
   - **Aceite** 1.1 e 4.1.
   - **Ação** Importar o núcleo e mostrar o resultado devolvido por classificarChave.
@@ -52,7 +52,7 @@ Para código existente, os testes de caracterização podem passar na primeira e
   - **Verificação** Comparar com a CLI e repetir com um caso válido de cada tipo. Depende da tarefa 04.
   - **Commit** `feat(web): integra validacao avulsa ao nucleo`
 
-- [ ] **T06 — Mostrar erros e substituir o resultado anterior · Rebecca**
+- [x] **T06 — Mostrar erros e substituir o resultado anterior · Rebecca**
   - **Arquivos** `web/avulsa.js`, `web/index.html`.
   - **Aceite** casos inválidos de 1.2–1.20 e paridade de 4.1.
   - **Ação** Traduzir os motivos pelo catálogo e substituir o resultado anterior a cada envio.

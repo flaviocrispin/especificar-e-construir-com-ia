@@ -115,7 +115,7 @@ Para código existente, os testes de caracterização podem passar na primeira e
   - **Verificação** Usar um diretório temporário, ler o destino e conferir a limpeza dos arquivos intermediários. Depende da tarefa 16.
   - **Commit** `feat(cli): grava resultado do lote com arquivo temporario`
 
-- [ ] **T20 — Selecionar e processar o CSV localmente · Jéssica**
+- [x] **T20 — Selecionar e processar o CSV localmente · Jéssica**
   - **Arquivos** `web/index.html`, `web/lote.js`, `web/lote-worker.js`.
   - **Aceite** 2.7 e 4.3.
   - **Ação** Enviar o arquivo ao processamento local da Web e aplicar o limite de registros.
@@ -123,7 +123,7 @@ Para código existente, os testes de caracterização podem passar na primeira e
   - **Verificação** Conferir o limite no navegador e observar rede e console. Depende das tarefas 10 e 13.
   - **Commit** `feat(web): processa lote CSV no navegador`
 
-- [ ] **T21 — Exibir progresso e permitir cancelamento · Jéssica**
+- [x] **T21 — Exibir progresso e permitir cancelamento · Jéssica**
   - **Arquivos** `web/lote.js`, `web/lote-worker.js`, `web/index.html`.
   - **Aceite** 4.5.
   - **Ação** Reportar progresso, bloquear novo envio durante o lote e descartar o resultado parcial ao cancelar.
@@ -131,7 +131,7 @@ Para código existente, os testes de caracterização podem passar na primeira e
   - **Verificação** Repetir o fluxo e iniciar outro lote após cancelar. Depende da tarefa 20.
   - **Commit** `feat(web): mostra progresso e permite cancelar lote`
 
-- [ ] **T22 — Mostrar resumo e prévia filtrada · Jéssica**
+- [x] **T22 — Mostrar resumo e prévia filtrada · Jéssica**
   - **Arquivos** `web/lote.js`, `web/index.html`.
   - **Aceite** 2.5 e 4.2.
   - **Ação** Renderizar o resumo e até 50 linhas do filtro selecionado.
@@ -139,7 +139,7 @@ Para código existente, os testes de caracterização podem passar na primeira e
   - **Verificação** Trocar de filtro e conferir linhas e resumo. Depende da tarefa 20.
   - **Commit** `feat(web): mostra resumo e previa filtrada do lote`
 
-- [ ] **T23 — Baixar o CSV com mascaramento opcional · Jéssica**
+- [x] **T23 — Baixar o CSV com mascaramento opcional · Jéssica**
   - **Arquivos** `web/lote.js`, `web/index.html`.
   - **Aceite** 4.2 e 4.6.
   - **Ação** Disponibilizar o CSV completo com ou sem máscara, conforme a opção escolhida.
@@ -147,7 +147,7 @@ Para código existente, os testes de caracterização podem passar na primeira e
   - **Verificação** Comparar os downloads com a CLI para o mesmo arquivo. Depende das tarefas 15, 20 e 22.
   - **Commit** `feat(web): baixa CSV com mascaramento opcional`
 
-- [ ] **T24 — Medir o lote de 10 mil linhas · Jéssica**
+- [x] **T24 — Medir o lote de 10 mil linhas · Jéssica**
   - **Arquivos** `docs/revisao.md` na etapa de revisão.
   - **Aceite** 2.8.
   - **Ação** Medir as duas interfaces no ambiente definido e registrar os resultados observados.
@@ -158,7 +158,7 @@ Para código existente, os testes de caracterização podem passar na primeira e
 
 ## Fase 5 — Documentação da entrega
 
-- [ ] **T25 — Documentar leitura CSV e lote Web · Jéssica**
+- [x] **T25 — Documentar leitura CSV e lote Web · Jéssica**
   - **Arquivos** `docs/design.md`, `README.md`.
   - **Aceite** jornada Web e decisões de leitura.
   - **Ação** Documentar a leitura do CSV e o fluxo completo de lote na Web.
@@ -166,7 +166,7 @@ Para código existente, os testes de caracterização podem passar na primeira e
   - **Verificação** Rebecca reproduz o fluxo pelo README. Depende das tarefas 20–23.
   - **Commit** `docs(web): descreve leitura e uso do lote`
 
-- [ ] **T26 — Documentar abertura da Web e lote na CLI · Rebecca**
+- [x] **T26 — Documentar abertura da Web e lote na CLI · Rebecca**
   - **Arquivos** `README.md`, `docs/design.md`.
   - **Aceite** jornada avulsa Web e jornada CLI.
   - **Ação** Documentar a abertura da Web e o comando de lote da CLI com exemplos.

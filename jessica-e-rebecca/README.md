@@ -11,7 +11,7 @@ Ferramenta para classificar, validar e formatar chaves Pix (CPF, CNPJ, e-mail, t
 | Validação avulsa na CLI (`validar`) e na Web | Pronta para os cinco tipos: CPF, CNPJ numérico, e-mail, telefone com `+55` e chave aleatória (EVP). |
 | Lote CSV na CLI (`lote`) | Pronto: até 100 mil linhas, saída em CSV ou JSON, `-o`, `--strict` e `--mascarar`. |
 | Lote CSV na Web | Pronto: até 10 mil linhas processadas no navegador, com progresso, cancelamento, resumo, prévia de 50 linhas e download com máscara opcional. |
-| Testes automatizados | `npm test` cobre o núcleo, as duas CLIs, o lote compartilhado e a lógica da Web. O comportamento da página no navegador é conferido manualmente. |
+| Testes automatizados | `npm test` cobre o núcleo, a CLI avulsa e de lote, o lote compartilhado e a lógica da Web. O comportamento da página no navegador é conferido manualmente. |
 | Fora do escopo | CNPJ alfanumérico, telefones estrangeiros e consultas a serviços externos ([PRD](docs/prd.md#fora-do-escopo)). |
 
 A tela segue o [protótipo Web](<docs/prototipo/Classificador de chaves PIX · Protótipo Web.html>). A medição do lote de 10 mil linhas e as decisões de revisão estão em [docs/revisao.md](docs/revisao.md).
@@ -136,7 +136,7 @@ node src/cli.js lote entrada.csv --strict -o conferida.csv
 
 O resultado completo é gravado em `conferida.csv` mesmo quando há inválidas. O código de saída diz o que aconteceu: `0` lote sem problemas (ou com inválidas, sem `--strict`), `2` lote com inválidas em `--strict` e `1` falha de arquivo, opção ou estrutura do CSV, sem gerar arquivo.
 
-### Compartilhar o resultado sem expor as chaves
+### Exportar com parte das chaves ocultada
 
 Use `--mascarar` na CLI ou o interruptor **Mascarar chaves no CSV** na Web. As duas aplicam a mesma máscara, na coluna `chave` e nas colunas normalizada e formatada:
 
@@ -197,6 +197,8 @@ Células que começam com `=`, `+`, `-`, `@`, tabulação ou retorno de carro re
 | [PRD](docs/prd.md)                                                | Objetivos, escopo e histórias do produto.                                                                                                                        |
 | [Constituição](docs/constituicao.md)                              | Princípios compartilhados por todas as funcionalidades.                                                                                                          |
 | [Design técnico](docs/design.md)                                  | Arquitetura, alternativas e preocupações transversais.                                                                                                           |
+| [Especificação da entrega](docs/spec.md) | Jornadas e critérios de aceite por funcionalidade. |
+| [Plano de tarefas](docs/plano.md) | Ordem de execução e checklists da entrega. |
 | [Plano geral de implementação](docs/plano-implementacao-geral.md) | Etapas e responsabilidades da dupla.                                                                                                                             |
 | Validação avulsa                                                  | [Spec](docs/specs/002-validacao-avulsa/spec.md), [plano técnico](docs/specs/002-validacao-avulsa/plan.md) e [tarefas](docs/specs/002-validacao-avulsa/tasks.md). |
 | Lote CSV                                                          | [Spec](docs/specs/001-lote-csv/spec.md), [plano técnico](docs/specs/001-lote-csv/plan.md) e [tarefas](docs/specs/001-lote-csv/tasks.md).                         |

@@ -2,7 +2,7 @@
 
 ## Escopo do Projeto
 
-A [especificação](spec.md) define a entrega. Ela inclui validação avulsa, processamento de CSV e mascaramento na CLI e na Web. O time escolheu a **variação A**: concluir o fluxo avulso nas duas interfaces, depois implementar o processamento compartilhado e integrar o lote à CLI e à Web.
+As specs de [validação avulsa](specs/002-validacao-avulsa/spec.md) e [lote CSV](specs/001-lote-csv/spec.md) definem a entrega. Ela inclui validação avulsa, processamento de CSV e mascaramento na CLI e na Web. O time escolheu a **variação A**: concluir o fluxo avulso nas duas interfaces, depois implementar o processamento compartilhado e integrar o lote à CLI e à Web.
 
 ## Direção técnica
 
@@ -19,7 +19,7 @@ A [especificação](spec.md) define a entrega. Ela inclui validação avulsa, pr
 
 A CLI já usa o núcleo para os cinco tipos. A verificação automatizada e a comparação com a Web fazem parte da etapa 2.
 
-## Etapa 2 — Concluir a validação avulsa · em andamento
+## Etapa 2 — Concluir a validação avulsa · concluída
 
 | Responsável | Tarefas                                                                                                                                                     | Verificação                                                                                                                                              |
 | ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -77,7 +77,7 @@ A CLI já usa o núcleo para os cinco tipos. A verificação automatizada e a co
 - **Verificação** Comparar CLI e Web para os casos inválidos da especificação. Depende da tarefa 05.
 - **Commit** `fix(web): exibe erros da validacao avulsa`
 
-## Etapa 3 — Implementar o processamento compartilhado de CSV
+## Etapa 3 — Implementar o processamento compartilhado de CSV · concluída
 
 | Responsável | Tarefas                                                                                                                                                                                                                                                                                                                                                                            | Verificação                                                                                                                                                   |
 | ----------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -160,7 +160,7 @@ Encerrar a etapa quando o mesmo processamento puder ser chamado pelas duas inter
 - **Verificação** Comparar a saída com e sem máscara do mesmo lote sintético. Depende da tarefa 14.
 - **Commit** `feat(csv): mascara chaves na exportacao`
 
-## Etapa 4 — Integrar o lote à CLI e à Web
+## Etapa 4 — Integrar o lote à CLI e à Web · concluída
 
 | Responsável       | Tarefas                                                                                                                                                                                                                                                                                                               | Verificação                                                                                                                                                                                                                         |
 | ----------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -242,7 +242,7 @@ Encerrar a etapa quando o mesmo processamento puder ser chamado pelas duas inter
 - **Verificação** Registrar ambiente, entrada, interface e tempo. Depende da integração do lote.
 - **Commit** `docs(pix): registra medicao do lote de 10 mil linhas`
 
-## Etapa 5 — Atualizar a documentação · parcialmente concluída
+## Etapa 5 — Atualizar a documentação · concluída
 
 O README já mostra como executar a CLI avulsa. Atualizar os arquivos à medida que cada fluxo for verificado.
 
@@ -269,6 +269,8 @@ O README já mostra como executar a CLI avulsa. Atualizar os arquivos à medida 
 - **Teste inicial** Seguir o README para abrir a Web e executar o lote com as opções. A conferência falha onde faltar um procedimento ou resultado esperado.
 - **Verificação** Jéssica repete os comandos, incluindo `--strict` e `--mascarar`. Depende das tarefas 05 e 16–19.
 - **Commit** `docs(pix): documenta abertura da Web e comandos do lote`
+
+As tarefas T01–T26 foram verificadas e estão registradas nos checklists de [validação avulsa](specs/002-validacao-avulsa/tasks.md) e de [lote CSV](specs/001-lote-csv/tasks.md). A medição, a conferência no navegador e a saída da suíte estão no [relatório de revisão](revisao.md).
 
 ## Decisões e evidências da entrega
 

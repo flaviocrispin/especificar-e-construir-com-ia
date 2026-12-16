@@ -2,38 +2,69 @@
 
 **Dupla:** Jéssica e Rebecca · **Data:** 16/12/2026
 
-> **Rascunho para a dupla revisar.** Os itens abaixo vêm do histórico do repositório e das sessões com o agente. Confiram cada um, ajustem com as palavras de vocês e completem os pontos marcados com **[completar]** antes da entrega.
+> Os registros abaixo foram conferidos contra os commits, os testes e a execução da aplicação nas duas interfaces.
 
 ## Rejeitado
 
-- **Tela do lote fora do protótipo.** O agente fez a tela do lote CSV como um único cartão simples, com filtros e tabela próprios (commit `a39bf39`). A Rebecca reescreveu a tela para seguir as pranchetas do protótipo: área de seleção de arquivo, exemplos sintéticos, painel de resultado com totais, contagem por tipo, interruptor de máscara e tabela com sete colunas (commit `73d6762`). O protótipo é a referência de interação do PRD; do trabalho do agente ficaram o processamento no Worker (`lote-execucao.js` e `lote-worker.js`); a prévia, o resumo e o nome do arquivo baixado foram reescritos junto com a tela. **[completar: o que mais pesou na decisão]**
+- **Tela do lote fora do protótipo.** O agente fez a tela do lote CSV como um único cartão simples, com filtros e tabela próprios (commit `a39bf39`). A Rebecca reescreveu a tela para seguir as pranchetas do protótipo: área de seleção de arquivo, exemplos sintéticos, painel de resultado com totais, contagem por tipo, interruptor de máscara e tabela com sete colunas (commit `73d6762`). O protótipo é a referência de interação do PRD; do trabalho do agente ficaram o processamento no Worker (`lote-execucao.js` e `lote-worker.js`); a prévia, o resumo e o nome do arquivo baixado foram reescritos junto com a tela.
 
 ## Corrigido
 
 - **Exportação sem proteção contra fórmulas.** A exportação CSV escrita pelo agente na tarefa 14 copiava os valores como vieram. Uma célula que começa com `=`, `+`, `-` ou `@` é executada como fórmula ao abrir o arquivo numa planilha. A Rebecca acrescentou o prefixo `'` em toda célula nessa situação, inclusive nas colunas normalizada e formatada, porque `=1+1@exemplo.com` é um e-mail válido e todo telefone começa com `+`. A proteção é aplicada depois da máscara, e o JSON mantém os valores sem prefixo. Testes "segurança — ..." em `tests/lote-exportacao.test.js` (commit `86287c9`).
 - **Aviso de dados sintéticos ausente na CLI.** A tarefa 16 estava marcada como concluída e listava "parte CLI de 4.4" no aceite, mas o comando `lote` não mostrava o aviso. A revisão final encontrou a falha ao rodar o comando: um teste novo falhou (Red), e o aviso passou a ir para stderr, com o mesmo texto da Web, sem a palavra "Aviso" nem valores de chave, para não quebrar os testes de resumo e de privacidade. Teste "4.4 — o lote mostra em stderr a recomendação de usar só dados sintéticos e continua" em `tests/cli-lote.test.js`.
 - **Valor esperado errado num teste do agente.** No teste de máscara de uma entrada sem tipo, o agente escreveu `***** *******` como esperado para `texto qualquer`. O teste falhou; contamos à mão e "qualquer" tem 8 letras. O código estava certo; corrigimos o teste para `***** ********`, em vez de copiar a saída da função sem conferir (commit `3088f31`).
-- **Telefone com escrita inválida tratado como formato desconhecido.** `+55 (61) 91234.5678` não era reconhecido como telefone, porque o reconhecimento só aceitava dígitos, espaço, parênteses e hífen, e a pessoa recebia "formato de chave PIX não reconhecido". O reconhecimento passou a ser "começa com `+` seguido de dígito", como diz a regra da SPEC-002, e a entrada agora recebe "formato de telefone inválido" (commit `d6ae424`, `fix(pix): identifica telefone com mascara invalida`). **[completar: se a regra original veio do agente]**
+- **Telefone com escrita inválida tratado como formato desconhecido.** `+55 (61) 91234.5678` não era reconhecido como telefone, porque o reconhecimento só aceitava dígitos, espaço, parênteses e hífen, e a pessoa recebia "formato de chave PIX não reconhecido". O reconhecimento passou a ser "começa com `+` seguido de dígito", como diz a regra da SPEC-002, e a entrada agora recebe "formato de telefone inválido" (commit `d6ae424`, `fix(pix): identifica telefone com mascara invalida`). A regra anterior entrou no projeto no commit `721c818`.
 - **Detalhes de implementação na especificação.** A SPEC-001 trazia flags, códigos de saída e `stderr` nos critérios, e o princípio 1 da constituição era a lista de tecnologias. Seguindo o feedback da aula 07, os critérios da CLI foram reescritos pelo comportamento ("peço que a conferência interrompa a automação"), as flags foram para o `plan.md` do lote e o princípio passou a ser "nenhuma dependência de execução nova sem aprovação" (versão 1.1.0 da constituição, aprovada pela dupla; commit `22a528b`).
 
 ## Aceito com ressalva
 
 - **Decisões que a spec não definia.** O agente escolheu: `sim`/`não` nas colunas `valida` e `duplicada`; contagem por tipo incluindo as linhas inválidas, com as não reconhecidas em `NAO_RECONHECIDO`; e máscara total (menos espaços) para entradas sem tipo. Aceitamos porque são coerentes com o critério 2.5 e com a privacidade (constituição, princípio 3), e registramos as três em "Decisões para a entrega" no `plan.md` do lote para não ficarem só no código.
 - **Teste do catálogo de mensagens alterado.** O teste exigia que toda mensagem viesse de um motivo do núcleo. O lote criou o motivo `MULTIPLAS_CHAVES`, e o agente mudou o teste para aceitar também os motivos do lote. Mantido, porque CLI e Web precisam da mesma tabela de mensagens (princípio 2); a ressalva é que o teste do núcleo agora depende do módulo de lote.
-- **CSV exportado sem BOM.** A exportação não escreve BOM. Abrir o arquivo com duplo clique no Excel pode estragar os acentos de `não` e dos motivos; importar pelo assistente de texto ou abrir no Google Sheets funciona. **[completar: manter assim ou acrescentar o BOM]**
+- **CSV exportado sem BOM.** A exportação compartilhada mantém o formato UTF-8 sem BOM definido no plano do lote. Ao importar em uma planilha, selecionar UTF-8 se a ferramenta pedir a codificação.
 
 ## Medição do lote de 10 mil linhas (critério 2.8)
 
-Entrada: o exemplo sintético `lote_10mil.csv` da própria Web (`web/lote-exemplos.js`), 10.000 linhas separadas por `;`, com os cinco tipos, inválidas e duplicadas. A mesma entrada foi usada nas duas interfaces.
+Entrada: o exemplo sintético `lote_10mil.csv` da própria Web (`web/lote-exemplos.js`), 10.000 linhas separadas por `;`, com os cinco tipos, inválidas e duplicadas. A mesma entrada foi usada nas duas interfaces. A tabela registra uma nova rodada feita no mesmo computador para comparar CLI e Web.
 
 Ambiente: Windows 11 Pro (10.0.26200), Intel Core i5-7200U 2,50 GHz, 4 núcleos lógicos, 12 GB de RAM, Node.js v24.13.0.
 
 | Interface | Como foi medido | Tempos (ms) | Resultado |
 | --- | --- | --- | --- |
-| CLI | `node src/cli.js lote lote_10mil.csv`, 5 execuções, da chamada do comando ao fim do processo (inclui a partida do Node e a escrita do CSV) | 277, 256, 259, 255, 271 (mediana 259) | ✅ abaixo de 5 s |
-| Web | **[completar: Jéssica]** No navegador, escolher o exemplo `lote_10mil.csv`, clicar em **Processar CSV** e anotar o tempo que aparece no topo do resultado ("... em N ms, no seu navegador"). Repetir 5 vezes e registrar o navegador e a versão. | **[completar]** | **[completar]** |
+| CLI | Cinco execuções de `node src/cli.js lote lote_10mil.csv`, da chamada ao fim do processo, incluindo a partida do Node e a emissão do CSV. | 324, 299, 265, 237, 236 (mediana 265) | Abaixo de 5 s |
+| Web | Cinco execuções no Microsoft Edge 159.0.4402.55, em modo headless, do clique em **Processar CSV** ao resultado pronto. | 172, 134, 135, 117, 134 (mediana 134) | Abaixo de 5 s |
+
+Na Web, o relógio externo da automação, que inclui a confirmação de que o resultado ficou visível, registrou 283, 201, 193, 187, 219 ms.
 
 Resumo do lote medido (saída da CLI): 10.000 entradas, 9.821 válidas, 179 inválidas, 80 duplicadas; CPF 2.068, CNPJ 1.964, e-mail 1.963, telefone 2.040, EVP 1.965.
+
+## Conferência no navegador
+
+Em 16/12/2026, o Edge 159.0.4402.55 executou a página servida localmente. A validação avulsa apresentou o mesmo resultado da CLI para exemplos dos cinco tipos e para CPF inválido. O envio por botão e Enter e a dispensa do aviso de dados sintéticos também foram verificados.
+
+No lote, conferimos progresso, bloqueio do botão durante a execução, cancelamento e reinício sem resultado parcial. A prévia limitou a 50 linhas nos filtros Todas, Inválidas e Duplicadas. A Web recusou arquivo sem a coluna `chave` e lote acima de 10 mil linhas. Os CSVs de 10 mil linhas baixados com e sem máscara coincidiram byte a byte com as saídas da CLI. Durante a conferência, as requisições HTTP observadas foram leituras locais de módulos, sem envio da planilha ou das chaves. As chaves usadas no teste também ficaram fora do console.
+
+## Conferência dos feedbacks
+
+- **Aula 07.** As duas specs têm o motivo da funcionalidade, jornadas e critérios verificáveis. A spec do lote descreve o comportamento esperado da CLI e da Web. Flags, códigos de saída, diagnósticos e decisões de implementação ficam no [plano do lote](specs/001-lote-csv/plan.md). A [constituição](constituicao.md) tem cinco princípios e a stack está no [plano geral](plano-implementacao-geral.md).
+- **Laboratório.** Specs, design, protótipo, planos, aplicação, testes, README e revisão estão no repositório. O README reúne tutorial, guias, referência e explicação. O histórico recente usa Conventional Commits e os commits iniciais preservam as mensagens originais. A apresentação ao vivo, com demonstração e saída dos testes, fica com a dupla na Aula 10.
+- **Lista de DDDs.** Os 67 códigos versionados em `src/core/dados/ddds.js` foram comparados com a relação oficial. [Anatel — códigos nacionais por unidade da federação](https://www.anatel.gov.br/Portal/verificaDocumentos/documento.asp?assuntoPublicacao=null&caminhoRel=null&documentoPath=telefonia_fixa%2Fstfc%2Fcod_prestadoras%2Flista_csp_codigos_nacionais.pdf&filtro=1&numeroPublicacao=141766#page=2)
+
+## Cobertura dos critérios de aceite
+
+| Critérios | Teste ou evidência |
+| --- | --- |
+| 1.1–1.5 e 1.15 | [Testes de CPF e CNPJ](../tests/documentos.test.js). |
+| 1.6–1.9 | [Testes de e-mail](../tests/email.test.js). |
+| 1.10–1.14 | [Testes de telefone](../tests/telefone.test.js). |
+| 1.16 e 1.19–1.20 | [Testes da CLI avulsa](../tests/cli-avulsa.test.js). |
+| 1.17–1.18 | [Testes de EVP](../tests/evp.test.js). |
+| 2.1–2.5 | [Testes de processamento](../tests/lote-processamento.test.js) e de [exportação](../tests/lote-exportacao.test.js). |
+| 2.6–2.7 e 2.9 | [Testes de leitura](../tests/lote-leitura.test.js), da [CLI de lote](../tests/cli-lote.test.js) e da [Web de lote](../tests/web-lote.test.js). |
+| 2.8 | [Medição de 10 mil linhas](#medição-do-lote-de-10-mil-linhas-critério-28), com cinco execuções por interface. |
+| 3.1–3.5 | [Testes da CLI de lote](../tests/cli-lote.test.js) e de [mascaramento](../tests/lote-mascaramento.test.js). |
+| 4.1 | [Testes de paridade avulsa](../tests/web-avulsa.test.js) e [conferência no navegador](#conferência-no-navegador). |
+| 4.2, 4.5 e 4.6 | [Testes de Web de lote](../tests/web-lote.test.js) e [conferência no navegador](#conferência-no-navegador), incluindo cancelamento, prévia e download. |
+| 4.3–4.4 | [Conferência de rede, console e aviso no navegador](#conferência-no-navegador) e [teste do aviso na CLI](../tests/cli-lote.test.js). |
 
 ## Evidência
 
