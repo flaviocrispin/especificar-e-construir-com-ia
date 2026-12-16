@@ -1,11 +1,13 @@
 # PRD: Bid Shield, detector de conluio em cotações
 
+> Resumo de uma página para a entrega do laboratório: [`docs/spec.md`](spec.md). Este PRD é a fonte detalhada; em caso de divergência, ele vence.
+
 ## Dados do projeto
 
 | Campo | Valor |
 |---|---|
 | Nome | Bid Shield: detector de conluio em cotações |
-| Versão | 0.2 (backend entregue, telas em andamento) |
+| Versão | 0.3 (backend e telas entregues; revisão final) |
 | Equipe | Adriano (backend: motor de regras, Supabase e Server Actions) e Julia (frontend: telas e componentes) |
 | Público-alvo | Empresa compradora (compradores e área de compliance) e seus fornecedores |
 | Responsável | Preencher |
@@ -35,7 +37,9 @@ O sistema gera alertas com as evidências numéricas que os justificam. Quem dec
 - Fornecedores só participam de cotações para as quais foram convidados.
 - Valores monetários em reais, armazenados como centavos inteiros.
 - Horários armazenados em UTC e exibidos em `America/Sao_Paulo`.
-- O encerramento ocorre quando o prazo passa. O processamento (vencedor e detecção) pode acontecer alguns instantes depois, quando o sistema é acessado (ver `docs/design.md`).
+- O encerramento ocorre quando o prazo passa, pelo relógio do banco. O processamento (vencedor e detecção) pode acontecer alguns instantes depois, quando o sistema é acessado (ver `docs/design.md`). A data de encerramento registrada é sempre o próprio prazo, e não a hora do processamento (TD-19), para a ordem das cotações na R2 não depender de quando alguém abriu o site.
+- Cada categoria é analisada à parte. O mesmo fornecedor pode ter um alerta R1 em cada categoria em que o padrão aparece, e a triagem de um não afeta o outro.
+- Uma falha inesperada do servidor (banco ou rede fora do ar) aparece para a pessoa como "Não foi possível concluir. Tente de novo.", sem detalhes técnicos.
 - **Vencedor:** menor total. Em empate de total, vence o fornecedor com a maior avaliação na categoria (quem não tem avaliação fica atrás de quem tem). Persistindo o empate, vence a proposta cuja última alteração é a mais antiga e, por fim, o menor identificador do fornecedor.
 - **Avaliação na categoria:** média das notas (1 a 5) que o fornecedor recebeu ao vencer cotações daquela categoria. Usada só para desempatar total igual.
 - **O vencedor não muda depois de definido**, mesmo que as avaliações mudem depois.
@@ -97,6 +101,7 @@ Diferença percentual na R1: `(total_proposta − total_vencedor) / total_venced
 
 **H8. Como fornecedor, quero saber o resultado sem ver o preço dos concorrentes.**
 - Dado uma cotação encerrada, quando o fornecedor a abre, então ele vê apenas se a sua proposta venceu ou não.
+- Dado a lista de convites, quando o fornecedor a abre, então cada cotação encerrada em que ele enviou proposta mostra o mesmo resultado ("venceu" ou "não venceu"), sem precisar abrir uma por uma. Enquanto o vencedor não foi definido, não aparece resultado nenhum.
 - Dado qualquer momento, quando o fornecedor acessa a cotação, então nunca vê propostas, valores ou nomes de outros fornecedores.
 
 ### F4. Encerramento
@@ -160,25 +165,27 @@ Diferença percentual na R1: `(total_proposta − total_vencedor) / total_venced
 ### F8. Demonstração
 
 **H17. Como apresentador, quero entrar com um clique como um dos usuários fictícios do cenário, para demonstrar os três perfis sem digitar senhas.**
-- Dado o acesso de demonstração habilitado, quando alguém abre a tela de login, então vê a seção "Acesso de demonstração" com um botão para o comprador, um para o compliance e um para cada fornecedor do cenário, cada um com nome e perfil.
+- Dado o acesso de demonstração habilitado, quando alguém abre a tela de login, então vê o botão "Entrar com um perfil de demonstração", que abre a lista com o comprador, o compliance e um fornecedor do cenário, cada um com nome e perfil. A ação `listarAcessosDemo` continua devolvendo todos os usuários do cenário; a tela mostra um fornecedor só para a escolha ficar simples (decisão de interface da dupla, registrada em `docs/revisao.md`).
 - Dado um clique em um desses botões, quando a ação termina, então a pessoa está autenticada como aquele usuário e é levada ao painel do perfil dele, com as mesmas permissões de um login normal.
-- Dado o acesso de demonstração desabilitado, quando alguém abre a tela de login, então a seção não aparece e a ação de entrar como demonstração é recusada.
+- Dado o acesso de demonstração desabilitado, quando alguém abre a tela de login, então o botão de demonstração não aparece e a ação de entrar como demonstração é recusada.
 - Dado o cenário restaurado, quando o compliance abre a fila, então encontra exatamente um alerta R1, um R2 e um R3, todos com status Novo.
 - Dado qualquer usuário de demonstração, quando a página é inspecionada, então nenhuma senha aparece no navegador nem no repositório.
 
 ## Protótipo e decisões de interação
 
-O protótipo navegável das telas está em [`docs/prototipo/index.html`](prototipo/index.html). Abra o arquivo no navegador; ele não precisa de servidor. As telas reais (F1 a F8 do plano) seguem esse protótipo.
+O protótipo navegável das telas está em [`docs/prototipo/index.html`](prototipo/index.html). Abra o arquivo no navegador; ele não precisa de servidor.
+
+**O protótipo está congelado como referência histórica (decisão da dupla em 16/12/2026).** As telas dele não mudam desde 11/12/2026; em 15/12 ele só ganhou o painel que compara as Versões A e B. As telas reais (F1 a F8) partiram dele, mas, onde divergem, **as telas reais mandam**. As diferenças conhecidas estão marcadas abaixo.
 
 Decisões que o protótipo tomou:
 
 - **Sigilo visível:** a marca do app diz "Cotação fechada. Proposta lacrada até o prazo.", e a cotação aberta mostra ao comprador só quantas propostas chegaram (H4).
-- **Resultado para o fornecedor:** o protótipo tem duas alternativas, a Versão A ("venceu / não venceu") e a Versão B (posição no ranking). A decisão proposta é a **Versão A**, porque a posição revelaria quantas empresas participaram e onde cada uma ficou, o que ajuda um acordo entre fornecedores a conferir se foi cumprido (H8). Ver a pergunta em aberto 4.
+- **Resultado para o fornecedor:** o protótipo tem duas alternativas, a Versão A ("venceu / não venceu") e a Versão B (posição no ranking). Para vê-las lado a lado, abra `docs/prototipo/index.html?comparacao=ab`. A decisão proposta é a **Versão A**, porque a posição revelaria quantas empresas participaram e onde cada uma ficou, o que ajuda um acordo entre fornecedores a conferir se foi cumprido (H8). Ver a pergunta em aberto 4.
 - **Triagem:** mudar o status do alerta registra autor, data e justificativa no histórico. A justificativa é opcional para "Em análise" e obrigatória para "Descartado" e "Procedente" (H14, H15).
 - **Avaliação:** de 1 a 5 estrelas, só na cotação encerrada com vencedor (H16).
-- **Demonstração:** a tela de login tem a seção "Acesso de demonstração", com um botão por perfil fictício (H17).
+- **Demonstração:** no protótipo, a tela de login tem a seção "Acesso de demonstração", com um botão por perfil fictício. A tela real usa um botão que abre os perfis, com um fornecedor só (H17, versão 0.3).
 - **Acesso negado:** tela própria com a mensagem "Acesso negado", sem revelar se o item existe.
-- **Estado de carregamento:** a aplicação real exibe estados durante o envio da proposta e a leitura de alertas/convites. O protótipo histórico passa a representar essas esperas na documentação visual; a apresentação deve distinguir o comportamento do stub do ambiente real.
+- **Estado de carregamento:** resolvido direto no código, e não no protótipo, que está congelado. As duas esperas apontadas no feedback da aula 04 têm estado próprio na aplicação: o envio da proposta mostra "Enviando proposta…" no botão, e a fila do compliance mostra "Carregando os alertas e a análise das cotações encerradas…" enquanto a leitura encerra cotações e espera o motor. As demais leituras também têm o seu ("Carregando os convites…", "Carregando as cotações…", "Abrindo o alerta…") e as gravações mostram "Salvando…".
 
 ## Perguntas em aberto
 

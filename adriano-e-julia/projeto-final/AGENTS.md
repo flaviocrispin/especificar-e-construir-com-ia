@@ -75,7 +75,7 @@ O backend está pronto e publicado. Esta seção diz como montar as telas sem qu
 
 ### O que falta, e de quem é
 
-- **Julia:** F1 a F8 (telas), X2 (teste ponta a ponta nos três perfis, com capturas de tela) e X4 (`README.md` no formato Diátaxis, na raiz do projeto; ainda não existe).
+- **Julia:** F1 a F8 (telas), X2 (teste ponta a ponta nos três perfis, com capturas de tela) e X4 (`README.md` no formato Diátaxis: o resumo na pasta da dupla e o completo na raiz do projeto).
 - **Os dois:** X3 (`docs/revisao.md`, com a saída do `pytest` e do Vitest) e X5 (checklist do laboratório). O que fica em `docs/`, inclusive o README se ele citar decisões, só vai ao ar com a aprovação dos dois.
 - **Adriano:** publicar na Vercel depois de cada entrega da Julia, e qualquer mudança em `lib/servidor/`, `proxy.ts`, `supabase/`, `api/`, `motor/`, `next.config.ts` ou nas chaves.
 

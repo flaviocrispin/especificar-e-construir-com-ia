@@ -16,10 +16,10 @@ Status possíveis: `pendente`, `em andamento`, `validada`.
 | 0.4 Congelar contratos | em andamento (exemplo do motor pronto) | Os dois | |
 | 0.5 Stubs das Server Actions | validada | Adriano | 2026-12-10 |
 | X1 Cenário de demonstração e usuários fictícios | validada | Adriano | 2026-12-13 |
-| X2 Teste ponta a ponta manual | pendente | Julia | |
-| X3 Revisão cruzada e `revisao.md` | pendente | Os dois | |
-| X4 README Diátaxis | validada | Julia | 2026-12-15 |
-| X5 Checklist de entrega | pendente | Os dois | |
+| X2 Teste ponta a ponta manual | validada | Adriano (pela Julia, com o OK dela) | 2026-12-16 |
+| X3 Revisão cruzada e `revisao.md` | validada | Os dois | 2026-12-16 |
+| X4 README Diátaxis | validada | Julia (pasta da dupla) e Adriano (projeto) | 2026-12-16 |
+| X5 Checklist de entrega | validada | Os dois | 2026-12-16 |
 
 ## Status: backend (Adriano, Claude Code)
 
@@ -92,6 +92,19 @@ Status possíveis: `pendente`, `em andamento`, `validada`.
 - **Impacto na outra trilha:** nenhum
 
 ## Registro: backend (Adriano)
+
+### 2026-12-16 · X2 a X5 e lentidão · Revisão final, README, capturas e site mais rápido
+- **Quem:** Adriano com Claude Code, com o OK da Julia (o design dela não foi alterado)
+- **O que mudou:**
+  - **Lentidão:** funções da Vercel em `pdx1`, ao lado do banco (`vercel.json`); encerramento numa ida ao banco só (`pendentes_para_analise`, já aplicada na nuvem); perfil e encerramento uma vez por requisição (`cache` do React); `listarConvites` devolve o `resultado`, o que acaba com o N+1 da página do fornecedor; a lista do comprador só se relê sozinha com cotação aberta.
+  - **Contrato:** `listarConvites` ganhou o campo `resultado` (`docs/contrato-acoes.md` e `tipos.ts`).
+  - **Documentos:** `docs/spec.md` novo; PRD 0.3 (premissas novas, H17 alinhado à tela, novo critério do H8, protótipo congelado e carregamento resolvido no código); `docs/revisao.md` com a revisão final e o feedback da aula 04; checklist de entrega.
+  - **X2:** roteiro nos três perfis, no Supabase local com o motor local, com 12 capturas em `docs/capturas/`.
+  - **X4:** `README.md` completo no projeto e status do README da dupla atualizado.
+  - **Testes novos:** R1 que cresce (H13) e varredura de segredos nos arquivos (H17). Os 63 critérios do PRD têm teste.
+- **Arquivos principais:** `lib/servidor/encerramento.ts`, `lib/servidor/real/*.ts`, `supabase/migrations/20261216014532_pendentes_para_analise.sql`, `vercel.json`, `app/fornecedor/page.tsx`, `app/comprador/page.tsx`, `components/fornecedor/ConvitesFiltrados.tsx`, `README.md`, `docs/`
+- **Testes:** `npm test` → 202 passed, 1 skipped (roda só com os segredos no ambiente; rodado à parte, 12 de 12); `npm run test:integracao` → 102 passed; `.venv/bin/python -m pytest` → 152 passed; lint e `npm run build` sem erros.
+- **Impacto na outra trilha:** as telas mudaram só nos três arquivos acima, por desempenho, sem mudança visual. Falta publicar na Vercel.
 
 ### 2026-12-14 · Integração das telas · Erros internos do Next passam pelas ações
 - **Quem:** Adriano com Claude Code

@@ -11,9 +11,11 @@ Artefatos da dupla no módulo **Especificar e Construir com IA**.
 
 Uma aplicação web de cotações B2B em que compradores convidam fornecedores, os fornecedores enviam propostas seladas e um motor de regras aponta indícios de conluio (proposta de cobertura, rodízio de vencedores e preços próximos demais) para a área de compliance analisar.
 
-**Publicado em:** https://bid-shield-cotacoes.vercel.app (por enquanto só a página inicial; as telas entram com a trilha do frontend).
+**Publicado em:** https://bid-shield-cotacoes.vercel.app, com os três perfis e só dados fictícios.
 
-### Status (atualizado em 15/12/2026)
+O passo a passo completo para rodar, testar e entender o projeto está no [README do projeto](projeto-final/README.md).
+
+### Status (atualizado em 16/12/2026)
 
 | Parte | Responsável | Situação |
 |---|---|---|
@@ -22,10 +24,10 @@ Uma aplicação web de cotações B2B em que compradores convidam fornecedores, 
 | Server Actions reais (S2 a S7): sessão, cadastro, cotação, proposta, encerramento com o motor, compliance e avaliação, com troca automática para os stubs sem as chaves | Adriano | Pronto |
 | Cenário de demonstração (X1): `npm run demo:restaurar` gera exatamente um R1, um R2 e um R3 | Adriano | Pronto, criado na nuvem |
 | Deploy (0.2 e 0.3): Supabase `bid-shield` e Vercel `bid-shield` | Adriano | Pronto |
-| Telas (F1 a F8): login, cotações, propostas, painel do compliance e avaliação | Julia | Pronto no modo stub ([protótipo](projeto-final/docs/prototipo/index.html)) |
-| Fase final (X2 a X5): teste ponta a ponta, revisão, README Diátaxis e checklist | Os dois | Em preparação; X2, X3 e X5 dependem de validação conjunta/real |
+| Telas (F1 a F8): login, cotações, propostas, painel do compliance e avaliação | Julia | Pronto e publicado ([protótipo histórico](projeto-final/docs/prototipo/index.html)) |
+| Fase final (X2 a X5): teste ponta a ponta, revisão, README Diátaxis e checklist | Os dois | Pronto: [X2 com capturas](projeto-final/docs/capturas/README.md), [revisão](projeto-final/docs/revisao.md) e [checklist](projeto-final/docs/checklist-entrega.md) |
 
-Testes do backend: 152 no `pytest` (motor), 71 no `npm test` (servidor, sem Docker) e 95 no `npm run test:integracao` (RLS e ações reais contra um Supabase local no Docker). O detalhe de cada entrega está no [registro de progresso](projeto-final/docs/progresso.md).
+Testes: 152 no `pytest` (motor), 202 no `npm test` (servidor e telas, sem Docker) e 102 no `npm run test:integracao` (RLS e ações reais contra um Supabase local no Docker). Os 63 critérios de aceite do PRD têm teste. O detalhe de cada entrega está no [registro de progresso](projeto-final/docs/progresso.md).
 
 | Documento | Descrição |
 |---|---|
@@ -48,7 +50,7 @@ Testes do backend: 152 no `pytest` (motor), 71 no `npm test` (servidor, sem Dock
 1. Entre em `adriano-e-julia/projeto-final/`.
 2. Instale as dependências com `npm install`.
 3. Inicie o modo stub com `npm run dev` e abra `http://localhost:3000`.
-4. Na tela de login, use um acesso de demonstração para explorar comprador, fornecedor ou Compliance.
+4. Na tela de login, clique em **Entrar com um perfil de demonstração**, escolha comprador, fornecedor ou Compliance e clique em **Entrar**.
 
 ## Como fazer — guias práticos
 
@@ -56,7 +58,7 @@ Testes do backend: 152 no `pytest` (motor), 71 no `npm test` (servidor, sem Dock
 - Conferir lint: `npm run lint`.
 - Validar build de produção: `npm run build`.
 - Navegar pelos três perfis: use os botões de demonstração no login; o modo stub não grava no banco compartilhado.
-- Consultar o protótipo histórico: abra `projeto-final/docs/prototipo/index.html` diretamente no navegador.
+- Consultar o protótipo histórico: abra `projeto-final/docs/prototipo/index.html` diretamente no navegador. Para ver as Versões A e B lado a lado, acrescente `?comparacao=ab` ao endereço.
 
 ## Referência
 
