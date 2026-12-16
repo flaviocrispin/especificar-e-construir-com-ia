@@ -6,7 +6,7 @@ from decimal import Decimal
 import pytest
 
 from radar.modelos import AnaliseContextual, Empresa, Faixa, Porte, Situacao
-from radar.score import avaliar_empresa
+from radar.score import avaliar_empresa, filtrar_por_faixa, gerar_resultado
 
 REF = date(2026, 12, 16)
 
@@ -171,3 +171,84 @@ def test_composicao_respeita_maximos():
 
 def test_score_e_deterministico():
     assert avaliar_empresa(BASE, REF) == avaliar_empresa(BASE, REF)
+
+
+# --- R7 Ranking, grupos e erros (HS5, invariantes 1, 8, 9, seção 5) ----------
+
+def _empresa(cnpj, **mudanca):
+    return replace(BASE, cnpj=cnpj, nome=f"Empresa {cnpj[:2]}", **mudanca)
+
+
+def _cnpjs(avaliacoes):
+    return [a.empresa.cnpj for a in avaliacoes]
+
+
+def test_ranking_ordena_por_aderencia_decrescente():
+    baixa = _empresa("22222222000100", analise=AnaliseContextual(5, ("t1", "t2")))   # 75
+    alta = _empresa("33333333000100", analise=AnaliseContextual(30, ("t1", "t2")))   # 100
+    r = gerar_resultado([baixa, alta], REF)
+    assert _cnpjs(r.ranking) == ["33333333000100", "22222222000100"]
+    assert [a.score_aderencia for a in r.ranking] == [100, 75]
+
+
+def test_ranking_empate_desempata_por_maior_objetivo():
+    # A: objetivo 70 + 0 (pendente) = 70.  B: objetivo 60 (EPP 8, R$ 2,5 mi 7) + 10 = 70
+    a = _empresa("44444444000100", analise=None)
+    b = _empresa("55555555000100", porte=Porte.EPP, capital_social=Decimal("2500000"),
+                 analise=AnaliseContextual(10, ("t1", "t2")))
+    r = gerar_resultado([b, a], REF)
+    assert [x.score_aderencia for x in r.ranking] == [70, 70]
+    assert _cnpjs(r.ranking) == ["44444444000100", "55555555000100"]
+
+
+def test_ranking_empate_desempata_por_maior_capital():
+    menor = _empresa("66666666000100", capital_social=Decimal("10000000"))
+    maior = _empresa("77777777000100", capital_social=Decimal("15000000"))
+    r = gerar_resultado([menor, maior], REF)
+    assert _cnpjs(r.ranking) == ["77777777000100", "66666666000100"]
+
+
+def test_ranking_empate_total_desempata_por_menor_cnpj():
+    r = gerar_resultado([_empresa("99999999000100"), _empresa("88888888000100")], REF)
+    assert _cnpjs(r.ranking) == ["88888888000100", "99999999000100"]
+
+
+def test_resultado_cada_empresa_em_um_unico_grupo():
+    empresas = [
+        _empresa("10000000000100"),
+        _empresa("20000000000100", situacao=Situacao.BAIXADA),
+        _empresa("30000000000100", capital_social=None),
+    ]
+    r = gerar_resultado(empresas, REF)
+    grupos = _cnpjs(r.ranking) + _cnpjs(r.descartadas_situacao) + _cnpjs(r.dados_incompletos)
+    assert sorted(grupos) == sorted(e.cnpj for e in empresas)
+    assert (len(r.ranking), len(r.descartadas_situacao), len(r.dados_incompletos)) == (1, 1, 1)
+    assert r.mensagem is None
+
+
+def test_resultado_sem_empresa_ativa_mostra_mensagem():
+    r = gerar_resultado([_empresa("20000000000100", situacao=Situacao.SUSPENSA)], REF)
+    assert r.ranking == ()
+    assert r.mensagem == "Nenhuma empresa ativa encontrada"
+
+
+def test_resultado_exige_data_de_referencia():
+    with pytest.raises(ValueError, match="A data de referência é obrigatória."):
+        gerar_resultado([BASE], None)
+
+
+def test_resultado_e_deterministico():
+    empresas = [_empresa("99999999000100"), _empresa("88888888000100", analise=None)]
+    assert gerar_resultado(empresas, REF) == gerar_resultado(list(reversed(empresas)), REF)
+
+
+def test_ranking_filtro_por_faixa_mantem_ordem():
+    empresas = [
+        _empresa("10000000000100", analise=AnaliseContextual(10, ("t1", "t2"))),  # 80 alta
+        _empresa("20000000000100", analise=None),                                 # 70 média
+        _empresa("30000000000100", analise=AnaliseContextual(25, ("t1", "t2"))),  # 95 alta
+    ]
+    r = gerar_resultado(empresas, REF)
+    assert _cnpjs(filtrar_por_faixa(r.ranking, Faixa.ALTA)) == ["30000000000100", "10000000000100"]
+    assert _cnpjs(filtrar_por_faixa(r.ranking, Faixa.MEDIA)) == ["20000000000100"]
+    assert filtrar_por_faixa(r.ranking, Faixa.BAIXA) == ()

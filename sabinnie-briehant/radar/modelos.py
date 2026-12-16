@@ -72,3 +72,12 @@ class Avaliacao:
     motivos: tuple[str, ...] = ()
     topicos: tuple[str, ...] = ()
     alertas: tuple[str, ...] = ()
+
+
+@dataclass(frozen=True)
+class Resultado:
+    """Resultado de uma lista de empresas: ranking ordenado (R7) e grupos fora dele."""
+    ranking: tuple[Avaliacao, ...]
+    descartadas_situacao: tuple[Avaliacao, ...]
+    dados_incompletos: tuple[Avaliacao, ...]
+    mensagem: str | None = None

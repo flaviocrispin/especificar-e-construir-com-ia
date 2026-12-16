@@ -1,7 +1,9 @@
 """Avaliação de empresas (docs/spec.md, 2.1 a 2.4 e R8)."""
 from datetime import date
 
-from radar.modelos import Avaliacao, Empresa, ItemScore, Situacao
+from collections.abc import Iterable
+
+from radar.modelos import Avaliacao, Empresa, Faixa, ItemScore, Resultado, Situacao
 from radar.regras import (
     analise_valida,
     anos_completos,
@@ -81,3 +83,34 @@ def avaliar_empresa(empresa: Empresa, referencia: date) -> Avaliacao:
         topicos=topicos,
         alertas=alertas,
     )
+
+
+def _chave_ranking(a: Avaliacao):
+    """R7: maior aderência, maior objetivo, maior capital, menor CNPJ."""
+    return (-a.score_aderencia, -a.score_objetivo, -a.empresa.capital_social, a.empresa.cnpj)
+
+
+def _grupo_por_cnpj(avaliacoes: list[Avaliacao], grupo: str) -> tuple[Avaliacao, ...]:
+    """Grupos fora do ranking em ordem de CNPJ, para o resultado não depender da entrada."""
+    return tuple(sorted((a for a in avaliacoes if a.grupo == grupo), key=lambda a: a.empresa.cnpj))
+
+
+def gerar_resultado(empresas: Iterable[Empresa], referencia: date | None) -> Resultado:
+    """Avalia todas as empresas e separa ranking, descartadas e incompletas."""
+    if referencia is None:
+        raise ValueError("A data de referência é obrigatória.")
+
+    avaliacoes = [avaliar_empresa(e, referencia) for e in empresas]
+    ranking = tuple(sorted((a for a in avaliacoes if a.grupo == RANKING), key=_chave_ranking))
+    algum_ativo = any(a.grupo != DESCARTADA_SITUACAO for a in avaliacoes)
+    return Resultado(
+        ranking=ranking,
+        descartadas_situacao=_grupo_por_cnpj(avaliacoes, DESCARTADA_SITUACAO),
+        dados_incompletos=_grupo_por_cnpj(avaliacoes, DADOS_INCOMPLETOS),
+        mensagem=None if algum_ativo else "Nenhuma empresa ativa encontrada",
+    )
+
+
+def filtrar_por_faixa(ranking: tuple[Avaliacao, ...], alvo: Faixa) -> tuple[Avaliacao, ...]:
+    """HS5: só as empresas da faixa, na mesma ordem relativa."""
+    return tuple(a for a in ranking if a.faixa is alvo)

@@ -30,6 +30,11 @@ Registro feito **durante** o trabalho, a cada etapa *Diff* de `docs/tasks.md`. C
   - **Feito:** aceitamos a regra natural da comparação (mês, dia). Quem abriu em 29/02 completa o ano em **01/03** nos anos não bissextos. Testes: `test_regras.py::test_anos_completos` (28/02/2021 → 0 anos; 01/03/2021 → 1 ano).
   - **Ressalva:** a escolha é nossa, não do negócio. Se o comercial preferir 28/02, muda uma linha e um teste.
 
+- **Ordem das listas de descartadas e de dados incompletos (T09).**
+  - **Proposto:** a spec define a ordem só para o ranking (R7). As outras duas listas sairiam na ordem em que as empresas chegam.
+  - **Feito:** ordenamos as duas por CNPJ. Teste: `test_score.py::test_resultado_e_deterministico`, que inverte a entrada e espera o mesmo resultado.
+  - **Ressalva:** é uma regra de exibição que não está na spec. Ela foi adotada para cumprir a invariante 8 (mesmos dados → mesmo resultado). Se a dupla quiser outra ordem, ela deve entrar na spec primeiro.
+
 - **Caminho intermediário em vez de base completa com IA ao vivo, ou de corte total (plano, 16/12).**
   - **Proposto:** implementar busca na base da Receita (13 milhões de estabelecimentos ativos, já exportados localmente), consulta de CNPJ e IA em tempo real. O professor recomendou o contrário: só o cálculo do score sobre uma lista fixa.
   - **Feito:** adotamos o caminho intermediário. O motor determinístico roda sobre uma lista fixa e versionada de 15 empresas fictícias, com padrões copiados de registros reais (CNAE, datas). A análise contextual vem registrada na lista. A base real fica só na máquina local, como insumo de calibração.
