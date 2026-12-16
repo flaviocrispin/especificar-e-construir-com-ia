@@ -110,6 +110,9 @@ export function lerCsv(conteudo, { limite = Infinity } = {}) {
 
   const { cabecalho, separador, linhas } = lerCabecalho(texto);
   const registros = [];
+  // Linha física de cada registro no arquivo, para a tela citar a mesma
+  // numeração das mensagens de erro (o cabeçalho é a linha 1).
+  const linhasFisicas = [];
 
   for (const { campos, linha } of linhas) {
     if (campos.length !== cabecalho.length) {
@@ -120,10 +123,11 @@ export function lerCsv(conteudo, { limite = Infinity } = {}) {
     }
 
     registros.push(campos);
+    linhasFisicas.push(linha);
   }
 
   if (registros.length === 0) {
     throw new Error("planilha não tem linhas de dados");
   }
-  return { separador, cabecalho, registros };
+  return { separador, cabecalho, registros, linhas: linhasFisicas };
 }

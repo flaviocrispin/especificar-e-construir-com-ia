@@ -8,13 +8,14 @@ O lote usa módulos ES e APIs nativas. As duas interfaces usam o mesmo leitor, p
 
 | Módulo | Responsabilidade técnica |
 | --- | --- |
-| `src/lote/leitura.js` | `lerCsv(conteudo, { limite })` já devolve `{ separador, cabecalho, registros }` e rejeita erros estruturais antes da classificação. |
-| `src/lote/processamento.js` | Receber cabeçalho e registros, classificar as linhas com o núcleo da validação avulsa e retornar resultados e resumo. Expor o progresso para a Web por `aoProgredir({ processadas, total })`, a cada 500 linhas e no fim. |
+| `src/lote/leitura.js` | `lerCsv(conteudo, { limite })` devolve `{ separador, cabecalho, registros, linhas }`, em que `linhas` traz a linha física de cada registro, e rejeita erros estruturais antes da classificação. |
+| `src/lote/processamento.js` | Receber cabeçalho e registros, classificar as linhas com o núcleo da validação avulsa e retornar resultados e resumo. Expor o progresso para a Web por `aoProgredir(processadas, total)`, a cada 500 linhas e no fim. |
 | `src/lote/exportacao.js` e `src/lote/mascaramento.js` | Serializar CSV ou JSON a partir do lote processado e aplicar a opção de máscara na exportação. |
 | `src/lote/index.js` | `conferirLote(conteudo, { limite, mascarar, aoProgredir })` liga leitura, processamento e exportação e devolve `{ lote, resumo, csv }`. CLI e Web usam esse fluxo único. |
 | `src/cli.js` | Ler o arquivo com Node.js, aplicar o limite de 100 mil linhas e tratar saída padrão, diagnósticos e gravação com `-o`. |
 | `web/lote.js` e `web/lote-worker.js` | Aplicar o limite de 10 mil linhas, processar localmente com Worker, permitir cancelamento e gerar download com `Blob`. |
 | `web/lote-execucao.js` e `web/lote-apresentacao.js` | Lógica da Web sem DOM, testada com `node --test`: limite e progresso, prévia de 50 linhas por filtro, rótulos do resumo e arquivo para download. |
+| `web/lote-exemplos.js` | As cinco planilhas sintéticas do protótipo (`lote_dezembro.csv`, `planilha_sem_coluna.csv`, `planilha_vazia.csv`, `uma_chave.csv` e `lote_10mil.csv`). A tela segue o protótipo; o CSV baixado continua saindo da exportação compartilhada, sem o BOM e o CRLF do protótipo, para ficar igual ao da CLI (critério 4.6). |
 
 ## Interface da CLI
 

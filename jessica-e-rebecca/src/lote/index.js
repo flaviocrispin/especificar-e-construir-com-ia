@@ -2,7 +2,7 @@ import { exportarCsv } from "./exportacao.js";
 import { lerCsv } from "./leitura.js";
 import { processarLote } from "./processamento.js";
 
-export { colunasResultado, exportarCsv } from "./exportacao.js";
+export { colunasResultado, exportarCsv, exportarJson } from "./exportacao.js";
 export { lerCsv } from "./leitura.js";
 export { mascararChave } from "./mascaramento.js";
 export { processarLote } from "./processamento.js";

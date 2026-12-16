@@ -45,6 +45,7 @@ test("2.1 — preserva separadores, aspas escapadas e quebras dentro de campos",
       separador,
       cabecalho: ["chave", `nota${separador}texto`, "extra"],
       registros: [["52998224725", `A${separador}B "entre aspas"\r\nsegunda linha`, ""]],
+      linhas: [2],
     });
   }
 });
@@ -54,6 +55,7 @@ test("2.1 — identifica o separador pela coluna chave no cabeçalho", () => {
     separador: ";",
     cabecalho: ["origem,nota", "chave"],
     registros: [["A", "52998224725"]],
+    linhas: [2],
   });
 });
 
@@ -91,4 +93,9 @@ test("2.9 — rejeita entrada vazia e CSV com apenas cabeçalho", () => {
   for (const texto of ["", "\uFEFF", " \r\n", "chave", "chave\r\n", '"chave";nome\r\n']) {
     assert.throws(() => lerCsv(texto), /planilha não tem linhas de dados/);
   }
+});
+
+test("leitura — informa a linha física de cada registro, contando quebras dentro de aspas", () => {
+  const { linhas } = lerCsv('chave,nota\n52998224725,"a\nb"\n52998224725,c\n');
+  assert.deepEqual(linhas, [2, 4]);
 });

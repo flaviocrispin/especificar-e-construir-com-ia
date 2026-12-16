@@ -83,7 +83,7 @@ Para código existente, os testes de caracterização podem passar na primeira e
 
 ## Fase 4 — Integração do lote na CLI e na Web
 
-- [ ] **T16 — Ligar o comando de lote à CLI · Rebecca**
+- [x] **T16 — Ligar o comando de lote à CLI · Rebecca**
   - **Arquivos** `src/cli.js`, `tests/cli-lote.test.js`.
   - **Aceite** 3.1, 3.3 e parte CLI de 4.4.
   - **Ação** Conectar o comando lote ao leitor, ao processamento e à exportação compartilhados.
@@ -91,7 +91,7 @@ Para código existente, os testes de caracterização podem passar na primeira e
   - **Verificação** Capturar stdout, stderr e código com `node --test`. Depende das tarefas 09, 13 e 14.
   - **Commit** `feat(cli): processa lote CSV a partir de arquivo`
 
-- [ ] **T17 — Integrar modo estrito e limite da CLI · Rebecca**
+- [x] **T17 — Integrar modo estrito e limite da CLI · Rebecca**
   - **Arquivos** `src/cli.js`, `tests/cli-lote.test.js`.
   - **Aceite** 2.7 e 3.1–3.3.
   - **Ação** Usar o limite da CLI e implementar o código de saída do modo estrito.
@@ -99,7 +99,7 @@ Para código existente, os testes de caracterização podem passar na primeira e
   - **Verificação** Verificar os códigos `0`, `1` e `2` em processos separados. Depende das tarefas 10 e 16.
   - **Commit** `feat(cli): aplica modo estrito e limite do lote`
 
-- [ ] **T18 — Exportar JSON e integrar a opção de máscara · Rebecca**
+- [x] **T18 — Exportar JSON e integrar a opção de máscara · Rebecca**
   - **Arquivos** `src/cli.js`, `src/lote/mascaramento.js`, `tests/cli-lote.test.js`.
   - **Aceite** 3.4 e 3.5.
   - **Ação** Serializar JSON com resultados e resumo e ligar a opção de máscara nos dois formatos.
@@ -107,7 +107,7 @@ Para código existente, os testes de caracterização podem passar na primeira e
   - **Verificação** Interpretar o JSON e comparar os campos com a exportação CSV. Depende das tarefas 15 e 16.
   - **Commit** `feat(cli): exporta lote em JSON e aplica mascara`
 
-- [ ] **T19 — Gravar a saída em arquivo · Rebecca**
+- [x] **T19 — Gravar a saída em arquivo · Rebecca**
   - **Arquivos** `src/cli.js`, `tests/cli-lote.test.js`.
   - **Aceite** jornada CLI e 2.6.
   - **Ação** Gravar a saída solicitada em arquivo temporário e publicar o resultado ao concluir.

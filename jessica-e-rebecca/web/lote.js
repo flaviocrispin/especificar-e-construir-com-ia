@@ -1,43 +1,71 @@
-import { arquivoParaBaixar, itensResumo, linhasNaPrevia, previa } from "./lote-apresentacao.js";
+import {
+  arquivoParaBaixar,
+  botoesFiltro,
+  descreverArquivo,
+  descreverLote,
+  descreverProgresso,
+  exemploMascara,
+  formatarNumero,
+  itensResumo,
+  previa,
+} from "./lote-apresentacao.js";
+import { exemplosLote } from "./lote-exemplos.js";
 
-const formulario = document.getElementById("form-lote");
-const campoArquivo = document.getElementById("campo-arquivo");
-const botaoProcessar = document.getElementById("botao-processar");
-const erro = document.getElementById("lote-erro");
-const aviso = document.getElementById("lote-aviso");
-const progresso = document.getElementById("lote-progresso");
-const barra = document.getElementById("barra-progresso");
-const textoProgresso = document.getElementById("texto-progresso");
-const resultado = document.getElementById("lote-resultado");
-const resumoTotais = document.getElementById("resumo-totais");
-const resumoTipos = document.getElementById("resumo-tipos");
-const legenda = document.getElementById("previa-legenda");
-const corpoPrevia = document.getElementById("previa-corpo");
-const botoesFiltro = document.querySelectorAll("[data-filtro]");
-const mascarar = document.getElementById("mascarar");
+const elemento = (id) => document.getElementById(id);
 
-const numero = new Intl.NumberFormat("pt-BR");
+const camposArquivo = document.querySelectorAll("[data-arquivo]");
+const semArquivo = elemento("sem-arquivo");
+const comArquivo = elemento("com-arquivo");
+const exemplos = elemento("exemplos-lote");
+const botaoProcessar = elemento("botao-processar");
+const progresso = elemento("lote-progresso");
+const barra = elemento("barra-progresso");
+const preenchimento = elemento("barra-preenchimento");
+const erro = elemento("lote-erro");
+const aviso = elemento("lote-aviso");
+const concluido = elemento("lote-concluido");
+const resultado = elemento("lote-resultado");
+const mascarar = elemento("mascarar");
+const baixar = elemento("baixar");
+const downloadIniciado = elemento("download-iniciado");
 
+// Estado da tela. Valores de chave ficam só na memória: nada vai para o
+// console, para a rede ou para o armazenamento do navegador (critério 4.3).
+let arquivoAtual = null;
 let worker = null;
+let inicio = 0;
 let loteAtual = null;
-let nomeArquivo = "";
 let filtroAtual = "todas";
 
-function mostrarMensagem(elemento, texto) {
-  elemento.textContent = texto;
-  elemento.hidden = false;
+function mostrar(alvo, visivel) {
+  alvo.hidden = !visivel;
 }
 
-function limparMensagens() {
-  erro.hidden = true;
-  aviso.hidden = true;
+function criar(tag, classe, texto) {
+  const novo = document.createElement(tag);
+  if (classe) novo.className = classe;
+  if (texto !== undefined) novo.textContent = texto;
+  return novo;
 }
 
-// Critério 4.5: enquanto o lote roda, não dá para iniciar outro.
+function limparResultado() {
+  loteAtual = null;
+  mostrar(erro, false);
+  mostrar(aviso, false);
+  mostrar(concluido, false);
+  mostrar(resultado, false);
+}
+
+// Critério 4.5: durante o lote não dá para trocar o arquivo nem iniciar outro.
 function emAndamento(ativo) {
-  botaoProcessar.disabled = ativo;
-  campoArquivo.disabled = ativo;
-  progresso.hidden = !ativo;
+  botaoProcessar.disabled = ativo || !arquivoAtual;
+  botaoProcessar.textContent = ativo ? "Processando…" : "Processar CSV";
+  for (const campo of camposArquivo) {
+    campo.disabled = ativo;
+    campo.closest("label").setAttribute("aria-disabled", String(ativo));
+  }
+  for (const botao of exemplos.querySelectorAll("button")) botao.disabled = ativo;
+  mostrar(progresso, ativo);
 }
 
 function encerrarWorker() {
@@ -46,130 +74,200 @@ function encerrarWorker() {
   emAndamento(false);
 }
 
-function preencherLista(lista, itens) {
-  lista.replaceChildren(
-    ...itens.map(([rotulo, valor]) => {
-      const item = document.createElement("div");
-      const termo = document.createElement("dt");
-      const descricao = document.createElement("dd");
-      termo.textContent = rotulo;
-      descricao.textContent = numero.format(valor);
-      item.append(termo, descricao);
-      return item;
+async function escolherArquivo(arquivo) {
+  arquivoAtual = arquivo;
+  limparResultado();
+  elemento("arquivo-nome").textContent = arquivo.name;
+  elemento("arquivo-info").textContent = descreverArquivo(arquivo.size, await arquivo.text());
+  mostrar(semArquivo, false);
+  mostrar(comArquivo, true);
+  botaoProcessar.disabled = false;
+}
+
+function atualizarProgresso(processadas, total) {
+  const { porcentagem, texto } = descreverProgresso(processadas, total);
+  preenchimento.style.width = `${porcentagem}%`;
+  barra.setAttribute("aria-valuenow", String(porcentagem));
+  elemento("texto-progresso").textContent = texto;
+}
+
+function mostrarErro(mensagem) {
+  elemento("lote-erro-titulo").textContent = `Lote interrompido: ${mensagem}.`;
+  mostrar(erro, true);
+}
+
+function preencherTotais({ totais, porTipo }) {
+  elemento("resumo-totais").replaceChildren(
+    ...totais.map(({ rotulo, valor, detalhe, classe }) => {
+      const cartao = criar("div", classe ? `total total--${classe}` : "total");
+      cartao.append(
+        criar("span", "total__rotulo", rotulo),
+        criar("span", "total__valor", formatarNumero(valor)),
+        criar("span", "total__detalhe", detalhe),
+      );
+      return cartao;
+    }),
+  );
+  elemento("resumo-tipos").replaceChildren(
+    ...porTipo.map(({ rotulo, valor, detalhe }) => {
+      const cartao = criar("div", "tipo");
+      cartao.append(
+        criar("span", "tipo__rotulo", rotulo),
+        criar("span", "tipo__valor", formatarNumero(valor)),
+        criar("span", "tipo__detalhe", detalhe),
+      );
+      return cartao;
     }),
   );
 }
 
-function celula(texto, classe) {
+function celula(...filhos) {
   const td = document.createElement("td");
-  td.textContent = texto;
-  if (classe) td.className = classe;
+  td.append(...filhos);
   return td;
 }
 
-function mostrarPrevia() {
-  const { linhas, totalNoFiltro } = previa(loteAtual, filtroAtual);
+function linhaDaPrevia(linha) {
+  const tr = document.createElement("tr");
+  const chave = linha.vazia ? criar("span", "chave-vazia", "(vazia)") : criar("span", "mono", linha.chave);
+  const situacao = linha.valida
+    ? criar("span", "etiqueta etiqueta--valida", "Válida")
+    : criar("span", "etiqueta etiqueta--invalida", "Inválida");
+  const observacao = criar("div", "observacao");
+  if (linha.duplicadaTexto) observacao.append(criar("span", "etiqueta etiqueta--duplicada", linha.duplicadaTexto));
+  if (linha.motivo) observacao.append(criar("span", "observacao__motivo", linha.motivo));
 
-  corpoPrevia.replaceChildren(
-    ...linhas.map((linha) => {
-      const tr = document.createElement("tr");
-      const situacao = linha.valida ? (linha.duplicada ? "Válida · duplicada" : "Válida") : "Inválida";
-      tr.append(
-        celula(numero.format(linha.numero)),
-        celula(linha.chave || "(vazia)", "mono"),
-        celula(linha.tipoRotulo),
-        celula(situacao, linha.valida ? "situacao--valida" : "situacao--invalida"),
-        celula(linha.valida ? linha.formatada : linha.motivo, linha.valida ? "mono" : ""),
-      );
-      return tr;
+  tr.append(
+    celula(criar("span", "mono linha-numero", String(linha.numero))),
+    celula(chave),
+    celula(linha.tipoRotulo),
+    celula(situacao),
+    celula(criar("span", "mono", linha.normalizada)),
+    celula(criar("span", "mono", linha.formatada)),
+    celula(observacao),
+  );
+  return tr;
+}
+
+// Critério 4.2: até 50 linhas do filtro escolhido; as demais ficam no CSV.
+function mostrarPrevia() {
+  const { linhas, legenda, ocultas } = previa(loteAtual, filtroAtual);
+  elemento("previa-corpo").replaceChildren(...linhas.map(linhaDaPrevia));
+  elemento("previa-legenda").textContent = legenda;
+  mostrar(elemento("previa-nenhuma"), linhas.length === 0);
+  elemento("previa-ocultas").textContent = ocultas ?? "";
+  mostrar(elemento("previa-ocultas"), Boolean(ocultas));
+
+  elemento("filtros").replaceChildren(
+    ...botoesFiltro(loteAtual).map(({ filtro, texto }) => {
+      const botao = criar("button", "filtro", texto);
+      botao.type = "button";
+      botao.setAttribute("aria-pressed", String(filtro === filtroAtual));
+      botao.addEventListener("click", () => {
+        filtroAtual = filtro;
+        mostrarPrevia();
+      });
+      return botao;
     }),
   );
-
-  legenda.textContent =
-    totalNoFiltro === 0
-      ? "Nenhuma linha neste filtro."
-      : totalNoFiltro > linhasNaPrevia
-        ? `Mostrando as primeiras ${linhasNaPrevia} de ${numero.format(totalNoFiltro)} linhas. As demais estão na planilha anotada.`
-        : `Mostrando ${numero.format(totalNoFiltro)} ${totalNoFiltro === 1 ? "linha" : "linhas"}.`;
 }
 
-function mostrarLote(lote) {
-  loteAtual = lote;
-  const { totais, porTipo } = itensResumo(lote.resumo);
-  preencherLista(resumoTotais, totais);
-  preencherLista(resumoTipos, porTipo);
-  selecionarFiltro("todas");
-  resultado.hidden = false;
-}
-
-function selecionarFiltro(filtro) {
-  filtroAtual = filtro;
-  for (const botao of botoesFiltro) {
-    botao.setAttribute("aria-pressed", String(botao.dataset.filtro === filtro));
+// Critério 4.6: o nome do arquivo e o rótulo acompanham a opção de máscara.
+function mostrarDownload() {
+  const ligado = mascarar.getAttribute("aria-checked") === "true";
+  const exemplo = exemploMascara(loteAtual);
+  mostrar(elemento("previa-mascara"), ligado && Boolean(exemplo));
+  if (exemplo) {
+    elemento("previa-original").textContent = exemplo.original;
+    elemento("previa-mascarada").textContent = exemplo.mascarada;
   }
-  mostrarPrevia();
+  elemento("nome-saida").textContent = arquivoParaBaixar(loteAtual, arquivoAtual.name, { mascarar: ligado }).nome;
+  elemento("rotulo-baixar").textContent = ligado ? "Baixar CSV mascarado" : "Baixar CSV anotado";
+  mostrar(downloadIniciado, false);
 }
 
-function iniciar(arquivo) {
-  limparMensagens();
-  resultado.hidden = true;
-  loteAtual = null;
-  nomeArquivo = arquivo.name;
+function mostrarLote(lote, milissegundos) {
+  loteAtual = lote;
+  filtroAtual = "todas";
+  const { status, meta } = descreverLote(lote, arquivoAtual.name, milissegundos);
+  elemento("lote-concluido-texto").textContent = status;
+  elemento("lote-meta").textContent = meta;
+  elemento("separador-rotulo").textContent = `“${lote.separador}”`;
+  preencherTotais(itensResumo(lote));
+  mostrarPrevia();
+  mostrarDownload();
+  mostrar(concluido, true);
+  mostrar(resultado, true);
+}
 
-  barra.removeAttribute("value");
-  textoProgresso.textContent = "Lendo a planilha…";
+function processar() {
+  if (!arquivoAtual || worker) return;
+  limparResultado();
+  elemento("progresso-titulo").textContent = `Conferindo ${arquivoAtual.name}…`;
+  atualizarProgresso(0, 0);
+  elemento("texto-progresso").textContent = "Lendo a planilha…";
   emAndamento(true);
+  inicio = performance.now();
 
   worker = new Worker(new URL("./lote-worker.js", import.meta.url), { type: "module" });
   worker.addEventListener("message", ({ data }) => {
     if (data.tipo === "progresso") {
-      const porcentagem = Math.floor((data.processadas / data.total) * 100);
-      barra.value = porcentagem;
-      textoProgresso.textContent = `${numero.format(data.processadas)} de ${numero.format(data.total)} linhas (${porcentagem}%)`;
+      atualizarProgresso(data.processadas, data.total);
     } else if (data.tipo === "concluido") {
       encerrarWorker();
-      mostrarLote(data.lote);
+      mostrarLote(data.lote, performance.now() - inicio);
     } else {
       encerrarWorker();
-      mostrarMensagem(erro, `Não foi possível conferir a planilha: ${data.mensagem}.`);
+      mostrarErro(data.mensagem);
     }
   });
   worker.addEventListener("error", () => {
     encerrarWorker();
-    mostrarMensagem(erro, "Não foi possível conferir a planilha. Recarregue a página e tente de novo.");
+    mostrarErro("não foi possível conferir a planilha. Recarregue a página e tente de novo");
   });
-  worker.postMessage(arquivo);
+  worker.postMessage(arquivoAtual);
 }
 
-formulario.addEventListener("submit", (evento) => {
-  evento.preventDefault();
-  const [arquivo] = campoArquivo.files;
-  if (!arquivo) {
-    limparMensagens();
-    mostrarMensagem(erro, "Escolha um arquivo CSV para conferir.");
-    return;
-  }
-  iniciar(arquivo);
-});
+for (const campo of camposArquivo) {
+  campo.addEventListener("change", () => {
+    const [arquivo] = campo.files;
+    campo.value = "";
+    if (arquivo) escolherArquivo(arquivo);
+  });
+}
+
+for (const { nome, conteudo } of exemplosLote) {
+  const botao = criar("button", "chip chip--arquivo", nome);
+  botao.type = "button";
+  botao.addEventListener("click", () => escolherArquivo(new File([conteudo()], nome, { type: "text/csv" })));
+  exemplos.append(botao);
+}
+
+botaoProcessar.addEventListener("click", processar);
 
 // Cancelar descarta o lote inteiro: nenhum resultado parcial é mostrado.
-document.getElementById("cancelar-lote").addEventListener("click", () => {
+elemento("cancelar-lote").addEventListener("click", () => {
   encerrarWorker();
-  mostrarMensagem(aviso, "Conferência cancelada. Nenhum resultado foi gerado.");
-  campoArquivo.focus();
+  aviso.textContent = "Conferência cancelada. Nenhum resultado foi gerado.";
+  mostrar(aviso, true);
+  botaoProcessar.focus();
 });
 
-for (const botao of botoesFiltro) {
-  botao.addEventListener("click", () => selecionarFiltro(botao.dataset.filtro));
-}
+mascarar.addEventListener("click", () => {
+  mascarar.setAttribute("aria-checked", String(mascarar.getAttribute("aria-checked") !== "true"));
+  mostrarDownload();
+});
 
 // O download é gerado na própria página, sem enviar nada a um servidor.
-document.getElementById("baixar").addEventListener("click", () => {
-  const { nome, conteudo } = arquivoParaBaixar(loteAtual, nomeArquivo, { mascarar: mascarar.checked });
+baixar.addEventListener("click", () => {
+  const ligado = mascarar.getAttribute("aria-checked") === "true";
+  const { nome, conteudo } = arquivoParaBaixar(loteAtual, arquivoAtual.name, { mascarar: ligado });
   const url = URL.createObjectURL(new Blob([conteudo], { type: "text/csv;charset=utf-8" }));
   const link = document.createElement("a");
   link.href = url;
   link.download = nome;
   link.click();
   setTimeout(() => URL.revokeObjectURL(url), 0);
+  downloadIniciado.textContent = `Download iniciado: ${nome}`;
+  mostrar(downloadIniciado, true);
 });

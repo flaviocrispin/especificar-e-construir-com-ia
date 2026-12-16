@@ -129,69 +129,138 @@
           </div>
         </section>
 
-        <section class="cartao" aria-labelledby="t-lote">
+        <section class="cartao" aria-labelledby="t-csv">
           <div class="cartao__cabecalho">
-            <h2 id="t-lote">Planilha CSV</h2>
-            <p>Até 10.000 linhas com a coluna <code>chave</code>, separadas por vírgula ou ponto e vírgula. O arquivo é processado no seu navegador.</p>
+            <h2 id="t-csv">Planilha CSV</h2>
+            <p>CSV UTF-8 com cabeçalho e uma coluna <code>chave</code>, separado por vírgula ou ponto e vírgula. Até 10.000 linhas.</p>
           </div>
 
-          <form id="form-lote" class="formulario" novalidate>
-            <label for="campo-arquivo">Arquivo CSV</label>
-            <div class="formulario__linha">
-              <input id="campo-arquivo" name="arquivo" type="file" accept=".csv,text/csv" />
-              <button type="submit" class="botao-primario" id="botao-processar">Processar planilha</button>
+          <div class="arquivo-vazio" id="sem-arquivo">
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#7A847D" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"></path><path d="M14 3v5h5"></path><path d="M9 13h6"></path><path d="M9 17h6"></path></svg>
+            <p>Nenhum arquivo selecionado</p>
+            <label class="botao-arquivo">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#15201C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4"></path><path d="M7 9l5-5 5 5"></path><path d="M4 20h16"></path></svg>
+              Selecionar arquivo CSV
+              <input type="file" accept=".csv,text/csv" class="sr-only" data-arquivo />
+            </label>
+          </div>
+
+          <div class="arquivo-escolhido" id="com-arquivo" hidden>
+            <div class="arquivo-escolhido__icone">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0B5D52" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"></path><path d="M14 3v5h5"></path></svg>
             </div>
-          </form>
+            <div class="arquivo-escolhido__texto">
+              <span class="arquivo-escolhido__nome" id="arquivo-nome"></span>
+              <span class="arquivo-escolhido__info" id="arquivo-info"></span>
+            </div>
+            <label class="botao-arquivo botao-arquivo--trocar">
+              Trocar arquivo
+              <input type="file" accept=".csv,text/csv" class="sr-only" data-arquivo />
+            </label>
+          </div>
 
-          <p class="lote-mensagem lote-mensagem--erro" id="lote-erro" role="alert" hidden></p>
-          <p class="lote-mensagem" id="lote-aviso" role="status" hidden></p>
+          <div class="exemplos" id="exemplos-lote">
+            <span>Ou use um exemplo sintético:</span>
+          </div>
 
-          <div class="lote-progresso" id="lote-progresso" hidden>
-            <progress id="barra-progresso" max="100" value="0"></progress>
+          <button type="button" class="botao-primario" id="botao-processar" disabled>Processar CSV</button>
+
+          <div class="lote-progresso" id="lote-progresso" role="status" aria-live="polite" hidden>
             <div class="lote-progresso__linha">
-              <span id="texto-progresso" aria-live="polite"></span>
+              <p class="lote-progresso__titulo" id="progresso-titulo"></p>
               <button type="button" class="botao-secundario" id="cancelar-lote">Cancelar</button>
             </div>
+            <div class="barra" id="barra-progresso" role="progressbar" aria-label="Progresso do lote" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+              <div class="barra__preenchimento" id="barra-preenchimento"></div>
+            </div>
+            <p class="lote-progresso__texto" id="texto-progresso"></p>
+            <p class="lote-progresso__nota">O arquivo continua no seu navegador. O resumo e o download aparecem quando a conferência terminar.</p>
           </div>
 
-          <div class="lote-resultado" id="lote-resultado" hidden>
-            <dl class="resumo" id="resumo-totais"></dl>
-            <dl class="resumo resumo--tipos" id="resumo-tipos"></dl>
-
-            <div class="exemplos" role="group" aria-label="Filtrar linhas da prévia">
-              <span>Mostrar:</span>
-              <button type="button" class="chip" data-filtro="todas" aria-pressed="true">Todas</button>
-              <button type="button" class="chip" data-filtro="validas" aria-pressed="false">Válidas</button>
-              <button type="button" class="chip" data-filtro="invalidas" aria-pressed="false">Inválidas</button>
-              <button type="button" class="chip" data-filtro="duplicadas" aria-pressed="false">Duplicadas</button>
-            </div>
-
-            <p class="previa-legenda" id="previa-legenda"></p>
-            <div class="tabela-rolagem">
-              <table class="previa">
-                <thead>
-                  <tr>
-                    <th scope="col">Linha</th>
-                    <th scope="col">Chave</th>
-                    <th scope="col">Tipo</th>
-                    <th scope="col">Situação</th>
-                    <th scope="col">Formatada ou motivo</th>
-                  </tr>
-                </thead>
-                <tbody id="previa-corpo"></tbody>
-              </table>
-            </div>
-
-            <div class="download">
-              <label class="interruptor">
-                <input type="checkbox" id="mascarar" />
-                Mascarar chaves no CSV
-              </label>
-              <button type="button" class="botao-primario" id="baixar">Baixar planilha anotada</button>
+          <div class="lote-erro" id="lote-erro" role="alert" hidden>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#9A2116" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v6"></path><path d="M12 16.5h.01"></path></svg>
+            <div>
+              <p class="lote-erro__titulo" id="lote-erro-titulo"></p>
+              <p class="lote-erro__detalhe">Nenhum arquivo foi gerado. Corrija a planilha e selecione-a de novo.</p>
             </div>
           </div>
+
+          <p class="lote-aviso" id="lote-aviso" role="status" hidden></p>
+
+          <p class="lote-concluido" id="lote-concluido" role="status" hidden>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#135E3B" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>
+            <span id="lote-concluido-texto"></span>
+          </p>
         </section>
       </div>
+
+      <section class="resultado-lote" id="lote-resultado" aria-labelledby="t-resultado" hidden>
+        <div class="resultado-lote__cabecalho">
+          <h2 id="t-resultado">Resultado do lote</h2>
+          <p id="lote-meta"></p>
+        </div>
+
+        <div class="resultado-lote__topo">
+          <div class="resultado-lote__resumo">
+            <div class="totais" id="resumo-totais"></div>
+            <div class="painel">
+              <h3>Contagem por tipo</h3>
+              <div class="por-tipo" id="resumo-tipos"></div>
+            </div>
+          </div>
+
+          <div class="painel painel--download">
+            <div class="painel__titulo">
+              <h3>CSV anotado</h3>
+              <p>Mesmas colunas, na mesma ordem e com o mesmo separador (<span id="separador-rotulo"></span>), mais tipo, valida, chave_normalizada, chave_formatada, motivo_erro e duplicada.</p>
+            </div>
+            <div class="mascara">
+              <div class="mascara__texto">
+                <span id="rot-mascara">Mascarar chaves no CSV</span>
+                <span id="desc-mascara">Oculta parte de cada chave em todas as colunas, inclusive em chave. Tipo, validade, motivos e resumo não mudam.</span>
+              </div>
+              <button type="button" class="interruptor" id="mascarar" role="switch" aria-checked="false" aria-labelledby="rot-mascara" aria-describedby="desc-mascara">
+                <span class="interruptor__trilho"><span class="interruptor__botao"></span></span>
+              </button>
+            </div>
+            <p class="mascara__previa" id="previa-mascara" hidden>Prévia: <span class="mono" id="previa-original"></span> vira <span class="mono" id="previa-mascarada"></span></p>
+            <div class="nome-saida">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#4A554F" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"></path><path d="M14 3v5h5"></path></svg>
+              <span class="mono" id="nome-saida"></span>
+            </div>
+            <button type="button" class="botao-primario botao-baixar" id="baixar">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v12"></path><path d="M7 11l5 5 5-5"></path><path d="M4 20h16"></path></svg>
+              <span id="rotulo-baixar">Baixar CSV anotado</span>
+            </button>
+            <p class="download-iniciado" id="download-iniciado" role="status" hidden></p>
+          </div>
+        </div>
+
+        <div class="tabela-lote">
+          <div class="tabela-lote__barra">
+            <div class="filtros" id="filtros" role="group" aria-label="Filtrar linhas"></div>
+            <p id="previa-legenda"></p>
+          </div>
+          <div class="tabela-lote__rolagem">
+            <table class="previa">
+              <thead>
+                <tr>
+                  <th scope="col">Linha</th>
+                  <th scope="col">Chave original</th>
+                  <th scope="col">Tipo</th>
+                  <th scope="col">Situação</th>
+                  <th scope="col">Normalizada</th>
+                  <th scope="col">Formatada</th>
+                  <th scope="col">Observação</th>
+                </tr>
+              </thead>
+              <tbody id="previa-corpo"></tbody>
+            </table>
+            <p class="tabela-lote__nota" id="previa-nenhuma" hidden>Nenhuma linha neste filtro.</p>
+            <p class="tabela-lote__nota tabela-lote__nota--ocultas" id="previa-ocultas" hidden></p>
+          </div>
+        </div>
+      </section>
     </main>
   </body>
 </html>

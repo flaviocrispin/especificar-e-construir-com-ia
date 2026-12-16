@@ -134,7 +134,7 @@ test("progresso — informa linhas processadas e total, terminando em 100%", () 
   const registros = Array.from({ length: 1201 }, () => ["529.982.247-25"]);
   const avisos = [];
 
-  processarLote({ cabecalho: ["chave"], registros }, { aoProgredir: (progresso) => avisos.push(progresso) });
+  processarLote({ cabecalho: ["chave"], registros }, { aoProgredir: (processadas, total) => avisos.push({ processadas, total }) });
 
   assert.deepEqual(avisos.at(-1), { processadas: 1201, total: 1201 });
   assert.ok(avisos.length >= 2);

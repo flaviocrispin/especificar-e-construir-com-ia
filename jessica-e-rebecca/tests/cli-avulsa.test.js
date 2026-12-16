@@ -4,6 +4,10 @@ import test from "node:test";
 import { fileURLToPath } from "node:url";
 
 const cli = fileURLToPath(new URL("../src/cli.js", import.meta.url));
+const uso = [
+  'Uso: node src/cli.js validar "<chave>"',
+  "     node src/cli.js lote <arquivo> [-o <destino>] [--json] [--strict] [--mascarar]",
+].join("\n");
 
 function executarCli(...argumentos) {
   const { status, stdout, stderr, error } = spawnSync(process.execPath, [cli, ...argumentos], {
@@ -47,12 +51,12 @@ for (const [nome, entrada, tipo, motivo] of chavesInvalidas) {
 
 test("CLI apresenta ajuda na saída padrão", () => {
   assert.deepEqual(executarCli("--help"), {
-    codigo: 0, saida: 'Uso: node src/cli.js validar "<chave>"', erros: "",
+    codigo: 0, saida: uso, erros: "",
   });
 });
 
 test("CLI sinaliza uso incorreto quando falta a chave", () => {
   assert.deepEqual(executarCli("validar"), {
-    codigo: 1, saida: "", erros: 'Uso: node src/cli.js validar "<chave>"',
+    codigo: 1, saida: "", erros: uso,
   });
 });
