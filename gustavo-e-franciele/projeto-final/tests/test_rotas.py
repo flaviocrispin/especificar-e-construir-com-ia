@@ -816,9 +816,8 @@ def test_item_invalido_mostra_erro_e_nao_salva_nenhum(cliente, conn, logado, cus
     assert resposta.status_code == 200
     assert f'<p class="erro">{mensagem}</p>' in pagina  # CA7.3, spec técnica P5
     assert repositorio.listar_itens_manutencao(conn, logado) == []  # nenhum item salvo
-    for custo, km in zip(custos, kms):  # a lista volta como foi digitada
-        assert f'name="custo" inputmode="decimal" value="{custo}"' in pagina
-        assert f'name="km_intervalo" inputmode="decimal" value="{km}"' in pagina
+    # D25: este envio da lista inteira é o "Usar esta lista"; a correção de um item
+    # é feita na tela dele (tests/test_manutencao_lista.py).
 
 
 DOIS_ITENS = {"nome": ["Óleo e filtro", "Pneu traseiro"], "custo": ["120,00", "420"],
@@ -826,29 +825,30 @@ DOIS_ITENS = {"nome": ["Óleo e filtro", "Pneu traseiro"], "custo": ["120,00", "
 
 
 def test_adicionar_item_nao_salva_e_mostra_linha_vazia(cliente, conn, logado):
+    # D25: "Adicionar item" abre a tela de um item em branco; abrir não salva nada.
     salvar_veiculo(conn, logado, "moto")
 
-    resposta = cliente.post("/manutencao", data={"acao": "adicionar", **DOIS_ITENS})
+    assert 'href="/manutencao/novo"' in html(cliente.get("/manutencao"))
+    pagina = html(cliente.get("/manutencao/novo"))
 
-    pagina = html(resposta)
-    assert resposta.status_code == 200
-    assert repositorio.listar_itens_manutencao(conn, logado) == []  # spec técnica P4: não salva
-    assert pagina.count('name="nome"') == 3
-    assert 'name="nome" value="Pneu traseiro"' in pagina  # o que foi digitado continua
-    assert 'id="nome3" name="nome" value=""' in pagina  # linha nova em branco
+    assert repositorio.listar_itens_manutencao(conn, logado) == []
+    assert 'id="nome" name="nome" value=""' in pagina
+    assert 'action="/manutencao/novo"' in pagina
 
 
 def test_remover_item_ao_salvar(cliente, conn, logado):
     salvar_veiculo(conn, logado, "moto")
 
-    resposta = cliente.post("/manutencao", data={"acao": "salvar", "remover": ["1"], **DOIS_ITENS})
+    cliente.post("/manutencao", data={"acao": "salvar", **DOIS_ITENS})
+
+    # D25: "Remover" fica na tela do item.
+    assert 'action="/manutencao/1/remover"' in html(cliente.get("/manutencao/1"))
+    resposta = cliente.post("/manutencao/1/remover")
 
     assert resposta.status_code == 302
     assert repositorio.listar_itens_manutencao(conn, logado) == [
         ItemManutencao("Pneu traseiro", Decimal("420"), Decimal("8000")),
     ]
-    pagina = html(cliente.get("/manutencao"))
-    assert 'name="remover" value="1"' in pagina
 
 
 # G: log de erros inesperados (design, Observabilidade)
