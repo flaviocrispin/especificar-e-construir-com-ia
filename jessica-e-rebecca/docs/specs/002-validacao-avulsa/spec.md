@@ -3,11 +3,15 @@
 - **ID** SPEC-002
 - **Status** Disponível na CLI. Integração Web em andamento.
 
-## 1. Visão geral
+## 1. Por quê
+
+Analistas recebem chaves Pix soltas, por mensagem ou formulário, escritas de muitas formas: com ou sem máscara, com espaços, com letras maiúsculas, sem DDI. Sem uma conferência, a chave é cadastrada como veio e o erro só aparece quando um pagamento falha ou vai para o destinatário errado, e aí é preciso descobrir a origem e pedir a chave de novo. Saber na hora o tipo da chave, se ela é válida e por que não é evita esse retrabalho e dá um formato único para cadastrar.
+
+## 2. Visão geral
 
 Permitir a conferência de uma chave Pix antes do cadastro. A pessoa recebe o tipo, a validade e os formatos da chave ou o motivo da rejeição. A visão do produto está no [PRD](../../prd.md).
 
-## 2. Regras de negócio
+## 3. Regras de negócio
 
 A entrada tem os espaços das pontas removidos. Uma entrada vazia é inválida com o motivo "chave vazia", e uma entrada com mais de 256 caracteres é inválida com o motivo "a chave excede 256 caracteres".
 
@@ -28,7 +32,7 @@ Regras complementares:
 - A lista de DDDs válidos segue o plano de numeração da Anatel e tem uma versão identificada.
 - CNPJ alfanumérico não é reconhecido.
 
-## 3. História de usuário e critérios de aceite
+## 4. História de usuário e critérios de aceite
 
 ### US-01 — Validar uma chave avulsa
 
@@ -84,11 +88,11 @@ Uma analista recebe por mensagem a chave `+55 (61) 91234-5678` e quer saber se p
 
 O aviso na Web segue o critério 4.4 da [SPEC-001](../001-lote-csv/spec.md).
 
-## 4. Invariantes de domínio
+## 5. Invariantes de domínio
 
 Tipo, validade, formatos e motivo coincidem entre CLI e Web para a mesma entrada. A normalização preserva os caracteres previstos para cada tipo.
 
-## 5. Pré-condições e tratamento de erros
+## 6. Pré-condições e tratamento de erros
 
 A entrada é um texto. Quando a chave é inválida, informar o motivo e manter o tipo quando reconhecido.
 
@@ -111,6 +115,6 @@ Motivos de erro apresentados:
 | Telefone fora das escritas aceitas               | formato de telefone inválido                             |
 | Número que não é fixo nem celular                | número de telefone inválido para fixo ou celular         |
 
-## 6. Fora do escopo
+## 7. Fora do escopo
 
 A conferência de CSV e o mascaramento na exportação fazem parte da [SPEC-001](../001-lote-csv/spec.md). As restrições gerais da entrega estão no [PRD](../../prd.md).

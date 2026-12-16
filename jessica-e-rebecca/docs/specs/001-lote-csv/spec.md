@@ -3,19 +3,31 @@
 - **ID** SPEC-001
 - **Status** Em implementação
 
-## 1. Visão geral
+## 1. Por quê
+
+Equipes operacionais e pessoas desenvolvedoras recebem planilhas com centenas ou milhares de chaves Pix para importar em outro sistema. Hoje a conferência é manual ou feita com scripts avulsos, e os erros (dígito verificador errado, telefone sem DDI, e-mail mal escrito, a mesma chave repetida) só aparecem durante a importação. Nesse ponto, cada erro custa mais: a importação falha ou grava dados errados, alguém precisa localizar a linha problemática, pedir a correção a quem enviou a planilha e repetir o processo. Conferir o lote inteiro antes da importação, com o motivo de cada erro na própria linha, permite devolver a planilha corrigível de uma só vez.
+
+## 2. Visão geral
 
 A conferência de CSV ajuda equipes operacionais e pessoas desenvolvedoras a identificar chaves inválidas e duplicadas antes de importar uma planilha. A Web atende a conferência manual e a CLI atende automações. A visão do produto está no [PRD](../../prd.md).
 
-## 2. Regras de negócio
+## 3. Regras de negócio
 
 O lote usa as regras da [validação avulsa](../002-validacao-avulsa/spec.md) para cada chave e preserva as linhas e as colunas de entrada, acrescentando os resultados e o resumo.
 
-## 3. Histórias de usuário e critérios de aceite
+## 4. Histórias de usuário e critérios de aceite
 
 ### US-02 — Conferir uma planilha CSV
 
 **Como** pessoa que recebe planilhas de chaves, **quero** conferir um lote e obter o resultado de cada linha, **para** corrigir dados antes da importação.
+
+Uma analista recebe de outra área uma planilha exportada do Excel com 800 chaves de fornecedores e precisa importá-la no sistema de pagamentos até o fim do dia.
+
+1. Envia a planilha para conferência, sem alterar o arquivo recebido.
+2. Vê o resumo do lote: 800 entradas, 785 válidas, 15 inválidas e a contagem por tipo.
+3. Abre a planilha anotada e encontra, em cada linha, o tipo, se é válida, as versões normalizada e formatada e, nas inválidas, o motivo em português.
+4. Percebe que duas linhas trazem o mesmo CPF escrito de formas diferentes, ambas marcadas como duplicadas.
+5. Devolve à área de origem só as linhas inválidas e duplicadas, com o motivo de cada uma, e importa a planilha depois da correção.
 
 **2.1** **Dado** que envio um CSV UTF-8 com cabeçalho e uma coluna `chave`, separado por `,` ou `;` **Quando** o processamento termina **Então** recebo as colunas originais, na mesma ordem e com o mesmo separador, acrescidas de `tipo`, `valida`, `chave_normalizada`, `chave_formatada`, `motivo_erro` e `duplicada`
 
@@ -37,25 +49,25 @@ O lote usa as regras da [validação avulsa](../002-validacao-avulsa/spec.md) pa
 
 ### US-03 — Conferir uma planilha pela CLI
 
-**Como** pessoa desenvolvedora, **quero** conferir um CSV em uma automação, **para** obter resultados e códigos de saída previsíveis.
+**Como** pessoa desenvolvedora, **quero** conferir um CSV em uma automação, **para** que a automação saiba, sem intervenção humana, se pode seguir com a importação.
 
-Um desenvolvedor integra a conferência num pipeline que recebe um CSV exportado do Excel, com uma coluna `chave`.
+Uma pessoa desenvolvedora integra a conferência num pipeline que recebe um CSV exportado do Excel, com uma coluna `chave`.
 
-1. Executa o comando de lote na CLI, apontando para o arquivo.
+1. Pede a conferência do arquivo pela CLI.
 2. Recebe a mesma planilha, com as colunas originais e o mesmo separador, acrescida do resultado de cada linha.
 3. Vê o resumo do lote: total de entradas, válidas, inválidas e contagem por tipo.
-4. Usa o código de saída para decidir se o pipeline continua; com `--strict`, chaves inválidas interrompem o pipeline.
-5. Quando precisa compartilhar o resultado, usa `--json` para obter um objeto por linha ou `--mascarar` para ocultar parte das chaves.
+4. Escolhe se chaves inválidas devem interromper a automação ou só ficar registradas no resultado.
+5. Quando precisa compartilhar o resultado, pede um registro estruturado por linha ou as chaves mascaradas.
 
-**3.1** **Dado** que o lote foi processado e há chaves inválidas **Quando** executo a CLI sem `--strict` **Então** recebo o resultado e o código de saída é 0
+**3.1** **Dado** que o lote tem chaves inválidas **Quando** peço a conferência sem pedir a interrupção nesses casos **Então** recebo o resultado e a automação segue como em um lote sem erros
 
-**3.2** **Dado** que o lote foi processado e há chaves inválidas **Quando** executo a CLI com `--strict` **Então** recebo o resultado e o código de saída é 2
+**3.2** **Dado** que o lote tem chaves inválidas **Quando** peço que a conferência interrompa a automação nesses casos **Então** a automação é interrompida, e o resultado continua disponível
 
-**3.3** **Dado** que informo um arquivo inexistente, um argumento desconhecido ou um CSV com a estrutura quebrada **Quando** executo a CLI **Então** vejo a mensagem de erro e o código de saída é 1
+**3.3** **Dado** que informo um arquivo inexistente, uma opção desconhecida ou um CSV com a estrutura quebrada **Quando** peço a conferência **Então** vejo a mensagem de erro, a automação é interrompida e consegue distinguir essa falha da interrupção por chaves inválidas
 
-**3.4** **Dado** que peço a saída em JSON **Quando** o processamento termina **Então** recebo um objeto por linha, com as colunas originais e os campos de resultado, e o resumo do lote
+**3.4** **Dado** que peço o resultado em formato estruturado **Quando** o processamento termina **Então** recebo um registro por linha, com as colunas originais e os campos de resultado, e o resumo do lote
 
-**3.5** **Dado** que executo a CLI com `--mascarar` **Quando** o processamento termina **Então** os valores das chaves aparecem mascarados em todas as colunas, inclusive na coluna original `chave`, conforme a tabela de mascaramento, e o tipo, a validade, os motivos e o resumo não mudam
+**3.5** **Dado** que peço que as chaves sejam mascaradas **Quando** o processamento termina **Então** os valores das chaves aparecem mascarados em todas as colunas, inclusive na coluna original `chave`, conforme a tabela de mascaramento, e o tipo, a validade, os motivos e o resumo não mudam
 
 ### US-04 — Conferir uma planilha pela Web
 
@@ -75,9 +87,9 @@ Uma pessoa da equipe operacional precisa conferir uma planilha de mil chaves ant
 
 **4.4** **Dado** que abro a Web ou processo um lote na CLI **Quando** a interface aparece **Então** vejo um aviso recomendando usar só dados sintéticos, e posso continuar normalmente
 
-**4.5** **Dado** que carreguei uma planilha CSV **Quando** o processamento está em andamento **Então** vejo o progresso em linhas e em porcentagem, o botão de processar fica desabilitado e posso cancelar o lote
+**4.5** **Dado** que carreguei uma planilha CSV **Quando** o processamento está em andamento **Então** vejo o progresso em linhas e em porcentagem, não consigo iniciar outro lote ao mesmo tempo e posso cancelar o lote
 
-**4.6** **Dado** que o lote foi processado na Web **Quando** ativo "Mascarar chaves no CSV" e baixo a planilha **Então** recebo o mesmo resultado que a CLI daria com `--mascarar`; com a opção desligada, que é o padrão, recebo a planilha sem máscara
+**4.6** **Dado** que o lote foi processado na Web **Quando** ativo "Mascarar chaves no CSV" e baixo a planilha **Então** recebo o mesmo resultado que a CLI daria ao pedir as chaves mascaradas; com a opção desligada, que é o padrão, recebo a planilha sem máscara
 
 #### Mascaramento
 
@@ -91,22 +103,17 @@ O mascaramento mantém visível só uma parte de cada chave:
 | Telefone        | `+55 (61) 91234-5678`                  | `+55 (61) *****-5678`                  |
 | Chave aleatória | `123e4567-e89b-12d3-a456-426655440000` | `123e4567-****-****-****-********0000` |
 
-## 4. Invariantes de domínio
+## 5. Invariantes de domínio
 
 A saída preserva a ordem dos registros e marca todas as ocorrências válidas repetidas. A máscara preserva validade, motivos, duplicidade e totais. Os dados permanecem na máquina de quem usa.
 
-## 5. Pré-condições e tratamento de erros
+## 6. Pré-condições e tratamento de erros
 
 O CSV deve ter cabeçalho, coluna chave e ao menos uma linha de dados. Falhas estruturais interrompem a geração da saída e informam a linha quando possível. Células com múltiplas chaves recebem o motivo **mais de uma chave na mesma célula**.
 
-## Decisões para a entrega
+As opções da CLI, os códigos de saída e as decisões de entrada, saída e medição estão no [plano técnico](plan.md).
 
-- **Múltiplas chaves em uma célula.** Depois de ler o CSV, considerar vírgula, ponto e vírgula ou quebra de linha dentro da célula como possíveis separadores. Aplicar o critério 2.3 quando houver pelo menos duas partes não vazias e cada uma tiver um tipo de chave reconhecível, mesmo que a validação de uma delas falhe. Espaços dentro de um telefone formatado fazem parte da chave.
-- **Entrada e saída do lote na CLI.** A entrada é um arquivo indicado no comando. O resultado vai para a saída padrão ou para o destino indicado por `-o`. Avisos e diagnósticos vão para stderr. Na saída CSV, o resumo também vai para stderr. Na saída JSON, o resumo integra o resultado.
-- **Ambiente de referência.** Medir o mesmo CSV sintético de 10 mil linhas na CLI e na Web, numa mesma máquina de desenvolvimento da dupla. Contar da solicitação de processamento até o resultado ficar pronto para exportar. Registrar equipamento, sistema, versões, entrada e tempos no relatório de revisão.
-- **Manutenção dos DDDs.** Conferir a lista local antes da entrega. Se houver mudança, atualizar sua versão e registrar a referência oficial consultada. O processamento usa a lista versionada localmente.
-
-## 6. Fora do escopo
+## 7. Fora do escopo
 
 - Consultas ao DICT, à Receita Federal ou a qualquer serviço externo.
 - CNPJ alfanumérico.

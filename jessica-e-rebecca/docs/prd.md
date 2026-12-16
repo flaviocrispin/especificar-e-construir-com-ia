@@ -91,17 +91,17 @@ Como analista ou pessoa da equipe operacional, quero enviar uma planilha CSV e r
 
 ### História 3 — Validar chaves em automações
 
-Como pessoa desenvolvedora, quero que a CLI tenha códigos de saída e formatos previsíveis, para usar a validação em scripts e pipelines.
+Como pessoa desenvolvedora, quero conferir um CSV em uma automação, para que a automação saiba, sem intervenção humana, se pode seguir com a importação.
 
-**Critério 3.1** Dado que o lote foi processado e há chaves inválidas **Quando** executo a CLI sem `--strict` **Então** recebo o resultado e o código de saída é 0
+**Critério 3.1** Dado que o lote tem chaves inválidas **Quando** peço a conferência sem pedir a interrupção nesses casos **Então** recebo o resultado e a automação segue como em um lote sem erros
 
-**Critério 3.2** Dado que o lote foi processado e há chaves inválidas **Quando** executo a CLI com `--strict` **Então** recebo o resultado e o código de saída é 2
+**Critério 3.2** Dado que o lote tem chaves inválidas **Quando** peço que a conferência interrompa a automação nesses casos **Então** a automação é interrompida, e o resultado continua disponível
 
-**Critério 3.3** Dado que informo um arquivo inexistente, um argumento desconhecido ou um CSV com a estrutura quebrada **Quando** executo a CLI **Então** vejo a mensagem de erro e o código de saída é 1
+**Critério 3.3** Dado que informo um arquivo inexistente, uma opção desconhecida ou um CSV com a estrutura quebrada **Quando** peço a conferência **Então** vejo a mensagem de erro, a automação é interrompida e consegue distinguir essa falha da interrupção por chaves inválidas
 
-**Critério 3.4** Dado que peço a saída em JSON **Quando** o processamento termina **Então** recebo um objeto por linha, com as colunas originais e os campos de resultado, e o resumo do lote
+**Critério 3.4** Dado que peço o resultado em formato estruturado **Quando** o processamento termina **Então** recebo um registro por linha, com as colunas originais e os campos de resultado, e o resumo do lote
 
-**Critério 3.5** Dado que executo a CLI com `--mascarar` **Quando** o processamento termina **Então** os valores das chaves aparecem mascarados em todas as colunas, inclusive na coluna original `chave`, e o tipo, a validade, os motivos e o resumo não mudam
+**Critério 3.5** Dado que peço que as chaves sejam mascaradas **Quando** o processamento termina **Então** os valores das chaves aparecem mascarados em todas as colunas, inclusive na coluna original `chave`, e o tipo, a validade, os motivos e o resumo não mudam
 
 ### História 4 — Conferir pela Web
 
@@ -115,9 +115,9 @@ Como pessoa da equipe operacional, quero validar uma chave ou uma planilha no na
 
 **Critério 4.4** Dado que abro a Web ou processo um lote na CLI **Quando** a interface aparece **Então** vejo um aviso recomendando usar só dados sintéticos, e posso continuar normalmente
 
-**Critério 4.5** Dado que carreguei uma planilha CSV **Quando** o processamento está em andamento **Então** vejo o progresso em linhas e em porcentagem, o botão de processar fica desabilitado e posso cancelar o lote
+**Critério 4.5** Dado que carreguei uma planilha CSV **Quando** o processamento está em andamento **Então** vejo o progresso em linhas e em porcentagem, não consigo iniciar outro lote ao mesmo tempo e posso cancelar o lote
 
-**Critério 4.6** Dado que o lote foi processado na Web **Quando** ativo "Mascarar chaves no CSV" e baixo a planilha **Então** recebo o mesmo resultado que a CLI daria com `--mascarar`; com a opção desligada, que é o padrão, recebo a planilha sem máscara
+**Critério 4.6** Dado que o lote foi processado na Web **Quando** ativo "Mascarar chaves no CSV" e baixo a planilha **Então** recebo o mesmo resultado que a CLI daria ao pedir as chaves mascaradas; com a opção desligada, que é o padrão, recebo a planilha sem máscara
 
 ## Interação e design
 
@@ -131,13 +131,13 @@ O protótipo da tela Web está em [`docs/prototipo/`](prototipo/), num único ar
 
 Decisões registradas no protótipo:
 
-- **Mascaramento na Web: alternativa B.** A Web oferece o interruptor "Mascarar chaves no CSV", desligado por padrão. Assim, a Web tem paridade com o `--mascarar` da CLI, e quem não precisa de máscara recebe o mesmo download da alternativa A. A decisão foi tomada após o teste de clique e está registrada numa nota ao lado das pranchetas A e B.
+- **Mascaramento na Web: alternativa B.** A Web oferece o interruptor "Mascarar chaves no CSV", desligado por padrão. Assim, a Web tem paridade com o mascaramento da CLI, e quem não precisa de máscara recebe o mesmo download da alternativa A. A decisão foi tomada após o teste de clique e está registrada numa nota ao lado das pranchetas A e B.
 - **Carregamento:** enquanto o lote roda, a tela mostra o progresso e o botão "Cancelar" (critério 4.5).
 - **Lotes grandes:** a tabela mostra as primeiras 50 linhas do filtro escolhido. As demais ficam no CSV anotado.
 - **Planilha vazia:** um CSV vazio ou só com cabeçalho interrompe o lote com uma mensagem (critério 2.9).
 - **Duplicadas:** o protótipo marca todas as ocorrências, inclusive a primeira. A especificação confirma essa regra.
 
-A prancheta de 10.000 chaves mostra o tempo observado no protótipo. A entrega mede a aplicação nas duas interfaces pelo procedimento da [spec](specs/001-lote-csv/spec.md#decisões-para-a-entrega).
+A prancheta de 10.000 chaves mostra o tempo observado no protótipo. A entrega mede a aplicação nas duas interfaces pelo procedimento do [plano do lote](specs/001-lote-csv/plan.md#decisões-para-a-entrega).
 
 ## Normalização e base de referência
 
@@ -150,7 +150,7 @@ A prancheta de 10.000 chaves mostra o tempo observado no protótipo. A entrega m
 - Todas as ocorrências de uma chave válida duplicada são marcadas, inclusive a primeira.
 - O domínio de um e-mail DEVE ter pelo menos um ponto.
 - Telefones aceitam o formato compacto com `+55` e as máscaras de fixo e celular descritas na [spec](specs/002-validacao-avulsa/spec.md).
-- A seção [Decisões para a entrega](specs/001-lote-csv/spec.md#decisões-para-a-entrega) define a entrada e a saída do lote, os separadores dentro da célula, o ambiente de referência e a manutenção dos DDDs.
+- A seção [Decisões para a entrega](specs/001-lote-csv/plan.md#decisões-para-a-entrega) define a entrada e a saída do lote, os separadores dentro da célula, o ambiente de referência e a manutenção dos DDDs.
 
 - **Qual formato de EVP é aceito?** O validador aceita o formato hexadecimal canônico `8-4-4-4-12`, com hífens, independentemente da versão do UUID. A normalização mantém os hífens e converte as letras para minúsculas.
 

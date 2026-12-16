@@ -14,6 +14,26 @@ O lote usa módulos ES e APIs nativas. As duas interfaces usam o mesmo leitor, p
 | `src/cli.js` | Ler o arquivo com Node.js, aplicar o limite de 100 mil linhas e tratar saída padrão, diagnósticos e gravação com `-o`. |
 | `web/lote.js` e `web/lote-worker.js` | Aplicar o limite de 10 mil linhas, processar localmente com Worker, permitir cancelamento e gerar download com `Blob`. |
 
+## Interface da CLI
+
+Comando: `lote <arquivo> [-o <destino>] [--json] [--strict] [--mascarar]`.
+
+| Critério da spec | Como a interface atende |
+| --- | --- |
+| 3.1 — lote com inválidas, sem pedir interrupção | Sem `--strict`: código de saída `0`. |
+| 3.2 — pedir que inválidas interrompam a automação | `--strict`: código de saída `2`, com o resultado completo gravado. |
+| 3.3 — arquivo inexistente, opção desconhecida ou CSV quebrado | Código de saída `1`, mensagem em `stderr` e nenhuma saída parcial. |
+| 3.4 — resultado em formato estruturado | `--json`: um objeto por linha e o resumo no mesmo documento. |
+| 4.5 — não iniciar outro lote durante o processamento (Web) | O botão de processar fica desabilitado até o lote terminar ou ser cancelado. |
+| 3.5 e 4.6 — chaves mascaradas | `--mascarar` na CLI; interruptor "Mascarar chaves no CSV" na Web. As duas usam `src/lote/mascaramento.js`. |
+
+## Decisões para a entrega
+
+- **Múltiplas chaves em uma célula (critério 2.3).** Depois de ler o CSV, considerar vírgula, ponto e vírgula ou quebra de linha dentro da célula como possíveis separadores. Aplicar o critério 2.3 quando houver pelo menos duas partes não vazias e cada uma tiver um tipo de chave reconhecível, mesmo que a validação de uma delas falhe. Espaços dentro de um telefone formatado fazem parte da chave.
+- **Entrada e saída do lote na CLI.** A entrada é um arquivo indicado no comando. O resultado vai para a saída padrão ou para o destino indicado por `-o`, gravado em arquivo temporário e renomeado no final. Avisos e diagnósticos vão para `stderr`. Na saída CSV, o resumo também vai para `stderr`. Na saída JSON, o resumo integra o resultado.
+- **Ambiente de referência (critério 2.8).** Medir o mesmo CSV sintético de 10 mil linhas na CLI e na Web, numa mesma máquina de desenvolvimento da dupla. Contar da solicitação de processamento até o resultado ficar pronto para exportar. Registrar equipamento, sistema, versões, entrada e tempos no relatório de revisão.
+- **Manutenção dos DDDs.** Conferir a lista local antes da entrega. Se houver mudança, atualizar sua versão e registrar a referência oficial consultada. O processamento usa a lista versionada localmente.
+
 ## Integração e verificação
 
 1. Jéssica entregou a leitura e os testes em T07–T10.
