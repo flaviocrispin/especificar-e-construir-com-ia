@@ -202,3 +202,131 @@ Data de referência: **16/12/2026**. As fontes são Receita Federal para CNAE, p
 
 - Calibrar as faixas de porte e capital com o arquivo de **Empresas** da Receita. Ele traz o porte e o capital social, que não estão no arquivo de Estabelecimentos.
 - Adaptar uma fonte de busca real sobre o Parquet local, e a IA com validação R4 em tempo real.
+
+## 10. Extensão: busca por filtros (spec 2.8, R10 a R14, HS8 a HS10)
+
+### 10.1 Mudanças de contrato
+
+- `Empresa` ganha `uf: str` e `municipio: str`. A macrorregião é derivada da UF por uma tabela fixa e não é guardada na empresa.
+- `regras.py`: a tabela de CNAE passa a ser **por segmento**, com nome e pontos. Ganha `segmento_do_cnae(cnae) -> str | None` e `pontos_cnae` passa a usá-la. É uma refatoração: os testes de R1 não mudam.
+- Novo `radar/busca.py`:
+
+```python
+@dataclass(frozen=True)
+class Filtros:
+    macrorregiao: str | None = None          # "Sul", "centro oeste", "Todas"...
+    ufs: tuple[str, ...] = ()
+    municipio: str | None = None
+    segmento_ou_cnae: str | None = None      # "Saúde" ou "6201-5/01"
+    portes: tuple[str, ...] = ()             # "MEI", "Médio/Grande"...
+
+@dataclass(frozen=True)
+class ResultadoBusca:
+    resultado: Resultado                     # o mesmo de gerar_resultado (R7)
+    filtros_usados: Filtros                  # depois dos relaxamentos
+    avisos: tuple[str, ...]                  # R12 e R13, na ordem
+    aproximado: bool                         # True se houve relaxamento (R13)
+
+def buscar(empresas, filtros: Filtros, referencia: date) -> ResultadoBusca
+```
+
+- A busca só seleciona empresas e depois chama `gerar_resultado`. Ela **não cria nem altera** nenhuma `Empresa` (invariante 10).
+- **Normalização (R11):** `unicodedata.normalize("NFKD")` sem os caracteres combinantes, depois minúsculas, depois espaços colapsados. No CNAE, ficam só os dígitos.
+- **Relaxamento (R13):** é uma lista ordenada de 6 passos. Cada passo recebe os filtros e devolve os filtros relaxados e o aviso, ou nada, se não se aplica. O laço para no primeiro passo que leva alguma empresa ao ranking.
+- **CLI:** `--regiao`, `--uf` (pode repetir), `--municipio`, `--segmento` (nome ou CNAE) e `--porte` (pode repetir). A saída mostra os filtros usados, os avisos e o selo "resultado aproximado".
+
+### 10.2 Lista de demonstração ampliada para 30 empresas
+
+UF e município das 15 empresas atuais (os scores não mudam):
+
+| # | Empresa | UF | Município |
+|---|---|---|---|
+| 1 | Plásticos Horizonte | SP | Campinas |
+| 2 | Metalúrgica Vale Forte | SP | São Bernardo do Campo |
+| 3 | Construtora Litoral | SC | Florianópolis |
+| 4 | Química Fina | SP | Cubatão |
+| 5 | Têxtil Ipiranga | SP | São Paulo |
+| 6 | Eletrônicos Atibaia | SP | Atibaia |
+| 7 | Advocacia Prado | MG | Belo Horizonte |
+| 8 | Comércio Sem Código | RJ | Rio de Janeiro |
+| 9 | Pousada Recanto | BA | Porto Seguro |
+| 10 | Contábil Norte | PA | Belém |
+| 11 | Cerâmica Bandeirante (BAIXADA) | SP | Porto Ferreira |
+| 12 | Distribuidora Rio Claro (INAPTA) | SP | Rio Claro |
+| 13 | Alimentos Serra Azul (incompleta) | MG | Uberlândia |
+| 14 | Móveis Paraná (incompleta) | PR | Arapongas |
+| 15 | Gráfica Aurora (incompleta) | RS | Porto Alegre |
+
+15 empresas novas, todas ativas e completas. Referência: 16/12/2026.
+
+| # | Empresa (fictícia) | UF / Município | CNAE → pts | Porte | Capital → pts | Abertura → anos → pts | Obj. | IA | Aderência | Faixa |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 16 | Atacadista Amazônia | AM / Manaus | 4639-7/01 Distribuição → 30 | EPP 8 | 3.000.000 → 7 | 14/09/2010 → 16 → 15 | 60 | 21 | **81** | Alta |
+| 17 | Supermercados Cerrado | GO / Goiânia | 4711-3/02 Varejo → 30 | Demais 15 | 8.000.000 → 7 | 01/04/2003 → 23 → 15 | 67 | 25 | **92** | Alta |
+| 18 | Hospital Vida Plena | PE / Recife | 8610-1/01 Saúde → 30 | Demais 15 | 25.000.000 → 10 | 20/07/1995 → 31 → 15 | 70 | 27 | **97** | Alta |
+| 19 | Clínica Sorriso | CE / Fortaleza | 8630-5/04 Saúde → 30 | ME 3 | 80.000 → 1 | 15/03/2021 → 5 → 10 | 44 | 9 | **53** | Média |
+| 20 | Consultoria Gestão Sul | RS / Caxias do Sul | 7020-4/00 Serviços → 30 | EPP 8 | 500.000 → 4 | 08/08/2018 → 8 → 10 | 52 | 18 | **70** | Média |
+| 21 | Fazenda Boa Safra | MT / Sorriso | 0115-6/00 Agronegócio → 22 | Demais 15 | 12.000.000 → 10 | 10/01/2000 → 26 → 15 | 62 | 23 | **85** | Alta |
+| 22 | Cooperativa Grãos do Oeste | PR / Cascavel | 0161-0/03 Agronegócio → 22 | EPP 8 | 1.500.000 → 7 | 30/11/2013 → 13 → 15 | 52 | 11 | **63** | Média |
+| 23 | Transportadora Rota Norte | PA / Marabá | 4930-2/02 Logística → 15 | EPP 8 | 900.000 → 4 | 01/02/2017 → 9 → 10 | 37 | 14 | **51** | Média |
+| 24 | Logística Planalto | DF / Brasília | 5211-7/99 Logística → 15 | Demais 15 | 6.000.000 → 7 | 30/06/2009 → 17 → 15 | 52 | 16 | **68** | Média |
+| 25 | Financeira Capital Seguro | RJ / Rio de Janeiro | 6499-9/99 Serv. Financeiros → 15 | Demais 15 | 50.000.000 → 10 | 10/10/1999 → 27 → 15 | 55 | 8 | **63** | Média |
+| 26 | Colégio Saber | BA / Salvador | 8513-9/00 Educacional → 15 | EPP 8 | 300.000 → 4 | 01/02/2008 → 18 → 15 | 42 | 13 | **55** | Média |
+| 27 | Software Nuvem | SC / Joinville | 6201-5/01 (div. 62, fora) → 0 | EPP 8 | 2.000.000 → 7 | 05/05/2019 → 7 → 10 | 25 | 15 | **40** | Baixa |
+| 28 | Mercadinho Bom Preço | MA / São Luís | 4712-1/00 Varejo → 30 | ME 3 | 30.000 → 1 | 01/06/2025 → 1 → 0 | 34 | 7 | **41** | Baixa |
+| 29 | Hotel Serra Gaúcha | RS / Gramado | 5510-8/01 Hotelaria → 15 | EPP 8 | 1.200.000 → 7 | 16/12/2011 → 15 → 15 | 45 | 12 | **57** | Média |
+| 30 | Laticínios Minas | MG / Juiz de Fora | 1052-0/00 Manufatura → 30 | ME 3 | 150.000 → 4 | 17/12/2022 → 3 → 5 | 42 | 20 | **62** | Média |
+
+**Ranking esperado sem filtros (25 empresas):**
+
+| Pos. | Empresa | Aderência | Desempate |
+|---|---|---|---|
+| 1 | Hospital Vida Plena | 97 | |
+| 2 | Plásticos Horizonte | 94 | |
+| 3 | Supermercados Cerrado | 92 | |
+| 4 | Metalúrgica Vale Forte | 89 | |
+| 5 | Fazenda Boa Safra | 85 | |
+| 6 | Atacadista Amazônia | 81 | |
+| 7 | Construtora Litoral | 74 | |
+| 8 | Química Fina | 70 | objetivo 70, capital 15 mi |
+| 9 | Têxtil Ipiranga | 70 | objetivo 70, capital 10 mi |
+| 10 | Consultoria Gestão Sul | 70 | objetivo 52 |
+| 11 | Logística Planalto | 68 | |
+| 12 | Eletrônicos Atibaia | 67 | |
+| 13 | Financeira Capital Seguro | 63 | objetivo 55 |
+| 14 | Cooperativa Grãos do Oeste | 63 | objetivo 52 |
+| 15 | Laticínios Minas | 62 | |
+| 16 | Hotel Serra Gaúcha | 57 | |
+| 17 | Colégio Saber | 55 | |
+| 18 | Clínica Sorriso | 53 | |
+| 19 | Transportadora Rota Norte | 51 | |
+| 20 | Advocacia Prado | 44 | |
+| 21 | Mercadinho Bom Preço | 41 | |
+| 22 | Software Nuvem | 40 | |
+| 23 | Comércio Sem Código | 37 | |
+| 24 | Pousada Recanto | 34 | |
+| 25 | Contábil Norte | 14 | |
+
+- Faixas: **7 altas, 12 médias e 6 baixas**. Fora do ranking: 2 descartadas por situação e 3 incompletas, num total de 30.
+- **Cobertura (R14):**
+  - as 5 macrorregiões e 15 UFs (AM, PA, BA, CE, MA, PE, DF, GO, MT, MG, RJ, SP, PR, RS, SC);
+  - os 12 segmentos da tabela R1, mais CNAEs fora da tabela (62, 69.2, 95);
+  - os 3 portes.
+
+### 10.3 Casos de busca calculados à mão (lista de 30, referência 16/12/2026)
+
+| Filtros | Ranking esperado | Avisos |
+|---|---|---|
+| Macrorregião "Norte" | Atacadista Amazônia (81), Transportadora Rota Norte (51), Contábil Norte (14) | — |
+| UF "SP", "MG" | Plásticos (94), Metalúrgica (89), Química (70), Têxtil (70), Eletrônicos (67), Laticínios (62), Advocacia (44) | — |
+| Município "sao paulo" | Têxtil Ipiranga (70) | — |
+| Segmento "saude" | Hospital Vida Plena (97), Clínica Sorriso (53) | — |
+| CNAE "6201-5/01" ou "6201501" | Software Nuvem (40) | — |
+| CNAE "47" | Supermercados Cerrado (92), Construtora Litoral (74, secundário 4744), Mercadinho Bom Preço (41) | — |
+| Porte "MEI" | Laticínios (62), Clínica Sorriso (53), Advocacia (44), Mercadinho (41), Pousada (34) | — |
+| Macrorregião "Sul" + UF "DF" | Logística Planalto (68) | "UF DF pertence ao Centro-Oeste; macrorregião Sul desconsiderada" |
+| UF "SP" + município "Campinas" + segmento "Hotelaria" | Exato: nenhum → sem município (SP + Hotelaria): nenhum → SP trocada por Sudeste (Sudeste + Hotelaria): nenhum → sem macrorregião (só Hotelaria): Hotel Serra Gaúcha (57), Pousada Recanto (34) | 3 avisos: município, UF → Sudeste, macrorregião |
+| Município "Campinas" + porte "ME" | Campinas + ME: nenhum → sem município, porte ME: Laticínios (62), Clínica (53), Advocacia (44), Mercadinho (41), Pousada (34) | 1 aviso: município |
+| Segmento "Tecnologia" | Nenhuma por segmento → removido: as 25 do ranking completo | 1 aviso: "segmento 'Tecnologia' não reconhecido" |
+
+> Na linha de Campinas + Hotelaria, o passo 2 (remover porte) não se aplica, porque não há filtro de porte. Passos que não se aplicam não geram aviso.

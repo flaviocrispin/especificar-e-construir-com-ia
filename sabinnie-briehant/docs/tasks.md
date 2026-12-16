@@ -177,3 +177,86 @@ Todos os comandos rodam a partir de `sabinnie-briehant/`. Um teste só é aceito
   - colar a saída **real e sem edição** de `py -m pytest -v`.
 - **Verificação:** `py -m pytest -v` com todos os testes passando.
 - **Commit:** `docs(revisao): registra decisões da revisão e evidência dos testes`
+
+---
+
+## Fase 5 — Busca por filtros (spec 2.8, R10 a R14, HS8 a HS10)
+
+A partir desta fase, cada tarefa gera **dois commits**: `test(...)` com o teste falhando (Red) e `feat(...)` ou `refactor(...)` com o código (Green). Assim o ciclo TDD fica visível no histórico.
+
+### T13 — Segmento do CNAE (refatoração de R1)
+- **Arquivos:** `radar/regras.py`, `tests/test_regras.py`.
+- **Ação:** a tabela passa a ser por segmento (nome e pontos), com `segmento_do_cnae(cnae)`. `pontos_cnae` usa a nova tabela.
+- **Red:** `"8610-1/01"` → "Saúde"; `"6911701"` → "Jurídico"; `"6920-6/01"` → `None`; `"6201501"` → `None`; `None` → `None`.
+- **Green:** os testes novos passam, e **os testes de R1 continuam passando sem alteração**.
+- **Commits:** `test(regras): define segmento de cada cnae` → `refactor(regras): organiza tabela de cnae por segmento`
+
+### T14 — UF, município e macrorregião
+- **Arquivos:** `radar/modelos.py`, `radar/busca.py`, `tests/test_busca.py`, `radar/dados_prospects.py`, `tests/test_score.py`.
+- **Ação:** `Empresa.uf` e `Empresa.municipio`; tabela `MACRORREGIOES` com as 27 UFs; `macrorregiao_da_uf(uf)`.
+- **Red:** `"DF"` → "Centro-Oeste"; `"sp"` → "Sudeste"; `"XX"` → `None`; as 27 UFs, cada uma em exatamente uma macrorregião.
+- **Green:** passa. As 15 empresas atuais recebem UF e município, conforme `plano.md` 10.2.
+- **Commits:** `test(busca): mapeia uf para macrorregião` → `feat(busca): adiciona uf, município e macrorregião`
+
+### T15 — Lista ampliada para 30 empresas
+- **Arquivos:** `radar/dados_prospects.py`, `tests/test_dados_prospects.py`.
+- **Ação:** cadastrar as empresas 16 a 30 do `plano.md`, seção 10.2.
+- **Red:** o teste de integração passa a esperar:
+  - 30 empresas;
+  - ranking de 25, com as aderências da tabela 10.2;
+  - faixas 7, 12 e 6;
+  - cobertura de 5 macrorregiões, 12 segmentos e 3 portes.
+
+  Falha com a lista antiga (15).
+- **Green:** passa sem mexer no motor.
+- **Commits:** `test(dados): espera lista de 30 empresas cobrindo regiões e segmentos` → `feat(dados): amplia lista de demonstração para 30 empresas`
+
+### T16 — Filtros exatos e comparação tolerante (R10, R11, R12, HS8)
+- **Arquivos:** `radar/busca.py`, `tests/test_busca.py`.
+- **Ação:** `Filtros`, `ResultadoBusca` e `buscar(...)`, ainda sem relaxamento.
+- **Red:** as 8 primeiras linhas do `plano.md` 10.3:
+  - Norte;
+  - SP e MG;
+  - "sao paulo";
+  - "saude";
+  - "6201-5/01" e "6201501";
+  - "47";
+  - "MEI" e "Médio/Grande";
+  - Sul + DF com aviso.
+
+  Mais: "Todas" equivale a sem filtro; o score de cada empresa é igual ao obtido sem busca (invariante 10).
+- **Green:** passa.
+- **Commits:** `test(busca): filtra por região, uf, município, segmento, cnae e porte` → `feat(busca): implementa filtros com comparação tolerante`
+
+### T17 — Relaxamento com aviso (R13, R14, HS9, HS10)
+- **Arquivos:** `radar/busca.py`, `tests/test_busca.py`.
+- **Ação:** os 6 passos de relaxamento, os avisos e `aproximado`.
+- **Red:** as 3 últimas linhas do `plano.md` 10.3:
+  - Campinas + Hotelaria, com 3 avisos na ordem;
+  - Campinas + ME, com 1 aviso;
+  - "Tecnologia", com o ranking completo e 1 aviso.
+
+  Mais:
+  - sem filtro → 25 empresas, sem aviso e sem `aproximado`;
+  - busca exata → sem aviso;
+  - um teste de propriedade: **todas** as combinações de 6 macrorregiões (incluindo "Todas") × 16 UFs (incluindo nenhuma) × 13 segmentos (incluindo nenhum) × 4 portes (incluindo nenhum) devolvem ranking não vazio, e os dados de cada empresa exibida são idênticos aos da lista;
+  - os mesmos filtros produzem o mesmo resultado.
+- **Green:** passa.
+- **Commits:** `test(busca): exige resultado não vazio com avisos de relaxamento` → `feat(busca): relaxa filtros em ordem e informa cada passo`
+
+### T18 — Filtros na demonstração do terminal
+- **Arquivos:** `radar/__main__.py`, `tests/test_cli.py`.
+- **Ação:** `--regiao`, `--uf` (repetível), `--municipio`, `--segmento` e `--porte` (repetível). A saída mostra os filtros usados, os avisos e o selo "resultado aproximado".
+- **Red:**
+  - `--uf SP --municipio Campinas --segmento Hotelaria` mostra os 3 avisos e "Hotel Serra Gaúcha";
+  - sem filtros, a saída mostra o ranking de 25.
+- **Green:** passa.
+- **Commits:** `test(cli): aceita filtros e mostra avisos de relaxamento` → `feat(cli): adiciona filtros de busca à demonstração`
+
+### T19 — Revisão, evidência e README
+- **Arquivos:** `docs/revisao.md` e `README.md`.
+- **Ação:**
+  - registrar no `revisao.md` as decisões: rejeitamos adaptar dados da empresa ao filtro; vale a UF quando ela conflita com a macrorregião;
+  - atualizar a saída do `pytest -v`;
+  - acrescentar os filtros às seções de guia e de referência do README.
+- **Commit:** `docs(revisao): registra decisões da busca e nova evidência` e `docs(readme): documenta filtros de busca`
