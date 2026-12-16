@@ -28,12 +28,13 @@ O FechaTurno é uma miniaplicação web nova, sem código anterior. O escopo des
 fechaturno/
 ├── calculos.py      # funções puras, sem Flask nem banco (back-end)
 ├── manutencao.py    # custo por km dos itens e lista pronta de exemplo (back-end)
+├── aplicativos.py   # ganho por aplicativo e comparação entre aplicativos (back-end, revisão D18)
 ├── validacao.py     # converte e valida números e horários do formulário (back-end)
 ├── contas.py        # criar conta e autenticar com hash de senha (back-end)
 ├── repositorio.py   # acesso ao SQLite: usuários, perfis, turnos e corridas (back-end)
 ├── app.py           # rotas Flask e sessão (front-end)
 └── templates/       # entrar, criar conta, perfil, fechar turno, turno, histórico (front-end)
-tests/               # test_calculos, test_validacao, test_contas, test_repositorio (back) e test_rotas (front)
+tests/               # um arquivo por assunto: regras (test_fechar_turno, test_vereditos, test_manutencao…), validação (test_validacao…), banco (test_repositorio_…), contas (test_contas) e telas (test_rotas, test_painel)
 ```
 
 As rotas só recebem o formulário, chamam `validacao` e `calculos`, gravam via `repositorio` e mostram o resultado. Nenhuma regra de negócio fica na rota.
@@ -57,7 +58,7 @@ def conferir_corridas(turno, corridas) -> list[str]     # avisos de CA5.3 e CA5.
 
 ### Manutenção (H7)
 
-- `manutencao.custo_por_km(itens)` soma "custo ÷ km entre trocas" de cada item, com precisão total (CA7.1). `manutencao.ITENS_EXEMPLO` é a lista pronta do CA7.2: a tela mostra esses itens enquanto o usuário não salvou os dele.
+- `manutencao.custo_por_km(itens)` soma "custo ÷ km entre trocas" de cada item, com precisão total (CA7.1). `manutencao.itens_exemplo(tipo)` devolve a lista pronta do CA7.2, uma para `"moto"` e outra para `"carro"`: a tela mostra esses itens enquanto o usuário não salvou os dele.
 - O `Perfil` ganha `manutencao_km` (padrão zero). `repositorio.obter_perfil` preenche esse campo com a soma dos itens do usuário, então `fechar_turno` e `avaliar_corrida` só fazem `km × perfil.manutencao_km` (CA7.4, CA7.7). Sem itens, o resultado é o de antes (CA7.5), e os testes existentes continuam valendo.
 - O custo de manutenção do turno e da corrida é arredondado a centavos como o combustível, e o líquido desconta os dois já arredondados.
 
@@ -74,7 +75,7 @@ SQLite pelo módulo `sqlite3` da biblioteca padrão, em um arquivo `fechaturno.d
 
 ### Login
 
-A tabela `usuarios` guarda também `nome` e `telefone` (só dígitos, ou vazio), e a `perfis` guarda `tipo_veiculo` (`moto`/`carro`) e `apelido`; colunas novas entram com `ALTER TABLE` quando faltam, para não perder bancos já criados. Senhas guardadas com `werkzeug.security.generate_password_hash` (o Werkzeug já vem com o Flask). Depois de entrar, a sessão do Flask guarda só o `usuario_id`. Um decorador `login_obrigatorio` protege as rotas (CA1.5).
+A tabela `usuarios` guarda também `nome` e `telefone` (só dígitos, ou vazio) e, desde a revisão D17, `tipo_veiculo` (`moto`/`carro`) e `apelido`; colunas novas entram com `ALTER TABLE` quando faltam, para não perder bancos já criados. Senhas guardadas com `werkzeug.security.generate_password_hash` (o Werkzeug já vem com o Flask). Depois de entrar, a sessão do Flask guarda só o `usuario_id`. Um decorador `login_obrigatorio` protege as rotas (CA1.5).
 
 ## Alternativas consideradas
 
