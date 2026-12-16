@@ -8,16 +8,17 @@
 <body>
 <x-dc>
 <helmet>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet">
 <style>
 body{margin:0}
 a{color:#1D4ED8}a:hover{color:#1E3A8A}
 .in{width:100%;box-sizing:border-box;height:44px;padding:0 12px;border:1px solid #BFC5CF;border-radius:8px;font:inherit;font-size:15px;color:#151A22;background:#FFFFFF}
-.in:disabled{background:#F1F3F6;color:#3A4350}
-.in:focus,.bt:focus-visible{outline:2px solid #1D4ED8;outline-offset:2px}
+textarea.in{height:auto;padding:10px 12px;resize:vertical;line-height:1.45}
+.in:focus,.bt:focus-visible,.ck:focus-within{outline:2px solid #1D4ED8;outline-offset:2px}
 .lb{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600;color:#3A4350}
 .bt{height:44px;padding:0 18px;border-radius:8px;font:inherit;font-weight:600;font-size:15px;cursor:pointer;border:1px solid #1D4ED8;background:#1D4ED8;color:#FFFFFF;white-space:nowrap}
 .bt2{background:#FFFFFF;color:#1D4ED8}
+.ck{display:flex;align-items:center;gap:10px;min-height:44px;padding:0 12px;border:1px solid #BFC5CF;border-radius:8px;font-size:14px;font-weight:600;color:#151A22;cursor:pointer;background:#FFFFFF}
 .t{width:100%;border-collapse:separate;border-spacing:0;overflow:clip;background:#FFFFFF;border:1px solid #E1E4E9;border-radius:12px}
 .t th,.t td{text-align:left;padding:12px 14px;border-bottom:1px solid #E9ECF0;vertical-align:middle;font-size:14px}
 .t thead th{font-size:12px;font-weight:600;color:#4A5361;background:#F8F9FB;text-transform:uppercase;letter-spacing:.04em}
@@ -34,10 +35,9 @@ a{color:#1D4ED8}a:hover{color:#1E3A8A}
 <span style="font-size:12px;color:#4A5361">de Prospects com IA</span>
 </div>
 </div>
-<nav aria-label="Seções" style="display:flex;gap:6px;flex-wrap:wrap;flex:1 1 auto">
-<button type="button" onClick="{{goProsp}}" style="height:44px;padding:0 16px;border:0;border-radius:8px;font:inherit;font-weight:600;cursor:pointer;background:{{tabP.bg}};color:{{tabP.fg}}">1 · Prospecção</button>
-<button type="button" onClick="{{goQual}}" style="height:44px;padding:0 16px;border:0;border-radius:8px;font:inherit;font-weight:600;cursor:pointer;background:{{tabQ.bg}};color:{{tabQ.fg}}">2 · Qualificação</button>
-<button type="button" onClick="{{goRank}}" style="height:44px;padding:0 16px;border:0;border-radius:8px;font:inherit;font-weight:600;cursor:pointer;background:{{tabR.bg}};color:{{tabR.fg}}">3 · Ranking</button>
+<nav aria-label="Etapas" style="display:flex;gap:6px;flex-wrap:wrap;flex:1 1 auto">
+<button type="button" onClick="{{goFiltros}}" style="height:44px;padding:0 16px;border:0;border-radius:8px;font:inherit;font-weight:600;cursor:pointer;background:{{tab1.bg}};color:{{tab1.fg}}">1 · Filtros de busca</button>
+<button type="button" onClick="{{goRanking}}" disabled="{{semBusca}}" style="height:44px;padding:0 16px;border:0;border-radius:8px;font:inherit;font-weight:600;cursor:pointer;background:{{tab2.bg}};color:{{tab2.fg}}">2 · Ranking e dossiê</button>
 </nav>
 <span style="font-size:12px;color:#3A4350;background:#EEF0F3;padding:4px 12px;border-radius:999px">Dados fictícios · simulação</span>
 </div>
@@ -45,328 +45,228 @@ a{color:#1D4ED8}a:hover{color:#1E3A8A}
 
 <main style="max-width:1240px;margin:0 auto;padding:32px;box-sizing:border-box;display:flex;flex-direction:column;gap:24px">
 
-<sc-if value="{{isProsp}}" hint-placeholder-val="{{ true }}">
+<sc-if value="{{isFiltros}}" hint-placeholder-val="{{ true }}">
 <div style="display:flex;flex-direction:column;gap:20px">
 <div>
-<h1 style="margin:0;font-family:'Space Grotesk',Inter,sans-serif;font-size:30px;line-height:1.2">Prospecção ativa</h1>
-<p style="margin:6px 0 0;color:#4A5361">Busque empresas que ainda não foram avaliadas combinando filtros. Ex.: empresas de grande porte, em São Paulo, no setor de indústria.</p>
-</div>
-<div style="background:#FFFFFF;border:1px solid #E1E4E9;border-radius:12px;padding:20px;display:flex;flex-wrap:wrap;gap:16px;align-items:flex-end">
-<label class="lb" style="flex:1 1 160px">Porte
-<select class="in" value="{{fPorte}}" onChange="{{onFPorte}}"><option value="">Todos</option><option>Grande</option><option>Médio</option><option>Pequeno</option></select>
-</label>
-<label class="lb" style="flex:1 1 160px">Macrorregião
-<select class="in" value="{{fMacro}}" onChange="{{onFMacro}}"><option value="">Todas</option><option>Sudeste</option><option>Sul</option><option>Nordeste</option><option>Norte</option><option>Centro-Oeste</option></select>
-</label>
-<label class="lb" style="flex:1 1 120px">UF
-<select class="in" value="{{fUf}}" onChange="{{onFUf}}"><option value="">Todas</option><option>SP</option><option>MG</option><option>RJ</option><option>PR</option><option>RS</option><option>SC</option><option>BA</option><option>PE</option><option>GO</option></select>
-</label>
-<label class="lb" style="flex:1 1 200px">Segmento
-<select class="in" value="{{fSeg}}" onChange="{{onFSeg}}"><option value="">Todos</option><option>Manufatura</option><option>Distribuição</option><option>Varejo</option><option>Serviços</option><option>Saúde</option><option>Construção</option><option>Agronegócio</option><option>Logística</option><option>Educacional</option><option>Hotelaria</option></select>
-</label>
-<button type="button" class="bt" onClick="{{buscar}}">Buscar empresas</button>
-</div>
-<div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:baseline">
-<h2 style="margin:0;font-size:17px">{{prospCount}}</h2>
-<span style="font-size:13px;color:#4A5361">Filtros: {{filtrosTxt}}</span>
-</div>
-<sc-if value="{{temProsp}}" hint-placeholder-val="{{ true }}">
-<div style="overflow-x:auto">
-<table class="t" style="min-width:860px">
-<thead><tr>
-<th scope="col" style="width:32%">Empresa</th>
-<th scope="col" style="width:18%">CNPJ</th>
-<th scope="col" style="width:16%">Município / UF</th>
-<th scope="col" style="width:10%">Porte</th>
-<th scope="col" style="width:12%">Segmento</th>
-<th scope="col" style="width:12%">Ação</th>
-</tr></thead>
-<tbody>
-<sc-for list="{{prosp}}" as="p" hint-placeholder-count="3">
-<tr>
-<th scope="row" style="font-weight:600">{{p.nome}}<div style="font-size:12px;font-weight:500;color:{{p.sitColor}}">Situação cadastral: {{p.situacao}}</div></th>
-<td style="font-variant-numeric:tabular-nums">{{p.cnpj}}</td>
-<td>{{p.municipio}} / {{p.uf}}</td>
-<td>{{p.porte}}</td>
-<td>{{p.segmento}}</td>
-<td><button type="button" class="bt bt2" style="height:40px;padding:0 14px" onClick="{{p.qualificar}}">Qualificar</button></td>
-</tr>
-</sc-for>
-</tbody>
-</table>
-</div>
-</sc-if>
-<sc-if value="{{semProsp}}" hint-placeholder-val="{{ false }}">
-<div style="background:#FFFFFF;border:1px dashed #BFC5CF;border-radius:12px;padding:40px;text-align:center">
-<p style="margin:0;font-weight:600">Nenhuma empresa encontrada para os filtros selecionados</p>
-<p style="margin:6px 0 0;color:#4A5361;font-size:14px">Amplie os filtros (ex.: “Todos” em segmento) ou verifique se as empresas já estão no ranking.</p>
-</div>
-</sc-if>
-<p style="margin:0;font-size:13px;color:#4A5361">A fonte de dados da prospecção ainda está em definição (PRD, pergunta em aberto 4). Esta simulação usa uma base fictícia e mostra só empresas não avaliadas.</p>
-</div>
-</sc-if>
-
-<sc-if value="{{isQual}}" hint-placeholder-val="{{ false }}">
-<div style="display:flex;flex-direction:column;gap:20px">
-<div>
-<h1 style="margin:0;font-family:'Space Grotesk',Inter,sans-serif;font-size:30px;line-height:1.2">Qualificação</h1>
-<p style="margin:6px 0 0;color:#4A5361">Consulte o CNPJ, preencha os critérios e calcule a aderência. O score base vem de uma regra fixa; a IA escreve a justificativa e sugere a abordagem.</p>
+<h1 style="margin:0;font-family:'Space Grotesk',Inter,sans-serif;font-size:30px;line-height:1.2">Filtros de busca</h1>
+<p style="margin:6px 0 0;color:#4A5361">Informe só os critérios de prospecção. O sistema encontra as empresas, completa os dados públicos e monta o ranking. Você não digita dados de nenhuma empresa.</p>
 </div>
 <div style="display:flex;flex-wrap:wrap;gap:24px;align-items:flex-start">
-
-<section aria-label="Formulário" style="flex:1 1 480px;min-width:0;background:#FFFFFF;border:1px solid #E1E4E9;border-radius:12px;padding:24px;display:flex;flex-direction:column;gap:16px">
-<h2 style="margin:0;font-size:17px">Dados da empresa</h2>
-<div style="display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end">
-<label class="lb" style="flex:1 1 240px">CNPJ *
-<input class="in" value="{{form.cnpj}}" onChange="{{on.cnpj}}" placeholder="00.000.000/0000-00" inputmode="numeric">
+<section aria-label="Critérios" style="flex:999 1 560px;min-width:0;background:#FFFFFF;border:1px solid #E1E4E9;border-radius:12px;padding:24px;display:flex;flex-direction:column;gap:18px">
+<h2 style="margin:0;font-size:17px">Região *</h2>
+<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 16px">
+<label class="lb">Macrorregião
+<select class="in" value="{{f.macro}}" onChange="{{on.macro}}"><option value="">Todas</option><option>Sudeste</option><option>Sul</option><option>Nordeste</option><option>Norte</option><option>Centro-Oeste</option></select>
 </label>
-<button type="button" class="bt" onClick="{{consultarAtual}}">Consultar CNPJ</button>
+<label class="lb">UF
+<select class="in" value="{{f.uf}}" onChange="{{on.uf}}"><option value="">Todas</option><option>SP</option><option>MG</option><option>RJ</option><option>RS</option><option>BA</option><option>GO</option></select>
+</label>
+<label class="lb">Município (opcional)
+<input class="in" value="{{f.mun}}" onChange="{{on.mun}}" placeholder="Ex.: Campinas">
+</label>
 </div>
-<p style="margin:-6px 0 0;font-size:12px;color:#4A5361">Para simular: <b>21.222.324/0001-44</b> (consulta falha) · <b>88.999.000/0001-98</b> (CNPJ inapto) · <b>11.222.333/0001-80</b> (dígito inválido)</p>
-<sc-if value="{{eConsultando}}" hint-placeholder-val="{{ false }}"><div style="padding:10px 14px;border-radius:8px;background:#EEF3FF;color:#1E3A8A;font-size:14px">Consultando a Receita Federal…</div></sc-if>
-<sc-if value="{{eOk}}" hint-placeholder-val="{{ false }}"><div style="padding:10px 14px;border-radius:8px;background:#DDF3EE;color:#0B5E57;font-size:14px">Dados preenchidos automaticamente pela Receita Federal.</div></sc-if>
-<sc-if value="{{eFalhou}}" hint-placeholder-val="{{ false }}"><div style="padding:10px 14px;border-radius:8px;background:#FCEBD7;color:#7A3A06;font-size:14px"><b>A consulta à Receita falhou.</b> Preencha os dados manualmente. A empresa entrará em “dados incompletos a revisar”.</div></sc-if>
-<sc-if value="{{eInvalido}}" hint-placeholder-val="{{ false }}"><div style="padding:10px 14px;border-radius:8px;background:#FBE4E4;color:#8F1D1D;font-size:14px"><b>CNPJ inválido</b> (dígito verificador). Sem consulta externa: ao calcular, a empresa é eliminada.</div></sc-if>
+<sc-if value="{{err.regiao}}" hint-placeholder-val="{{ false }}"><p role="alert" style="margin:-8px 0 0;font-size:13px;color:#8F1D1D;font-weight:600">Informe pelo menos um nível de região.</p></sc-if>
+<div style="height:1px;background:#E9ECF0"></div>
+<h2 style="margin:0;font-size:17px">Segmento ou CNAE *</h2>
 <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 16px">
-<label class="lb" style="grid-column:1 / -1">Razão social *
-<input class="in" value="{{form.nome}}" onChange="{{on.nome}}" disabled="{{lock}}">
+<label class="lb">Segmento
+<select class="in" value="{{f.seg}}" onChange="{{on.seg}}"><option value="">Selecione…</option><option>Manufatura</option><option>Distribuição (atacado)</option><option>Varejo</option><option>Saúde</option><option>Serviços</option><option>Construção</option><option>Agronegócio</option><option>Logística</option><option>Serviços Financeiros</option><option>Jurídico</option><option>Educacional</option><option>Hotelaria</option></select>
 </label>
-<label class="lb">Município *
-<input class="in" value="{{form.municipio}}" onChange="{{on.municipio}}" disabled="{{lock}}">
-</label>
-<label class="lb">UF *
-<input class="in" value="{{form.uf}}" onChange="{{on.uf}}" disabled="{{lock}}" maxlength="2">
-</label>
-<label class="lb">Porte
-<input class="in" value="{{form.porte}}" onChange="{{on.porte}}" disabled="{{lock}}">
-</label>
-<label class="lb">Situação cadastral
-<input class="in" value="{{form.situacao}}" onChange="{{on.situacao}}" disabled="{{lock}}">
+<label class="lb">ou código CNAE
+<input class="in" value="{{f.cnae}}" onChange="{{on.cnae}}" placeholder="Ex.: 2222-6/00 ou 22" inputmode="numeric">
 </label>
 </div>
-<div style="height:1px;background:#E9ECF0;margin:4px 0"></div>
-<h2 style="margin:0;font-size:17px">Critérios de pontuação</h2>
-<label class="lb">Segmento *
-<select class="in" value="{{form.segmento}}" onChange="{{on.segmento}}">
-<option value="">Selecione…</option>
-<option>Manufatura</option><option>Distribuição</option><option>Varejo</option><option>Serviços</option><option>Saúde</option>
-<option>Construção</option><option>Agronegócio</option>
-<option>Logística</option><option>Serviços Financeiros</option><option>Jurídico</option><option>Educacional</option><option>Hotelaria</option>
-<option>Outro</option><option>Não sei</option>
-</select>
-</label>
-<sc-if value="{{isOutro}}" hint-placeholder-val="{{ false }}">
-<label class="lb">Nome do segmento (vale só para esta avaliação)
-<input class="in" value="{{form.segmentoOutro}}" onChange="{{on.segmentoOutro}}" placeholder="Ex.: Energia">
-</label>
-</sc-if>
-<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 16px">
-<label class="lb">Volume anual de compras (R$)
-<input class="in" type="number" min="0" value="{{form.volume}}" onChange="{{on.volume}}" placeholder="Ex.: 30000000">
-</label>
-<label class="lb">Faixa de volume (opcional)
-<select class="in" value="{{form.faixa}}" onChange="{{on.faixa}}">
-<option value="">Não informada</option><option value="f1">R$ 50 mil a R$ 5 mi</option><option value="f2">R$ 5 mi a R$ 50 mi</option><option value="f3">R$ 50 mi a R$ 200 mi</option><option value="f4">Acima de R$ 200 mi</option>
-</select>
-</label>
-<label class="lb">Pedidos por mês
-<input class="in" type="number" min="0" value="{{form.pedidos}}" onChange="{{on.pedidos}}" placeholder="Ex.: 300">
-</label>
+<sc-if value="{{err.seg}}" hint-placeholder-val="{{ false }}"><p role="alert" style="margin:-8px 0 0;font-size:13px;color:#8F1D1D;font-weight:600">Escolha um segmento ou informe um código CNAE.</p></sc-if>
+<div style="height:1px;background:#E9ECF0"></div>
+<h2 style="margin:0;font-size:17px">Porte desejado *</h2>
+<div style="display:flex;flex-wrap:wrap;gap:10px">
+<label class="ck"><input type="checkbox" checked="{{f.ME}}" onChange="{{on.ME}}" style="width:20px;height:20px;accent-color:#1D4ED8">Micro (ME)</label>
+<label class="ck"><input type="checkbox" checked="{{f.EPP}}" onChange="{{on.EPP}}" style="width:20px;height:20px;accent-color:#1D4ED8">Pequena (EPP)</label>
+<label class="ck"><input type="checkbox" checked="{{f.DEMAIS}}" onChange="{{on.DEMAIS}}" style="width:20px;height:20px;accent-color:#1D4ED8">Médio e grande (Demais)</label>
 </div>
-<p style="margin:-4px 0 0;font-size:12px;color:#4A5361">Se o valor em R$ for informado, ele prevalece sobre a faixa. Volume ou pedidos zerados, ou vazios, contam como dado ausente.</p>
-<sc-if value="{{temErro}}" hint-placeholder-val="{{ false }}"><div role="alert" style="padding:10px 14px;border-radius:8px;background:#FBE4E4;color:#8F1D1D;font-size:14px">{{erro}}</div></sc-if>
+<sc-if value="{{err.porte}}" hint-placeholder-val="{{ false }}"><p role="alert" style="margin:-8px 0 0;font-size:13px;color:#8F1D1D;font-weight:600">Marque pelo menos um porte.</p></sc-if>
+<div style="height:1px;background:#E9ECF0"></div>
+<label class="lb">Solução ofertada (opcional)
+<textarea class="in" rows="3" maxlength="200" value="{{f.frase}}" onChange="{{on.frase}}" placeholder="Ex.: plataforma para automatizar cotações, homologar fornecedores e controlar contratos de compras"></textarea>
+</label>
+<div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:-10px;font-size:12px;color:#4A5361">
+<span>Em branco, a IA usa a descrição padrão da plataforma Source-to-Pay.</span><span style="font-weight:600;color:{{fraseCor}}">{{fraseCont}}/200</span>
+</div>
 <div style="display:flex;gap:12px;flex-wrap:wrap">
-<button type="button" class="bt" onClick="{{calcular}}">Calcular aderência</button>
-<button type="button" class="bt bt2" onClick="{{limpar}}">Limpar</button>
+<button type="button" class="bt" onClick="{{buscar}}">Buscar e qualificar</button>
+<button type="button" class="bt bt2" onClick="{{limpar}}">Limpar filtros</button>
 </div>
 </section>
-
-<section aria-label="Resultado" style="flex:1 1 440px;min-width:0;background:#FFFFFF;border:1px solid #E1E4E9;border-radius:12px;padding:24px;display:flex;flex-direction:column;gap:16px">
-<sc-if value="{{semCalc}}" hint-placeholder-val="{{ true }}">
-<div style="padding:48px 16px;text-align:center;color:#4A5361">
-<svg width="40" height="40" viewBox="0 0 32 32" fill="none" stroke="#8A93A3" stroke-width="1.6" aria-hidden="true"><circle cx="16" cy="16" r="13"></circle><circle cx="16" cy="16" r="7.5"></circle><circle cx="16" cy="16" r="2"></circle></svg>
-<p style="margin:12px 0 0;font-weight:600;color:#151A22">O resultado aparece aqui</p>
-<p style="margin:4px 0 0;font-size:14px">Consulte o CNPJ, preencha os critérios e clique em “Calcular aderência”.</p>
+<aside aria-label="Como funciona" style="flex:1 1 300px;min-width:0;background:#FFFFFF;border:1px solid #E1E4E9;border-radius:12px;padding:24px;display:flex;flex-direction:column;gap:14px">
+<h2 style="margin:0;font-size:17px">O que acontece ao buscar</h2>
+<ol style="margin:0;padding-left:20px;display:flex;flex-direction:column;gap:10px;font-size:14px;color:#3A4350">
+<li><b style="color:#151A22">Busca</b> as empresas que atendem aos filtros.</li>
+<li><b style="color:#151A22">Descarta</b> as que não estão com situação cadastral ATIVA.</li>
+<li><b style="color:#151A22">Enriquece</b> por CNPJ na BrasilAPI (ReceitaWS se falhar): razão social, município, UF, porte, situação, QSA, CNAEs, capital e abertura.</li>
+<li><b style="color:#151A22">Pontua:</b> Score objetivo (Receita, 70) + Score contextual (IA, 30).</li>
+<li><b style="color:#151A22">Ordena</b> o ranking por aderência.</li>
+</ol>
+<div style="background:#F4F7FF;border-radius:10px;padding:12px 14px;font-size:13px;color:#1E3A8A">Só dados públicos verificáveis. Nada de volume de compras ou pedidos do prospect.</div>
+</aside>
+</div>
 </div>
 </sc-if>
-<sc-if value="{{temCalc}}" hint-placeholder-val="{{ false }}">
-<div style="display:flex;flex-direction:column;gap:16px">
-<div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:center">
-<div><div style="font-size:12px;color:#4A5361;text-transform:uppercase;letter-spacing:.04em;font-weight:600">Resultado</div><div style="font-weight:700;font-size:18px">{{q.nome}}</div></div>
-<span style="padding:6px 14px;border-radius:999px;font-weight:700;font-size:14px;background:{{q.chip.bg}};color:{{q.chip.fg}}">{{q.chip.label}}</span>
+
+<sc-if value="{{isRanking}}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;flex-direction:column;gap:20px">
+<div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;align-items:flex-end">
+<div style="flex:1 1 520px;min-width:0">
+<h1 style="margin:0;font-family:'Space Grotesk',Inter,sans-serif;font-size:30px;line-height:1.2">Ranking e dossiê de qualificação</h1>
+<p style="margin:6px 0 0;color:#4A5361;font-size:14px"><b>Critérios:</b> {{resumo}}<br><b>Solução:</b> {{fraseResumo}}</p>
 </div>
-<sc-if value="{{q.elim}}" hint-placeholder-val="{{ false }}"><div style="padding:12px 14px;border-radius:8px;background:#FBE4E4;color:#8F1D1D;font-size:14px"><b>Empresa eliminada:</b> {{q.elimTxt}}. Score base 0, sem ajuste da IA.</div></sc-if>
-<sc-if value="{{q.inc}}" hint-placeholder-val="{{ false }}"><div style="padding:12px 14px;border-radius:8px;background:#FCEBD7;color:#7A3A06;font-size:14px"><b>Dados incompletos a revisar.</b> Falta preencher: {{q.pend}}.</div></sc-if>
+<button type="button" class="bt bt2" onClick="{{goFiltros}}">Nova busca</button>
+</div>
+
+<sc-if value="{{processando}}" hint-placeholder-val="{{ false }}">
+<section aria-label="Processando" aria-live="polite" style="background:#FFFFFF;border:1px solid #E1E4E9;border-radius:12px;padding:32px;display:flex;flex-direction:column;gap:16px">
+<div style="font-weight:700;font-size:17px">{{etapaTxt}}</div>
+<div style="height:10px;background:#EEF0F3;border-radius:999px;overflow:hidden"><div style="height:100%;background:#1D4ED8;border-radius:999px;width:{{etapaPct}}%"></div></div>
+<sc-for list="{{etapas}}" as="e" hint-placeholder-count="5">
+<div style="display:flex;gap:10px;align-items:center;font-size:14px;color:{{e.cor}}"><span style="width:20px;text-align:center;font-weight:700">{{e.marca}}</span>{{e.txt}}</div>
+</sc-for>
+</section>
+</sc-if>
+
+<sc-if value="{{pronto}}" hint-placeholder-val="{{ true }}">
+<div style="display:flex;flex-direction:column;gap:20px">
 <div style="display:flex;flex-wrap:wrap;gap:12px">
-<div style="flex:1 1 150px;border:1px solid #E1E4E9;border-radius:10px;padding:14px;display:flex;flex-direction:column;gap:4px">
-<div style="font-size:13px;font-weight:600;color:#3A4350">Score base (regra)</div>
-<div style="font-family:'Space Grotesk',Inter,sans-serif;font-size:36px;font-weight:700;line-height:1.1">{{q.bl.base}}</div>
-<div style="font-size:12px;color:#4A5361">Calculado por regra fixa a partir de segmento, volume anual e pedidos/mês. Mesmos dados, mesmo resultado.</div>
-</div>
-<div style="flex:1 1 150px;border:1px dashed #BFC5CF;border-radius:10px;padding:14px;display:flex;flex-direction:column;gap:4px">
-<div style="font-size:13px;font-weight:600;color:#3A4350">Ajuste da IA</div>
-<div style="font-family:'Space Grotesk',Inter,sans-serif;font-size:36px;font-weight:700;line-height:1.1;color:#4A5361">{{q.bl.ajTxt}}</div>
-<div style="font-size:12px;color:#4A5361">{{q.bl.ajMotivo}}</div>
-</div>
-<div style="flex:1 1 150px;border:1px solid #C7D5FB;background:#F4F7FF;border-radius:10px;padding:14px;display:flex;flex-direction:column;gap:4px">
-<div style="font-size:13px;font-weight:600;color:#1E3A8A">Score atual (potencial)</div>
-<div style="font-family:'Space Grotesk',Inter,sans-serif;font-size:36px;font-weight:700;line-height:1.1;color:#1E3A8A">{{q.bl.atual}}</div>
-<div style="font-size:12px;color:#3A4350">{{q.bl.atualDesc}}</div>
-</div>
-</div>
-<div style="display:flex;flex-direction:column;border:1px solid #E9ECF0;border-radius:10px">
-<sc-for list="{{q.crit}}" as="c" hint-placeholder-count="3">
-<div style="display:flex;justify-content:space-between;gap:12px;padding:10px 14px;border-bottom:1px solid #E9ECF0;font-size:14px">
-<span><b>{{c.nome}}</b> · {{c.det}}</span><span style="font-weight:600;white-space:nowrap;color:{{c.cor}}">{{c.ptsTxt}}</span>
+<sc-for list="{{stats}}" as="s" hint-placeholder-count="5">
+<div style="flex:1 1 170px;background:#FFFFFF;border:1px solid #E1E4E9;border-radius:12px;padding:14px 16px">
+<div style="font-family:'Space Grotesk',Inter,sans-serif;font-size:28px;font-weight:700;line-height:1.1;color:{{s.cor}}">{{s.n}}</div>
+<div style="font-size:13px;color:#3A4350">{{s.txt}}</div>
 </div>
 </sc-for>
-<div style="display:flex;justify-content:space-between;gap:12px;padding:10px 14px;font-size:14px;background:#F8F9FB;border-radius:0 0 10px 10px"><span>{{q.conta}}</span><span style="font-weight:700">{{q.bl.base}}</span></div>
 </div>
-<div>
-<div style="font-size:13px;font-weight:600;color:#3A4350">{{q.jLabel}}</div>
-<p style="margin:4px 0 0;font-size:14px">{{q.j}}</p>
-</div>
-<sc-if value="{{iaOff}}" hint-placeholder-val="{{ false }}"><div style="padding:10px 14px;border-radius:8px;background:#EEF0F3;color:#3A4350;font-size:13px">Análise da IA indisponível. A justificativa acima foi gerada pela própria regra.</div></sc-if>
-<div style="background:#F4F7FF;border-radius:10px;padding:14px">
-<div style="font-size:13px;font-weight:600;color:#1E3A8A">Sugestão de abordagem (IA)</div>
-<p style="margin:4px 0 0;font-size:14px">{{q.sug}}</p>
-</div>
-<sc-if value="{{podeSalvar}}" hint-placeholder-val="{{ true }}">
-<button type="button" class="bt" onClick="{{salvar}}" style="align-self:flex-start">Salvar no ranking</button>
-</sc-if>
-<sc-if value="{{salvo}}" hint-placeholder-val="{{ false }}">
-<div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;padding:12px 14px;border-radius:8px;background:#DDF3EE;color:#0B5E57;font-size:14px">
-<span><b>Avaliação salva</b> no histórico e no ranking.</span>
-<button type="button" class="bt bt2" style="height:40px" onClick="{{goRank}}">Ver no ranking</button>
-</div>
-</sc-if>
-</div>
-</sc-if>
-</section>
-</div>
+
+<sc-if value="{{nada}}" hint-placeholder-val="{{ false }}">
+<div style="background:#FFFFFF;border:1px dashed #BFC5CF;border-radius:12px;padding:40px;text-align:center">
+<p style="margin:0;font-weight:600">Nenhuma empresa ativa encontrada para os filtros selecionados</p>
+<p style="margin:6px 0 0;color:#4A5361;font-size:14px">Amplie a região, marque outro porte ou tente outro segmento.</p>
 </div>
 </sc-if>
 
-<sc-if value="{{isRank}}" hint-placeholder-val="{{ false }}">
+<sc-if value="{{temAtivos}}" hint-placeholder-val="{{ true }}">
 <div style="display:flex;flex-direction:column;gap:20px">
-<div>
-<h1 style="margin:0;font-family:'Space Grotesk',Inter,sans-serif;font-size:30px;line-height:1.2">Ranking de aderência</h1>
-<p style="margin:6px 0 0;color:#4A5361">Empresas avaliadas, da maior para a menor prioridade. Ordena pelo Score atual (potencial) quando existe; senão, pelo Score base (regra). Empate: maior volume anual, depois avaliação mais recente.</p>
+<div style="background:#FFFFFF;border:1px solid #E1E4E9;border-radius:12px;padding:16px 20px;display:flex;flex-wrap:wrap;gap:16px;align-items:flex-end">
+<label class="lb" style="flex:0 1 220px">Faixa de aderência
+<select class="in" value="{{fFaixa}}" onChange="{{onFFaixa}}"><option value="">Todas</option><option value="alta">Alta</option><option value="média">Média</option><option value="baixa">Baixa</option></select>
+</label>
+<label class="ck" style="flex:0 1 auto"><input type="checkbox" checked="{{fInc}}" onChange="{{onFInc}}" style="width:20px;height:20px;accent-color:#1D4ED8">Só “dados incompletos a revisar”</label>
+<span style="flex:1 1 240px;font-size:13px;color:#4A5361;align-self:center">Ordem: aderência, depois score objetivo e capital social.</span>
 </div>
-<div style="background:#FFFFFF;border:1px solid #E1E4E9;border-radius:12px;padding:20px;display:flex;flex-wrap:wrap;gap:16px;align-items:flex-end">
-<label class="lb" style="flex:1 1 120px">UF
-<select class="in" value="{{rUf}}" onChange="{{onRUf}}"><option value="">Todas</option><option>SP</option><option>SC</option><option>RJ</option><option>AM</option><option>DF</option><option>CE</option><option>MT</option><option>MG</option><option>RS</option><option>BA</option><option>PR</option><option>PE</option><option>GO</option></select>
-</label>
-<label class="lb" style="flex:1 1 180px">Segmento
-<select class="in" value="{{rSeg}}" onChange="{{onRSeg}}"><option value="">Todos</option><option>Manufatura</option><option>Distribuição</option><option>Varejo</option><option>Serviços</option><option>Saúde</option><option>Construção</option><option>Agronegócio</option><option>Logística</option><option>Serviços Financeiros</option><option>Jurídico</option><option>Educacional</option><option>Hotelaria</option><option>Outro</option><option>Não sei</option></select>
-</label>
-<label class="lb" style="flex:1 1 140px">Porte
-<select class="in" value="{{rPorte}}" onChange="{{onRPorte}}"><option value="">Todos</option><option>Grande</option><option>Médio</option><option>Pequeno</option></select>
-</label>
-<label class="lb" style="flex:1 1 140px">Aderência
-<select class="in" value="{{rFaixa}}" onChange="{{onRFaixa}}"><option value="">Todas</option><option value="alta">Alta</option><option value="média">Média</option><option value="baixa">Baixa</option></select>
-</label>
-<label style="flex:1 1 260px;display:flex;align-items:center;gap:10px;min-height:44px;font-size:14px;font-weight:600;color:#3A4350;cursor:pointer">
-<input type="checkbox" checked="{{rInc}}" onChange="{{onRInc}}" style="width:20px;height:20px;accent-color:#1D4ED8">
-Só “dados incompletos a revisar” ({{incCount}})
-</label>
-</div>
-<div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:baseline">
-<h2 style="margin:0;font-size:17px">{{rankCount}}</h2>
-<span style="font-size:13px;color:#4A5361">Clique em “Detalhes” para ver scores, justificativa e histórico.</span>
-</div>
-<sc-if value="{{temRank}}" hint-placeholder-val="{{ true }}">
 <div style="overflow-x:auto">
-<table class="t" style="min-width:1080px">
+<table class="t" style="min-width:1040px">
 <thead><tr>
 <th scope="col" style="width:5%">#</th>
-<th scope="col" style="width:22%">Empresa</th>
-<th scope="col" style="width:11%">Segmento</th>
-<th scope="col" style="width:7%">Porte</th>
-<th scope="col" style="width:9%">Score base (regra)</th>
-<th scope="col" style="width:8%">Ajuste da IA</th>
-<th scope="col" style="width:10%">Score atual (potencial)</th>
-<th scope="col" style="width:11%">Aderência</th>
-<th scope="col" style="width:10%">Status</th>
-<th scope="col" style="width:7%">Ação</th>
+<th scope="col" style="width:27%">Empresa</th>
+<th scope="col" style="width:10%">Porte</th>
+<th scope="col" style="width:10%">Score objetivo (Receita)</th>
+<th scope="col" style="width:10%">Score contextual (IA)</th>
+<th scope="col" style="width:9%">Score de aderência</th>
+<th scope="col" style="width:10%">Faixa</th>
+<th scope="col" style="width:12%">Status</th>
+<th scope="col" style="width:7%">Dossiê</th>
 </tr></thead>
 <tbody>
-<sc-for list="{{rank}}" as="r" hint-placeholder-count="5">
+<sc-for list="{{rank}}" as="r" hint-placeholder-count="6">
 <tr>
-<td style="background:{{r.rowBg}};font-weight:700;color:#4A5361">{{r.pos}}</td>
-<th scope="row" style="background:{{r.rowBg}};font-weight:600">{{r.nome}}<div style="font-size:12px;font-weight:500;color:#4A5361">{{r.local}}</div></th>
-<td style="background:{{r.rowBg}}">{{r.seg}}</td>
-<td style="background:{{r.rowBg}}">{{r.porte}}</td>
-<td style="background:{{r.rowBg}};font-weight:600;font-variant-numeric:tabular-nums">{{r.base}}</td>
-<td style="background:{{r.rowBg}};color:#4A5361;font-variant-numeric:tabular-nums">{{r.aj}}</td>
-<td style="background:{{r.rowBg}};font-weight:700;color:#1E3A8A;font-variant-numeric:tabular-nums">{{r.atual}}</td>
-<td style="background:{{r.rowBg}}"><span style="display:inline-block;padding:3px 10px;border-radius:999px;font-size:13px;font-weight:700;background:{{r.chip.bg}};color:{{r.chip.fg}}">{{r.chip.label}}</span><div style="font-size:11px;font-weight:600;color:#7A3A06">{{r.mudTxt}}</div></td>
-<td style="background:{{r.rowBg}}"><span style="display:inline-block;padding:3px 8px;border-radius:6px;font-size:12px;font-weight:600;background:{{r.st.bg}};color:{{r.st.fg}}">{{r.st.txt}}</span></td>
-<td style="background:{{r.rowBg}}"><button type="button" class="bt bt2" style="height:36px;padding:0 10px;font-size:13px" onClick="{{r.ver}}">Detalhes</button></td>
+<td style="background:{{r.bg}};font-weight:700;color:#4A5361">{{r.pos}}</td>
+<th scope="row" style="background:{{r.bg}};font-weight:600">{{r.razao}}<div style="font-size:12px;font-weight:500;color:#4A5361">{{r.local}} · CNPJ {{r.cnpj}}</div></th>
+<td style="background:{{r.bg}}">{{r.porte}}</td>
+<td style="background:{{r.bg}};font-variant-numeric:tabular-nums"><b>{{r.obj}}</b><span style="color:#4A5361">/70</span></td>
+<td style="background:{{r.bg}};font-variant-numeric:tabular-nums;color:{{r.ctxCor}}"><b>{{r.ctx}}</b><span style="color:#4A5361">{{r.ctxDe}}</span></td>
+<td style="background:{{r.bg}};font-family:'Space Grotesk',Inter,sans-serif;font-size:20px;font-weight:700;color:#1E3A8A">{{r.total}}</td>
+<td style="background:{{r.bg}}"><span style="display:inline-block;padding:3px 10px;border-radius:999px;font-size:13px;font-weight:700;background:{{r.chip.bg}};color:{{r.chip.fg}}">{{r.chip.label}}</span></td>
+<td style="background:{{r.bg}}"><div style="display:flex;flex-direction:column;gap:4px;align-items:flex-start"><sc-for list="{{r.st}}" as="t" hint-placeholder-count="1"><span style="padding:2px 8px;border-radius:6px;font-size:12px;font-weight:600;background:{{t.bg}};color:{{t.fg}}">{{t.txt}}</span></sc-for></div></td>
+<td style="background:{{r.bg}}"><button type="button" class="bt bt2" style="height:36px;padding:0 12px;font-size:13px" onClick="{{r.ver}}" aria-label="Abrir dossiê">Abrir</button></td>
 </tr>
 </sc-for>
 </tbody>
 </table>
 </div>
-</sc-if>
-<sc-if value="{{semRank}}" hint-placeholder-val="{{ false }}">
-<div style="background:#FFFFFF;border:1px dashed #BFC5CF;border-radius:12px;padding:40px;text-align:center">
-<p style="margin:0;font-weight:600">Nenhuma empresa avaliada atende aos filtros</p>
-<p style="margin:6px 0 0;color:#4A5361;font-size:14px">Limpe algum filtro ou qualifique novas empresas na Prospecção.</p>
-</div>
+<sc-if value="{{semLinhas}}" hint-placeholder-val="{{ false }}"><p style="margin:0;font-size:14px;color:#4A5361">Nenhuma empresa nesta combinação de filtros.</p></sc-if>
+
+<sc-if value="{{temFalhas}}" hint-placeholder-val="{{ true }}">
+<section aria-label="Sem score" style="background:#FFFFFF;border:1px solid #F2D2AE;border-radius:12px;padding:16px 20px;display:flex;flex-direction:column;gap:8px">
+<h2 style="margin:0;font-size:15px;color:#7A3A06">Dados incompletos a revisar · sem score</h2>
+<p style="margin:0;font-size:13px;color:#3A4350">BrasilAPI e ReceitaWS não responderam para estes CNPJs. Eles serão consultados de novo na próxima busca.</p>
+<sc-for list="{{falhas}}" as="x" hint-placeholder-count="1">
+<div style="font-size:14px"><b>{{x.razao}}</b> · {{x.local}} · CNPJ {{x.cnpj}}</div>
+</sc-for>
+</section>
 </sc-if>
 
-<sc-if value="{{temDet}}" hint-placeholder-val="{{ true }}">
-<section aria-label="Detalhes da empresa" style="background:#FFFFFF;border:1px solid #E1E4E9;border-radius:12px;padding:24px;display:flex;flex-direction:column;gap:16px">
-<div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:center">
-<div><div style="font-size:12px;color:#4A5361;text-transform:uppercase;letter-spacing:.04em;font-weight:600">Detalhes</div><div style="font-weight:700;font-size:20px">{{d.nome}}</div><div style="font-size:13px;color:#4A5361">CNPJ {{d.cnpj}} · {{d.local}} · Porte {{d.porte}} · {{d.seg}}</div></div>
+<sc-if value="{{temDossie}}" hint-placeholder-val="{{ true }}">
+<section aria-label="Dossiê" style="background:#FFFFFF;border:1px solid #E1E4E9;border-radius:12px;padding:24px;display:flex;flex-direction:column;gap:18px">
+<div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;align-items:flex-start">
+<div style="flex:1 1 420px;min-width:0">
+<div style="font-size:12px;color:#4A5361;text-transform:uppercase;letter-spacing:.04em;font-weight:600">Dossiê de qualificação · posição {{d.pos}}</div>
+<div style="font-weight:700;font-size:21px">{{d.razao}}</div>
+<div style="font-size:13px;color:#4A5361">Dados de {{d.fonte}} · consultados em {{d.consulta}}</div>
+</div>
+<div style="display:flex;align-items:center;gap:14px">
+<div style="text-align:right"><div style="font-size:12px;font-weight:600;color:#3A4350">Score de aderência</div><div style="font-family:'Space Grotesk',Inter,sans-serif;font-size:40px;font-weight:700;line-height:1;color:#1E3A8A">{{d.total}}</div></div>
 <span style="padding:6px 14px;border-radius:999px;font-weight:700;font-size:14px;background:{{d.chip.bg}};color:{{d.chip.fg}}">{{d.chip.label}}</span>
 </div>
-<sc-if value="{{d.bl.mudou}}" hint-placeholder-val="{{ false }}"><div style="padding:10px 14px;border-radius:8px;background:#FCEBD7;color:#7A3A06;font-size:14px;font-weight:600">{{d.bl.mudTxt}} após o ajuste da IA.</div></sc-if>
-<sc-if value="{{d.elim}}" hint-placeholder-val="{{ false }}"><div style="padding:10px 14px;border-radius:8px;background:#FBE4E4;color:#8F1D1D;font-size:14px"><b>Empresa eliminada:</b> {{d.elimTxt}}. A IA não ajusta; só uma nova consulta com dados diferentes reverte.</div></sc-if>
-<sc-if value="{{d.inc}}" hint-placeholder-val="{{ false }}"><div style="padding:10px 14px;border-radius:8px;background:#FCEBD7;color:#7A3A06;font-size:14px"><b>Dados incompletos a revisar.</b> Falta preencher: {{d.pend}}.</div></sc-if>
+</div>
+<sc-if value="{{d.temPend}}" hint-placeholder-val="{{ false }}"><div style="padding:10px 14px;border-radius:8px;background:#FCEBD7;color:#7A3A06;font-size:14px"><b>Dados incompletos a revisar:</b> {{d.pend}}. O item vale 0 até a Receita informar o dado.</div></sc-if>
+<sc-if value="{{d.iaPend}}" hint-placeholder-val="{{ false }}"><div style="padding:10px 14px;border-radius:8px;background:#EEF0F3;color:#3A4350;font-size:14px"><b>Análise da IA pendente.</b> O score de aderência mostra só o Score objetivo (Receita). A faixa foi calculada sobre esse valor parcial.</div></sc-if>
 <div style="display:flex;flex-wrap:wrap;gap:24px;align-items:flex-start">
-<div style="flex:1 1 520px;min-width:0;display:flex;flex-direction:column;gap:16px">
-<div style="display:flex;flex-wrap:wrap;gap:12px">
-<div style="flex:1 1 150px;border:1px solid #E1E4E9;border-radius:10px;padding:14px;display:flex;flex-direction:column;gap:4px">
-<div style="font-size:13px;font-weight:600;color:#3A4350">Score base (regra)</div>
-<div style="font-family:'Space Grotesk',Inter,sans-serif;font-size:36px;font-weight:700;line-height:1.1">{{d.bl.base}}</div>
-<div style="font-size:12px;color:#4A5361">Calculado por regra fixa a partir de segmento, volume anual e pedidos/mês. Mesmos dados, mesmo resultado.</div>
+<div style="flex:1 1 360px;min-width:0;display:flex;flex-direction:column;gap:12px">
+<h3 style="margin:0;font-size:15px">Dados cadastrais (Receita Federal)</h3>
+<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 16px;font-size:14px">
+<div><div style="font-size:12px;color:#4A5361">CNPJ</div>{{d.cnpj}}</div>
+<div><div style="font-size:12px;color:#4A5361">Situação cadastral</div><b style="color:#0B5E57">{{d.situacao}}</b></div>
+<div><div style="font-size:12px;color:#4A5361">Município / UF</div>{{d.local}}</div>
+<div><div style="font-size:12px;color:#4A5361">Porte</div>{{d.porte}}</div>
+<div><div style="font-size:12px;color:#4A5361">Capital social</div>{{d.capital}}</div>
+<div><div style="font-size:12px;color:#4A5361">Abertura</div>{{d.abertura}}</div>
+<div style="grid-column:1 / -1"><div style="font-size:12px;color:#4A5361">CNAE principal</div>{{d.cnaeP}}</div>
+<div style="grid-column:1 / -1"><div style="font-size:12px;color:#4A5361">CNAEs secundários</div>{{d.cnaesS}}</div>
 </div>
-<div style="flex:1 1 150px;border:1px dashed #BFC5CF;border-radius:10px;padding:14px;display:flex;flex-direction:column;gap:4px">
-<div style="font-size:13px;font-weight:600;color:#3A4350">Ajuste da IA</div>
-<div style="font-family:'Space Grotesk',Inter,sans-serif;font-size:36px;font-weight:700;line-height:1.1;color:#4A5361">{{d.bl.ajTxt}}</div>
-<div style="font-size:12px;color:#4A5361">{{d.bl.ajMotivo}}</div>
-</div>
-<div style="flex:1 1 150px;border:1px solid #C7D5FB;background:#F4F7FF;border-radius:10px;padding:14px;display:flex;flex-direction:column;gap:4px">
-<div style="font-size:13px;font-weight:600;color:#1E3A8A">Score atual (potencial)</div>
-<div style="font-family:'Space Grotesk',Inter,sans-serif;font-size:36px;font-weight:700;line-height:1.1;color:#1E3A8A">{{d.bl.atual}}</div>
-<div style="font-size:12px;color:#3A4350">{{d.bl.atualDesc}}</div>
-</div>
-</div>
-<div>
-<div style="font-size:13px;font-weight:600;color:#3A4350">{{d.jLabel}}</div>
-<p style="margin:4px 0 0;font-size:14px">{{d.j}}</p>
-</div>
-<div style="background:#F4F7FF;border-radius:10px;padding:14px">
-<div style="font-size:13px;font-weight:600;color:#1E3A8A">Sugestão de abordagem (IA)</div>
-<p style="margin:4px 0 0;font-size:14px">{{d.sug}}</p>
-</div>
-</div>
-<div style="flex:1 1 340px;min-width:0;display:flex;flex-direction:column;gap:10px">
-<div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><h3 style="margin:0;font-size:15px">Histórico de avaliações</h3><span style="font-size:12px;color:#4A5361">Próxima reanálise: {{d.prox}}</span></div>
-<table class="t">
-<thead><tr><th scope="col" style="width:24%">Data</th><th scope="col" style="width:31%">Origem</th><th scope="col" style="width:15%">Base</th><th scope="col" style="width:15%">Ajuste</th><th scope="col" style="width:15%">Atual</th></tr></thead>
-<tbody>
-<sc-for list="{{d.hist}}" as="h" hint-placeholder-count="2">
-<tr><td>{{h.data}}</td><td>{{h.origem}}</td><td>{{h.base}}</td><td>{{h.aj}}</td><td style="font-weight:700;color:#1E3A8A">{{h.atual}}</td></tr>
+<h3 style="margin:6px 0 0;font-size:15px">QSA · quadro de sócios e administradores</h3>
+<sc-for list="{{d.qsa}}" as="q" hint-placeholder-count="2">
+<div style="font-size:14px;display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid #E9ECF0;padding-bottom:6px"><span>{{q.nome}}</span><span style="color:#4A5361">{{q.qual}}</span></div>
 </sc-for>
-</tbody>
-</table>
-<p style="margin:0;font-size:12px;color:#4A5361">A IA reanalisa a cada 30 dias e ajusta no máximo ±15 pontos, sempre com motivo. Ajuste sem motivo é descartado.</p>
+<p style="margin:0;font-size:12px;color:#4A5361">O QSA é só informativo: não pontua e não é enviado à IA. Nomes abreviados (LGPD, pergunta em aberto 7).</p>
+</div>
+<div style="flex:1 1 420px;min-width:0;display:flex;flex-direction:column;gap:14px">
+<div style="border:1px solid #E1E4E9;border-radius:10px;padding:16px;display:flex;flex-direction:column;gap:10px">
+<div style="display:flex;justify-content:space-between;gap:12px;align-items:baseline"><div><div style="font-weight:700">Score objetivo (Receita)</div><div style="font-size:12px;color:#4A5361">Calculado por regra fixa com dados públicos da Receita Federal. Mesmos dados, mesmo resultado.</div></div><div style="font-family:'Space Grotesk',Inter,sans-serif;font-size:26px;font-weight:700;white-space:nowrap">{{d.obj}}<span style="font-size:15px;color:#4A5361">/70</span></div></div>
+<sc-for list="{{d.itens}}" as="i" hint-placeholder-count="3">
+<div style="display:flex;flex-direction:column;gap:4px">
+<div style="display:flex;justify-content:space-between;gap:12px;font-size:14px"><span><b>{{i.nome}}</b> · {{i.det}}</span><span style="font-weight:700;white-space:nowrap">{{i.pts}}/{{i.max}}</span></div>
+<div style="height:6px;background:#EEF0F3;border-radius:999px;overflow:hidden"><div style="height:100%;background:#3B5BDB;width:{{i.pct}}%"></div></div>
+</div>
+</sc-for>
+</div>
+<div style="border:1px solid #C7D5FB;background:#F4F7FF;border-radius:10px;padding:16px;display:flex;flex-direction:column;gap:10px">
+<div style="display:flex;justify-content:space-between;gap:12px;align-items:baseline"><div><div style="font-weight:700;color:#1E3A8A">Score contextual (IA)</div><div style="font-size:12px;color:#3A4350">Avaliado pela IA comparando a atividade da empresa com a solução ofertada. Veja os tópicos e alertas.</div></div><div style="font-family:'Space Grotesk',Inter,sans-serif;font-size:26px;font-weight:700;white-space:nowrap;color:#1E3A8A">{{d.ctx}}<span style="font-size:15px;color:#3A4350">{{d.ctxDe}}</span></div></div>
+<sc-if value="{{d.temIa}}" hint-placeholder-val="{{ true }}">
+<div style="display:flex;flex-direction:column;gap:10px">
+<div><div style="font-size:13px;font-weight:600;color:#3A4350">Justificativa</div>
+<ul style="margin:4px 0 0;padding-left:20px;font-size:14px;display:flex;flex-direction:column;gap:4px"><sc-for list="{{d.topicos}}" as="tp" hint-placeholder-count="3"><li>{{tp}}</li></sc-for></ul></div>
+<sc-if value="{{d.temAlertas}}" hint-placeholder-val="{{ true }}"><div><div style="font-size:13px;font-weight:600;color:#7A3A06">Alertas de atenção</div>
+<ul style="margin:4px 0 0;padding-left:20px;font-size:14px;color:#7A3A06;display:flex;flex-direction:column;gap:4px"><sc-for list="{{d.alertas}}" as="al" hint-placeholder-count="1"><li>{{al}}</li></sc-for></ul></div></sc-if>
+<sc-if value="{{d.semAlertas}}" hint-placeholder-val="{{ false }}"><div style="font-size:13px;color:#3A4350">Nenhum alerta de atenção.</div></sc-if>
+<div style="border-top:1px solid #C7D5FB;padding-top:10px"><div style="font-size:13px;font-weight:600;color:#1E3A8A">Sugestão de abordagem</div><p style="margin:2px 0 0;font-size:14px">{{d.sug}}</p></div>
+</div>
+</sc-if>
+<sc-if value="{{d.iaPend}}" hint-placeholder-val="{{ false }}"><div style="font-size:14px;color:#3A4350">A IA não respondeu ou a resposta foi descartada pela validação. Tópicos, alertas e sugestão aparecem quando a análise for concluída.</div></sc-if>
+</div>
+<div style="font-size:13px;color:#4A5361;text-align:right">Score de aderência = objetivo {{d.obj}} + contextual {{d.ctxSoma}} = <b style="color:#1E3A8A">{{d.total}}</b></div>
 </div>
 </div>
 </section>
+</sc-if>
+</div>
+</sc-if>
+</div>
 </sc-if>
 </div>
 </sc-if>
@@ -375,138 +275,104 @@ Só “dados incompletos a revisar” ({{incCount}})
 </div>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"iaIndisponivel":{"editor":"boolean","default":false,"section":"Simulação"},"$preview":{"width":1440,"height":1500}}'>
-const SEG={'Manufatura':100,'Distribuição':100,'Varejo':100,'Serviços':100,'Saúde':100,'Construção':75,'Agronegócio':75,'Logística':50,'Serviços Financeiros':50,'Jurídico':50,'Educacional':50,'Hotelaria':50,'Outro':50,'Não sei':null};
-const FAIXA={f1:{pts:25,mid:2.5e6,label:'R$ 50 mil a R$ 5 mi'},f2:{pts:50,mid:27.5e6,label:'R$ 5 mi a R$ 50 mi'},f3:{pts:75,mid:125e6,label:'R$ 50 mi a R$ 200 mi'},f4:{pts:100,mid:250e6,label:'acima de R$ 200 mi'}};
-const MACRO={SP:'Sudeste',MG:'Sudeste',RJ:'Sudeste',PR:'Sul',RS:'Sul',SC:'Sul',BA:'Nordeste',PE:'Nordeste',CE:'Nordeste',AM:'Norte',GO:'Centro-Oeste',MT:'Centro-Oeste',DF:'Centro-Oeste'};
-const PROSP=[
-{cnpj:'11.222.333/0001-81',nome:'Metalúrgica Vale Forte Ltda.',municipio:'São Paulo',uf:'SP',porte:'Grande',segmento:'Manufatura',situacao:'Ativa'},
-{cnpj:'22.333.444/0001-81',nome:'Plásticos Horizonte S.A.',municipio:'Campinas',uf:'SP',porte:'Grande',segmento:'Manufatura',situacao:'Ativa'},
-{cnpj:'10.111.213/0001-44',nome:'Autopeças Rota Paulista Ltda.',municipio:'São Bernardo do Campo',uf:'SP',porte:'Grande',segmento:'Manufatura',situacao:'Ativa'},
-{cnpj:'33.444.555/0001-81',nome:'Rede Bom Preço Varejo Ltda.',municipio:'Belo Horizonte',uf:'MG',porte:'Grande',segmento:'Varejo',situacao:'Ativa'},
-{cnpj:'44.555.666/0001-81',nome:'Clínica Integrada Sul Ltda.',municipio:'Porto Alegre',uf:'RS',porte:'Médio',segmento:'Saúde',situacao:'Ativa'},
-{cnpj:'55.666.777/0001-81',nome:'Construtora Alicerce Ltda.',municipio:'Santos',uf:'SP',porte:'Médio',segmento:'Construção',situacao:'Ativa'},
-{cnpj:'66.777.888/0001-81',nome:'Agro Cerrado Insumos S.A.',municipio:'Rio Verde',uf:'GO',porte:'Grande',segmento:'Agronegócio',situacao:'Ativa'},
-{cnpj:'77.888.999/0001-81',nome:'Hotel Mar Azul Ltda.',municipio:'Salvador',uf:'BA',porte:'Pequeno',segmento:'Hotelaria',situacao:'Ativa'},
-{cnpj:'88.999.000/0001-98',nome:'Distribuidora Ponto Certo Ltda.',municipio:'Curitiba',uf:'PR',porte:'Médio',segmento:'Distribuição',situacao:'Inapta'},
-{cnpj:'99.000.111/0001-65',nome:'Escola Nova Geração Ltda.',municipio:'Recife',uf:'PE',porte:'Pequeno',segmento:'Educacional',situacao:'Ativa'}
-];
-const SEED=[
-{id:'a',cnpj:'12.131.415/0001-83',nome:'Indústria Têxtil Aurora S.A.',municipio:'Blumenau',uf:'SC',porte:'Grande',segmento:'Manufatura',volume:120e6,pedidos:800,situacao:'Ativa',enriq:'ok',data:'2026-11-14',reanalise:'2026-12-14',ajuste:{pontos:5,motivo:'Reconsulta mostrou abertura de 2 novas filiais industriais, o que indica mais categorias de compra e fornecedores.'}},
-{id:'b',cnpj:'13.141.516/0001-06',nome:'Supermercados Família Ltda.',municipio:'Ribeirão Preto',uf:'SP',porte:'Grande',segmento:'Varejo',volume:260e6,pedidos:2400,situacao:'Ativa',enriq:'ok',data:'2026-12-10',ajuste:null},
-{id:'c',cnpj:'14.151.617/0001-12',nome:'Hospital Santa Luz S.A.',municipio:'Rio de Janeiro',uf:'RJ',porte:'Grande',segmento:'Saúde',volume:45e6,pedidos:350,situacao:'Ativa',enriq:'ok',data:'2026-11-14',reanalise:'2026-12-14',ajuste:{pontos:-6,motivo:'Volume informado está perto do limite inferior da faixa e o CNAE indica compras concentradas em poucas categorias.'}},
-{id:'d',cnpj:'15.161.718/0001-37',nome:'Atacado Central Norte Ltda.',municipio:'Manaus',uf:'AM',porte:'Médio',segmento:'Distribuição',volume:12e6,pedidos:150,situacao:'Ativa',enriq:'ok',data:'2026-12-05',ajuste:null},
-{id:'e',cnpj:'16.171.819/0001-51',nome:'Lima & Rocha Advogados',municipio:'Brasília',uf:'DF',porte:'Pequeno',segmento:'Jurídico',volume:3e6,pedidos:20,situacao:'Ativa',enriq:'ok',data:'2026-12-01',ajuste:null},
-{id:'f',cnpj:'17.181.920/0001-56',nome:'Construtora Pilar Ltda.',municipio:'São Paulo',uf:'SP',porte:'Médio',segmento:'Construção',volume:0,pedidos:120,situacao:'Ativa',enriq:'ok',data:'2026-12-08',ajuste:null},
-{id:'g',cnpj:'18.192.021/0001-11',nome:'Grupo Educa Mais Ltda.',municipio:'Fortaleza',uf:'CE',porte:'Médio',segmento:'Não sei',volume:8e6,pedidos:60,situacao:'Ativa',enriq:'ok',data:'2026-12-09',ajuste:null},
-{id:'h',cnpj:'19.202.122/0001-99',nome:'Fazenda Boa Safra Ltda.',municipio:'Sorriso',uf:'MT',porte:'Médio',segmento:'Agronegócio',volume:30000,pedidos:15,situacao:'Ativa',enriq:'ok',data:'2026-12-03',ajuste:null},
-{id:'i',cnpj:'20.212.223/0001-20',nome:'Pousada Recanto Ltda.',municipio:'Florianópolis',uf:'SC',porte:'Pequeno',segmento:'Hotelaria',volume:1.2e6,pedidos:30,situacao:'',enriq:'manual',data:'2026-12-11',ajuste:null}
-];
-const VAZIO={cnpj:'',nome:'',municipio:'',uf:'',porte:'',situacao:'',segmento:'',segmentoOutro:'',volume:'',faixa:'',pedidos:''};
+const HOJE='2026-12-16';
+const SEGS=[['Manufatura',30,[10,33]],['Distribuição (atacado)',30,[46,46]],['Varejo',30,[47,47]],['Saúde',30,[86,87]],['Serviços',30,[70,82]],['Construção',22,[41,43]],['Agronegócio',22,[1,3]],['Logística',15,[49,53]],['Serviços Financeiros',15,[64,66]],['Educacional',15,[85,85]],['Hotelaria',15,[55,55]]];
+const MACRO={SP:'Sudeste',MG:'Sudeste',RJ:'Sudeste',RS:'Sul',BA:'Nordeste',GO:'Centro-Oeste'};
 const dig=s=>String(s||'').replace(/\D/g,'');
-function cnpjOk(s){const d=dig(s);if(d.length!==14||/^(\d)\1+$/.test(d))return false;const c=n=>{const w=n===12?[5,4,3,2,9,8,7,6,5,4,3,2]:[6,5,4,3,2,9,8,7,6,5,4,3,2];let t=0;for(let i=0;i<n;i++)t+=+d[i]*w[i];const r=t%11;return r<2?0:11-r};return c(12)===+d[12]&&c(13)===+d[13];}
-function fmt(v){if(!(v>0))return '—';if(v>=1e6)return 'R$ '+(v/1e6).toLocaleString('pt-BR',{maximumFractionDigits:1})+' mi';return 'R$ '+Math.round(v/1e3).toLocaleString('pt-BR')+' mil';}
-const faixaDe=s=>s==null?null:(s>=71?'alta':s>=50?'média':'baixa');
-const clamp=v=>Math.max(0,Math.min(100,v));
-function chip(f){if(f==='alta')return{bg:'#DDF3EE',fg:'#0B5E57',label:'Aderência alta'};if(f==='média')return{bg:'#FCEBD7',fg:'#7A3A06',label:'Aderência média'};if(f==='baixa')return{bg:'#E7EAEE',fg:'#3A4350',label:'Aderência baixa'};return{bg:'#F1F3F6',fg:'#3A4350',label:'Sem score'};}
-const fmtData=iso=>iso?iso.split('-').reverse().join('/'):'—';
-function prox(iso){const d=new Date(iso+'T12:00:00');d.setDate(d.getDate()+30);return d.toLocaleDateString('pt-BR');}
-function calc(e){
-const vol=Number(e.volume)||0,ped=Number(e.pedidos)||0;let elim=null;
-if(!cnpjOk(e.cnpj))elim='CNPJ inválido (dígito verificador incorreto)';
-else if(e.situacao&&e.situacao!=='Ativa')elim='CNPJ com situação “'+e.situacao+'” na Receita Federal';
-else if(vol>0&&vol<50000)elim='volume anual de '+fmt(vol)+' abaixo do piso mínimo de R$ 50 mil';
-const sp=e.segmento&&SEG[e.segmento]!=null?SEG[e.segmento]:null;
-let vp=null,vdet=vol>0?fmt(vol)+'/ano':'não informado';
-if(vol>=50000)vp=vol>200e6?100:vol>50e6?75:vol>5e6?50:25;
-else if(vol<=0&&FAIXA[e.faixa]){vp=FAIXA[e.faixa].pts;vdet='faixa '+FAIXA[e.faixa].label;}
-const pp=ped>=1?(ped>1000?100:ped>200?75:ped>50?50:25):null;
-const segDet=!e.segmento?'não informado':e.segmento==='Outro'?'Outro: '+(e.segmentoOutro||'sem nome'):e.segmento==='Não sei'?'“Não sei”':e.segmento;
-const crit=[{nome:'Segmento',det:segDet,pts:sp},{nome:'Volume anual',det:vdet,pts:vp},{nome:'Pedidos por mês',det:ped>=1?ped.toLocaleString('pt-BR'):'não informado',pts:pp}];
-const aus=crit.filter(c=>c.pts==null);
-const pend=aus.map(c=>c.nome.toLowerCase());if(e.enriq!=='ok')pend.push('dados cadastrais (consulta à Receita falhou)');
-crit.forEach(c=>{c.ptsTxt=elim?'—':c.pts==null?'ausente':c.pts+' pts';c.cor=(!elim&&c.pts==null)?'#7A3A06':'#151A22';});
-const inc=!elim&&(aus.length>0||e.enriq!=='ok');
-if(elim)return{elim,score:0,faixa:'baixa',crit,inc:false,pend:'',conta:'Critério eliminatório: score base'};
-const val=crit.filter(c=>c.pts!=null);
-if(!val.length)return{elim:null,score:null,faixa:null,crit,inc:true,pend:pend.join(', '),semScore:true,conta:'Nenhum critério válido'};
-const media=val.reduce((a,c)=>a+c.pts,0)/val.length,red=10*aus.length,score=clamp(Math.round(media-red));
-const mtx=(Math.round(media*10)/10).toLocaleString('pt-BR');
-return{elim:null,score,faixa:faixaDe(score),crit,inc,pend:pend.join(', '),media:mtx,red,conta:'Média '+mtx+(red?' − '+red+' (dados ausentes)':'')+', arredondada'};
+function segOf(code){const d=dig(code);if(d.startsWith('691'))return['Jurídico',15];const div=+d.slice(0,2);const s=SEGS.find(x=>div>=x[2][0]&&div<=x[2][1]);return s?[s[0],s[1]]:[null,0];}
+const C=(cod,desc)=>({cod,desc});
+const BASE=[
+{cnpj:'22.333.444/0001-81',razao:'Plásticos Horizonte S.A.',mun:'Campinas',uf:'SP',porte:'DEMAIS',sit:'ATIVA',cap:12e6,ab:'2008-03-10',p:C('2222-6/00','Fabricação de embalagens de material plástico'),s:[C('4686-9/02','Comércio atacadista de embalagens')],qsa:[['M. A. Souza','Diretor'],['R. T. Lima','Diretora']],fonte:'BrasilAPI',ia:{pts:24,top:['Fabrica embalagens plásticas: compra resinas, aditivos e serviços de forma recorrente','Porte e capital indicam várias categorias de compra e muitos fornecedores','O atacado de embalagens aumenta o volume de cotações e pedidos'],al:[],sug:'Priorizar: o executivo de contas aborda a diretoria com foco em cotações de matéria-prima e homologação de fornecedores.'}},
+{cnpj:'10.111.213/0001-44',razao:'Autopeças Rota Paulista Ltda.',mun:'São Bernardo do Campo',uf:'SP',porte:'DEMAIS',sit:'ATIVA',cap:25e6,ab:'1998-07-22',p:C('2949-2/99','Fabricação de outras peças e acessórios para veículos automotores'),s:[],qsa:[['J. C. Prado','Sócio-administrador'],['L. M. Prado','Sócia']],fonte:'BrasilAPI',ia:{pts:27,top:['Cadeia automotiva exige homologação e qualificação rigorosa de fornecedores','Compras recorrentes de aço, componentes e serviços industriais','Empresa madura, com capital alto: capacidade de investir em plataforma S2P'],al:[],sug:'Priorizar: abordagem do executivo de contas com caso de uso de homologação e contratos de fornecimento.'}},
+{cnpj:'11.222.333/0001-81',razao:'Metalúrgica Vale Forte Ltda.',mun:'São Paulo',uf:'SP',porte:'DEMAIS',sit:'ATIVA',cap:4.5e6,ab:'2013-06-01',p:C('2539-0/01','Serviços de usinagem, tornearia e solda'),s:[C('2599-3/99','Fabricação de outros produtos de metal')],qsa:[['A. F. Rocha','Sócio-administrador']],fonte:'BrasilAPI',ia:{pts:22,top:['Usinagem sob encomenda: compras de insumos por projeto e por pedido','Muitos fornecedores de matéria-prima e serviços de acabamento'],al:['Capital social moderado para o porte: confirmar capacidade de investimento'],sug:'Priorizar: o SDR confirma o número de fornecedores ativos antes de envolver o executivo de contas.'}},
+{cnpj:'13.141.516/0001-06',razao:'Alimentos Serra Azul Ltda.',mun:'Jundiaí',uf:'SP',porte:'DEMAIS',sit:'ATIVA',cap:null,ab:'2005-09-12',p:C('1091-1/02','Fabricação de produtos de padaria e confeitaria'),s:[],qsa:[['C. R. Alves','Sócia-administradora']],fonte:'ReceitaWS',ia:{pts:21,top:['Indústria de alimentos: compras recorrentes de insumos perecíveis e embalagens','Exigências sanitárias favorecem controle e homologação de fornecedores'],al:['Capital social não informado: capacidade financeira não verificada'],sug:'Priorizar com cautela: confirmar porte real da operação no primeiro contato.'}},
+{cnpj:'16.171.819/0001-51',razao:'Química Fina Paulista S.A.',mun:'Cubatão',uf:'SP',porte:'DEMAIS',sit:'ATIVA',cap:40e6,ab:'1990-04-03',p:C('2029-1/00','Fabricação de produtos químicos orgânicos'),s:[],qsa:[['P. H. Nunes','Diretor-presidente'],['V. S. Nunes','Diretora']],fonte:'BrasilAPI',ia:null},
+{cnpj:'12.131.415/0001-83',razao:'Têxtil Ipiranga Ltda.',mun:'Americana',uf:'SP',porte:'EPP',sit:'ATIVA',cap:8e5,ab:'2019-02-15',p:C('1321-9/00','Tecelagem de fios de algodão'),s:[],qsa:[['E. B. Costa','Sócio-administrador']],fonte:'BrasilAPI',ia:{pts:18,top:['Compra fios e insumos com forte sazonalidade','Base de fornecedores média, concentrada em poucos insumos'],al:['Porte EPP: verificar se o volume de compras justifica uma plataforma S2P'],sug:'Nutrir: o SDR confirma a principal dor (cotações ou controle de gastos) antes de envolver o executivo de contas.'}},
+{cnpj:'20.212.223/0001-20',razao:'Eletrônicos Atibaia Ltda.',mun:'Atibaia',uf:'SP',porte:'DEMAIS',sit:'ATIVA',cap:3e6,ab:'2010-11-30',p:C('9511-8/00','Reparação e manutenção de computadores'),s:[C('2621-3/00','Fabricação de equipamentos de informática')],qsa:[['G. O. Martins','Sócio-administrador']],fonte:'BrasilAPI',ia:{pts:15,top:['A fabricação de equipamentos aparece como atividade secundária','A atividade principal de reparo compra peças sob demanda, em menor escala'],al:['CNAE principal de reparação: a fabricação é só atividade secundária'],sug:'Nutrir: validar se a fabricação é relevante na operação antes de investir na abordagem.'}},
+{cnpj:'14.151.617/0001-12',razao:'Gráfica Ponto Final Ltda.',mun:'Osasco',uf:'SP',porte:'EPP',sit:'ATIVA',cap:1.5e5,ab:'2023-05-20',p:C('1813-0/01','Impressão de material para uso publicitário'),s:[],qsa:[['F. L. Dias','Sócia-administradora']],fonte:'BrasilAPI',ia:{pts:12,top:['Compra papel, tintas e serviços de acabamento','Operação pequena, com poucos fornecedores recorrentes'],al:['Empresa aberta há menos de 5 anos','Capital social baixo para o porte'],sug:'Nutrir com baixa prioridade: conteúdo educativo sobre controle de compras.'}},
+{cnpj:'15.161.718/0001-37',razao:'Móveis Sob Medida Ltda.',mun:'Sorocaba',uf:'SP',porte:'EPP',sit:'ATIVA',cap:6e4,ab:'2025-03-01',p:C('3101-2/00','Fabricação de móveis com predominância de madeira'),s:[],qsa:[['H. K. Silva','Sócio-administrador']],fonte:'BrasilAPI',ia:{pts:8,top:['Compras por projeto, de baixo volume','Poucos fornecedores de madeira e ferragens'],al:['Empresa aberta há menos de 2 anos','Capital social baixo para o porte'],sug:'Monitorar: manter no mapeamento e rever em uma próxima busca.'}},
+{cnpj:'19.202.122/0001-99',razao:'Cerâmica Bandeirante Ltda.',mun:'Itu',uf:'SP',porte:'EPP',sit:'ATIVA',cap:2e6,ab:'2002-01-10',p:C('2342-7/02','Fabricação de azulejos e pisos'),s:[],qsa:[],fonte:null,ia:null},
+{cnpj:'17.181.920/0001-56',razao:'Fundição Aço Forte Ltda.',mun:'São Paulo',uf:'SP',porte:'DEMAIS',sit:'BAIXADA',cap:5e6,ab:'1995-01-01',p:C('2451-2/00','Fundição de ferro e aço'),s:[],qsa:[],fonte:'BrasilAPI',ia:null},
+{cnpj:'18.192.021/0001-11',razao:'Embalagens Nova Era Ltda.',mun:'Guarulhos',uf:'SP',porte:'EPP',sit:'INAPTA',cap:3e5,ab:'2016-01-01',p:C('2221-8/00','Fabricação de laminados planos e tubulares de plástico'),s:[],qsa:[],fonte:'BrasilAPI',ia:null},
+{cnpj:'21.222.324/0001-44',razao:'Têxtil Paulistana Ltda.',mun:'São Paulo',uf:'SP',porte:'DEMAIS',sit:'SUSPENSA',cap:1e6,ab:'2000-01-01',p:C('1330-8/00','Fabricação de tecidos de malha'),s:[],qsa:[],fonte:'BrasilAPI',ia:null},
+{cnpj:'33.444.555/0001-81',razao:'Rede Bom Preço Varejo Ltda.',mun:'Belo Horizonte',uf:'MG',porte:'DEMAIS',sit:'ATIVA',cap:30e6,ab:'2001-08-01',p:C('4711-3/02','Comércio varejista de mercadorias em geral, com predominância de produtos alimentícios'),s:[],qsa:[['S. P. Gomes','Diretor']],fonte:'BrasilAPI',ia:{pts:26,top:['Supermercados: milhares de itens e reposição contínua','Muitos fornecedores e negociações recorrentes'],al:[],sug:'Priorizar: o executivo de contas aborda compras e comercial juntos.'}},
+{cnpj:'44.555.666/0001-81',razao:'Clínica Integrada Sul Ltda.',mun:'Porto Alegre',uf:'RS',porte:'EPP',sit:'ATIVA',cap:9e5,ab:'2015-04-01',p:C('8630-5/03','Atividade médica ambulatorial restrita a consultas'),s:[],qsa:[['D. M. Reis','Sócia-administradora']],fonte:'BrasilAPI',ia:{pts:19,top:['Compra insumos médicos e serviços com exigências de conformidade'],al:['Porte EPP: volume de compras pode ser limitado'],sug:'Nutrir: apresentar o controle de fornecedores homologados.'}},
+{cnpj:'55.666.777/0001-81',razao:'Construtora Alicerce Ltda.',mun:'Santos',uf:'SP',porte:'DEMAIS',sit:'ATIVA',cap:6e6,ab:'2009-02-01',p:C('4120-4/00','Construção de edifícios'),s:[],qsa:[['R. A. Teles','Sócio-administrador']],fonte:'BrasilAPI',ia:{pts:20,top:['Compras por obra, com muitos fornecedores de materiais e serviços'],al:[],sug:'Nutrir: o SDR mapeia as obras em andamento antes do executivo de contas.'}},
+{cnpj:'77.888.999/0001-81',razao:'Hotel Mar Azul Ltda.',mun:'Salvador',uf:'BA',porte:'ME',sit:'ATIVA',cap:5e4,ab:'2023-06-10',p:C('5510-8/01','Hotéis'),s:[],qsa:[['T. N. Brito','Sócia-administradora']],fonte:'BrasilAPI',ia:{pts:10,top:['Compras de insumos e manutenção em pequena escala'],al:['Capital social baixo para o porte'],sug:'Monitorar: baixa prioridade.'}},
+{cnpj:'66.777.888/0001-81',razao:'Agro Cerrado Insumos S.A.',mun:'Rio Verde',uf:'GO',porte:'DEMAIS',sit:'ATIVA',cap:15e6,ab:'2004-05-01',p:C('0115-6/00','Cultivo de soja'),s:[],qsa:[['W. F. Arruda','Diretor']],fonte:'BrasilAPI',ia:{pts:23,top:['Compras sazonais de alto valor: sementes, defensivos e fertilizantes'],al:[],sug:'Priorizar antes da safra: abordar compras de insumos.'}}
+];
+function fmt(v){if(v==null)return 'não informado';if(v>=1e6)return 'R$ '+(v/1e6).toLocaleString('pt-BR',{maximumFractionDigits:1})+' mi';return 'R$ '+Math.round(v/1e3).toLocaleString('pt-BR')+' mil';}
+function anos(iso){const a=new Date(iso+'T12:00:00'),h=new Date(HOJE+'T12:00:00');let n=h.getFullYear()-a.getFullYear();if(h.getMonth()<a.getMonth()||(h.getMonth()===a.getMonth()&&h.getDate()<a.getDate()))n--;return n;}
+const PORTE={DEMAIS:['Demais (médio/grande)',15],EPP:['EPP',8],ME:['ME',3]};
+function objetivo(e){
+const sp=segOf(e.p.cod);let best=[null,0,null];e.s.forEach(c=>{const g=segOf(c.cod);if(g[1]>best[1])best=[g[0],g[1],c.cod];});
+const sec=Math.floor(best[1]/2);const cn=Math.max(sp[1],sec);
+const cnDet=sp[1]>=sec?(sp[0]?'CNAE principal de '+sp[0]:'CNAE fora da tabela'):'secundário '+best[2]+' ('+best[0]+') vale metade';
+const pend=[];const pp=PORTE[e.porte][1];let cp=0;
+if(e.cap==null)pend.push('capital social não informado pela Receita');else cp=e.cap>=1e7?10:e.cap>=1e6?7:e.cap>=1e5?4:1;
+const n=anos(e.ab);const mt=n>=10?15:n>=5?10:n>=2?5:0;
+const itens=[{nome:'Aderência do CNAE',det:cnDet,pts:cn,max:30},{nome:'Capacidade financeira',det:'porte '+PORTE[e.porte][0]+' ('+pp+') + capital '+fmt(e.cap)+' ('+cp+')',pts:pp+cp,max:25},{nome:'Maturidade operacional',det:n+(n===1?' ano':' anos')+' desde a abertura',pts:mt,max:15}];
+itens.forEach(i=>{i.pct=Math.round(i.pts/i.max*100);});
+return{total:cn+pp+cp+mt,itens,pend};
 }
-function bloco(r,aj){
-const tem=!!aj&&!r.elim&&r.score!=null;const at=tem?clamp(r.score+aj.pontos):null;const s=tem?(aj.pontos>0?'+':'')+aj.pontos:'—';const fa=tem?faixaDe(at):r.faixa;
-return{base:r.score==null?'—':String(r.score),ajTxt:s,ajMotivo:tem?aj.motivo:(r.elim?'Empresa eliminada: a IA não ajusta.':'Sem ajuste da IA. A primeira reanálise ocorre 30 dias após a avaliação.'),atual:tem?String(at):'—',atualDesc:tem?'Score base ajustado pela IA em '+s+' pontos com base em reanálise. Veja o motivo ao lado.':'sem ajuste da IA',faixa:fa,mudou:tem&&fa!==r.faixa,mudTxt:tem&&fa!==r.faixa?'Mudança de faixa: '+r.faixa+' → '+fa:'',key:tem?at:r.score};
-}
-function justif(e,r,ia){
-let t;
-if(r.elim)t='Empresa eliminada: '+r.elim+'. Com critério eliminatório, o score base é 0 e a aderência é baixa.';
-else if(r.semScore)t='Nenhum dos 3 critérios tem dado válido, então não há score. Preencha segmento, volume anual e pedidos por mês.';
-else{t=r.crit.map(c=>c.pts==null?c.nome+' ficou fora do cálculo ('+c.det+')':c.nome+' ('+c.det+') vale '+c.pts).join('; ')+'. Média '+r.media+(r.red?', menos '+r.red+' pontos por dados ausentes':'')+': score base '+r.score+', aderência '+r.faixa+'.';
-if(ia)t='Empresa de porte '+String(e.porte||'não informado').toLowerCase()+' em '+(e.municipio||'—')+'/'+(e.uf||'—')+'. '+t+(r.faixa==='alta'?' Perfil de compras recorrentes e muitos fornecedores, alinhado a uma plataforma Source-to-Pay.':r.faixa==='média'?' Há potencial, mas a intensidade de compras ainda precisa ser confirmada.':' O potencial de compras é baixo para uma plataforma Source-to-Pay neste momento.');}
-return t;
-}
-function sug(r,ia){
-if(!ia)return 'Indisponível: a análise da IA não respondeu. O score base continua válido.';
-if(r.elim)return 'Não abordar. Revisar só se uma nova consulta mudar os dados que causaram a eliminação.';
-if(r.semScore)return 'Completar os dados antes de qualquer abordagem.';
-let s=r.faixa==='alta'?'Priorizar: o executivo de contas faz o primeiro contato, com diagnóstico do processo de compras e da homologação de fornecedores.':r.faixa==='média'?'Nutrir: o SDR confirma a principal dor (controle de gastos, cotações ou contratos) antes de envolver o executivo de contas.':'Monitorar: manter no mapeamento e rever na próxima reanálise, sem abordagem ativa agora.';
-if(r.inc)s+=' Antes, completar: '+r.pend+'.';return s;
-}
+const faixaDe=s=>s>=71?'alta':s>=50?'média':'baixa';
+function chip(f){if(f==='alta')return{bg:'#DDF3EE',fg:'#0B5E57',label:'Alta'};if(f==='média')return{bg:'#FCEBD7',fg:'#7A3A06',label:'Média'};return{bg:'#E7EAEE',fg:'#3A4350',label:'Baixa'};}
+const FILTRO0={macro:'Sudeste',uf:'SP',mun:'',seg:'Manufatura',cnae:'',ME:false,EPP:true,DEMAIS:true,frase:''};
+const ETAPAS=['Buscando empresas na base pública','Verificando situação cadastral (só ATIVA segue)','Enriquecendo por CNPJ: BrasilAPI → ReceitaWS','Calculando o Score objetivo (Receita)','Analisando o contexto com IA'];
+const norm=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().trim();
 class Component extends DCLogic {
-constructor(props){super(props);this.state={tab:'prosp',fPorte:'Grande',fMacro:'',fUf:'SP',fSeg:'Manufatura',busca:{porte:'Grande',macro:'',uf:'SP',seg:'Manufatura'},form:{...VAZIO},enriq:'idle',calc:null,salvo:false,erro:'',saved:[],rUf:'',rSeg:'',rPorte:'',rFaixa:'',rInc:false,sel:'a'};}
-componentWillUnmount(){clearTimeout(this.t);}
-todos(){return SEED.concat(this.state.saved);}
-setForm(k){return ev=>this.setState({form:{...this.state.form,[k]:ev.target.value},calc:null,salvo:false,erro:''});}
-consultar(cnpj){
-const base={...VAZIO,cnpj};clearTimeout(this.t);
-if(!cnpjOk(cnpj)){this.setState({form:base,enriq:'invalido',calc:null,salvo:false,erro:''});return;}
-this.setState({form:base,enriq:'consultando',calc:null,salvo:false,erro:''});
-this.t=setTimeout(()=>{const p=PROSP.concat(SEED).find(x=>dig(x.cnpj)===dig(cnpj));
-if(p&&p.enriq!=='manual')this.setState({form:{...base,nome:p.nome,municipio:p.municipio,uf:p.uf,porte:p.porte,situacao:p.situacao,segmento:p.segmento}, enriq:'ok'});else this.setState({enriq:'falhou'});},700);
+constructor(props){super(props);this.state={tela:'filtros',f:{...FILTRO0},err:{},busca:null,etapa:0,fFaixa:'',fInc:false,sel:null};}
+componentWillUnmount(){clearInterval(this.iv);}
+setF(k,chk){return ev=>this.setState({f:{...this.state.f,[k]:chk?ev.target.checked:ev.target.value},err:{}});}
+buscar(){
+const f=this.state.f;const err={regiao:!f.macro&&!f.uf&&!f.mun.trim(),seg:!f.seg&&!dig(f.cnae),porte:!f.ME&&!f.EPP&&!f.DEMAIS};
+if(err.regiao||err.seg||err.porte){this.setState({err});return;}
+clearInterval(this.iv);this.setState({busca:{...f},tela:'ranking',etapa:0,sel:null,fFaixa:'',fInc:false,err:{}});
+this.iv=setInterval(()=>{const n=this.state.etapa+1;this.setState({etapa:n});if(n>=ETAPAS.length)clearInterval(this.iv);},550);
 }
-calcular(){
-const s=this.state;
-if(s.enriq==='idle'||s.enriq==='consultando'){this.setState({erro:'Consulte o CNPJ antes de calcular.'});return;}
-if(s.enriq==='falhou'&&(!s.form.nome||!s.form.municipio||!s.form.uf)){this.setState({erro:'Preencha razão social, município e UF manualmente.'});return;}
-if(!s.form.segmento){this.setState({erro:'Selecione o segmento. Use “Não sei” se não souber.'});return;}
-this.setState({calc:{...s.form,enriq:s.enriq==='falhou'?'manual':'ok'},erro:'',salvo:false});
+resultado(b,iaOn){
+const cn=dig(b.cnae);
+const cands=BASE.filter(e=>(!b.macro||MACRO[e.uf]===b.macro)&&(!b.uf||e.uf===b.uf)&&(!b.mun.trim()||norm(e.mun).includes(norm(b.mun)))&&b[e.porte]&&(cn?[e.p].concat(e.s).some(c=>dig(c.cod).startsWith(cn)):[e.p].concat(e.s).some(c=>segOf(c.cod)[0]===b.seg)));
+const desc=cands.filter(e=>e.sit!=='ATIVA'),ativos=cands.filter(e=>e.sit==='ATIVA');
+const falhas=ativos.filter(e=>!e.fonte),ok=ativos.filter(e=>e.fonte);
+const rows=ok.map(e=>{const o=objetivo(e);const ia=iaOn?e.ia:null;const total=o.total+(ia?ia.pts:0);return{e,o,ia,total,faixa:faixaDe(total)};});
+rows.sort((x,y)=>(y.total-x.total)||(y.o.total-x.o.total)||((y.e.cap||0)-(x.e.cap||0)));
+rows.forEach((r,i)=>{r.pos=i+1;});
+return{cands,desc,falhas,rows};
 }
-salvar(){const c=this.state.calc;if(!c)return;const id='n'+Date.now();
-this.setState({saved:this.state.saved.concat([{...c,id,data:'2026-12-14',ajuste:null}]),salvo:true,sel:id});}
 renderVals(){
-const s=this.state,ia=!(this.props.iaIndisponivel??false);
-const tab=k=>s.tab===k?{bg:'#1D4ED8',fg:'#FFFFFF'}:{bg:'transparent',fg:'#3A4350'};
-const sv=k=>ev=>this.setState({[k]:ev.target.value});
-const todos=this.todos();const aval=new Set(todos.map(r=>dig(r.cnpj)));const b=s.busca;
-const prosp=PROSP.filter(p=>!aval.has(dig(p.cnpj))&&(!b.porte||p.porte===b.porte)&&(!b.macro||MACRO[p.uf]===b.macro)&&(!b.uf||p.uf===b.uf)&&(!b.seg||p.segmento===b.seg)).map(p=>({...p,sitColor:p.situacao==='Ativa'?'#0B5E57':'#8F1D1D',qualificar:()=>{this.setState({tab:'qual'});this.consultar(p.cnpj);}}));
-const filtrosTxt=[b.porte?'porte '+b.porte.toLowerCase():'qualquer porte',b.macro,b.uf,b.seg||'todos os segmentos'].filter(Boolean).join(' · ');
-const on={};Object.keys(VAZIO).forEach(k=>on[k]=this.setForm(k));
-let q={nome:'',chip:chip(null),elim:false,elimTxt:'',inc:false,pend:'',bl:bloco({score:null},null),crit:[],conta:'',j:'',jLabel:'',sug:''};
-if(s.calc){const r=calc(s.calc);q={nome:s.calc.nome||s.calc.cnpj,chip:chip(r.faixa),elim:!!r.elim,elimTxt:r.elim||'',inc:!!r.inc,pend:r.pend,bl:bloco(r,null),crit:r.crit,conta:r.conta,j:justif(s.calc,r,ia),jLabel:ia?'Justificativa (IA)':'Justificativa (regra)',sug:sug(r,ia)};}
-const rows=todos.map(r=>{const res=calc(r);const bl=bloco(res,r.ajuste);return{r,res,bl,vol:Number(r.volume)>0?Number(r.volume):(FAIXA[r.faixa]?FAIXA[r.faixa].mid:0)};});
-rows.sort((x,y)=>((y.bl.key??-1)-(x.bl.key??-1))||(y.vol-x.vol)||(y.r.data>x.r.data?1:y.r.data<x.r.data?-1:0));
-rows.forEach((x,i)=>{x.pos=i+1;});
-const st=x=>x.res.elim?{txt:'Eliminado',bg:'#FBE4E4',fg:'#8F1D1D'}:x.res.inc?{txt:'Dados incompletos a revisar',bg:'#FCEBD7',fg:'#7A3A06'}:{txt:'Completo',bg:'#E7EAEE',fg:'#3A4350'};
-const vis=rows.filter(x=>(!s.rUf||x.r.uf===s.rUf)&&(!s.rSeg||x.r.segmento===s.rSeg)&&(!s.rPorte||x.r.porte===s.rPorte)&&(!s.rFaixa||x.bl.faixa===s.rFaixa)&&(!s.rInc||x.res.inc));
-const rank=vis.map(x=>({pos:x.pos,nome:x.r.nome,local:x.r.municipio+' / '+x.r.uf,seg:x.r.segmento==='Outro'?'Outro: '+(x.r.segmentoOutro||'—'):x.r.segmento,porte:x.r.porte||'—',base:x.bl.base,aj:x.bl.ajTxt,atual:x.bl.atual,chip:chip(x.bl.faixa),mudTxt:x.bl.mudou?'mudou de faixa':'',st:st(x),rowBg:x.r.id===s.sel?'#EEF3FF':'#FFFFFF',ver:()=>this.setState({sel:x.r.id})}));
-const dx=rows.find(x=>x.r.id===s.sel);let d=null;
-if(dx){const r=dx.r,res=dx.res,bl=dx.bl;const hist=[];if(r.ajuste&&!res.elim)hist.push({data:fmtData(r.reanalise),origem:'Reanálise (30 dias)',base:bl.base,aj:bl.ajTxt,atual:bl.atual});hist.push({data:fmtData(r.data),origem:'Manual',base:bl.base,aj:'—',atual:'—'});
-d={nome:r.nome,cnpj:r.cnpj,local:r.municipio+' / '+r.uf,porte:(r.porte||'—').toLowerCase(),seg:r.segmento==='Outro'?'Outro: '+(r.segmentoOutro||'—'):r.segmento,chip:chip(bl.faixa),bl,elim:!!res.elim,elimTxt:res.elim||'',inc:!!res.inc,pend:res.pend,j:justif(r,res,ia),jLabel:ia?'Justificativa (IA)':'Justificativa (regra)',sug:sug(res,ia),hist,prox:prox(r.reanalise||r.data)};}
-const incCount=rows.filter(x=>x.res.inc).length;
-return{
-tabP:tab('prosp'),tabQ:tab('qual'),tabR:tab('rank'),isProsp:s.tab==='prosp',isQual:s.tab==='qual',isRank:s.tab==='rank',
-goProsp:()=>this.setState({tab:'prosp'}),goQual:()=>this.setState({tab:'qual'}),goRank:()=>this.setState({tab:'rank'}),
-fPorte:s.fPorte,fMacro:s.fMacro,fUf:s.fUf,fSeg:s.fSeg,onFPorte:sv('fPorte'),onFMacro:sv('fMacro'),onFUf:sv('fUf'),onFSeg:sv('fSeg'),
-buscar:()=>this.setState({busca:{porte:s.fPorte,macro:s.fMacro,uf:s.fUf,seg:s.fSeg}}),
-prosp,temProsp:prosp.length>0,semProsp:prosp.length===0,prospCount:prosp.length===1?'1 empresa encontrada':prosp.length+' empresas encontradas',filtrosTxt,
-form:s.form,on,lock:s.enriq!=='falhou',isOutro:s.form.segmento==='Outro',
-eConsultando:s.enriq==='consultando',eOk:s.enriq==='ok',eFalhou:s.enriq==='falhou',eInvalido:s.enriq==='invalido',
-consultarAtual:()=>this.consultar(s.form.cnpj),calcular:()=>this.calcular(),limpar:()=>{clearTimeout(this.t);this.setState({form:{...VAZIO},enriq:'idle',calc:null,salvo:false,erro:''});},
-temErro:!!s.erro,erro:s.erro,semCalc:!s.calc,temCalc:!!s.calc,q,iaOff:!ia,podeSalvar:!!s.calc&&!s.salvo,salvo:s.salvo,salvar:()=>this.salvar(),
-rUf:s.rUf,rSeg:s.rSeg,rPorte:s.rPorte,rFaixa:s.rFaixa,rInc:s.rInc,onRUf:sv('rUf'),onRSeg:sv('rSeg'),onRPorte:sv('rPorte'),onRFaixa:sv('rFaixa'),onRInc:ev=>this.setState({rInc:ev.target.checked}),
-incCount,rank,temRank:rank.length>0,semRank:rank.length===0,rankCount:rank.length+' de '+rows.length+' empresas avaliadas',
-temDet:!!d,d:d||{nome:'',cnpj:'',local:'',porte:'',seg:'',chip:chip(null),bl:bloco({score:null},null),elim:false,elimTxt:'',inc:false,pend:'',j:'',jLabel:'',sug:'',hist:[],prox:''}
-};
+const s=this.state,iaOn=!(this.props.iaIndisponivel??false),f=s.f;
+const tab=k=>s.tela===k?{bg:'#1D4ED8',fg:'#FFFFFF'}:{bg:'transparent',fg:'#3A4350'};
+const on={};['macro','uf','mun','seg','cnae','frase'].forEach(k=>on[k]=this.setF(k,false));['ME','EPP','DEMAIS'].forEach(k=>on[k]=this.setF(k,true));
+const fc=f.frase.length;
+const base={tab1:tab('filtros'),tab2:tab('ranking'),isFiltros:s.tela==='filtros',isRanking:s.tela==='ranking',semBusca:!s.busca,
+goFiltros:()=>this.setState({tela:'filtros'}),goRanking:()=>{if(s.busca)this.setState({tela:'ranking'});},
+f,on,err:{regiao:!!s.err.regiao,seg:!!s.err.seg,porte:!!s.err.porte},fraseCont:fc,fraseCor:fc>=200?'#8F1D1D':'#4A5361',
+buscar:()=>this.buscar(),limpar:()=>this.setState({f:{...FILTRO0,macro:'',uf:'',seg:'',EPP:false,DEMAIS:false},err:{}})};
+const b=s.busca;
+const vazio={temDossie:false,resumo:'',fraseResumo:'',processando:false,pronto:false,etapaTxt:'',etapaPct:0,etapas:[],stats:[],nada:false,temAtivos:false,rank:[],semLinhas:false,temFalhas:false,falhas:[],fFaixa:'',fInc:false,onFFaixa:()=>{},onFInc:()=>{},d:{itens:[],qsa:[],topicos:[],alertas:[],chip:chip('baixa')}};
+if(!b)return{...base,...vazio};
+const portes=['ME','EPP','DEMAIS'].filter(k=>b[k]).map(k=>PORTE[k][0]).join(', ');
+const resumo=[[b.mun,b.uf,b.macro].filter(Boolean).join(' / '),dig(b.cnae)?'CNAE '+b.cnae:b.seg,'porte '+portes].join(' · ');
+const proc=s.etapa<ETAPAS.length;
+const etapas=ETAPAS.map((t,i)=>({txt:t,marca:i<s.etapa?'✓':i===s.etapa?'›':'·',cor:i<=s.etapa?'#151A22':'#6B7482'}));
+const R=this.resultado(b,iaOn);
+const incN=R.rows.filter(r=>r.o.pend.length).length+R.falhas.length,iaPend=R.rows.filter(r=>!r.ia).length;
+const stats=[{n:R.cands.length,txt:'candidatas encontradas',cor:'#151A22'},{n:R.desc.length,txt:'descartadas (situação diferente de ATIVA)',cor:'#8F1D1D'},{n:R.rows.length,txt:'no ranking',cor:'#1E3A8A'},{n:incN,txt:'dados incompletos a revisar',cor:'#7A3A06'},{n:iaPend,txt:'com análise da IA pendente',cor:'#3A4350'}];
+const vis=R.rows.filter(r=>(!s.fFaixa||r.faixa===s.fFaixa)&&(!s.fInc||r.o.pend.length));
+const selRow=R.rows.find(r=>r.e.cnpj===s.sel)||R.rows[0];
+const rank=vis.map(r=>{const st=[];if(r.o.pend.length)st.push({txt:'Dados incompletos a revisar',bg:'#FCEBD7',fg:'#7A3A06'});if(!r.ia)st.push({txt:'Análise da IA pendente',bg:'#E7EAEE',fg:'#3A4350'});if(!st.length)st.push({txt:'Completo',bg:'#DDF3EE',fg:'#0B5E57'});
+return{pos:r.pos,razao:r.e.razao,local:r.e.mun+' / '+r.e.uf,cnpj:r.e.cnpj,porte:PORTE[r.e.porte][0],obj:r.o.total,ctx:r.ia?r.ia.pts:'pendente',ctxDe:r.ia?'/30':'',ctxCor:r.ia?'#151A22':'#4A5361',total:r.total,chip:chip(r.faixa),st,bg:selRow&&r.e.cnpj===selRow.e.cnpj?'#EEF3FF':'#FFFFFF',ver:()=>this.setState({sel:r.e.cnpj})};});
+let d=vazio.d;
+if(selRow){const e=selRow.e,ia=selRow.ia;d={pos:selRow.pos,razao:e.razao,cnpj:e.cnpj,situacao:e.sit,local:e.mun+' / '+e.uf,porte:PORTE[e.porte][0],capital:fmt(e.cap),abertura:e.ab.split('-').reverse().join('/')+' ('+anos(e.ab)+' anos)',cnaeP:e.p.cod+' · '+e.p.desc,cnaesS:e.s.length?e.s.map(c=>c.cod+' · '+c.desc).join('; '):'nenhum',
+qsa:e.qsa.length?e.qsa.map(q=>({nome:q[0],qual:q[1]})):[{nome:'Não informado',qual:'—'}],fonte:e.fonte==='ReceitaWS'?'ReceitaWS (fallback: BrasilAPI não respondeu)':'BrasilAPI',consulta:'16/12/2026',
+total:selRow.total,chip:chip(selRow.faixa),obj:selRow.o.total,itens:selRow.o.itens,temPend:selRow.o.pend.length>0,pend:selRow.o.pend.join('; '),
+temIa:!!ia,iaPend:!ia,ctx:ia?ia.pts:'—',ctxDe:ia?'/30':'',ctxSoma:ia?ia.pts:'0 (pendente)',topicos:ia?ia.top:[],alertas:ia?ia.al:[],temAlertas:!!ia&&ia.al.length>0,semAlertas:!!ia&&!ia.al.length,sug:ia?ia.sug:''};}
+return{...base,temDossie:!!selRow,resumo,fraseResumo:b.frase.trim()?'“'+b.frase.trim()+'”':'descrição padrão da plataforma Source-to-Pay',
+processando:proc,pronto:!proc,etapaTxt:proc?ETAPAS[s.etapa]+'…':'',etapaPct:Math.round(s.etapa/ETAPAS.length*100),etapas,stats,
+nada:R.rows.length===0&&R.falhas.length===0,temAtivos:R.rows.length>0||R.falhas.length>0,rank,semLinhas:R.rows.length>0&&vis.length===0,
+temFalhas:R.falhas.length>0,falhas:R.falhas.map(e=>({razao:e.razao,local:e.mun+' / '+e.uf,cnpj:e.cnpj})),
+fFaixa:s.fFaixa,fInc:s.fInc,onFFaixa:ev=>this.setState({fFaixa:ev.target.value}),onFInc:ev=>this.setState({fInc:ev.target.checked}),d};
 }
 }
 </script>
