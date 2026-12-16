@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% from "_icones.html" import icone %}
+{% from "_resumo.html" import linha_turno %}
+{% set pagina = "historico" %}
+{% block titulo %}Relatório de ganhos{% endblock %}
+{% block conteudo %}
+  {# CA12.3 e CA12.4 (D25): Dia, Semana ou Mês, com o líquido de cada dia e o detalhe. #}
+  <div class="titulo-pagina">
+    <a class="voltar" href="/turnos">{{ icone("arrow-left") }}Histórico</a>
+    <h1>Relatório de ganhos</h1>
+  </div>
+  <nav class="segmentos tres" aria-label="Período">
+    {% for chave, nome in (("dia", "Dia"), ("semana", "Semana"), ("mes", "Mês")) %}
+    <a href="/relatorio?periodo={{ chave }}&data={{ inicio.isoformat() }}"{% if periodo == chave %} aria-current="page"{% endif %}>{{ nome }}</a>
+    {% endfor %}
+  </nav>
+
+  <section class="painel relatorio" aria-label="Ganhos do período">
+    <nav class="seletor" aria-label="Escolher o período">
+      <a class="seta" href="/relatorio?periodo={{ periodo }}&data={{ anterior.isoformat() }}" aria-label="Período anterior">{{ icone("chevron-left") }}</a>
+      <span class="periodo-atual">{{ titulo }}</span>
+      <a class="seta" href="/relatorio?periodo={{ periodo }}&data={{ seguinte.isoformat() }}" aria-label="Período seguinte">{{ icone("chevron-right") }}</a>
+    </nav>
+    <div class="destaque">
+      <span class="rotulo">Sobrou de verdade</span>
+      <span class="valor{% if soma and soma.liquido < 0 %} negativo{% endif %}">{{ (soma.liquido if soma else zero) | reais }}</span>
+      {% if soma %}<span class="conta">{{ soma.ganho | reais }} − {{ soma.combustivel | reais }} combustível − {{ soma.manutencao | reais }} manutenção</span>
+      {% else %}<span class="conta">Feche um turno para ver seus ganhos aqui</span>{% endif %}
+    </div>
+    {% if barras %}
+    <ol class="barras {{ periodo }}" aria-label="Líquido de cada dia">
+      {% for b in barras %}
+      <li class="barra" aria-label="{{ b.rotulo }}, {{ b.valor | reais }}" style="--altura: {{ b.altura }}%"><span class="coluna{% if b.valor < 0 %} negativa{% endif %}"></span><span class="dia">{{ b.curto }}</span></li>
+      {% endfor %}
+    </ol>
+    {% endif %}
+  </section>
+
+  <section class="cartao detalhe-ganhos">
+    <h2>Detalhe dos ganhos</h2>
+    <p class="sub">De onde veio e o que sobrou no período</p>
+    <ul class="linhas-detalhe">
+      <li><span>Corridas feitas</span><strong>{{ corridas }}</strong></li>
+      <li><span>Ganho bruto</span><strong>{{ (soma.ganho if soma else zero) | reais }}</strong></li>
+      <li><span>Ganho líquido</span><strong>{{ (soma.liquido if soma else zero) | reais }}</strong></li>
+    </ul>
+    {% if soma %}
+    <dl class="resumo claro">
+      <div><dt>R$/hora líquido</dt><dd>{{ soma.rs_hora_liquido | reais }}</dd></div>
+      <div><dt>R$/hora bruto</dt><dd>{{ soma.rs_hora_bruto | reais }}</dd></div>
+      <div><dt>R$/km líquido</dt><dd>{{ soma.rs_km_liquido | reais if soma.rs_km_liquido is not none else "—" }}</dd></div>
+      <div><dt>R$/km bruto</dt><dd>{{ soma.rs_km_bruto | reais if soma.rs_km_bruto is not none else "—" }}</dd></div>
+      <div><dt>Km rodados</dt><dd>{{ soma.km | km_br }}</dd></div>
+      <div><dt>Horas</dt><dd>{{ soma.duracao | horas }}</dd></div>
+    </dl>
+    {% endif %}
+  </section>
+
+  {% if periodo == "dia" and turnos %}
+  <ul class="lista turnos">
+    {% for t in turnos %}
+    {{ linha_turno(t) }}
+    {% endfor %}
+  </ul>
+  {% endif %}
+{% endblock %}

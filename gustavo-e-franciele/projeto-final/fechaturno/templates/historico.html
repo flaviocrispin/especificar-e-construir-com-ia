@@ -1,12 +1,12 @@
 {% extends "base.html" %}
 {% from "_icones.html" import icone %}
-{% from "_resumo.html" import painel_soma, linha_turno %}
+{% from "_resumo.html" import linha_turno %}
 {% set pagina = "historico" %}
 {% block titulo %}Histórico{% endblock %}
 {% block conteudo %}
   <div class="titulo-pagina">
     <h1>Histórico</h1>
-    <p class="sub">Do mais recente ao mais antigo. Toque num turno para ver os detalhes.</p>
+    <p class="sub">Uma semana por vez. Toque num turno para ver os detalhes.</p>
   </div>
   <nav class="segmentos" aria-label="Ver por">
     <a href="/turnos" aria-current="page">Turnos</a>
@@ -22,10 +22,43 @@
     <a class="botao" href="/turnos/novo">Fechar o primeiro turno</a>
   </section>
   {% else %}
-  {# CA6.6 e D23: a semana do turno mais recente, de segunda a domingo, com a conta inteira. #}
+  {# CA6.6, CA12.1 e CA12.2 (D23, D25): uma semana por vez, com a conta inteira e a meta. #}
   {% set s = semana.soma %}
-  {{ painel_soma(s, "Semana de " ~ semana.inicio.strftime("%d/%m") ~ " a " ~ semana.fim.strftime("%d/%m") ~ " · " ~ s.turnos ~ (" turnos" if s.turnos > 1 else " turno"), "Resumo da semana") }}
+  {% set m = semana.meta %}
+  <section class="painel semana" aria-label="Resumo da semana">
+    <nav class="seletor" aria-label="Escolher a semana">
+      <a class="seta" href="/turnos?semana={{ semana.anterior.isoformat() }}" aria-label="Semana anterior">{{ icone("chevron-left") }}</a>
+      <details class="escolher">
+        <summary>{{ semana.inicio.strftime("%d/%m") }} a {{ semana.fim.strftime("%d/%m") }}{{ icone("chevron-down") }}</summary>
+        <ul>
+          {% for o in semana.opcoes %}
+          <li><a href="/turnos?semana={{ o.segunda.isoformat() }}"{% if o.segunda == semana.inicio %} aria-current="true"{% endif %}>{{ o.rotulo }}</a></li>
+          {% endfor %}
+        </ul>
+      </details>
+      <a class="seta" href="/turnos?semana={{ semana.seguinte.isoformat() }}" aria-label="Semana seguinte">{{ icone("chevron-right") }}</a>
+    </nav>
 
+    <div class="destaque">
+      <span class="rotulo">Semana de {{ semana.inicio.strftime("%d/%m") }} a {{ semana.fim.strftime("%d/%m") }}{% if s %} · {{ s.turnos }} turno{{ "s" if s.turnos > 1 }}{% endif %}</span>
+      <span class="valor{% if s and s.liquido < 0 %} negativo{% endif %}">{{ (s.liquido if s else zero) | reais }}</span>
+      {% if s %}<span class="conta">{{ s.ganho | reais }} − {{ s.combustivel | reais }} combustível − {{ s.manutencao | reais }} manutenção</span>{% endif %}
+    </div>
+
+    {% if m %}
+    <div class="meta">
+      <div class="meta-topo"><span>Sua meta: {{ m.valor | reais }}</span><strong>{{ m.porcento }}%</strong></div>
+      <meter class="meta-barra" min="0" max="{{ m.valor | decimal_html }}" value="{{ m.liquido | decimal_html }}" aria-label="Quanto da meta da semana já sobrou"></meter>
+      <p>{% if m.faltam %}Faltam {{ m.faltam | reais }}{% if m.horas %}: cerca de {{ m.horas }}h no ritmo desta semana ({{ m.ritmo | reais }}/h){% endif %}{% else %}Meta batida{% endif %} · <a href="/perfil/metas">Editar meta</a></p>
+    </div>
+    {% else %}
+    <p class="meta-vazia">{{ icone("target") }}Quer acompanhar a semana contra uma meta? <a href="/perfil/metas">Definir meta</a></p>
+    {% endif %}
+
+    <a class="botao no-painel" href="/relatorio?periodo=semana&data={{ semana.inicio.isoformat() }}">{{ icone("report") }}Ver relatório de ganhos</a>
+  </section>
+
+  {% if dias %}
   {# CA6.1: data, horário, líquido, R$/km líquido e R$/hora líquido. #}
   {# CA6.5: dia com dois turnos ou mais ganha uma linha de total antes deles, que abre a página do dia. #}
   <ul class="lista turnos">
@@ -39,5 +72,8 @@
     {% endfor %}
     {% endfor %}
   </ul>
+  {% else %}
+  <p class="sub vazio-semana">Nenhum turno nesta semana.</p>
+  {% endif %}
   {% endif %}
 {% endblock %}

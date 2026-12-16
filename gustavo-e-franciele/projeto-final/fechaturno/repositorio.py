@@ -31,7 +31,8 @@ CREATE TABLE IF NOT EXISTS usuarios (
     tipo_veiculo TEXT NOT NULL DEFAULT '',
     apelido TEXT NOT NULL DEFAULT '',
     apps TEXT NOT NULL DEFAULT '',
-    periodos TEXT NOT NULL DEFAULT ''
+    periodos TEXT NOT NULL DEFAULT '',
+    meta_semana TEXT NOT NULL DEFAULT ''
 );
 
 -- Um perfil por usuário. Dinheiro e medidas como texto ("5.89") para virar Decimal exato.
@@ -107,6 +108,7 @@ _COLUNAS_NOVAS = {
         "apelido": "TEXT NOT NULL DEFAULT ''",
         "apps": "TEXT NOT NULL DEFAULT ''",  # revisão D18: aplicativos em que a pessoa trabalha
         "periodos": "TEXT NOT NULL DEFAULT ''",  # revisão D19: horários de manhã, almoço, janta e madrugada
+        "meta_semana": "TEXT NOT NULL DEFAULT ''",  # revisão D25: meta da semana, sobre o líquido
     },
     "manutencoes": {"marca": "TEXT NOT NULL DEFAULT ''"},  # revisão D20
     "perfis": {"tipo_veiculo": "TEXT NOT NULL DEFAULT ''", "apelido": "TEXT NOT NULL DEFAULT ''"},
@@ -532,3 +534,15 @@ def obter_periodos(conn, usuario_id):
             if nome in periodos:
                 periodos[nome] = (time.fromisoformat(inicio), time.fromisoformat(fim))
     return periodos
+
+
+def salvar_meta_semana(conn, usuario_id, meta):
+    """Guarda a meta da semana na conta (CA12.1); None apaga a meta."""
+    with conn:
+        conn.execute("UPDATE usuarios SET meta_semana = ? WHERE id = ?", (_texto(meta) or "", usuario_id))
+
+
+def obter_meta_semana(conn, usuario_id):
+    """Meta da semana da pessoa, ou None se ela não definiu."""
+    linha = conn.execute("SELECT meta_semana FROM usuarios WHERE id = ?", (usuario_id,)).fetchone()
+    return _decimal(linha["meta_semana"]) if linha and linha["meta_semana"] else None

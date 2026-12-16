@@ -674,3 +674,57 @@ body.com-tutorial main { padding-bottom: 340px; }
 .confirmar .alerta { display: inline-grid; place-items: center; width: 48px; height: 48px; border-radius: 999px; background: var(--prejuizo-fundo); color: var(--prejuizo); }
 .confirmar .alerta .icone { width: 26px; height: 26px; }
 @media (min-width: 900px) { .painel.semana .resumo { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+
+/* ===== Histórico por semana, meta e relatório (CA12.1 a CA12.4, D25) ===== */
+/* Seletor de período dentro do painel: setas grandes para o polegar e a lista de semanas */
+.seletor { display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px; align-items: center; gap: var(--e2); margin: calc(-1 * var(--e2)) 0 0; }
+.seletor .seta { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 999px; background: var(--asfalto-2); color: var(--no-asfalto); }
+.seletor .seta:hover { background: #2c3644; }
+.seletor .periodo-atual, .seletor summary { justify-self: center; font-weight: 700; color: var(--no-asfalto); }
+.escolher { position: relative; justify-self: center; }
+.escolher summary { display: inline-flex; align-items: center; gap: var(--e1); min-height: 44px; padding: 0 var(--e3); border-radius: 999px; cursor: pointer; list-style: none; }
+.escolher summary::-webkit-details-marker { display: none; }
+.escolher summary .icone { width: 18px; height: 18px; transition: transform 0.15s; }
+.escolher[open] summary .icone { transform: rotate(180deg); }
+.escolher ul { position: absolute; z-index: 5; top: calc(100% + 6px); left: 50%; transform: translateX(-50%); width: max-content; min-width: 240px; max-height: 320px; overflow: auto; margin: 0; padding: var(--e2); list-style: none; border-radius: var(--raio-campo); background: var(--papel); box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35); }
+.escolher ul a { display: block; padding: 12px var(--e3); border-radius: 8px; color: var(--tinta); text-decoration: none; }
+.escolher ul a:hover { background: var(--papel-2); }
+.escolher ul a[aria-current] { background: var(--sinal-fundo); color: var(--sinal-texto); font-weight: 700; }
+
+/* Meta da semana: barra larga e o que falta em palavras */
+.meta { display: grid; gap: var(--e2); padding: var(--e4); border-radius: var(--raio-campo); background: var(--asfalto-2); }
+.meta-topo { display: flex; justify-content: space-between; align-items: baseline; color: var(--no-asfalto-suave); font-size: var(--t-legenda); }
+.meta-topo strong { color: var(--no-asfalto); font: 700 20px/1 var(--fonte-numero); }
+meter.meta-barra { -webkit-appearance: none; appearance: none; display: block; width: 100%; height: 12px; border: 0; border-radius: 999px; background: #10151c; overflow: hidden; }
+meter.meta-barra::-webkit-meter-bar { height: 12px; border: 0; border-radius: 999px; background: #10151c; }
+meter.meta-barra::-webkit-meter-optimum-value,
+meter.meta-barra::-webkit-meter-suboptimum-value,
+meter.meta-barra::-webkit-meter-even-less-good-value { background: #3ddc84; border-radius: 999px; }
+meter.meta-barra::-moz-meter-bar { background: #3ddc84; border-radius: 999px; }
+.meta p, .meta-vazia { margin: 0; color: var(--no-asfalto-suave); font-size: var(--t-legenda); }
+.meta a, .meta-vazia a { color: #ff9a5c; font-weight: 700; }
+.meta-vazia { display: flex; flex-wrap: wrap; align-items: center; gap: var(--e2); }
+.meta-vazia .icone { color: #ff9a5c; }
+.botao.no-painel { width: 100%; }
+.vazio-semana { margin: var(--e5) 0; text-align: center; }
+
+/* Relatório: abas, barras do líquido por dia e o detalhe */
+.segmentos.tres { grid-template-columns: repeat(3, 1fr); }
+.barras { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); align-items: end; gap: 6px; height: 140px; margin: 0; padding: 0; list-style: none; }
+.barras.mes { gap: 2px; }
+.barra { display: grid; grid-template-rows: 1fr auto; height: 100%; gap: 6px; }
+.barra .coluna { align-self: end; height: max(var(--altura), 3px); border-radius: 6px 6px 2px 2px; background: #3ddc84; }
+.barra .coluna.negativa { background: #ff7a70; height: 3px; }
+.barra .dia { text-align: center; color: var(--no-asfalto-suave); font-size: var(--t-mini); }
+.barras.mes .dia { font-size: 10px; }
+.barras.mes .barra:nth-child(odd) .dia { visibility: hidden; }  /* no mês, um número sim, um não, para caber */
+.detalhe-ganhos h2 { margin: 0; }
+.detalhe-ganhos > .sub { margin: var(--e1) 0 var(--e3); }
+.linhas-detalhe { margin: 0 0 var(--e4); padding: 0; list-style: none; border: 1px solid var(--linha); border-radius: var(--raio-campo); }
+.linhas-detalhe li { display: flex; justify-content: space-between; gap: var(--e3); padding: 14px var(--e4); border-top: 1px solid var(--linha); }
+.linhas-detalhe li:first-child { border-top: 0; }
+.linhas-detalhe strong { font: 700 20px/1.1 var(--fonte-numero); }
+.linhas-detalhe li:last-child strong { color: var(--lucro); }
+.resumo.claro div { background: var(--papel-2); }
+.resumo.claro dt { color: var(--suave); }
+@media (min-width: 900px) { .resumo.claro { grid-template-columns: repeat(3, minmax(0, 1fr)); } }

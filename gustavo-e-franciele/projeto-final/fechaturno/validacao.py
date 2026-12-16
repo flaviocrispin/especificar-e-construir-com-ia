@@ -104,6 +104,11 @@ def _positivo_opcional(texto, campo):
     return _positivo(texto, campo)
 
 
+def validar_meta_semana(texto):
+    """Meta da semana, sobre o líquido (CA12.1, revisão D25): opcional; em branco vira None."""
+    return _positivo_opcional(texto, "Meta da semana")
+
+
 TIPOS_DE_VEICULO = ("moto", "carro")
 TAMANHO_MAXIMO_APELIDO = 40
 

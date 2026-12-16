@@ -6,7 +6,8 @@ repositorio, e escolhem a tela. Nenhuma regra de negócio fica aqui.
 
 import logging
 import os
-from datetime import date
+from datetime import date, timedelta
+from math import ceil
 from decimal import ROUND_HALF_UP, Decimal
 
 from flask import Flask, flash, redirect, render_template, request, session
@@ -44,6 +45,7 @@ def criar_app(conn, secret_key=None):
     app.add_template_filter(data_br)
     app.add_template_filter(horario)
     app.add_template_filter(decimal_html)
+    app.jinja_env.globals["zero"] = Decimal("0")  # R$ 0,00 em período sem turnos (CA12.4)
 
     @app.before_request
     def login_obrigatorio():
@@ -237,8 +239,35 @@ def criar_app(conn, secret_key=None):
 
     @app.get("/turnos")
     def historico():
+        usuario_id = session["usuario_id"]
+        turnos = repositorio.listar_turnos(conn, usuario_id)
+        # CA12.2: a semana do turno mais recente (D23), ou a escolhida pelas setas ou pela lista.
+        referencia = _data_do_parametro(request.args.get("semana")) or (turnos[0].data if turnos else date.today())
+        inicio, fim = calculos.semana_de(referencia)
+        da_semana = [t for t in turnos if inicio <= t.data <= fim]
+        soma = calculos.somar(t.resultado for t in da_semana) if da_semana else None
+        semana = {
+            "inicio": inicio, "fim": fim, "soma": soma,
+            "anterior": inicio - timedelta(days=7), "seguinte": inicio + timedelta(days=7),
+            "opcoes": _opcoes_de_semana(turnos),
+            "meta": _meta_da_semana(repositorio.obter_meta_semana(conn, usuario_id), soma),
+        }
+        return render_template("historico.html", turnos=turnos, dias=_por_dia(da_semana), semana=semana)
+
+    @app.get("/relatorio")
+    def relatorio():
+        """CA12.3 e CA12.4: Dia, Semana ou Mês, com setas, barras do líquido por dia e o detalhe."""
         turnos = repositorio.listar_turnos(conn, session["usuario_id"])
-        return render_template("historico.html", turnos=turnos, dias=_por_dia(turnos), semana=_semana(turnos))
+        periodo = request.args.get("periodo")
+        periodo = periodo if periodo in ("dia", "semana", "mes") else "semana"
+        referencia = _data_do_parametro(request.args.get("data")) or (turnos[0].data if turnos else date.today())
+        tela = _periodo_do_relatorio(periodo, referencia)
+        do_periodo = [t for t in turnos if tela["inicio"] <= t.data <= tela["fim"]]
+        tela["turnos"] = do_periodo
+        tela["soma"] = calculos.somar(t.resultado for t in do_periodo) if do_periodo else None
+        tela["corridas"] = sum(_corridas_feitas(t) for t in do_periodo)
+        tela["barras"] = _barras(periodo, tela["inicio"], tela["fim"], do_periodo)
+        return render_template("relatorio.html", periodo=periodo, **tela)
 
     @app.get("/turnos/<int:turno_id>")
     def ver_turno(turno_id):
@@ -492,13 +521,95 @@ def _por_dia(turnos):
     return dias
 
 
-def _semana(turnos):
-    """Resumo da semana do turno mais recente, de segunda a domingo (CA6.6, D23)."""
-    if not turnos:
+MESES = ("Janeiro", "Fevereiro", "Março", "Abril", "Maio", "Junho", "Julho", "Agosto", "Setembro",
+         "Outubro", "Novembro", "Dezembro")
+DIAS_DA_SEMANA = ("Seg", "Ter", "Qua", "Qui", "Sex", "Sáb", "Dom")
+
+
+def _data_do_parametro(texto):
+    """Data de um parâmetro da URL ("2026-12-14"); texto inválido vira None."""
+    try:
+        return date.fromisoformat(texto or "")
+    except ValueError:
         return None
-    inicio, fim = calculos.semana_de(turnos[0].data)
-    da_semana = [t.resultado for t in turnos if inicio <= t.data <= fim]
-    return {"inicio": inicio, "fim": fim, "soma": calculos.somar(da_semana)}
+
+
+def _intervalo(inicio, fim):
+    return f"{inicio.strftime('%d/%m')} a {fim.strftime('%d/%m')}"
+
+
+def _opcoes_de_semana(turnos):
+    """Semanas para escolher (CA12.2): as que têm turnos, a atual e a passada, da mais nova à mais velha."""
+    contagem = {}
+    for turno in turnos:
+        segunda = calculos.semana_de(turno.data)[0]
+        contagem[segunda] = contagem.get(segunda, 0) + 1
+    atual = calculos.semana_de(date.today())[0]
+    nomes = {atual: "Semana atual", atual - timedelta(days=7): "Semana passada"}
+    opcoes = []
+    for segunda in sorted(set(contagem) | set(nomes), reverse=True):
+        rotulo = _intervalo(segunda, segunda + timedelta(days=6))
+        if segunda in contagem:
+            rotulo += f" · {contagem[segunda]} turno{'s' if contagem[segunda] > 1 else ''}"
+        else:
+            rotulo = f"{nomes[segunda]} · {rotulo}"
+        opcoes.append({"segunda": segunda, "rotulo": rotulo})
+    return opcoes
+
+
+def _meta_da_semana(meta, soma):
+    """Progresso contra a meta da semana, sobre o líquido (CA12.1, D25); None sem meta."""
+    if meta is None:
+        return None
+    liquido = soma.liquido if soma else Decimal("0")
+    faltam = meta - liquido
+    ritmo = soma.rs_hora_liquido if soma and soma.rs_hora_liquido > 0 else None
+    return {
+        "valor": meta,
+        "liquido": liquido,
+        "porcento": int(min(max(liquido, Decimal("0")) / meta * 100, Decimal("100"))),
+        "faltam": faltam if faltam > 0 else None,
+        "ritmo": ritmo,
+        "horas": ceil(faltam / ritmo) if faltam > 0 and ritmo else None,
+    }
+
+
+def _periodo_do_relatorio(periodo, referencia):
+    """Início, fim, título e as datas das setas do período do relatório (CA12.3)."""
+    if periodo == "dia":
+        return {"inicio": referencia, "fim": referencia, "titulo": data_br(referencia),
+                "anterior": referencia - timedelta(days=1), "seguinte": referencia + timedelta(days=1)}
+    if periodo == "semana":
+        inicio, fim = calculos.semana_de(referencia)
+        return {"inicio": inicio, "fim": fim, "titulo": _intervalo(inicio, fim),
+                "anterior": inicio - timedelta(days=7), "seguinte": inicio + timedelta(days=7)}
+    inicio = referencia.replace(day=1)
+    seguinte = (inicio + timedelta(days=32)).replace(day=1)
+    return {"inicio": inicio, "fim": seguinte - timedelta(days=1),
+            "titulo": f"{MESES[inicio.month - 1]} de {inicio.year}",
+            "anterior": (inicio - timedelta(days=1)).replace(day=1), "seguinte": seguinte}
+
+
+def _corridas_feitas(turno):
+    """Corridas informadas nos aplicativos; sem aplicativos, as lançadas uma a uma (D25)."""
+    if turno.apps:
+        return sum(a.corridas for a in turno.apps)
+    return len(turno.corridas)
+
+
+def _barras(periodo, inicio, fim, turnos):
+    """Líquido de cada dia, com a altura da barra em %: 7 na semana, um por dia no mês, nenhuma no dia."""
+    if periodo == "dia":
+        return []
+    dias = [inicio + timedelta(days=i) for i in range((fim - inicio).days + 1)]
+    valores = [sum((t.resultado.liquido for t in turnos if t.data == d), Decimal("0")) for d in dias]
+    maior = max(valores) if valores and max(valores) > 0 else None
+    return [
+        {"rotulo": DIAS_DA_SEMANA[d.weekday()] if periodo == "semana" else d.strftime("%d/%m"),
+         "curto": DIAS_DA_SEMANA[d.weekday()] if periodo == "semana" else str(d.day),
+         "valor": v, "altura": int(max(v, Decimal("0")) / maior * 100) if maior else 0}
+        for d, v in zip(dias, valores)
+    ]
 
 
 def _turno_digitado(valores, linhas_app):
