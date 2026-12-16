@@ -13,7 +13,7 @@
   {% if session.usuario_id %}
   <p class="ola">{{ ola }}</p>
   {% endif %}
-  <a class="ajuda" href="/como-usar"{% if pagina == "como_usar" %} aria-current="page"{% endif %}>{{ icone("help-circle") }}<span>Como usar</span></a>
+  <a class="ajuda" href="/como-usar"{% if pagina == "como_usar" %} aria-current="page"{% endif %} aria-label="Como usar">{{ icone("help-circle") }}</a>
 </header>
 <main>
 {% for mensagem in get_flashed_messages() %}

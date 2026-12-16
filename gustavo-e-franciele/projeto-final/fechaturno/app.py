@@ -211,7 +211,8 @@ def criar_app(conn, secret_key=None):
         campos = {"nome": "", "marca": "", "custo": "", "km_intervalo": ""} if atual is None else {
             "nome": atual.nome, "marca": atual.marca, "custo": numero_br(atual.custo),
             "km_intervalo": numero_br(atual.km_intervalo)}
-        return render_template("manutencao_item.html", item=campos, acao=acao, indice=indice,
+        detalhe = None if atual is None else {**campos, "custo_km": manutencao.custo_do_item(atual)}
+        return render_template("manutencao_item.html", item=campos, acao=acao, indice=indice, detalhe=detalhe,
                                remover=f"/manutencao/{item}/remover" + _sufixo_do_tipo(e_exemplo, tipo))
 
     @app.post("/manutencao/<int:numero>/remover")
@@ -273,7 +274,7 @@ def criar_app(conn, secret_key=None):
             "opcoes": _opcoes_de_semana(turnos),
             "meta": _meta_da_semana(repositorio.obter_meta_semana(conn, usuario_id), soma),
         }
-        return render_template("historico.html", turnos=turnos, dias=_por_dia(da_semana), semana=semana)
+        return render_template("historico.html", turnos=turnos, semana=semana)
 
     @app.get("/relatorio")
     def relatorio():
@@ -285,6 +286,7 @@ def criar_app(conn, secret_key=None):
         tela = _periodo_do_relatorio(periodo, referencia)
         do_periodo = [t for t in turnos if tela["inicio"] <= t.data <= tela["fim"]]
         tela["turnos"] = do_periodo
+        tela["dias"] = _por_dia(do_periodo)  # CA6.1 e CA6.5 (D26): a lista de turnos fica aqui
         tela["soma"] = calculos.somar(t.resultado for t in do_periodo) if do_periodo else None
         tela["corridas"] = sum(_corridas_feitas(t) for t in do_periodo)
         tela["barras"] = _barras(periodo, tela["inicio"], tela["fim"], do_periodo)

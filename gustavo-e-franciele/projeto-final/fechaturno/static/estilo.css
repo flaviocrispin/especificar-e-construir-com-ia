@@ -724,7 +724,7 @@ meter.meta-barra::-moz-meter-bar { background: #3ddc84; border-radius: 999px; }
 .linhas-detalhe li { display: flex; justify-content: space-between; gap: var(--e3); padding: 14px var(--e4); border-top: 1px solid var(--linha); }
 .linhas-detalhe li:first-child { border-top: 0; }
 .linhas-detalhe strong { font: 700 20px/1.1 var(--fonte-numero); }
-.linhas-detalhe li:last-child strong { color: var(--lucro); }
+.linhas-detalhe li:nth-child(3) strong { color: var(--lucro); }
 .resumo.claro div { background: var(--papel-2); }
 .resumo.claro dt { color: var(--suave); }
 @media (min-width: 900px) { .resumo.claro { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
@@ -750,3 +750,52 @@ meter.meta-barra::-moz-meter-bar { background: #3ddc84; border-radius: 999px; }
 .total-manutencao { display: grid; gap: var(--e3); margin-bottom: var(--e4); }
 .total-manutencao .total { display: grid; gap: 2px; font-weight: 600; color: var(--suave); }
 .total-manutencao .total span:last-child { font: 700 26px/1.1 var(--fonte-numero); color: var(--sinal-texto); }
+
+/* ===== D26: painéis claros, como no app do iFood ===== */
+/* O fundo escuro saiu de todas as telas; o número grande fica escuro e só o botão do relatório tem cor. */
+.painel { background: var(--papel); color: var(--tinta); border: 1px solid var(--linha); }
+.destaque .rotulo, .destaque .conta { color: var(--suave); }
+.painel .destaque .valor { color: var(--tinta); }
+.destaque .valor.negativo, .painel .destaque .valor.negativo { color: var(--prejuizo); }
+.leitura-texto span:first-child, .leitura-texto .alvo { color: var(--suave); }
+meter.medidor { --cor: var(--prejuizo); background: var(--papel-2); }
+meter.medidor.atingiu { --cor: var(--lucro); }
+meter.medidor::-webkit-meter-bar { background: var(--papel-2); }
+.resumo div { background: var(--papel-2); }
+.resumo dt { color: var(--suave); }
+.seletor .seta { background: var(--papel-2); color: var(--tinta); }
+.seletor .seta:hover { background: var(--linha); }
+.seletor .periodo-atual, .seletor summary { color: var(--tinta); }
+.meta { padding: 0; background: none; }
+.meta-topo { color: var(--suave); }
+.meta-topo strong { color: var(--tinta); }
+meter.meta-barra, meter.meta-barra::-webkit-meter-bar { background: var(--papel-2); }
+meter.meta-barra::-webkit-meter-optimum-value,
+meter.meta-barra::-webkit-meter-suboptimum-value,
+meter.meta-barra::-webkit-meter-even-less-good-value { background: var(--lucro); }
+meter.meta-barra::-moz-meter-bar { background: var(--lucro); }
+.meta p, .meta-vazia { color: var(--suave); }
+.meta a, .meta-vazia a, .meta-vazia .icone { color: var(--sinal-texto); }
+.barra .coluna { background: var(--lucro); }
+.barra .coluna.negativa { background: var(--prejuizo); }
+.barra .dia { color: var(--suave); }
+
+/* Manutenção: explicação recolhida e o custo na tela da peça */
+details.explica { margin-top: var(--e1); }
+details.explica summary { display: inline-flex; align-items: center; gap: var(--e1); min-height: 44px; color: var(--sinal-texto); font-weight: 600; cursor: pointer; list-style: none; }
+details.explica summary::-webkit-details-marker { display: none; }
+details.explica summary .icone { width: 18px; height: 18px; transition: transform 0.15s; }
+details.explica[open] summary .icone { transform: rotate(180deg); }
+details.explica p { margin: 0 0 var(--e2); }
+.custo-peca { display: grid; gap: var(--e1); margin-bottom: var(--e4); }
+.custo-peca span { font: 700 26px/1.1 var(--fonte-numero); color: var(--sinal-texto); }
+.custo-peca small { color: var(--suave); font-size: var(--t-legenda); }
+
+/* Relatório: médias atrás de um toque e a lista de turnos */
+details.medias { margin-top: var(--e2); }
+details.medias summary { display: flex; justify-content: space-between; align-items: center; min-height: 48px; padding: 0 var(--e4); border: 1px solid var(--linha); border-radius: var(--raio-campo); font-weight: 600; cursor: pointer; list-style: none; }
+details.medias summary::-webkit-details-marker { display: none; }
+details.medias summary::after { content: "›"; font-size: 24px; color: var(--suave); transform: rotate(90deg); transition: transform 0.15s; }
+details.medias[open] summary::after { transform: rotate(-90deg); }
+details.medias .resumo { margin-top: var(--e3); }
+.titulo-lista { margin: var(--e5) 0 var(--e3); font-size: var(--t-h2); }

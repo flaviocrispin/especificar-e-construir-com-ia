@@ -10,6 +10,14 @@
     <p class="sub">O custo da troca dividido pelos km que ela dura vira o custo a cada 100 km.</p>
   </div>
 
+  {% if detalhe %}
+  {# D26: o custo da peça aparece aqui, e não na lista. #}
+  <section class="cartao custo-peca">
+    <span>{{ detalhe.custo_km | reais_a_cada_100_km }}</span>
+    <small>{% if detalhe.marca %}{{ detalhe.marca }} · t{% else %}T{% endif %}roca de R$ {{ detalhe.custo }} a cada {{ detalhe.km_intervalo }} km</small>
+  </section>
+  {% endif %}
+
   <form class="formulario" method="post" action="{{ acao }}">
     {% if erro %}<p class="erro">{{ erro }}</p>{% endif %}
     <fieldset class="cartao grupo">

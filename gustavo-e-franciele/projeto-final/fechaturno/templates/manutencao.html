@@ -5,7 +5,11 @@
 {% block conteudo %}
   <div class="titulo-pagina" data-tour="1" data-tour-titulo="Manutenção também é custo" data-tour-texto="Óleo, pneus e freio se gastam a cada km. O app divide o preço de cada troca pelos km que ela dura e desconta isso de cada turno.">
     <h1>Manutenção</h1>
-    <p class="sub">Quanto cada peça custa a cada 100 km rodados. Um óleo de R$ 120,00 que dura 1.000 km custa R$ 12,00 a cada 100 km rodados. Esse custo é descontado em todo turno.</p>
+    {# D26: a explicação vem recolhida; abre com um toque, sem JavaScript. #}
+    <details class="explica">
+      <summary>Como o custo é calculado{{ icone("chevron-down") }}</summary>
+      <p class="sub">Quanto cada peça custa a cada 100 km rodados. Um óleo de R$ 120,00 que dura 1.000 km custa R$ 12,00 a cada 100 km rodados. Esse custo é descontado em todo turno.</p>
+    </details>
   </div>
 
   {% if erro %}<p class="erro">{{ erro }}</p>{% endif %}
@@ -26,7 +30,7 @@
   {# CA11.4 (D25): uma linha por item; cada uma abre a tela do item. #}
   <ul class="menu itens" data-tour="2" data-tour-titulo="Confira os preços" data-tour-texto="A lista já vem pronta para o seu veículo. Toque num item para trocar o preço pelo da sua oficina e anotar a marca que você usa.">
     {% for linha in linhas %}
-    <li><a href="/manutencao/{{ linha.numero }}{{ sufixo }}">{{ icone("tool") }}<span class="texto"><strong>{{ linha.nome }}</strong><span>{{ linha.custo_km | reais_a_cada_100_km }}</span><small>{% if linha.marca %}{{ linha.marca }} · t{% else %}T{% endif %}roca de R$ {{ linha.custo }} a cada {{ linha.km_intervalo }} km</small></span>{{ icone("chevron-right") }}</a></li>
+    <li><a href="/manutencao/{{ linha.numero }}{{ sufixo }}">{{ icone("tool") }}<span class="texto"><strong>{{ linha.nome }}</strong></span>{{ icone("chevron-right") }}</a></li>
     {% endfor %}
     <li><a class="adicionar" href="/manutencao/novo{{ sufixo }}">{{ icone("plus") }}<span class="texto"><strong>Adicionar item</strong></span>{{ icone("chevron-right") }}</a></li>
   </ul>

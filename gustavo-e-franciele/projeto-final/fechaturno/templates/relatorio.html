@@ -43,23 +43,34 @@
       <li><span>Corridas feitas</span><strong>{{ corridas }}</strong></li>
       <li><span>Ganho bruto</span><strong>{{ (soma.ganho if soma else zero) | reais }}</strong></li>
       <li><span>Ganho líquido</span><strong>{{ (soma.liquido if soma else zero) | reais }}</strong></li>
+      <li><span>Km rodados</span><strong>{{ soma.km | km_br if soma else "0 km" }}</strong></li>
+      <li><span>Horas</span><strong>{{ soma.duracao | horas if soma else "0h" }}</strong></li>
     </ul>
     {% if soma %}
-    <dl class="resumo claro">
-      <div><dt>R$/hora líquido</dt><dd>{{ soma.rs_hora_liquido | reais }}</dd></div>
-      <div><dt>R$/hora bruto</dt><dd>{{ soma.rs_hora_bruto | reais }}</dd></div>
-      <div><dt>R$/km líquido</dt><dd>{{ soma.rs_km_liquido | reais if soma.rs_km_liquido is not none else "—" }}</dd></div>
-      <div><dt>R$/km bruto</dt><dd>{{ soma.rs_km_bruto | reais if soma.rs_km_bruto is not none else "—" }}</dd></div>
-      <div><dt>Km rodados</dt><dd>{{ soma.km | km_br }}</dd></div>
-      <div><dt>Horas</dt><dd>{{ soma.duracao | horas }}</dd></div>
-    </dl>
+    {# D26: as médias ficam atrás de um toque. #}
+    <details class="medias"><summary>Por hora e por km</summary>
+      <dl class="resumo claro">
+        <div><dt>R$/hora líquido</dt><dd>{{ soma.rs_hora_liquido | reais }}</dd></div>
+        <div><dt>R$/hora bruto</dt><dd>{{ soma.rs_hora_bruto | reais }}</dd></div>
+        <div><dt>R$/km líquido</dt><dd>{{ soma.rs_km_liquido | reais if soma.rs_km_liquido is not none else "—" }}</dd></div>
+        <div><dt>R$/km bruto</dt><dd>{{ soma.rs_km_bruto | reais if soma.rs_km_bruto is not none else "—" }}</dd></div>
+      </dl>
+    </details>
     {% endif %}
   </section>
 
-  {% if periodo == "dia" and turnos %}
+  {% if dias %}
+  {# CA6.1 e CA6.5 (D26): os turnos do período; dia com dois turnos ou mais ganha a linha do total, que abre a página do dia. #}
+  <h2 class="titulo-lista">Turnos</h2>
   <ul class="lista turnos">
-    {% for t in turnos %}
+    {% for dia in dias %}
+    {% if dia.soma %}
+    {% set d = dia.soma %}
+    <li class="total-dia"><a href="/dias/{{ dia.data.isoformat() }}"><span class="principal">Total de {{ dia.data | data_br }} · {{ d.turnos }} turnos</span><span class="principal">{{ d.liquido | reais }}</span><span class="detalhe">bruto {{ d.ganho | reais }} · {{ d.rs_hora_bruto | reais }}/h bruto · {{ d.rs_hora_liquido | reais }}/h líquido</span></a></li>
+    {% endif %}
+    {% for t in dia.turnos %}
     {{ linha_turno(t) }}
+    {% endfor %}
     {% endfor %}
   </ul>
   {% endif %}

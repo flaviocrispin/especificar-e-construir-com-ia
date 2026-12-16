@@ -1,12 +1,11 @@
 {% extends "base.html" %}
 {% from "_icones.html" import icone %}
-{% from "_resumo.html" import linha_turno %}
 {% set pagina = "historico" %}
 {% block titulo %}Histórico{% endblock %}
 {% block conteudo %}
   <div class="titulo-pagina">
     <h1>Histórico</h1>
-    <p class="sub">Uma semana por vez. Toque num turno para ver os detalhes.</p>
+    <p class="sub">Uma semana por vez. No relatório, os turnos e os detalhes.</p>
   </div>
   <nav class="segmentos" aria-label="Ver por">
     <a href="/turnos" aria-current="page">Turnos</a>
@@ -58,21 +57,7 @@
     <a class="botao no-painel" href="/relatorio?periodo=semana&data={{ semana.inicio.isoformat() }}">{{ icone("report") }}Ver relatório de ganhos</a>
   </section>
 
-  {% if dias %}
-  {# CA6.1: data, horário, líquido, R$/km líquido e R$/hora líquido. #}
-  {# CA6.5: dia com dois turnos ou mais ganha uma linha de total antes deles, que abre a página do dia. #}
-  <ul class="lista turnos">
-    {% for dia in dias %}
-    {% if dia.soma %}
-    {% set d = dia.soma %}
-    <li class="total-dia"><a href="/dias/{{ dia.data.isoformat() }}"><span class="principal">Total de {{ dia.data | data_br }} · {{ d.turnos }} turnos</span><span class="principal">{{ d.liquido | reais }}</span><span class="detalhe">bruto {{ d.ganho | reais }} · {{ d.rs_hora_bruto | reais }}/h bruto · {{ d.rs_hora_liquido | reais }}/h líquido</span></a></li>
-    {% endif %}
-    {% for t in dia.turnos %}
-    {{ linha_turno(t) }}
-    {% endfor %}
-    {% endfor %}
-  </ul>
-  {% else %}
+  {% if not s %}
   <p class="sub vazio-semana">Nenhum turno nesta semana.</p>
   {% endif %}
   {% endif %}
