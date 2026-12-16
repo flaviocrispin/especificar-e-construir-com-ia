@@ -26,16 +26,25 @@ Pré-requisitos: Git e Python 3.10 ou mais recente. No Windows, o comando `py` v
 4. Confira o resultado:
    - **2 empresas descartadas** por situação cadastral;
    - **3 empresas em dados incompletos a revisar**, com o motivo de cada uma;
-   - um **ranking de 10 empresas**, da Plásticos Horizonte (94, alta) à Contábil Norte (14, baixa);
+   - um **ranking de 25 empresas**, do Hospital Vida Plena (97, alta) à Contábil Norte (14, baixa);
    - no fim, a composição do score da 1ª colocada, item a item, com a fonte de cada ponto.
 
 ## Como fazer (guias)
 
 **Rodar os testes**
 ```powershell
-py -m pytest -q        # resumo: 102 passed
+py -m pytest -q        # resumo: 150 passed
 py -m pytest -v        # um teste por linha
 ```
+
+**Filtrar por região, segmento ou CNAE e porte.** Os filtros são opcionais e podem ser combinados:
+```powershell
+py -m radar --data-referencia 2026-12-16 --regiao Nordeste
+py -m radar --data-referencia 2026-12-16 --uf SP --uf MG --porte MEI
+py -m radar --data-referencia 2026-12-16 --segmento saude
+py -m radar --data-referencia 2026-12-16 --segmento 6201-5/01
+```
+Se nenhuma empresa atender a todos os filtros, eles são relaxados nesta ordem: município, porte, UF (vira macrorregião), macrorregião, CNAE (vira segmento) e segmento. Cada passo aparece como `Aviso:`, e o resultado é marcado como **aproximado**. Teste com `--uf SP --municipio Campinas --segmento Hotelaria`. Os dados e o score das empresas nunca mudam por causa do filtro.
 
 **Calcular com outra data de referência.** O tempo de abertura é contado até a data informada, então a mesma lista pode mudar de pontos e de posição.
 ```powershell
@@ -61,6 +70,11 @@ py -m radar --data-referencia AAAA-MM-DD
 | Opção | Descrição | Padrão |
 |---|---|---|
 | `--data-referencia` | Data até a qual se contam os anos de abertura (formato ISO, ex.: `2026-12-16`) | Nenhum: **obrigatória** |
+| `--regiao` | Macrorregião: Norte, Nordeste, Centro-Oeste, Sudeste ou Sul | Todas |
+| `--uf` | Sigla da UF; pode repetir (`--uf SP --uf MG`) | Todas |
+| `--municipio` | Nome do município (maiúsculas e acentos não importam) | Todos |
+| `--segmento` | Nome do segmento (ex.: `saude`) ou código CNAE com ou sem máscara (`6201-5/01`, `6201501`, `47`) | Todos |
+| `--porte` | `ME` (ou `MEI`, `Micro`), `EPP` (ou `Pequena`), `Demais` (ou `Médio/Grande`); pode repetir | Todos |
 | `-h`, `--help` | Mostra a ajuda | — |
 
 | Código de saída | Quando |
@@ -93,13 +107,15 @@ py -m radar --data-referencia AAAA-MM-DD
 | `radar/modelos.py` | `Empresa`, `AnaliseContextual`, `Avaliacao`, `Resultado`, `ItemScore`, `Situacao`, `Porte`, `Faixa` |
 | `radar/regras.py` | Regras puras: `faixa`, `pontos_porte`, `pontos_capital`, `anos_completos`, `pontos_maturidade`, `pontos_cnae`, `analise_valida` |
 | `radar/score.py` | `avaliar_empresa`, `gerar_resultado`, `filtrar_por_faixa` |
-| `radar/dados_prospects.py` | `EMPRESAS_DEMO`: 15 empresas fictícias |
+| `radar/busca.py` | `Filtros`, `buscar` (filtros, comparação tolerante e relaxamento com aviso), `MACRORREGIOES` |
+| `radar/dados_prospects.py` | `EMPRESAS_DEMO`: 30 empresas fictícias, cobrindo as 5 macrorregiões, 15 UFs, os 12 segmentos e os 3 portes |
 | `radar/__main__.py` | Demonstração no terminal |
-| `tests/` | `test_regras.py`, `test_score.py`, `test_dados_prospects.py`, `test_cli.py` |
+| `tests/` | `test_regras.py`, `test_score.py`, `test_busca.py`, `test_dados_prospects.py`, `test_cli.py` |
 
 ## Por que funciona assim (explicação)
 
 - **Regra fixa e IA validada.** A IA explica e resume, mas não decide: o score objetivo é calculado por regra, e a análise da IA só soma depois de validada. Sem análise válida, vale o score parcial (alternativa A), e uma falha da IA nunca promove uma empresa. Ver [`docs/constituicao.md`](docs/constituicao.md) e [`docs/design.md`](docs/design.md), seção 9.1.
+- **A busca nunca adapta dados.** Para a demonstração não ficar vazia, os filtros são relaxados com aviso, em vez de "ajustar" UF, CNAE ou porte da empresa ao que foi pedido. CNAE e porte pontuam, então adaptá-los mentiria no score. Ver [`docs/spec.md`](docs/spec.md), seção 2.8.
 - **Data de referência obrigatória.** Sem ela, o resultado mudaria a cada dia que passa. Com ela, os mesmos dados dão sempre o mesmo resultado (constituição, princípio 4).
 - **Caminho intermediário.** O laboratório implementa só o motor de score, sobre uma lista fixa. A base real da Receita (13 milhões de estabelecimentos ativos, num Parquet local em `data/`, que o Git ignora) serviu para calibrar os exemplos. O código e os testes não dependem dela. Ver [`docs/design.md`](docs/design.md), seções 9.2 e 10.
 - **Decisões e correções** feitas durante o desenvolvimento: [`docs/revisao.md`](docs/revisao.md).
