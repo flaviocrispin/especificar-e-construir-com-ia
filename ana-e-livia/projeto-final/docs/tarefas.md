@@ -15,7 +15,12 @@ A API HTTP (etapa 9) fica fora desta lista. Os critérios CS-x.y são os da
   5. fazer o commit.
 - **Tamanho:** cada tarefa mexe em uma função ou em um conceito, com poucos
   testes, para caber numa revisão de 5 minutos.
-- **Comandos:** todos rodam a partir de `ana-e-livia/projeto-final/`.
+- **Comandos:** todos rodam a partir de `ana-e-livia/projeto-final/`. O pytest
+  fica num ambiente virtual próprio:
+  - na primeira vez: `python3 -m venv .venv` e
+    `.venv/bin/python -m pip install pytest`;
+  - depois, `source .venv/bin/activate` antes de rodar os comandos desta
+    lista, ou troque `python3` por `.venv/bin/python`.
 - **Pronto em toda tarefa:**
   - `python3 -m pytest -q` termina sem falhas;
   - `grep -rn "float" frete/` não encontra nada, já que a regra é só inteiros.

@@ -355,6 +355,7 @@ começar.
 4. **Um único processo ou máquina:** o lock com `fcntl` serializa escritas só
    na mesma máquina e não funciona no Windows. Isso basta enquanto o
    armazenamento for um arquivo local.
-5. **Ajuste no design.md:** com qualquer das duas variações, as partes do
-   design que falam de banco (`SELECT ... FOR UPDATE`, índice, cache) precisam
-   ser ajustadas para o arquivo JSON.
+5. **Ajuste no design.md:** feito. O design agora descreve o arquivo JSON:
+   a estrutura do arquivo, a gravação atômica, o lock no lugar do
+   `SELECT ... FOR UPDATE`, a varredura em memória no lugar do índice e o
+   cache como melhoria futura.
