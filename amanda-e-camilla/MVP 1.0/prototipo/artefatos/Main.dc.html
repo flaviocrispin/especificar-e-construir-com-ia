@@ -279,7 +279,9 @@ class Component extends DCLogic {
       onLoginPass: function (ev) { self.setState({ loginPass: ev.target.value, loginErr: '' }); },
       submitLogin: function (ev) {
         ev.preventDefault();
-        /* Protótipo do MVP 1.0: qualquer pessoa entra, com qualquer e-mail e senha (até em branco) */
+        /* Protótipo do MVP 1.0: entra com qualquer e-mail e senha preenchidos; erro@email.com simula credenciais inválidas (US02) */
+        if (!self.state.loginEmail.trim() || !self.state.loginPass) return self.setState({ loginErr: 'Preencha e-mail e senha para entrar.' });
+        if (self.state.loginEmail.trim().toLowerCase() === 'erro@email.com') return self.setState({ loginErr: 'E-mail ou senha incorretos. Ainda não tem conta? Crie uma abaixo.' });
         self.setState({ loginErr: '', loginOk: true }, function () { var a = typeof document !== 'undefined' && document.getElementById('goAchados'); if (a) a.click(); });
       },
       f: s.f, e: s.e,

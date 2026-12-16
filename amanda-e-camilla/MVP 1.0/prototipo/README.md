@@ -43,7 +43,7 @@ prototipo/
 
 | Onde | Como |
 |---|---|
-| Login (Fluxos 1 e 2) | Qualquer pessoa entra: vale qualquer e-mail e senha, até em branco. |
+| Login (Fluxos 1 e 2) | Entra com qualquer e-mail e senha preenchidos. Campo vazio mostra erro, e `erro@email.com` simula e-mail ou senha incorretos. |
 | Cadastro | `ana@email.com` simula e-mail já cadastrado. |
 | Novo anúncio | Escreva `#erro` na descrição para a 1ª publicação falhar. |
 | Listagem vazia ou com falha (Claude Design) | Na página inicial, no Fluxo 2 ou em Achados, mude a propriedade `listagem` para `vazia` ou `falha`. Na falha, "Tentar novamente" carrega a lista. |
