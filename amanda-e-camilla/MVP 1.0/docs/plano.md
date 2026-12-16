@@ -3,7 +3,7 @@
 | Campo | Valor |
 |---|---|
 | Versão | 1.0 |
-| Situação | Variação A escolhida pela dupla em 16/12/2026 |
+| Situação | Variação A escolhida e construída em 16/12/2026. Testes automáticos só do núcleo (seção 3.4) |
 | Data | 15/12/2026 |
 | Fase | MVP 1.0 |
 | Spec | [spec.md](spec.md), critérios CS01 a CS24 |
@@ -22,9 +22,9 @@ A spec diz **o que** a listagem faz. Este plano diz **como** construí-la e ofer
 
 | Tema | Decisão | Por quê |
 |---|---|---|
-| Versão do Python | 3.11 ou mais nova, fixada em `.python-version` | `datetime.fromisoformat` com fuso e `tomllib` na biblioteca padrão |
+| Versão do Python | 3.11 ou mais nova (informada no README; o arquivo `.python-version` não foi criado) | `datetime.fromisoformat` com fuso e a sintaxe `str \| None` nos tipos |
 | Dependências de produção | Nenhuma: só a biblioteca padrão (`json`, `http.server`, `pathlib`, `datetime`, `html`, `tempfile`, `os`) | Direção técnica |
-| Dependência de desenvolvimento | `pytest`, fixado em `requirements-dev.txt` | Única ferramenta pedida. Registro da seção 3.2 no item 7 |
+| Dependência de desenvolvimento | `pytest`, instalado com `pip install pytest` (o `requirements-dev.txt` não foi criado) | Única ferramenta pedida. Registro da seção 3.2 no item 7 |
 | Armazenamento | Um arquivo `dados/anuncios.json`, lido **a cada requisição**, sem cache | CS16 a CS18 pedem que a lista reflita a mudança ao abrir ou atualizar a página |
 | Ordem | `publicado_em` decrescente; em empate, `id` decrescente | INV-14 e RN44. O desempate deixa a ordem estável nos testes |
 | Disponibilidade | Só entram anúncios com `disponivel: true` | INV-07 e CS16. Voltar a ficar disponível não muda `publicado_em` (CS17) |
@@ -84,6 +84,7 @@ MVP 1.0/
 │   ├── dominio/
 │   │   ├── catalogo.py        categorias e condições do PRD
 │   │   ├── mensagens.py       textos da spec
+│   │   ├── modelos.py         Anuncio e Card
 │   │   └── listagem.py        regras da listagem (funções puras, sem I/O)
 │   └── dados/
 │       └── repositorio_json.py  lê anuncios.json e converte em objetos
@@ -91,9 +92,9 @@ MVP 1.0/
 │   ├── anuncios.json          seed com dados de teste (Art. 5: só dados de teste)
 │   └── fotos/
 └── tests/
-    ├── conftest.py            fixture do arquivo JSON temporário (T09)
     ├── test_listagem.py       regras puras (T03 a T08), com o ajudante anuncio()
-    └── test_repositorio.py    leitura, arquivo ausente e arquivo corrompido
+    ├── roteiro-tela.md        roteiro manual dos critérios de tela (T21)
+    └── dados/vazio.json       arquivo sem anúncios, usado no roteiro (CS20)
 ```
 
 **`dominio/listagem.py`** não abre arquivo nem conhece HTTP:
@@ -128,13 +129,18 @@ A tela é uma página estática que busca a lista na API com `fetch` e monta os 
 
 ```
 MVP 1.0/desapega/web/
+├── __main__.py      comando `python -m desapega.web` (porta, arquivo de dados, --sem-login)
 ├── servidor.py      http.server.ThreadingHTTPServer + roteador simples
 ├── api.py           handlers das rotas abaixo (chamam o núcleo)
+├── protocolo.py     requisição e resposta usadas pelos handlers
+├── arquivos.py      entrega arquivos sem deixar sair da pasta
+├── sessao.py        UsuarioAtual e a função padrão "ninguém logado"
 └── estatico/
     ├── index.html   página inicial com a vitrine
     ├── achados.html página "Achados"
     ├── listagem.js  estados: carregando → lista | vazia | falha
-    └── (tokens.css e componentes copiados do design system)
+    ├── listagem.css layout da listagem, só com tokens
+    └── tokens.css e componentes.css, copiados do design system do protótipo
 ```
 
 ### 3.2 Rotas
@@ -144,7 +150,11 @@ MVP 1.0/desapega/web/
 | `GET /api/vitrine?categoria=Livros` | Pública (INV-10) | `200` com até 8 cards. Categoria inválida → `400` |
 | `GET /api/achados` | Exige login | `200` com todos os cards; sem login → `401` (CS08) |
 | `GET /` e `GET /achados` | `/` pública; `/achados` exige login e redireciona para o login | HTML estático |
+| `GET /estatico/...` e `GET /fotos/...` | Pública | Arquivos das pastas `web/estatico/` e `dados/fotos/`, sem seguir `..` |
+| `GET /health` | Pública | `200` com `{"ok": true}` |
 | Falha de leitura | — | `503` com `{"erro": "Não foi possível carregar os produtos."}` |
+
+Os textos de erro que não aparecem na tela ("Não autorizado.", "Categoria inválida." e "Erro interno.") estão na spec, seção 6. No MVP, a aplicação considera a pessoa logada (spec, seção 6); `python -m desapega.web --sem-login` mostra o comportamento do CS08.
 
 A rota de detalhe do produto é de outra spec. Na vitrine, os cards não são links (CS06).
 
@@ -165,7 +175,9 @@ A rota de detalhe do produto é de outra spec. Na vitrine, os cards não são li
 | API | `pytest` subindo o servidor numa porta livre e chamando com `urllib.request` | CS08 (401), CS15 (nenhuma chave proibida no JSON), INV-09, INV-10, 503 sem detalhe interno |
 | Tela | **Roteiro manual** em `tests/roteiro-tela.md`, executado antes da revisão | CS06, CS09, CS19, CS20, CS22, CS23, CS24 |
 
-O pytest sozinho não roda JavaScript, e Playwright seria uma dependência nova. Para não deixar a tela sem nenhuma verificação automática, um teste `pytest` lê `index.html`, `achados.html` e `listagem.js` e confere a presença das mensagens exatas, de `aria-live` e de `aria-pressed`. Esse teste é fraco, porque não prova o comportamento, só a presença.
+O pytest sozinho não roda JavaScript, e Playwright seria uma dependência nova. Por isso, a tela é verificada pelo roteiro manual.
+
+**Situação (16/12/2026):** só a linha "Núcleo" tem testes automáticos (`tests/test_listagem.py`). Os testes do repositório, da API e da estrutura da tela chegaram a ser escritos durante a construção, mas, por questão de tempo e por recomendação do professor, a dupla manteve só os do núcleo. Eles ficam como trabalho futuro (README, "O que fica para depois"; `revisao.md`, "Corrigido").
 
 ### 3.5 Prós e contras
 
@@ -274,6 +286,6 @@ Nenhuma dependência de produção.
 |---|---|
 | Escrita concorrente no JSON (publicar e editar ao mesmo tempo) | Fora desta spec. A listagem só lê, e as specs de escrita devem usar arquivo temporário + `os.replace` e um `threading.Lock` no processo |
 | Arquivo grande deixa a leitura lenta | Aceito no MVP: é uma demonstração com dados de teste (Art. 5). Paginação está fora do escopo da spec |
-| Login ainda não existe | A listagem recebe `usuario_atual` pronta. Até a spec de login, os testes usam uma função falsa |
+| Login ainda não existe | A listagem recebe `usuario_atual` pronta. No MVP, o comando `python -m desapega.web` considera a pessoa logada (spec, seção 6); `--sem-login` usa a função padrão, que nega "Achados" |
 | Quem grava `preco_anterior_centavos` | Suposição: a spec de edição. Se ela não gravar, CS13 nunca aparece, e o teste de CS13 usa dados preparados |
 | Fotos | O JSON guarda o caminho do arquivo em `dados/fotos/`. O servidor entrega só arquivos dessa pasta, sem seguir `..` no caminho |

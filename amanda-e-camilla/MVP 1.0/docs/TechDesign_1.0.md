@@ -254,7 +254,7 @@ amanda-e-camilla/
 **Organização dos testes:**
 
 - Os testes ficam em `MVP 1.0/tests/`, em arquivos `test_*.py`, para que o pytest os encontre sozinho.
-- PREFERENCIALMENTE, um arquivo por área: as regras puras da listagem ficam todas em `test_listagem.py`. A leitura do JSON e o servidor terão arquivos próprios quando forem construídos.
+- PREFERENCIALMENTE, um arquivo por área: as regras puras da listagem ficam todas em `test_listagem.py`. A leitura do JSON, o servidor e a tela foram construídos, mas, por questão de tempo, ainda não têm testes automáticos: quando tiverem, ganham arquivos próprios. Até lá, a tela é verificada pelo roteiro manual (`tests/roteiro-tela.md`).
 - O nome de cada teste começa pelo ID do critério ou da invariante (`test_cs04_...`, `test_inv09_...`), para cumprir a seção 4.4 ("o teste cita o critério").
 
 Na visão completa (seção 3.1), o código se divide em `api/` (com `src/`, `migrations/` e `tests/`) e `web/` (com `src/` e `e2e/`).

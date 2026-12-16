@@ -1,4 +1,4 @@
-"""Testes da listagem de produtos (spec: MVP 1.0/docs/specs/listagem-produtos).
+"""Testes da listagem de produtos (spec: MVP 1.0/docs/spec.md).
 
 Escritos ANTES do código (TDD). Enquanto `desapega/dominio/` não existir,
 todos falham com ImportError: essa é a fase vermelha.
