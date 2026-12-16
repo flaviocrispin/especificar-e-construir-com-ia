@@ -247,15 +247,17 @@ python -c "import re,pathlib; n=set(re.findall(r'`(test_\w+)`', pathlib.Path('do
 
 ### Gustavo
 
-README (D5) nas quatro formas do Diátaxis, em `README.md` na raiz do projeto, e o roteiro da apresentação.
+README (D5) nas quatro formas do Diátaxis, em `README.md` na raiz do projeto, e o roteiro da apresentação. Em 16/12, com a permissão do Gustavo, a Franciele escreveu os dois como rascunho: o README em `297ff97` e o roteiro em `b5d93ca`. Falta a revisão dele (G6).
 
 | # | Tarefa | Arquivos | Verificação | Commit | Depende de | Estado |
 |---|---|---|---|---|---|---|
-| G1 | Tutorial: do clone ao primeiro turno, com `.venv`, `requirements.txt`, `SECRET_KEY` e `python -m fechaturno.app`, seguindo a J1 e a J2 | `README.md` | seguir numa pasta nova, copiando os comandos sem adaptar, até ver os R$ 144,00 da J2 | `docs(readme): tutorial do primeiro turno` | — | ⏳ |
-| G2 | Guias práticos: rodar os testes, medir o consumo, ajustar a manutenção, informar o ganho por aplicativo, usar os turnos do dia, lançar corridas e resolver o erro de `SECRET_KEY` ausente | `README.md` | cada comando roda como está escrito | `docs(readme): guias práticos` | — | ⏳ |
-| G3 | Referência: pastas, fórmulas e comandos, com links para o `spec-tecnica.md` e o `CLAUDE.md`, sem repetir o que está neles | `README.md` | as fórmulas batem com as premissas 3 e 5 do PRD; o verificador de links (abaixo) não aponta nada | `docs(readme): referência` | — | ⏳ |
-| G4 | Explicação: Decimal, manutenção por km (mostrada a cada 100 km, D16), cálculo no servidor com JavaScript só como extra (D22), fechamento em vez de aviso na hora, total por aplicativo em vez de integração (D18) | `README.md` | cada afirmação tem fonte no `design.md` ou no `revisao.md` | `docs(readme): explicação das escolhas` | — | ⏳ |
-| G5 | Roteiro da apresentação no formato do professor, em **4 minutos** (mais 1 de perguntas): 1) problema e funcionalidade, com o protótipo (30 s); 2) demonstração rápida (sugestão: a J2, até os R$ 144,00); 3) `python -m pytest -q` ao vivo; 4) uma decisão em que a dupla discordou do agente, tirada de "O que a IA errou e como corrigimos" no `revisao.md`; 5) o que fariam diferente. Com quem fala em cada parte. | a definir (sugestão: `docs/apresentacao.md`) | ensaio cronometrado (T3) dentro do tempo | `docs: roteiro da apresentação` | G1–G4, F3–F6, T0 | ⏳ |
+| G1 | Tutorial: do clone ao primeiro turno, com `.venv`, `requirements.txt`, `SECRET_KEY` e `python -m fechaturno.app`, seguindo a J1 e a J2 | `README.md` | seguido numa pasta nova em 16/12: `pip install`, 419 passed, app na porta 5000 e, pelos formulários, os R$ 144,00 da J2 | `docs(readme): tutorial, guias, referência e explicação (rascunho)` (`297ff97`) | — | ✅ |
+| G2 | Guias práticos: rodar os testes, medir o consumo, ajustar a manutenção, informar o ganho por aplicativo, usar os turnos do dia, lançar corridas e resolver o erro de `SECRET_KEY` ausente | `README.md` | cada comando roda como está escrito; os textos citados existem na tela | mesmo commit | — | ✅ |
+| G3 | Referência: pastas, fórmulas e comandos, com links para o `spec-tecnica.md` e o `CLAUDE.md`, sem repetir o que está neles | `README.md` | as fórmulas batem com as premissas 3 a 5 do PRD; o verificador de links (abaixo) não aponta nada | mesmo commit | — | ✅ |
+| G4 | Explicação: Decimal, manutenção por km (mostrada a cada 100 km, D16), cálculo no servidor com JavaScript só como extra (D22), fechamento em vez de aviso na hora, total por aplicativo em vez de integração (D18) | `README.md` | cada afirmação tem fonte no `design.md`, no `revisao.md` ou no PRD | mesmo commit | T0 | ✅ |
+| G5 | Roteiro da apresentação no formato do professor, em **4 minutos** (mais 1 de perguntas): 1) problema e funcionalidade, com o protótipo (30 s); 2) demonstração rápida (a J2, até os R$ 144,00); 3) `python -m pytest -q` ao vivo, disparado no segundo 0, porque a suíte leva cerca de 1 minuto; 4) uma decisão em que a dupla discordou do agente ("Rejeitado" 2 e 3 no `revisao.md`); 5) o que fariam diferente. Com quem fala em cada parte. | `docs/apresentacao.md` | ensaio cronometrado (T3) dentro do tempo | `docs: roteiro da apresentação (rascunho)` (`b5d93ca`) | F3–F6, T0 | rascunho ✅; ensaio ⏳ |
+| G6 | Revisão do Gustavo: README, roteiro (quem fala e os 2 itens de "o que faríamos diferente"), constituição (T4), critérios do PRD mudados pela Franciele (CA3.9, CA10.3, CA1.10, CA6.3) e escolha da D23 (F6) | os arquivos citados | cada item aprovado ou ajustado por ele; os "pendente" e "rascunho" dos cabeçalhos trocados pela data da revisão | um commit por arquivo ajustado | G1–G5 | ⏳ |
+| G7 | CA1.7 no PRD com o telefone com +55 (`3e10930` → `ce0049c`), para a regra nova estar no critério ("nada novo sem estar na spec") | `docs/prd.md` | `python -m pytest -q tests/test_nome_telefone.py` verde; o critério cita os exemplos do teste | `docs(prd): CA1.7 aceita o telefone com +55` | — | ⏳ |
 
 Verificador de links relativos dos `.md` (G3):
 
@@ -278,5 +280,5 @@ python -c "import re,pathlib; [print(f,l) for f in pathlib.Path('.').rglob('*.md
   - Dupla: T0 primeiro, porque muda o que o README (G4) vai dizer; depois T4.
   - Franciele: F3 e F4; F5 → F6; F7 → F8. Combinar o horário da outra dupla logo.
   - Nenhuma funcionalidade nova até a apresentação (retorno do professor de 16/12).
-  - Gustavo: G1 a G4, em qualquer ordem (G4 depois do T0).
-- **17/12:** G5, depois T1 → T2 → T3.
+  - Gustavo: G6 (revisão) e G7; o README e o roteiro já têm rascunho.
+- **17/12:** ensaio do roteiro (G5), depois T1 → T2 → T3.
