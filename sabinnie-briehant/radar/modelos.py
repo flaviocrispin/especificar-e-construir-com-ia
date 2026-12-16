@@ -35,11 +35,13 @@ class Situacao(Enum):
     NULA = "NULA"
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class Empresa:
     """Empresa da lista de demonstração (CNPJ e nome fictícios)."""
     cnpj: str
     nome: str
+    uf: str
+    municipio: str
     situacao: Situacao | None
     porte: Porte | None
     capital_social: Decimal | None
