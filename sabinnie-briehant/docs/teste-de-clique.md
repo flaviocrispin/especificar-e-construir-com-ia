@@ -13,8 +13,8 @@ Verificar se uma pessoa do time comercial consegue, sem ajuda:
 ## Preparação
 
 - **Protótipo:** https://claude.ai/artifact/GyxnaB1g5XB2qVSNWbwvnV (artboard "Radar de Aderência — protótipo navegável", modo Play) ou `prototipo/prototipo.html` exportado da versão atual.
-- **Participantes:** 3 a 5 pessoas, de preferência com perfil de SDR, executivo de contas ou gestor comercial. Colegas de turma também servem.
-- **Formato:** uma pessoa por vez, compartilhando a tela e pensando em voz alta. Quem aplica não ajuda; só anota.
+- **Participante:** 1 pessoa, de preferência com perfil de SDR, executivo de contas ou gestor comercial. Um colega de turma também serve. *(Escopo reduzido de 3 para 1 pessoa em 16/12/2026; com uma pessoa só, os achados são indícios, não conclusões.)*
+- **Formato:** compartilhando a tela e pensando em voz alta. Quem aplica não ajuda; só anota.
 - **Antes de começar, diga:** "Estamos testando o protótipo, não você. Os dados são fictícios."
 - **Para cada tarefa, anote:** se concluiu, o tempo, o número de cliques e onde hesitou ou errou.
 
@@ -41,36 +41,34 @@ Verificar se uma pessoa do time comercial consegue, sem ajuda:
 
 **Data:** ___/___/2026 · **Aplicado por:** __________ · **Versão do protótipo:** __________
 
-### Participantes
+### Participante
 
 | ID | Perfil (SDR, executivo, gestor, colega) | Experiência com prospecção |
 |---|---|---|
 | P1 | | |
-| P2 | | |
-| P3 | | |
 
 ### Resultado por tarefa
 
 Legenda: ✅ concluiu sozinho · ⚠️ concluiu com hesitação ou erro · ❌ não concluiu.
 
-| Tarefa | P1 | P2 | P3 | Tempo médio | Observações (onde travou, o que disse) |
-|---|---|---|---|---|---|
-| T1 | | | | | |
-| T2 | | | | | |
-| T3 | | | | | |
-| T4 | | | | | |
-| T5 | | | | | |
-| T6 | | | | | |
-| T7 | | | | | |
+| Tarefa | P1 | Tempo | Cliques | Observações (onde travou, o que disse) |
+|---|---|---|---|---|
+| T1 | | | | |
+| T2 | | | | |
+| T3 | | | | |
+| T4 | | | | |
+| T5 | | | | |
+| T6 | | | | |
+| T7 | | | | |
 
 ### Respostas das perguntas finais
 
-| Pergunta | P1 | P2 | P3 |
-|---|---|---|---|
-| 1. Diferença entre os scores | | | |
-| 2. Confiança no ranking | | | |
-| 3. O que faltou no dossiê | | | |
-| 4. Alternativa preferida (A/B) | | | |
+| Pergunta | P1 |
+|---|---|
+| 1. Diferença entre os scores | |
+| 2. Confiança no ranking | |
+| 3. O que faltou no dossiê | |
+| 4. Alternativa preferida (A/B) | |
 
 ## Achados e ações
 
