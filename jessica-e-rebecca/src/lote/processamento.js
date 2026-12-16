@@ -63,6 +63,17 @@ export function processarLote({ separador, cabecalho, registros }, { aoProgredir
     const processadas = indice + 1;
     if (aoProgredir && (processadas % intervaloProgresso === 0 || processadas === total)) {
       aoProgredir({ processadas, total });
+// aoProgredir(processadas, total), opcional, é chamado a cada bloco de linhas
+// e ao final; a Web usa para mostrar o progresso (critério 4.5).
+const linhasPorAviso = 500;
+
+export function processarLote({ separador, cabecalho, registros }, { aoProgredir } = {}) {
+  const indiceChave = cabecalho.indexOf("chave");
+  const classificados = registros.map((campos, indice) => {
+    const resultado = classificarCelula(campos[indiceChave]);
+    const processadas = indice + 1;
+    if (aoProgredir && (processadas % linhasPorAviso === 0 || processadas === registros.length)) {
+      aoProgredir(processadas, registros.length);
     }
     return resultado;
   });

@@ -2,7 +2,7 @@ import { classificarChave } from "../src/core/index.js";
 import { mensagens } from "../src/core/mensagens.js";
 
 // Rótulos do protótipo para os tipos devolvidos pelo núcleo.
-const rotulosTipo = {
+export const rotulosTipo = {
   CPF: "CPF",
   CNPJ: "CNPJ",
   EMAIL: "E-mail",

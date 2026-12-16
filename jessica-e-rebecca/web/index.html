@@ -16,6 +16,7 @@
     />
     <link rel="stylesheet" href="styles.css" />
     <script type="module" src="avulsa.js"></script>
+    <script type="module" src="lote.js"></script>
   </head>
   <body>
     <header class="topo">
@@ -124,6 +125,69 @@
                   <dd class="mono" id="res-formatada"></dd>
                 </div>
               </dl>
+            </div>
+          </div>
+        </section>
+
+        <section class="cartao" aria-labelledby="t-lote">
+          <div class="cartao__cabecalho">
+            <h2 id="t-lote">Planilha CSV</h2>
+            <p>Até 10.000 linhas com a coluna <code>chave</code>, separadas por vírgula ou ponto e vírgula. O arquivo é processado no seu navegador.</p>
+          </div>
+
+          <form id="form-lote" class="formulario" novalidate>
+            <label for="campo-arquivo">Arquivo CSV</label>
+            <div class="formulario__linha">
+              <input id="campo-arquivo" name="arquivo" type="file" accept=".csv,text/csv" />
+              <button type="submit" class="botao-primario" id="botao-processar">Processar planilha</button>
+            </div>
+          </form>
+
+          <p class="lote-mensagem lote-mensagem--erro" id="lote-erro" role="alert" hidden></p>
+          <p class="lote-mensagem" id="lote-aviso" role="status" hidden></p>
+
+          <div class="lote-progresso" id="lote-progresso" hidden>
+            <progress id="barra-progresso" max="100" value="0"></progress>
+            <div class="lote-progresso__linha">
+              <span id="texto-progresso" aria-live="polite"></span>
+              <button type="button" class="botao-secundario" id="cancelar-lote">Cancelar</button>
+            </div>
+          </div>
+
+          <div class="lote-resultado" id="lote-resultado" hidden>
+            <dl class="resumo" id="resumo-totais"></dl>
+            <dl class="resumo resumo--tipos" id="resumo-tipos"></dl>
+
+            <div class="exemplos" role="group" aria-label="Filtrar linhas da prévia">
+              <span>Mostrar:</span>
+              <button type="button" class="chip" data-filtro="todas" aria-pressed="true">Todas</button>
+              <button type="button" class="chip" data-filtro="validas" aria-pressed="false">Válidas</button>
+              <button type="button" class="chip" data-filtro="invalidas" aria-pressed="false">Inválidas</button>
+              <button type="button" class="chip" data-filtro="duplicadas" aria-pressed="false">Duplicadas</button>
+            </div>
+
+            <p class="previa-legenda" id="previa-legenda"></p>
+            <div class="tabela-rolagem">
+              <table class="previa">
+                <thead>
+                  <tr>
+                    <th scope="col">Linha</th>
+                    <th scope="col">Chave</th>
+                    <th scope="col">Tipo</th>
+                    <th scope="col">Situação</th>
+                    <th scope="col">Formatada ou motivo</th>
+                  </tr>
+                </thead>
+                <tbody id="previa-corpo"></tbody>
+              </table>
+            </div>
+
+            <div class="download">
+              <label class="interruptor">
+                <input type="checkbox" id="mascarar" />
+                Mascarar chaves no CSV
+              </label>
+              <button type="button" class="botao-primario" id="baixar">Baixar planilha anotada</button>
             </div>
           </div>
         </section>
