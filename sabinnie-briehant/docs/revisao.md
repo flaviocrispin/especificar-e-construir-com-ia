@@ -23,6 +23,11 @@ Registro feito **durante** o trabalho, a cada etapa *Diff* de `docs/tasks.md`. C
   - **Feito:** em Python, `bool` é subclasse de `int`, então `pontos=True` seria aceito como 1 ponto. Acrescentamos um teste com `pontos=True` e a exclusão explícita de `bool`. Teste: `test_regras.py::test_analise_recusada[analise3]`.
   - **Por quê:** R4 exige um número inteiro de 0 a 30. Um valor lógico vindo de uma resposta malformada da IA não pode virar ponto.
 
+- **Critérios R9 e HS5 só parcialmente testados (conferência do checklist de entrega).**
+  - **Proposto:** o teste da demonstração (T11) conferia só a descrição do Score objetivo e o nome da 1ª empresa.
+  - **Feito:** ao conferir "cada critério de aceite tem pelo menos um teste", achamos a lacuna. Acrescentamos testes para as descrições do Score contextual e do Score de aderência (R9, HS6) e para o conteúdo de cada linha do ranking: faixa, objetivo, contextual e selo (HS5). Testes: `test_cli.py::test_cli_mostra_as_tres_descricoes_da_r9` e `test_cli_linha_do_ranking_tem_faixa_objetivo_e_contextual`.
+  - **Por quê:** um critério da spec sem teste pode quebrar sem ninguém perceber. Para ter certeza de que o teste novo pega o erro, trocamos de propósito a descrição da aderência no código: o teste falhou e o código foi restaurado.
+
 ## Aceito com ressalva
 
 - **Aniversário de empresa aberta em 29/02 (T04).**
