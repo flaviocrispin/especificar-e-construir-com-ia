@@ -1,0 +1,82 @@
+# Revisão — Desapega Aí (listagem de produtos)
+
+Registro das decisões em que a dupla revisou, corrigiu ou rejeitou o que o agente produziu.
+Spec: [spec-listagem-de-produtos.md](specs/listagem-produtos/spec-listagem-de-produtos.md) ·
+Testes: [`tests/test_listagem.py`](../tests/test_listagem.py)
+
+> Itens marcados com **[A DECIDIR]** ainda dependem da revisão da dupla. Ao decidir, movam o
+> item para a seção certa (Rejeitado, Corrigido ou Aceito com ressalva) e completem o motivo.
+
+## Rejeitado
+
+- **Organização do MVP proposta no feedback da Aula 04** ([feedback-aula-04.md](../../feedback-aula-04.md),
+  atualização de 15/12/2026). A sugestão era manter um único PRD (v2.2) em duas camadas, MVP
+  (US01 a US14) e visão (Fase 2), e marcar as telas da Fase 2 com um selo no mesmo protótipo,
+  criando uma prancheta "Fluxo MVP". Rejeitamos: separamos cada versão em pastas próprias,
+  `MVP 1.0/` e `MVP 2.0/`, cada uma com seu PRD, suas specs e seu protótipo (commit `7402ada`).
+
+## Corrigido
+
+- **Local dos testes.** O agente criou `amanda-e-camilla/app/tests/test_listagem.py`, como
+  previa o plano. Movemos para `MVP 1.0/tests/test_listagem.py` porque [motivo da dupla].
+  Consequência: o código da fase verde fica em `MVP 1.0/desapega/`, e não em `app/desapega/`.
+- **Quantidade de testes.** O `task.md` previa cerca de 40 testes, em 22 tarefas. Pedimos ao
+  agente só os testes de lógica mais importantes: ficaram 12 funções de teste, ligadas aos
+  critérios CS01 a CS20 e às invariantes INV-07, INV-09 e INV-14. Motivo: [tempo das
+  Aulas 08 e 09 / foco da dupla].
+
+## Aceito com ressalva
+
+- **Nome do arquivo de testes.** Pedimos um `tests.py`. O agente avisou que o pytest só
+  encontra sozinho arquivos `test_*.py` ou `*_test.py`, e que um `tests.py` seria ignorado
+  sem erro. Aceitamos `test_listagem.py`.
+
+### [A DECIDIR] Regras que o agente criou além da spec
+
+- **Doação sem preço riscado** (`test_cs12_doacao_nao_mostra_preco_anterior`). O agente exigiu
+  que uma doação nunca mostre preço anterior, mesmo com valor salvo no arquivo. A spec não diz
+  isso. Decisão: [manter / remover], porque [motivo].
+- **Categoria inválida gera erro** (`test_vitrine_categoria_invalida_gera_erro`). O agente
+  exigiu `ValueError` para a categoria "Carros". Está no plano (T07), mas não está na spec.
+  Decisão: [manter / remover], porque [motivo].
+- **`descricao` como campo proibido no card** (`test_inv09_cs15_card_sem_dados_do_anunciante`).
+  A CS15 só proíbe e-mail, WhatsApp e CEP; o agente acrescentou `descricao` (e
+  `anunciante_id`, que vem do plano). Decisão: [a descrição pode ou não aparecer no card],
+  porque [motivo].
+
+### [A DECIDIR] Conferência dos valores esperados
+
+- **CS01 e CS03** (`test_cs01_cs03_...`): com 10 anúncios publicados há 10 a 19 dias, devem
+  ficar os de 10 a 17 dias, nessa ordem. Conferido à mão por [nome] em [data]: [ok / errado].
+- **CS04** (`test_cs04_categoria_filtra_antes_de_cortar_em_8`): o livro é o 9º em "Tudo" e
+  deve aparecer sozinho em "Livros". Conferido por [nome] em [data]: [ok / errado].
+- **INV-14 e CS17** (`test_inv14_cs17_...`): ordem esperada
+  `a-0003, a-0002, quatro, voltou, seis`. Conferido por [nome] em [data]: [ok / errado].
+
+### [A DECIDIR] O que ficou sem teste automático
+
+- O agente deixou de fora a API, o login (CS08), a leitura do arquivo JSON (CS18 e CS21) e
+  a tela (CS19, CS22 a CS24). Decisão: [aceitar / pedir para incluir], porque [motivo].
+
+## Evidência
+
+### Fase vermelha: testes escritos antes do código (16/12/2026)
+
+Comando rodado dentro de `MVP 1.0/`. Falha esperada: o pacote `desapega` ainda não existe.
+
+```
+$ python -m pytest -q
+    from desapega.dominio.listagem import achados, formatar_preco, para_card, vitrine
+E   ModuleNotFoundError: No module named 'desapega'
+=========================== short test summary info ===========================
+ERROR tests/test_listagem.py
+!!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!
+1 error in 0.19s
+```
+
+### Fase verde: depois do código
+
+```
+$ python -m pytest -q
+(colar aqui a saída real, sem editar)
+```
