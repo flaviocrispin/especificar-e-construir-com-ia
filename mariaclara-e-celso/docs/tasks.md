@@ -61,7 +61,7 @@
   - **Verificação:** `python -m pytest tests/test_agrupamento.py -v`
   - **Commit:** `Agrupa entregas que vencem hoje`
 
-- [ ] **T06 — Implementar grupo Próximos 7 dias e exclusão do que passa da janela (US-03: CA6, CA7, CA9, CA10)**
+- [x] **T06 — Implementar grupo Próximos 7 dias e exclusão do que passa da janela (US-03: CA6, CA7, CA9, CA10)**
   - **Arquivos:** `tests/test_agrupamento.py`, `prazos/agrupamento.py`
   - **Ação:** Adicionar casos parametrizados:
     - `proximos`: 09/12 (+1, CA6), 15/12 (+7, CA6), 12/12.

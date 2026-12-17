@@ -99,3 +99,61 @@ def test_agora_em_utc_ja_no_dia_seguinte_usa_o_dia_da_bahia():
     visao = agrupar([de_hoje], agora_utc)
 
     assert visao.hoje == [de_hoje]
+
+
+@pytest.mark.parametrize(
+    "dia",
+    [
+        pytest.param(date(2026, 12, 9), id="ca06_amanha"),
+        pytest.param(date(2026, 12, 15), id="ca06_setimo_dia_inclusivo"),
+        pytest.param(date(2026, 12, 12), id="meio_da_janela"),
+    ],
+)
+def test_ca06_prazo_de_amanha_ate_7_dias_fica_em_proximos(dia):
+    e = entrega(1, "Algoritmos", "Seminário", dia)
+
+    visao = agrupar([e], AGORA)
+
+    assert visao.atrasadas == []
+    assert visao.hoje == []
+    assert visao.proximos == [e]
+
+
+@pytest.mark.parametrize(
+    "dia",
+    [
+        pytest.param(date(2026, 12, 16), id="ca07_oitavo_dia"),
+        pytest.param(date(2026, 12, 31), id="fim_do_mes"),
+    ],
+)
+def test_ca07_prazo_depois_de_7_dias_fica_fora_da_visao(dia):
+    e = entrega(1, "Algoritmos", "Seminário", dia)
+
+    visao = agrupar([e], AGORA)
+
+    assert visao.atrasadas == []
+    assert visao.hoje == []
+    assert visao.proximos == []
+
+
+@pytest.mark.parametrize(
+    ("agora", "dia"),
+    [
+        pytest.param(
+            datetime(2026, 12, 30, 10, 0, tzinfo=FUSO),
+            date(2027, 1, 3),
+            id="ca09_virada_de_ano",
+        ),
+        pytest.param(
+            datetime(2026, 2, 26, 10, 0, tzinfo=FUSO),
+            date(2026, 3, 1),
+            id="ca10_fevereiro_sem_dia_29",
+        ),
+    ],
+)
+def test_ca09_ca10_janela_atravessa_mes_e_ano(agora, dia):
+    e = entrega(1, "Algoritmos", "Seminário", dia)
+
+    visao = agrupar([e], agora)
+
+    assert visao.proximos == [e]
