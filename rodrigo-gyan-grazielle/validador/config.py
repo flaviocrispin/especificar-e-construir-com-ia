@@ -43,6 +43,10 @@ def carregar_tipos(caminho: Path | None = None) -> dict[str, TipoCompra]:
             raise ErroConfiguracao(f"{nome_arquivo}: tipo [{chave}] sem cnaes")
         cnaes = set()
         for cnae in tipo["cnaes"]:
+            if not isinstance(cnae, str):
+                raise ErroConfiguracao(
+                    f"{nome_arquivo}: CNAE {cnae} do tipo [{chave}] precisa estar entre aspas"
+                )
             digitos = _so_digitos(cnae)
             if len(digitos) != 7:
                 raise ErroConfiguracao(
