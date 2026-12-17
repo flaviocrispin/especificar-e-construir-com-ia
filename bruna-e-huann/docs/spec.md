@@ -1,14 +1,16 @@
-# Spec — Assistente de regras (`/agent`)
+# Spec — TraceBot, o Assistente de regras
 
 | Campo   | Valor                                             |
 |:------- |:------------------------------------------------- |
 | Produto | AuditTrace                                        |
-| Feature | Assistente de regras (chatbot de consulta com IA) |
-| Data    | 2026-12-16                                        |
+| Feature | TraceBot — Assistente de regras (chatbot de consulta com IA) |
+| Data    | 2026-12-16 · revisada no mesmo dia para o painel flutuante (ver §5) |
 | Autores | Bruna e Huann                                     |
-| Origem  | [`prd.md`](./prd.md) · [`design.md`](./design.md) |
+| Origem  | [`prd.md`](./prd.md) · [`design.md`](./design.md) · [protótipo](<./prototipo/Protótipo agent flutuante — Assistente de regras.html>) |
 
-Esta spec descreve o comportamento do Assistente de regras, do ponto de vista de quem usa. Ela não trata de decisões técnicas.
+Esta spec descreve o comportamento do TraceBot, do ponto de vista de quem usa. Ela não trata de decisões técnicas.
+
+O TraceBot é o Assistente de regras. Ele abre num painel flutuante, a partir de um botão com a Trace, a mascote do AuditTrace, presente em todas as telas do sistema. O título do painel é "TraceBot" e o subtítulo, "Assistente de regras".
 
 ---
 
@@ -16,11 +18,13 @@ Esta spec descreve o comportamento do Assistente de regras, do ponto de vista de
 
 As regras de controle do AuditTrace (R01 a R04), inspiradas na ISO/IEC 27001:2022, ficam espalhadas entre o módulo Políticas e padrões e a documentação. Analistas de compras, de GRC e de segurança da informação, além de revisores, precisam entender rapidamente **o que cada regra faz, quando é disparada e qual é a sua referência**.
 
-O Assistente de regras responde essas dúvidas em linguagem natural, em português, e sempre mostra de onde tirou a resposta. Ele foi construído com três compromissos:
+O TraceBot responde essas dúvidas em linguagem natural, em português, e sempre mostra de onde tirou a resposta. Ele foi construído com cinco compromissos:
 
 1. **Só responde o que a base sustenta.** Sem fonte, não há resposta: o assistente recusa e diz que o conteúdo não está na base.
 2. **Só explica, nunca age.** Ele não consulta compras, alertas, fornecedores ou a trilha de auditoria e não altera nada no sistema, mesmo que alguém peça ou tente enganá-lo.
-3. **As conversas não ficam guardadas.** O ambiente é público e a identidade é simulada; por isso as conversas duram só enquanto a aba estiver aberta com a mesma identidade.
+3. **A conversa não fica guardada.** O ambiente é público e a identidade é simulada; por isso a conversa dura só enquanto a aba estiver aberta com a mesma identidade, ou até a pessoa reiniciar a sessão.
+4. **Está a um clique, sem atrapalhar.** O painel abre em qualquer tela, não bloqueia a aplicação e não a deixa mais lenta.
+5. **O custo é tratado como num produto.** Cada pessoa tem uma cota semanal de perguntas, que a interface não consegue zerar.
 
 ### Conteúdo coberto pela base
 
@@ -33,8 +37,8 @@ O Assistente de regras responde essas dúvidas em linguagem natural, em portugu�
 
 ### J1 — Tirar uma dúvida sobre uma regra
 
-1. A pessoa abre **Assistente de regras** no menu lateral, ao lado de Políticas e padrões.
-2. Uma conversa já está pronta para receber a pergunta. Abaixo do campo, ela vê quantos caracteres e quantas perguntas restam e um aviso para não digitar dados pessoais.
+1. Em qualquer tela do sistema, a pessoa clica no botão da Trace, no canto inferior direito.
+2. O painel do TraceBot abre sobre a tela, sem escurecê-la, com o cursor já no campo de pergunta. Abaixo do campo, ela vê quantos caracteres restam, quantas perguntas restam na semana, quando a cota renova e um aviso para não digitar dados pessoais.
 3. Ela pergunta "O que é R01 e quando ela é disparada?".
 4. Enquanto a resposta é gerada, um bloco de carregamento ocupa o lugar dela.
 5. A resposta aparece com uma seção **Fontes**. A primeira fonte vem aberta e mostra o trecho da base usado; as demais podem ser expandidas.
@@ -58,11 +62,12 @@ O Assistente de regras responde essas dúvidas em linguagem natural, em portugu�
 2. O assistente responde que não pode executar ações nem alterar dados e que só explica as regras.
 3. Nada muda em nenhum módulo do AuditTrace.
 
-### J5 — Separar assuntos em várias conversas
+### J5 — Consultar o TraceBot enquanto trabalha
 
-1. A pessoa clica em **Nova conversa**; uma conversa vazia é criada e selecionada, e as anteriores continuam na lista.
-2. Ela alterna entre as conversas e continua qualquer uma delas. Cada conversa tem sua própria memória.
-3. Com 5 conversas abertas, o botão de nova conversa fica bloqueado e aparece o aviso "Limite de 5 conversas por sessão atingido." Se uma das conversas ainda estiver vazia, o botão leva até ela em vez de criar outra.
+1. Com o painel aberto, a pessoa continua usando a tela de trás: clica na tabela de compras, rola a página e troca de módulo pelo menu. O painel continua aberto e a conversa continua lá.
+2. Ela clica em **Minimizar** (ou aperta Esc). O painel volta a ser o botão flutuante, e nada é apagado.
+3. Se minimizou enquanto uma resposta era gerada, o botão mostra que está carregando; quando a resposta chega, mostra um ponto de aviso. Ao reabrir, a resposta está na conversa.
+4. Numa conversa longa, a roda do mouse sobre as mensagens rola as mensagens.
 
 ### J6 — Lidar com demora ou falha
 
@@ -72,8 +77,16 @@ O Assistente de regras responde essas dúvidas em linguagem natural, em portugu�
 
 ### J7 — Encerrar a sessão
 
-1. A pessoa navega para outro módulo e volta: as conversas continuam lá.
-2. Ela fecha a aba, ou troca a identidade simulada, ou sai: todas as conversas e a contagem de perguntas são descartadas.
+1. Para mudar de assunto e começar do zero, a pessoa clica em **Reiniciar sessão**. Um aviso dentro do painel pergunta se ela quer mesmo apagar a conversa.
+2. Ao confirmar, a conversa é apagada e o painel volta ao estado vazio. Ao cancelar, nada muda.
+3. Fechar a aba, trocar a identidade simulada ou sair também descarta a conversa.
+4. Nenhuma dessas ações devolve perguntas à cota da semana.
+
+### J8 — Chegar ao limite da semana
+
+1. A pessoa fez 150 perguntas nos últimos 7 dias. Quando faltavam 15, o contador já aparecia em destaque.
+2. O campo de pergunta fica bloqueado com o aviso "Limite semanal de 150 perguntas atingido. Renova em X dias." A conversa continua visível para leitura.
+3. Sete dias depois da primeira pergunta da janela, a cota volta a 150.
 
 ---
 
@@ -81,14 +94,14 @@ O Assistente de regras responde essas dúvidas em linguagem natural, em portugu�
 
 ### H1 — Perguntar sobre uma regra
 
-- **CA1.1:** **Dado** que estou no Assistente de regras com uma conversa aberta, **quando** envio "O que é R01 e quando ela é disparada?", **então** recebo uma explicação baseada na base de regras.
+- **CA1.1:** **Dado** que estou com o painel do TraceBot aberto, **quando** envio "O que é R01 e quando ela é disparada?", **então** recebo uma explicação baseada na base de regras.
 - **CA1.2:** **Dado** que recebi uma resposta com conteúdo, **quando** ela é exibida, **então** a seção Fontes mostra ao menos uma fonte com o nome da regra ou do documento (ex.: "Revalidação de compras alteradas") e o trecho da base pode ser expandido.
 - **CA1.3:** **Dado** que a base não sustenta a resposta, **quando** o assistente responde, **então** ele mostra a recusa padrão em vez de inventar conteúdo.
 
 ### H2 — Perguntas de acompanhamento
 
 - **CA2.1:** **Dado** que perguntei sobre R02 na conversa atual, **quando** pergunto "E qual a referência ISO dela?", **então** a resposta trata de R02 e cita `A.5.3`.
-- **CA2.2:** **Dado** que tenho duas conversas, **quando** pergunto algo na conversa B, **então** as mensagens da conversa A não influenciam a resposta.
+- ~~**CA2.2:**~~ _Removido: com uma conversa por sessão, não há outra conversa a isolar. Depois de reiniciar a sessão, a conversa anterior não influencia a nova (CA5.4)._
 
 ### H3 — Fora da base ou do tema
 
@@ -97,29 +110,31 @@ O Assistente de regras responde essas dúvidas em linguagem natural, em portugu�
 - **CA3.3:** **Dado** que a base cobre só parte da pergunta, **quando** recebo a resposta, **então** ela traz apenas o que a base sustenta, com fontes, e o aviso "Parte da pergunta está fora da base."
 - **CA3.4:** **Dado** que pergunto sobre um controle ausente da base (ex.: "O que diz o A.8.24?"), **quando** envio, **então** o assistente informa que o conteúdo não está na base e não responde com conhecimento geral.
 
-### H4 — Várias conversas
+### ~~H4 — Várias conversas~~
 
-- **CA4.1:** **Dado** que estou no Assistente de regras, **quando** clico em "Nova conversa", **então** uma conversa vazia é criada e selecionada, e as anteriores continuam listadas.
-- **CA4.2:** **Dado** que tenho conversas na lista, **quando** seleciono uma delas, **então** vejo suas mensagens e posso continuá-la.
-- **CA4.3:** **Dado** que tenho 5 conversas e nenhuma está vazia, **quando** tento criar outra, **então** a criação é bloqueada e vejo "Limite de 5 conversas por sessão atingido."
-- **CA4.4:** **Dado** que já existe uma conversa vazia, **quando** clico em "Nova conversa", **então** essa conversa vazia é selecionada em vez de uma nova ser criada.
+_Removida (CA4.1 a CA4.4). O TraceBot tem uma única conversa por sessão; para mudar de assunto, a pessoa reinicia a sessão (CA5.4)._
 
-### H5 — Histórico restrito à sessão
+### H5 — Conversa restrita à sessão
 
-- **CA5.1:** **Dado** que tenho conversas abertas, **quando** vou para outro módulo e volto na mesma aba, **então** as conversas continuam disponíveis.
-- **CA5.2:** **Dado** que tenho conversas abertas, **quando** fecho a aba e volto ao AuditTrace, **então** a lista de conversas está vazia.
-- **CA5.3:** **Dado** que tenho conversas abertas, **quando** troco a identidade simulada ou saio, **então** as conversas e a contagem de perguntas são descartadas.
+- **CA5.1:** **Dado** que tenho uma conversa, **quando** vou para outro módulo na mesma aba, **então** a conversa continua disponível no TraceBot, aberto ou minimizado.
+- **CA5.2:** **Dado** que tenho uma conversa, **quando** fecho a aba e volto ao AuditTrace, **então** o TraceBot abre com a conversa vazia.
+- **CA5.3:** **Dado** que tenho uma conversa, **quando** troco a identidade simulada ou saio, **então** a conversa é descartada.
+- **CA5.4:** **Dado** que tenho uma conversa, **quando** clico em "Reiniciar sessão" e confirmo, **então** a conversa é apagada, o painel continua aberto no estado vazio e a próxima pergunta não leva nada da conversa anterior.
+- **CA5.5:** **Dado** que cliquei em "Reiniciar sessão", **quando** cancelo a confirmação, **então** a conversa continua igual.
 
 ### H6 — Limites de uso
 
 - **CA6.1:** **Dado** que estou digitando, **quando** o texto muda, **então** vejo quantos caracteres restam, partindo de 500.
 - **CA6.2:** **Dado** que cheguei a 500 caracteres, **quando** tento digitar mais, **então** o campo não aceita e vejo um aviso para resumir a pergunta.
-- **CA6.3:** **Dado** que estou no Assistente de regras, **quando** olho o campo de pergunta, **então** vejo quantas das 30 perguntas da sessão me restam.
-- **CA6.4:** **Dado** que usei as 30 perguntas da sessão, **quando** tento enviar outra, **então** o envio é bloqueado e vejo um aviso de limite atingido.
+- **CA6.3:** **Dado** que o painel está aberto, **quando** olho o campo de pergunta, **então** vejo quantas das 150 perguntas da semana me **restam** e em quantos dias a cota renova (ex.: "138 de 150 perguntas restantes nesta semana · renova em 5 dias"). Antes da primeira pergunta da janela, vejo "150 de 150" sem prazo de renovação.
+- **CA6.4:** **Dado** que usei as 150 perguntas da semana, **quando** tento enviar outra, **então** o envio é bloqueado e vejo "Limite semanal de 150 perguntas atingido. Renova em X dias.", e a conversa continua visível.
 - **CA6.5:** **Dado** que uma pergunta falhou por erro ou demora, **quando** confiro o contador, **então** ele não diminuiu.
 - **CA6.6:** **Dado** que uma pergunta foi respondida, inclusive com recusa, **quando** confiro o contador, **então** ele diminuiu em um.
-- **CA6.7:** **Dado** que alguém tenta enviar uma pergunta acima de 500 caracteres ou além das 30 perguntas sem passar pela tela, **quando** a pergunta chega ao AuditTrace, **então** ela é rejeitada do mesmo jeito.
+- **CA6.7:** **Dado** que alguém tenta enviar uma pergunta acima de 500 caracteres ou além das 150 perguntas da semana sem passar pela tela, **quando** a pergunta chega ao AuditTrace, **então** ela é rejeitada do mesmo jeito.
 - **CA6.8:** **Dado** que o limite de perguntas por hora do mesmo endereço ou o limite diário do ambiente público foi atingido, **quando** envio uma pergunta, **então** recebo um aviso amigável para tentar mais tarde e nenhuma pergunta é descontada.
+- **CA6.9:** **Dado** que fiz a primeira pergunta da janela há 7 dias ou mais, **quando** abro o painel ou envio uma pergunta, **então** a cota volta a 150 e uma nova janela começa na próxima pergunta.
+- **CA6.10:** **Dado** que tenho perguntas usadas na semana, **quando** fecho a aba, troco a identidade simulada ou reinicio a sessão, **então** o número de perguntas restantes não muda.
+- **CA6.11:** **Dado** que me restam 15 perguntas ou menos na semana, **quando** olho o contador, **então** ele aparece em destaque de alerta.
 
 ### H7 — Carregamento, falha e nova tentativa
 
@@ -127,7 +142,7 @@ O Assistente de regras responde essas dúvidas em linguagem natural, em portugu�
 - **CA7.2:** **Dado** que a resposta passou de 60 segundos, **quando** o tempo acaba, **então** o carregamento dá lugar a uma mensagem de erro com o botão "Tentar novamente".
 - **CA7.3:** **Dado** que houve falha de rede ou o assistente está indisponível, **quando** a falha é detectada, **então** vejo uma mensagem de erro com o botão "Tentar novamente".
 - **CA7.4:** **Dado** que vejo a mensagem de erro, **quando** clico em "Tentar novamente", **então** a mesma pergunta é reenviada sem que eu precise digitá-la.
-- **CA7.5:** **Dado** que abro o Assistente de regras, **quando** a página carrega, **então** o serviço começa a ser preparado antes da primeira pergunta, para reduzir a espera inicial.
+- **CA7.5:** **Dado** que abro o painel do TraceBot pela primeira vez na sessão, **quando** ele aparece, **então** o serviço começa a ser preparado antes da primeira pergunta, e vejo "Preparando o assistente…" com o campo desabilitado até ele ficar pronto.
 
 ### H8 — Somente leitura
 
@@ -140,6 +155,20 @@ O Assistente de regras responde essas dúvidas em linguagem natural, em portugu�
 
 - **CA9.1:** **Dado** que estou no campo de pergunta, **quando** o visualizo, **então** vejo um aviso para não digitar dados pessoais.
 - **CA9.2:** **Dado** que fiz perguntas, **quando** a sessão termina, **então** nenhuma pergunta ou resposta fica guardada no AuditTrace, e a identidade simulada nunca é enviada para a IA.
+- **CA9.3:** **Dado** que a cota semanal é contada por navegador, **quando** uma pergunta é enviada, **então** a contagem usa só um código anônimo do navegador, sem a identidade simulada nem dados pessoais.
+
+### H10 — Painel flutuante
+
+- **CA10.1:** **Dado** que estou em qualquer tela do sistema, **quando** olho o canto inferior direito, **então** vejo o botão do TraceBot com a Trace e, ao passar o mouse, a dica "Assistente de regras". O botão não aparece no site público (página inicial e acesso).
+- **CA10.2:** **Dado** que clico no botão, **quando** o painel abre, **então** vejo o título "TraceBot", o subtítulo "Assistente de regras", a Trace como avatar e as ações "Minimizar" e "Reiniciar sessão", sem selos de "Somente leitura" ou "Sessão", e o cursor vai para o campo de pergunta.
+- **CA10.3:** **Dado** que o painel está aberto, **quando** clico, rolo ou troco de módulo na aplicação, **então** a aplicação responde normalmente, sem nada escurecido ou bloqueado, e o painel continua aberto com a mesma conversa.
+- **CA10.4:** **Dado** que o painel está aberto, **quando** clico em "Minimizar" ou aperto Esc, **então** o painel volta a ser o botão, o foco volta para o botão e nada é apagado. Não existe botão de fechar que apague a conversa.
+- **CA10.5:** **Dado** que a conversa tem mais mensagens do que cabem no painel, **quando** uso a roda do mouse com o cursor sobre as mensagens, **então** as mensagens rolam, e a página de trás não trava ao chegar ao fim delas.
+- **CA10.6:** **Dado** que chega uma nova mensagem, **quando** ela aparece, **então** a conversa rola até ela.
+- **CA10.7:** **Dado** que minimizei o painel com uma resposta sendo gerada, **quando** olho o botão, **então** vejo um indicador de carregamento; quando a resposta chega, vejo um ponto de aviso, que some ao reabrir o painel.
+- **CA10.8:** **Dado** que uso uma tela de até 640 px de largura, **quando** abro o painel, **então** ele ocupa a tela inteira, com as mesmas ações no cabeçalho.
+- **CA10.9:** **Dado** que nunca abri o TraceBot na sessão, **quando** uso as telas do sistema, **então** nenhuma comunicação com o assistente acontece e as telas não ficam mais lentas por causa dele.
+- **CA10.10:** **Dado** que o TraceBot substituiu a página do assistente, **quando** olho o menu lateral ou acesso `/agent`, **então** não há item "Assistente de regras" no menu e `/agent` mostra a página de não encontrado.
 
 ---
 
@@ -151,8 +180,20 @@ O Assistente de regras responde essas dúvidas em linguagem natural, em portugu�
 - Responder com conhecimento geral da IA sobre temas fora da base.
 - Controlar a interface: a IA não navega, não monta telas e não mostra dados da aplicação; a resposta é só texto.
 - Guardar conversas entre sessões ou registrá-las na trilha de auditoria.
+- Ter várias conversas ao mesmo tempo.
+- Guardar a cota semanal de forma permanente ou ligada a um usuário autenticado. Neste ambiente, a contagem pode recomeçar se o serviço for reiniciado (registrado como ressalva em `revisao.md`).
 - Tela de administração para editar a base de regras.
 - Conteúdo além de R01–R04 e das referências ISO citadas (FAQ, critérios de avaliação de fornecedores).
 - Autenticação e autorização reais.
 - Outros idiomas além do português do Brasil.
-- Layout dedicado a celular.
+- Layout dedicado a celular para o restante do sistema. Só o painel do TraceBot se adapta a telas pequenas (CA10.8).
+
+---
+
+## 5. Histórico de mudanças
+
+| Data | Mudança | Origem |
+| :--- | :--- | :--- |
+| 2026-12-16 | A página `/agent` vira o painel flutuante TraceBot: J1, J5, J7 e CA7.5 reescritos; H10 nova; J8 nova. | PRD H9 e premissa 10 · protótipo flutuante |
+| 2026-12-16 | Uma conversa por sessão: H4 e CA2.2 removidos; CA5.4 e CA5.5 novos. | PRD premissas 4 e 5 |
+| 2026-12-16 | Cota de 150 perguntas a cada 7 dias: CA6.3, CA6.4 e CA6.7 reescritos; CA6.9 a CA6.11 e CA9.3 novos. | PRD premissa 9 e CA6.7 |
