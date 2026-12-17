@@ -16,6 +16,7 @@ Este relatório registra as decisões que tomamos sobre o que o agente (Claude C
 | Desempate | Score objetivo → capital social → menor CNPJ |
 | Documentação | PRD (premissa 10 e H8) alinhado à spec; códigos de situação da Receita registrados no `design.md` |
 | Busca por filtros | Spec primeiro, depois TDD. Relaxa filtros com aviso e nunca altera dados da empresa. Lista ampliada para 30 empresas |
+| Protótipo com resultado vazio | O protótipo tinha uma busca própria, sem relaxamento, com 18 empresas e só 6 UFs. Passou a usar a mesma lista e a mesma busca do código, com teste de paridade |
 
 ## Rejeitado
 
@@ -52,6 +53,33 @@ Este relatório registra as decisões que tomamos sobre o que o agente (Claude C
   - **Referências:** invariantes 10 e 11; `test_busca.py::test_nenhuma_combinacao_de_filtros_termina_vazia_nem_altera_dados`, que percorre 4.992 combinações.
 
 ## Corrigido
+
+- **A demonstração visual devolvia ranking vazio quase sempre.**
+  - **Proposto:** investigar por que a busca e o ranking voltavam zerados na demonstração, mesmo depois da busca com relaxamento.
+  - **Achamos:** o código Python devolvia resultado em todas as combinações. O problema estava no protótipo (`docs/prototipo/Main.dc.html`), que tinha uma busca própria em JavaScript, separada do código:
+    - só 18 empresas, 14 delas em SP;
+    - o mapa de macrorregiões e a lista de UFs com só 6 UFs. Escolher "Norte" ou uma UF fora delas não achava nada;
+    - os filtros exigiam tudo ao mesmo tempo, sem relaxamento nem aviso. Fora de "SP + Manufatura", a tela mostrava "Nenhuma empresa ativa encontrada";
+    - o município era comparado por trecho do nome, diferente da spec.
+
+    Medimos: das 3.444 combinações que a tela permitia, **3.354 (97,4%) davam ranking vazio**.
+  - **Decidimos:** não mexer de novo no código Python, que estava certo. O protótipo passou a usar a mesma lista de 30 empresas e uma cópia fiel de `regras.py`, `score.py` e `busca.py`:
+    - as 27 UFs;
+    - filtros opcionais;
+    - o bloco "Resultado aproximado" com os avisos e os filtros usados.
+
+    A mesma correção foi aplicada ao `prototipo.html` exportado.
+  - **Por quê:** a constituição pede uma regra só. Duas implementações sem teste entre elas divergem, e foi o que aconteceu. Agora o `tests/test_prototipo.py` roda a busca em JavaScript e em Python em mais de 11 mil combinações e exige resultado idêntico (ranking, scores, faixas e avisos).
+
+- **Conta errada no nosso teste de desempate do protótipo.**
+  - **Proposto:** no teste de desempate em JavaScript, escrevemos que uma empresa com capital de R$ 0,5 mi teria objetivo 63.
+  - **Decidimos:** corrigir o teste, não o código. Capital de R$ 0,5 mi vale 4 pontos, então o objetivo é 64. Com a conta certa, o teste passou.
+  - **Por quê:** mesmo caso do erro de contagem da T16. O valor esperado vem da conta à mão e, quando a conta está errada, quem muda é o teste.
+
+- **Duas mutações sobreviveram no protótipo e revelaram testes fracos.**
+  - **Proposto:** os primeiros testes do protótipo pareciam cobrir o desempate e o CNAE secundário.
+  - **Achamos:** na lista de demonstração, sempre que há empate, o maior score objetivo também tem o maior capital. E nenhum secundário pontua um valor ímpar. Por isso, trocar o desempate ou arredondar a metade para cima não quebrava nenhum teste.
+  - **Decidimos:** criar dois testes com empresas montadas para esses casos. Agora as duas mutações são detectadas.
 
 - **Conversão da base com `encoding='latin1'` falhava.**
   - **Proposto:** o comando DuckDB da conversão usava `encoding='latin1'`.
@@ -170,130 +198,131 @@ Este relatório registra as decisões que tomamos sobre o que o agente (Claude C
 
 ### Saída dos testes
 
-Saída real do comando, rodado em 16/12/2026 a partir de `sabinnie-briehant/`, com a busca por filtros implementada (T13 a T18). Colada sem edição.
+Saída real dos comandos, rodados em 16/12/2026 a partir de `sabinnie-briehant/`, com a busca por filtros implementada (T13 a T18) e a busca do protótipo corrigida. Colada sem edição. O `pytest` levou 60 s nesta rodada porque a máquina estava ocupada; o normal é cerca de 20 s. O teste mais lento é o de paridade, que roda a busca nas duas linguagens em mais de 11 mil combinações.
 
 ```
 $ python -m pytest -v
 ============================= test session starts =============================
 platform win32 -- Python 3.12.10, pytest-9.2.0, pluggy-1.7.0 -- C:\Users\DiverseDev\AppData\Local\Programs\Python\Python312\python.exe
-cachedir: .pytest_cache
 rootdir: C:\Users\DiverseDev\especificar-e-construir-com-ia\sabinnie-briehant
 configfile: pyproject.toml
 testpaths: tests
-collecting ... collected 150 items
+collecting ... collected 152 items
 
 tests/test_busca.py::test_macrorregiao_da_uf[DF-Centro-Oeste] PASSED     [  0%]
 tests/test_busca.py::test_macrorregiao_da_uf[sp-Sudeste] PASSED          [  1%]
-tests/test_busca.py::test_macrorregiao_da_uf[ ba -Nordeste] PASSED       [  2%]
+tests/test_busca.py::test_macrorregiao_da_uf[ ba -Nordeste] PASSED       [  1%]
 tests/test_busca.py::test_macrorregiao_da_uf[AM-Norte] PASSED            [  2%]
 tests/test_busca.py::test_macrorregiao_da_uf[RS-Sul] PASSED              [  3%]
-tests/test_busca.py::test_macrorregiao_da_uf[XX-None] PASSED             [  4%]
+tests/test_busca.py::test_macrorregiao_da_uf[XX-None] PASSED             [  3%]
 tests/test_busca.py::test_macrorregiao_da_uf[-None] PASSED               [  4%]
 tests/test_busca.py::test_macrorregiao_da_uf[None-None] PASSED           [  5%]
-tests/test_busca.py::test_as_27_ufs_estao_em_exatamente_uma_macrorregiao PASSED [  6%]
+tests/test_busca.py::test_as_27_ufs_estao_em_exatamente_uma_macrorregiao PASSED [  5%]
 tests/test_busca.py::test_busca_por_macrorregiao PASSED                  [  6%]
 tests/test_busca.py::test_busca_por_varias_ufs PASSED                    [  7%]
-tests/test_busca.py::test_busca_por_municipio_sem_acento_e_minusculo PASSED [  8%]
+tests/test_busca.py::test_busca_por_municipio_sem_acento_e_minusculo PASSED [  7%]
 tests/test_busca.py::test_busca_por_nome_de_segmento PASSED              [  8%]
 tests/test_busca.py::test_busca_por_cnae_com_e_sem_mascara[6201-5/01] PASSED [  9%]
-tests/test_busca.py::test_busca_por_cnae_com_e_sem_mascara[6201501] PASSED [ 10%]
+tests/test_busca.py::test_busca_por_cnae_com_e_sem_mascara[6201501] PASSED [  9%]
 tests/test_busca.py::test_busca_por_cnae_com_e_sem_mascara[6201.5-01] PASSED [ 10%]
 tests/test_busca.py::test_busca_por_divisao_cnae_inclui_secundario PASSED [ 11%]
-tests/test_busca.py::test_busca_por_porte_com_sinonimo PASSED            [ 12%]
+tests/test_busca.py::test_busca_por_porte_com_sinonimo PASSED            [ 11%]
 tests/test_busca.py::test_busca_uf_prevalece_sobre_macrorregiao_incoerente PASSED [ 12%]
 tests/test_busca.py::test_busca_combina_filtros_com_e PASSED             [ 13%]
-tests/test_busca.py::test_busca_todas_equivale_a_sem_filtro[Todas] PASSED [ 14%]
+tests/test_busca.py::test_busca_todas_equivale_a_sem_filtro[Todas] PASSED [ 13%]
 tests/test_busca.py::test_busca_todas_equivale_a_sem_filtro[todos] PASSED [ 14%]
 tests/test_busca.py::test_busca_todas_equivale_a_sem_filtro[] PASSED     [ 15%]
-tests/test_busca.py::test_busca_todas_equivale_a_sem_filtro[None] PASSED [ 16%]
+tests/test_busca.py::test_busca_todas_equivale_a_sem_filtro[None] PASSED [ 15%]
 tests/test_busca.py::test_busca_exata_nao_tem_aviso_nem_aproximado PASSED [ 16%]
 tests/test_busca.py::test_busca_nao_altera_dados_nem_score PASSED        [ 17%]
-tests/test_busca.py::test_relaxa_municipio_uf_e_regiao_em_ordem PASSED   [ 18%]
+tests/test_busca.py::test_relaxa_municipio_uf_e_regiao_em_ordem PASSED   [ 17%]
 tests/test_busca.py::test_relaxa_so_o_municipio_quando_basta PASSED      [ 18%]
 tests/test_busca.py::test_segmento_nao_reconhecido_e_removido_com_aviso PASSED [ 19%]
-tests/test_busca.py::test_relaxa_porte_antes_da_uf PASSED                [ 20%]
+tests/test_busca.py::test_relaxa_porte_antes_da_uf PASSED                [ 19%]
 tests/test_busca.py::test_cnae_especifico_vira_segmento_antes_de_sair PASSED [ 20%]
 tests/test_busca.py::test_sem_filtro_traz_panorama_sem_aviso PASSED      [ 21%]
-tests/test_busca.py::test_busca_e_deterministica PASSED                  [ 22%]
+tests/test_busca.py::test_busca_e_deterministica PASSED                  [ 21%]
 tests/test_busca.py::test_nenhuma_combinacao_de_filtros_termina_vazia_nem_altera_dados PASSED [ 22%]
 tests/test_cli.py::test_cli_mostra_ranking_contadores_e_composicao PASSED [ 23%]
-tests/test_cli.py::test_cli_sem_data_de_referencia_encerra_com_erro PASSED [ 24%]
+tests/test_cli.py::test_cli_sem_data_de_referencia_encerra_com_erro PASSED [ 23%]
 tests/test_cli.py::test_cli_data_invalida_encerra_com_erro PASSED        [ 24%]
 tests/test_cli.py::test_cli_mostra_as_tres_descricoes_da_r9 PASSED       [ 25%]
-tests/test_cli.py::test_cli_linha_do_ranking_tem_faixa_objetivo_e_contextual PASSED [ 26%]
+tests/test_cli.py::test_cli_linha_do_ranking_tem_faixa_objetivo_e_contextual PASSED [ 25%]
 tests/test_cli.py::test_cli_filtros_com_relaxamento_mostram_avisos PASSED [ 26%]
-tests/test_cli.py::test_cli_filtros_repetiveis_e_exatos PASSED           [ 27%]
-tests/test_cli.py::test_cli_sem_filtros_mostra_ranking_completo PASSED   [ 28%]
+tests/test_cli.py::test_cli_filtros_repetiveis_e_exatos PASSED           [ 26%]
+tests/test_cli.py::test_cli_sem_filtros_mostra_ranking_completo PASSED   [ 27%]
 tests/test_dados_prospects.py::test_demo_tem_30_empresas_com_cnpj_valido_e_unico PASSED [ 28%]
-tests/test_dados_prospects.py::test_demo_ordem_do_ranking PASSED         [ 29%]
-tests/test_dados_prospects.py::test_demo_scores_calculados_a_mao PASSED  [ 30%]
+tests/test_dados_prospects.py::test_demo_ordem_do_ranking PASSED         [ 28%]
+tests/test_dados_prospects.py::test_demo_scores_calculados_a_mao PASSED  [ 29%]
 tests/test_dados_prospects.py::test_demo_pendentes_de_ia PASSED          [ 30%]
-tests/test_dados_prospects.py::test_demo_contagem_por_faixa PASSED       [ 31%]
-tests/test_dados_prospects.py::test_demo_descartadas_por_situacao PASSED [ 32%]
+tests/test_dados_prospects.py::test_demo_contagem_por_faixa PASSED       [ 30%]
+tests/test_dados_prospects.py::test_demo_descartadas_por_situacao PASSED [ 31%]
 tests/test_dados_prospects.py::test_demo_dados_incompletos_e_motivos PASSED [ 32%]
-tests/test_dados_prospects.py::test_demo_nenhuma_mensagem_de_lista_vazia PASSED [ 33%]
-tests/test_dados_prospects.py::test_demo_toda_empresa_tem_uf_valida_e_municipio PASSED [ 34%]
+tests/test_dados_prospects.py::test_demo_nenhuma_mensagem_de_lista_vazia PASSED [ 32%]
+tests/test_dados_prospects.py::test_demo_toda_empresa_tem_uf_valida_e_municipio PASSED [ 33%]
 tests/test_dados_prospects.py::test_demo_cobre_regioes_segmentos_e_portes PASSED [ 34%]
-tests/test_regras.py::test_faixa_por_score[0-Faixa.BAIXA] PASSED         [ 35%]
+tests/test_prototipo.py::test_base_do_prototipo_e_a_lista_de_demonstracao PASSED [ 34%]
+tests/test_prototipo.py::test_busca_do_prototipo_da_o_mesmo_resultado_do_codigo PASSED [ 35%]
+tests/test_regras.py::test_faixa_por_score[0-Faixa.BAIXA] PASSED         [ 36%]
 tests/test_regras.py::test_faixa_por_score[49-Faixa.BAIXA] PASSED        [ 36%]
-tests/test_regras.py::test_faixa_por_score[50-Faixa.MEDIA] PASSED        [ 36%]
-tests/test_regras.py::test_faixa_por_score[70-Faixa.MEDIA] PASSED        [ 37%]
+tests/test_regras.py::test_faixa_por_score[50-Faixa.MEDIA] PASSED        [ 37%]
+tests/test_regras.py::test_faixa_por_score[70-Faixa.MEDIA] PASSED        [ 38%]
 tests/test_regras.py::test_faixa_por_score[71-Faixa.ALTA] PASSED         [ 38%]
-tests/test_regras.py::test_faixa_por_score[100-Faixa.ALTA] PASSED        [ 38%]
-tests/test_regras.py::test_porte_pontos[Porte.DEMAIS-15] PASSED          [ 39%]
+tests/test_regras.py::test_faixa_por_score[100-Faixa.ALTA] PASSED        [ 39%]
+tests/test_regras.py::test_porte_pontos[Porte.DEMAIS-15] PASSED          [ 40%]
 tests/test_regras.py::test_porte_pontos[Porte.EPP-8] PASSED              [ 40%]
-tests/test_regras.py::test_porte_pontos[Porte.ME-3] PASSED               [ 40%]
-tests/test_regras.py::test_capital_pontos_nas_fronteiras[10000000.00-10] PASSED [ 41%]
+tests/test_regras.py::test_porte_pontos[Porte.ME-3] PASSED               [ 41%]
+tests/test_regras.py::test_capital_pontos_nas_fronteiras[10000000.00-10] PASSED [ 42%]
 tests/test_regras.py::test_capital_pontos_nas_fronteiras[12000000-10] PASSED [ 42%]
-tests/test_regras.py::test_capital_pontos_nas_fronteiras[9999999.99-7] PASSED [ 42%]
-tests/test_regras.py::test_capital_pontos_nas_fronteiras[1000000.00-7] PASSED [ 43%]
+tests/test_regras.py::test_capital_pontos_nas_fronteiras[9999999.99-7] PASSED [ 43%]
+tests/test_regras.py::test_capital_pontos_nas_fronteiras[1000000.00-7] PASSED [ 44%]
 tests/test_regras.py::test_capital_pontos_nas_fronteiras[999999.99-4] PASSED [ 44%]
-tests/test_regras.py::test_capital_pontos_nas_fronteiras[100000.00-4] PASSED [ 44%]
-tests/test_regras.py::test_capital_pontos_nas_fronteiras[99999.99-1] PASSED [ 45%]
+tests/test_regras.py::test_capital_pontos_nas_fronteiras[100000.00-4] PASSED [ 45%]
+tests/test_regras.py::test_capital_pontos_nas_fronteiras[99999.99-1] PASSED [ 46%]
 tests/test_regras.py::test_capital_pontos_nas_fronteiras[50000-1] PASSED [ 46%]
-tests/test_regras.py::test_anos_completos[abertura0-referencia0-10] PASSED [ 46%]
-tests/test_regras.py::test_anos_completos[abertura1-referencia1-9] PASSED [ 47%]
+tests/test_regras.py::test_anos_completos[abertura0-referencia0-10] PASSED [ 47%]
+tests/test_regras.py::test_anos_completos[abertura1-referencia1-9] PASSED [ 48%]
 tests/test_regras.py::test_anos_completos[abertura2-referencia2-18] PASSED [ 48%]
-tests/test_regras.py::test_anos_completos[abertura3-referencia3-0] PASSED [ 48%]
-tests/test_regras.py::test_anos_completos[abertura4-referencia4-0] PASSED [ 49%]
+tests/test_regras.py::test_anos_completos[abertura3-referencia3-0] PASSED [ 49%]
+tests/test_regras.py::test_anos_completos[abertura4-referencia4-0] PASSED [ 50%]
 tests/test_regras.py::test_anos_completos[abertura5-referencia5-1] PASSED [ 50%]
-tests/test_regras.py::test_maturidade_pontos[25-15] PASSED               [ 50%]
+tests/test_regras.py::test_maturidade_pontos[25-15] PASSED               [ 51%]
 tests/test_regras.py::test_maturidade_pontos[10-15] PASSED               [ 51%]
 tests/test_regras.py::test_maturidade_pontos[9-10] PASSED                [ 52%]
-tests/test_regras.py::test_maturidade_pontos[5-10] PASSED                [ 52%]
+tests/test_regras.py::test_maturidade_pontos[5-10] PASSED                [ 53%]
 tests/test_regras.py::test_maturidade_pontos[4-5] PASSED                 [ 53%]
 tests/test_regras.py::test_maturidade_pontos[2-5] PASSED                 [ 54%]
-tests/test_regras.py::test_maturidade_pontos[1-0] PASSED                 [ 54%]
+tests/test_regras.py::test_maturidade_pontos[1-0] PASSED                 [ 55%]
 tests/test_regras.py::test_maturidade_pontos[0-0] PASSED                 [ 55%]
 tests/test_regras.py::test_cnae_pontos[2229-3/99-secundarios0-30] PASSED [ 56%]
-tests/test_regras.py::test_cnae_pontos[4120-4/00-secundarios1-22] PASSED [ 56%]
+tests/test_regras.py::test_cnae_pontos[4120-4/00-secundarios1-22] PASSED [ 57%]
 tests/test_regras.py::test_cnae_pontos[5510-8/01-secundarios2-15] PASSED [ 57%]
 tests/test_regras.py::test_cnae_pontos[6911-7/01-secundarios3-15] PASSED [ 58%]
-tests/test_regras.py::test_cnae_pontos[6920-6/01-secundarios4-0] PASSED  [ 58%]
+tests/test_regras.py::test_cnae_pontos[6920-6/01-secundarios4-0] PASSED  [ 59%]
 tests/test_regras.py::test_cnae_pontos[6911701-secundarios5-15] PASSED   [ 59%]
 tests/test_regras.py::test_cnae_pontos[9511-8/00-secundarios6-15] PASSED [ 60%]
-tests/test_regras.py::test_cnae_pontos[9511-8/00-secundarios7-11] PASSED [ 60%]
+tests/test_regras.py::test_cnae_pontos[9511-8/00-secundarios7-11] PASSED [ 61%]
 tests/test_regras.py::test_cnae_pontos[9511-8/00-secundarios8-7] PASSED  [ 61%]
 tests/test_regras.py::test_cnae_pontos[4120-4/00-secundarios9-22] PASSED [ 62%]
-tests/test_regras.py::test_cnae_pontos[9511-8/00-secundarios10-15] PASSED [ 62%]
+tests/test_regras.py::test_cnae_pontos[9511-8/00-secundarios10-15] PASSED [ 63%]
 tests/test_regras.py::test_cnae_pontos[None-secundarios11-0] PASSED      [ 63%]
 tests/test_regras.py::test_cnae_pontos[-secundarios12-0] PASSED          [ 64%]
-tests/test_regras.py::test_analise_aceita[analise0] PASSED               [ 64%]
+tests/test_regras.py::test_analise_aceita[analise0] PASSED               [ 65%]
 tests/test_regras.py::test_analise_aceita[analise1] PASSED               [ 65%]
 tests/test_regras.py::test_analise_aceita[analise2] PASSED               [ 66%]
-tests/test_regras.py::test_analise_recusada[analise0] PASSED             [ 66%]
+tests/test_regras.py::test_analise_recusada[analise0] PASSED             [ 67%]
 tests/test_regras.py::test_analise_recusada[analise1] PASSED             [ 67%]
 tests/test_regras.py::test_analise_recusada[analise2] PASSED             [ 68%]
-tests/test_regras.py::test_analise_recusada[analise3] PASSED             [ 68%]
+tests/test_regras.py::test_analise_recusada[analise3] PASSED             [ 69%]
 tests/test_regras.py::test_analise_recusada[analise4] PASSED             [ 69%]
 tests/test_regras.py::test_analise_recusada[analise5] PASSED             [ 70%]
-tests/test_regras.py::test_analise_recusada[analise6] PASSED             [ 70%]
+tests/test_regras.py::test_analise_recusada[analise6] PASSED             [ 71%]
 tests/test_regras.py::test_segmento_do_cnae[8610-1/01-Sa\xfade] PASSED   [ 71%]
 tests/test_regras.py::test_segmento_do_cnae[8720-4/99-Sa\xfade] PASSED   [ 72%]
-tests/test_regras.py::test_segmento_do_cnae[4639-7/01-Distribui\xe7\xe3o (atacado)] PASSED [ 72%]
+tests/test_regras.py::test_segmento_do_cnae[4639-7/01-Distribui\xe7\xe3o (atacado)] PASSED [ 73%]
 tests/test_regras.py::test_segmento_do_cnae[0115-6/00-Agroneg\xf3cio] PASSED [ 73%]
 tests/test_regras.py::test_segmento_do_cnae[6911701-Jur\xeddico] PASSED  [ 74%]
-tests/test_regras.py::test_segmento_do_cnae[6920-6/01-None] PASSED       [ 74%]
+tests/test_regras.py::test_segmento_do_cnae[6920-6/01-None] PASSED       [ 75%]
 tests/test_regras.py::test_segmento_do_cnae[6201501-None] PASSED         [ 75%]
 tests/test_regras.py::test_segmento_do_cnae[None-None] PASSED            [ 76%]
 tests/test_regras.py::test_segmento_do_cnae[-None] PASSED                [ 76%]
@@ -333,7 +362,33 @@ tests/test_score.py::test_resultado_exige_data_de_referencia PASSED      [ 98%]
 tests/test_score.py::test_resultado_e_deterministico PASSED              [ 99%]
 tests/test_score.py::test_ranking_filtro_por_faixa_mantem_ordem PASSED   [100%]
 
-============================= 150 passed in 3.71s =============================
+======================= 152 passed in 60.40s (0:01:00) ========================
+```
+
+Testes da busca do protótipo, em JavaScript:
+
+```
+$ node --test tests/prototipo
+✔ a base do protótipo tem as 30 empresas da lista de demonstração (2.5366ms)
+✔ sem filtros: 25 no ranking, 1º Hospital Vida Plena com 97, faixas 7/12/6 (67.4101ms)
+✔ busca padrão da tela (Sudeste / SP · Manufatura · EPP e Demais) não volta vazia (3.3641ms)
+✔ macrorregião fora do Sudeste agora encontra empresas (Norte: 3) (0.9521ms)
+✔ comparação tolerante: acento, maiúsculas, espaços, máscara de CNAE e sinônimo de porte (4.85ms)
+✔ município exige o nome inteiro: "Paulo" não pega São Paulo (3.5751ms)
+✔ sem match exato: relaxa em ordem, avisa cada passo e não volta vazio (1.7877ms)
+✔ UF prevalece sobre macrorregião incoerente, com aviso (1.1292ms)
+✔ propriedade: nenhuma combinação da tela termina vazia e os dados das empresas não mudam (13934.1343ms)
+✔ nomes de propriedades do JavaScript não viram segmento, porte nem região (7.1575ms)
+✔ R7: empate de aderência desempata por objetivo, depois capital, depois menor CNPJ (1.6807ms)
+✔ R1: CNAE secundário vale metade, arredondada para baixo (0.9973ms)
+ℹ tests 12
+ℹ suites 0
+ℹ pass 12
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 14314.6634
 ```
 
 ### Teste de mutação: os testes falham quando o código está errado?
@@ -365,6 +420,21 @@ Mesmo procedimento, aplicado ao `radar/busca.py` depois da T18. Todas as 6 muta�
 | Sem a coerência UF × macrorregião (R12) | 1 failed, 149 passed |
 | Relaxa sem registrar aviso | 7 failed, 143 passed |
 | "MEI" não reconhecido como ME | 2 failed, 148 passed |
+
+### Teste de mutação da busca do protótipo
+
+Mesmo procedimento, aplicado ao `docs/prototipo/Main.dc.html` depois da correção, com `node --test tests/prototipo` e `pytest tests/test_prototipo.py`. Todas as 8 mutações foram detectadas. As mutações 4 e 6 só passaram a ser detectadas depois dos dois testes novos (ver "Corrigido").
+
+| Mutação introduzida | node --test | pytest (paridade) |
+|---|---|---|
+| 1. Sem relaxamento (o bug original) | 4 failed | 1 failed |
+| 2. Município comparado por trecho (como antes) | 1 failed | passou |
+| 3. Comparação sem tirar acentos | 1 failed | 1 failed |
+| 4. Desempate sem o score objetivo | 1 failed | passou |
+| 5. Desempate sem o CNPJ | 1 failed | passou |
+| 6. CNAE secundário arredondado para cima | 1 failed | passou |
+| 7. Capital R$ 0,00 entra no ranking | 2 failed | 1 failed |
+| 8. Tabela de regiões com protótipo (`constructor` vira região) | 1 failed | passou |
 
 ### Execução por uma pessoa de fora
 
