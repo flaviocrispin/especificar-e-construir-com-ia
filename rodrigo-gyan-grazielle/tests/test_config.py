@@ -90,3 +90,13 @@ def test_cnaes_que_nao_e_lista_informa_o_problema(tmp_path):
         carregar_tipos(arquivo)
 
     assert "não é uma lista" in str(erro.value)
+
+
+def test_cnae_sem_aspas_pede_as_aspas(tmp_path):
+    arquivo = tmp_path / "tipos_compra.toml"
+    arquivo.write_text('[limpeza]\nnome = "Limpeza"\ncnaes = [4761003]\n', encoding="utf-8")
+
+    with pytest.raises(ErroConfiguracao) as erro:
+        carregar_tipos(arquivo)
+
+    assert "precisa estar entre aspas" in str(erro.value)
