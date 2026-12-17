@@ -115,7 +115,7 @@ def test_cs_1_9_substituicao_imediata(eco_exp, relogio):
     assert nova.prioridade == nova.seq
 
 
-def test_cs_1_11_substituicao_conta_como_cadastro_novo(eco_exp, relogio, ceps):
+def test_cs_1_11_substituicao_conta_como_cadastro_novo(eco_exp, relogio):
     # CS-1.11: Dado que 05000-000 a 05999-999 foi cadastrada depois de 01000-000
     # a 09999-999, quando substituo 01000-000 a 09999-999 por outra igual, então
     # a substituta passa a valer no trecho de 05000-000 a 05999-999, e o aviso
@@ -131,7 +131,7 @@ def test_cs_1_11_substituicao_conta_como_cadastro_novo(eco_exp, relogio, ceps):
 
     assert resultado.sobrepostas == [especifica]
     assert resultado.sem_efeito == [especifica]
-    [cotacao] = calcular(eco_exp, ceps, "05500-000", 800, (1, 1, 1), data=AGORA).cotacoes
+    [cotacao] = calcular(eco_exp, "05500-000", 800, (1, 1, 1), data=AGORA).cotacoes
     assert cotacao.valor_centavos == 1800
 
 

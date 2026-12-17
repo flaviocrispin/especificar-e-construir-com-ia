@@ -36,11 +36,10 @@ class ResultadoCalculo:
     mensagem: str | None = None
 
 
-def _ler_cep_existente(cep, ceps):
+def _ler_cep(cep):
     """CEP com formato válido; senão, pede um CEP válido.
 
     Só o formato é validado (decisão do PRD): não se confere se o CEP existe.
-    O parâmetro ceps fica sem uso até a T39 tirá-lo.
     """
     try:
         return ler_cep(cep, campo="cep")
@@ -53,12 +52,12 @@ def _contem(faixa, cep, peso_g):
     return faixa.cep_ini <= cep <= faixa.cep_fim and faixa.peso_ini_g < peso_g <= faixa.peso_fim_g
 
 
-def calcular(repo, ceps, cep, peso_real_g, dimensoes_cm, data):
+def calcular(repo, cep, peso_real_g, dimensoes_cm, data):
     """Calcula o frete de cada modalidade para um CEP, um peso e uma data.
 
     peso_real_g e dimensoes_cm (c, l, a) já vêm somados para o pedido.
     """
-    numero = _ler_cep_existente(cep, ceps)
+    numero = _ler_cep(cep)
     estado = repo.carregar()
 
     cotacoes = []
@@ -110,13 +109,13 @@ class ResultadoSimulacao:
     mensagem: str | None
 
 
-def simular(repo, ceps, cep, peso_real_g, dimensoes_cm, data):
+def simular(repo, cep, peso_real_g, dimensoes_cm, data):
     """Simula o frete numa data, inclusive futura (CS-4.2).
 
     Só chama calcular e acrescenta o detalhe, sem repetir nenhuma regra: a
     simulação nunca diverge do que o pedido pagaria (CS-4.3).
     """
-    resultado = calcular(repo, ceps, cep, peso_real_g, dimensoes_cm, data)
+    resultado = calcular(repo, cep, peso_real_g, dimensoes_cm, data)
     detalhes = []
     for cotacao in resultado.cotacoes:
         f = cotacao.faixa
