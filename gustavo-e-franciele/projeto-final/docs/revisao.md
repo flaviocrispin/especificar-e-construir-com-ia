@@ -278,10 +278,10 @@ Usando o app no celular e no computador, o Gustavo pediu sete mudanças. Fizemos
 ```
 $ python -m pytest -q
 ...
-517 passed in 17.60s
+519 passed in 17.45s
 ```
 
-Saída de 17/12/2026, no branch `aluno/gustavo-e-franciele`, depois do commit `b419318 feat(layout): menu e conteúdo centralizados no computador (D27)`, num clone do branch no ambiente do Claude. Na apresentação, vale a saída ao vivo no computador da dupla.
+Saída de 17/12/2026, no branch `aluno/gustavo-e-franciele`, depois do commit `2b99f55 feat(layout): Salvar e Remover lado a lado na tela da peça, no computador (D27)`, num clone do branch no ambiente do Claude. Na apresentação, vale a saída ao vivo no computador da dupla.
 
 Saída anterior no computador da Franciele, no branch `aluno/gustavo-e-franciele`, depois do commit `51cb0a3 style(estilo): passos do Como usar com número em destaque e exemplo separado` (14/12/2026). Os testes do front-end (`test_rotas.py`, `test_como_usar.py` e `test_topo.py`) somam 89. A saída anterior, de 191 testes, era do back-end, no computador do Gustavo, depois de `feat(log)`.
 
