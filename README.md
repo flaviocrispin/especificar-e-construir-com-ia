@@ -2,7 +2,7 @@
 
 Aplicação web para anunciar e encontrar produtos usados, para venda ou doação. Ela aproxima quem tem itens em bom estado parados em casa de quem procura usados baratos ou gratuitos.
 
-Projeto acadêmico de **Amanda e Camilla** para o módulo **Especificar e Construir com IA**, desenvolvido com especificação antes do código (SDD, *Spec-Driven Development*).
+Projeto acadêmico de **Amanda e Camilla** para o módulo **Especificar e Construir com IA**, desenvolvido com especificação antes do código (SDD, _Spec-Driven Development_).
 
 **Versão atual: MVP 1.0.** Os arquivos estão em [`amanda-e-camilla/`](amanda-e-camilla/), no branch `aluno/amanda-e-camilla`. O laboratório implementa **somente a listagem de produtos**:
 
@@ -17,26 +17,12 @@ Cada card mostra foto, nome, preço ou "Doação", condição, bairro e cidade. 
 
 O README segue as quatro formas de documentação do [Diátaxis](https://diataxis.fr/):
 
-| Forma | Para quê | Seção |
-|---|---|---|
-| **Tutorial** | Aprender: do zero até ver a vitrine funcionando | [1. Tutorial](#1-tutorial-da-instalação-à-vitrine) |
-| **Guias** | Resolver uma tarefa específica | [2. Guias](#2-guias) |
-| **Referência** | Consultar comandos, rotas e o arquivo JSON | [3. Referência](#3-referência) |
-| **Explicação** | Entender as decisões | [4. Explicação](#4-explicação) |
-
-## Situação atual
-
-Atualizado em 17/12/2026.
-
-| Etapa | Situação |
-|---|---|
-| PRD, Constituição e protótipo do MVP 1.0 | Concluído |
-| TechDesign do MVP 1.0 | Aprovado por Camilla em 17/12/2026 |
-| Spec da listagem de produtos | Concluída em 17/12/2026 (aprovada por Camilla) |
-| Plano e tarefas da listagem | Escritos; variação A escolhida (Python 3, arquivo JSON e pytest) |
-| Testes da listagem | 12 testes de lógica; os 19 casos passam |
-| Código da listagem | Implementado em `MVP 1.0/desapega/`: regras, leitura do arquivo JSON, API e páginas |
-| Testes das outras camadas | Trabalho futuro (ver [O que fica para depois](#o-que-fica-para-depois)) |
+| Forma          | Para quê                                        | Seção                                              |
+| -------------- | ----------------------------------------------- | -------------------------------------------------- |
+| **Tutorial**   | Aprender: do zero até ver a vitrine funcionando | [1. Tutorial](#1-tutorial-da-instalação-à-vitrine) |
+| **Guias**      | Resolver uma tarefa específica                  | [2. Guias](#2-guias)                               |
+| **Referência** | Consultar comandos, rotas e o arquivo JSON      | [3. Referência](#3-referência)                     |
+| **Explicação** | Entender as decisões                            | [4. Explicação](#4-explicação)                     |
 
 ---
 
@@ -185,41 +171,41 @@ Para entrar, use qualquer e-mail e senha fictícios. O [README do protótipo](am
 
 Todos rodam dentro de `amanda-e-camilla/MVP 1.0/`.
 
-| Comando | O que faz |
-|---|---|
-| `python3 -m desapega.web` | Sobe a aplicação em `http://localhost:8000/` |
-| `python3 -m desapega.web --help` | Lista as opções |
-| `python -m pytest -q` | Roda os testes (com o ambiente virtual ativo) |
-| `python -m pytest -v` | Roda os testes mostrando o nome de cada caso |
+| Comando                          | O que faz                                     |
+| -------------------------------- | --------------------------------------------- |
+| `python3 -m desapega.web`        | Sobe a aplicação em `http://localhost:8000/`  |
+| `python3 -m desapega.web --help` | Lista as opções                               |
+| `python -m pytest -q`            | Roda os testes (com o ambiente virtual ativo) |
+| `python -m pytest -v`            | Roda os testes mostrando o nome de cada caso  |
 
 Opções de `python3 -m desapega.web`:
 
-| Opção | Padrão | Efeito |
-|---|---|---|
-| `--porta N` | `8000` | Porta do servidor |
-| `--dados CAMINHO` | `dados/anuncios.json` | Arquivo de anúncios a ler |
-| `--sem-login` | desligada | Ninguém logado: só a vitrine abre, e "Achados" fica fechado (CS08) |
+| Opção             | Padrão                | Efeito                                                             |
+| ----------------- | --------------------- | ------------------------------------------------------------------ |
+| `--porta N`       | `8000`                | Porta do servidor                                                  |
+| `--dados CAMINHO` | `dados/anuncios.json` | Arquivo de anúncios a ler                                          |
+| `--sem-login`     | desligada             | Ninguém logado: só a vitrine abre, e "Achados" fica fechado (CS08) |
 
 ### Rotas
 
-| Rota | Acesso | Resposta |
-|---|---|---|
-| `GET /` | Pública | Página inicial com "Achados da semana" |
-| `GET /achados` | Exige login | Página "Achados". Sem login: `303` para `/entrar` |
-| `GET /api/vitrine` | Pública (INV-10) | `200` com até 8 produtos |
-| `GET /api/vitrine?categoria=Livros` | Pública | `200` com até 8 produtos da categoria. Categoria inexistente: `400` com `{"erro": "Categoria inválida."}` |
-| `GET /api/achados` | Exige login | `200` com todos os produtos disponíveis. Sem login: `401` com `{"erro": "Não autorizado."}` |
-| `GET /estatico/...` | Pública | HTML, CSS e JavaScript de `desapega/web/estatico/` |
-| `GET /fotos/...` | Pública | Imagens de `dados/fotos/`. Caminhos com `..` não saem da pasta |
-| `GET /health` | Pública | `200` com `{"ok": true}` |
+| Rota                                | Acesso           | Resposta                                                                                                  |
+| ----------------------------------- | ---------------- | --------------------------------------------------------------------------------------------------------- |
+| `GET /`                             | Pública          | Página inicial com "Achados da semana"                                                                    |
+| `GET /achados`                      | Exige login      | Página "Achados". Sem login: `303` para `/entrar`                                                         |
+| `GET /api/vitrine`                  | Pública (INV-10) | `200` com até 8 produtos                                                                                  |
+| `GET /api/vitrine?categoria=Livros` | Pública          | `200` com até 8 produtos da categoria. Categoria inexistente: `400` com `{"erro": "Categoria inválida."}` |
+| `GET /api/achados`                  | Exige login      | `200` com todos os produtos disponíveis. Sem login: `401` com `{"erro": "Não autorizado."}`               |
+| `GET /estatico/...`                 | Pública          | HTML, CSS e JavaScript de `desapega/web/estatico/`                                                        |
+| `GET /fotos/...`                    | Pública          | Imagens de `dados/fotos/`. Caminhos com `..` não saem da pasta                                            |
+| `GET /health`                       | Pública          | `200` com `{"ok": true}`                                                                                  |
 
 Respostas de erro comuns a todas as rotas da API:
 
-| Situação | Resposta |
-|---|---|
+| Situação                                | Resposta                                                       |
+| --------------------------------------- | -------------------------------------------------------------- |
 | Arquivo de anúncios ausente ou inválido | `503` com `{"erro": "Não foi possível carregar os produtos."}` |
-| Erro inesperado | `500` com `{"erro": "Erro interno."}` |
-| Rota que não existe | `404` |
+| Erro inesperado                         | `500` com `{"erro": "Erro interno."}`                          |
+| Rota que não existe                     | `404`                                                          |
 
 As rotas da API devolvem `{"produtos": [...]}`. Cada produto tem só estes campos: `id`, `titulo`, `foto`, `preco`, `preco_anterior`, `condicao`, `local` e `categoria`. E-mail, WhatsApp, CEP, `anunciante_id` e `descricao` nunca aparecem (INV-09).
 
@@ -252,22 +238,22 @@ As rotas da API devolvem `{"produtos": [...]}`. Cada produto tem só estes campo
 }
 ```
 
-| Campo | Tipo | Regra |
-|---|---|---|
-| `versao` | número | Precisa ser `1` |
-| `id` | texto | Único. Também desempata anúncios com a mesma data |
-| `titulo` | texto | Nome mostrado no card |
-| `descricao` | texto | Não aparece na listagem |
-| `categoria` | texto | Uma das [categorias válidas](#categorias-e-condições) |
-| `condicao` | texto | Uma das [condições válidas](#categorias-e-condições) |
-| `modalidade` | texto | `"venda"` ou `"doacao"` |
-| `preco_centavos` | número ou `null` | Preço em centavos. `null` em doação, e o card mostra "Doação" |
-| `preco_anterior_centavos` | número ou `null` | Só aparece no card quando é maior que o preço atual |
-| `local` | texto | Bairro e cidade, como `"Pinheiros, SP"` |
-| `fotos` | lista de textos | Caminhos dentro de `dados/fotos/`. O card usa a primeira |
-| `disponivel` | `true` ou `false` | Anúncios com `false` não aparecem |
-| `publicado_em` | data ISO 8601 | Data da publicação original. Define a ordem |
-| `anunciante_id` | texto | Não aparece na listagem |
+| Campo                     | Tipo              | Regra                                                         |
+| ------------------------- | ----------------- | ------------------------------------------------------------- |
+| `versao`                  | número            | Precisa ser `1`                                               |
+| `id`                      | texto             | Único. Também desempata anúncios com a mesma data             |
+| `titulo`                  | texto             | Nome mostrado no card                                         |
+| `descricao`               | texto             | Não aparece na listagem                                       |
+| `categoria`               | texto             | Uma das [categorias válidas](#categorias-e-condições)         |
+| `condicao`                | texto             | Uma das [condições válidas](#categorias-e-condições)          |
+| `modalidade`              | texto             | `"venda"` ou `"doacao"`                                       |
+| `preco_centavos`          | número ou `null`  | Preço em centavos. `null` em doação, e o card mostra "Doação" |
+| `preco_anterior_centavos` | número ou `null`  | Só aparece no card quando é maior que o preço atual           |
+| `local`                   | texto             | Bairro e cidade, como `"Pinheiros, SP"`                       |
+| `fotos`                   | lista de textos   | Caminhos dentro de `dados/fotos/`. O card usa a primeira      |
+| `disponivel`              | `true` ou `false` | Anúncios com `false` não aparecem                             |
+| `publicado_em`            | data ISO 8601     | Data da publicação original. Define a ordem                   |
+| `anunciante_id`           | texto             | Não aparece na listagem                                       |
 
 Todos os campos são obrigatórios. Se faltar algum, a API responde `503`, sem lista pela metade.
 
@@ -282,32 +268,32 @@ As duas listas ficam em [`desapega/dominio/catalogo.py`](amanda-e-camilla/MVP%20
 
 Os testes ficam em [`tests/test_listagem.py`](amanda-e-camilla/MVP%201.0/tests/test_listagem.py).
 
-| Teste | Situação considerada | Resultado esperado |
-|---|---|---|
-| 1. Formato do preço | A função recebe 8900, 8990, 8905, 125000 centavos ou `None` (sem preço). | Devolve, respectivamente, R$ 89, R$ 89,90, R$ 89,05, R$ 1.250 e Doação. |
-| 2. Preço anterior | O produto custa R$ 89. Antes, custava R$ 120, R$ 89, R$ 50 ou não tinha preço anterior registrado. | Só no primeiro caso o card inclui o preço anterior, porque houve uma redução de R$ 120 para R$ 89. |
-| 3. Anúncio de doação | Um anúncio foi cadastrado como doação e está sem preço. | Ao transformar esse anúncio em card, o campo de preço recebe o texto Doação. |
-| 4. Campos do card | O teste examina quais campos existem na estrutura do card. | O card deve ficar sem `email`, `whatsapp`, `cep`, `anunciante_id` e `descricao`. |
-| 5. Produto indisponível | Há três anúncios, e justamente o mais recente está indisponível. | A vitrine e a página Achados devolvem apenas os outros dois, do mais novo para o mais antigo. |
-| 6. Ordem dos anúncios | Os anúncios chegam misturados. Dois têm a mesma data, e um representa um produto que voltou a ficar disponível. | A ordem segue a data original de publicação. No empate, `a-0003` vem antes de `a-0002`. A lista recebida pela função mantém sua ordem original. |
-| 7. Vitrine com mais de oito produtos | Há dez anúncios publicados entre 10 e 19 dias atrás. | Aparecem os oito mais recentes, publicados entre 10 e 17 dias atrás. Mesmo anúncios com mais de uma semana podem aparecer. |
-| 8. Vitrine com menos de oito produtos | Só há três anúncios disponíveis. | A vitrine devolve os três. |
-| 9. Filtro por categoria | Há oito produtos recentes de Casa e um livro mais antigo. | Em "Tudo", aparecem os oito de Casa. Ao escolher "Livros", o livro aparece. Isso confere se o filtro é aplicado antes do limite de oito. |
-| 10. Categoria inválida | A função recebe "Carros", categoria que não existe no projeto. | O teste espera um `ValueError`. A regra veio do plano e foi aceita quando a spec 1.2 definiu a mensagem "Categoria inválida.". |
-| 11. Quantidade em Achados | Há 30 anúncios disponíveis. | Achados devolve os 30. O limite de oito vale para a vitrine. |
-| 12. Lista vazia | Não há anúncios, todos estão indisponíveis ou a categoria escolhida existe, mas não tem produtos. | A função devolve `[]`, uma lista vazia, sem gerar erro. |
+| Teste                                 | Situação considerada                                                                                            | Resultado esperado                                                                                                                              |
+| ------------------------------------- | --------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1. Formato do preço                   | A função recebe 8900, 8990, 8905, 125000 centavos ou `None` (sem preço).                                        | Devolve, respectivamente, R$ 89, R$ 89,90, R$ 89,05, R$ 1.250 e Doação.                                                                         |
+| 2. Preço anterior                     | O produto custa R$ 89. Antes, custava R$ 120, R$ 89, R$ 50 ou não tinha preço anterior registrado.              | Só no primeiro caso o card inclui o preço anterior, porque houve uma redução de R$ 120 para R$ 89.                                              |
+| 3. Anúncio de doação                  | Um anúncio foi cadastrado como doação e está sem preço.                                                         | Ao transformar esse anúncio em card, o campo de preço recebe o texto Doação.                                                                    |
+| 4. Campos do card                     | O teste examina quais campos existem na estrutura do card.                                                      | O card deve ficar sem `email`, `whatsapp`, `cep`, `anunciante_id` e `descricao`.                                                                |
+| 5. Produto indisponível               | Há três anúncios, e justamente o mais recente está indisponível.                                                | A vitrine e a página Achados devolvem apenas os outros dois, do mais novo para o mais antigo.                                                   |
+| 6. Ordem dos anúncios                 | Os anúncios chegam misturados. Dois têm a mesma data, e um representa um produto que voltou a ficar disponível. | A ordem segue a data original de publicação. No empate, `a-0003` vem antes de `a-0002`. A lista recebida pela função mantém sua ordem original. |
+| 7. Vitrine com mais de oito produtos  | Há dez anúncios publicados entre 10 e 19 dias atrás.                                                            | Aparecem os oito mais recentes, publicados entre 10 e 17 dias atrás. Mesmo anúncios com mais de uma semana podem aparecer.                      |
+| 8. Vitrine com menos de oito produtos | Só há três anúncios disponíveis.                                                                                | A vitrine devolve os três.                                                                                                                      |
+| 9. Filtro por categoria               | Há oito produtos recentes de Casa e um livro mais antigo.                                                       | Em "Tudo", aparecem os oito de Casa. Ao escolher "Livros", o livro aparece. Isso confere se o filtro é aplicado antes do limite de oito.        |
+| 10. Categoria inválida                | A função recebe "Carros", categoria que não existe no projeto.                                                  | O teste espera um `ValueError`. A regra veio do plano e foi aceita quando a spec 1.2 definiu a mensagem "Categoria inválida.".                  |
+| 11. Quantidade em Achados             | Há 30 anúncios disponíveis.                                                                                     | Achados devolve os 30. O limite de oito vale para a vitrine.                                                                                    |
+| 12. Lista vazia                       | Não há anúncios, todos estão indisponíveis ou a categoria escolhida existe, mas não tem produtos.               | A função devolve `[]`, uma lista vazia, sem gerar erro.                                                                                         |
 
 ### Documentos do MVP 1.0
 
-| Documento | Para que serve |
-|---|---|
-| [Constituição](amanda-e-camilla/MVP%201.0/docs/constitution.md) | Os cinco princípios do projeto |
-| [PRD](amanda-e-camilla/MVP%201.0/docs/PRD_v1.0.md) | O que o produto faz e para quem |
-| [Spec da listagem](amanda-e-camilla/MVP%201.0/docs/spec.md) | O quê e o porquê, com 24 critérios de sucesso |
-| [Plano](amanda-e-camilla/MVP%201.0/docs/plano.md) e [tarefas](amanda-e-camilla/MVP%201.0/docs/task.md) | Como construir e testar a listagem |
-| [TechDesign](amanda-e-camilla/MVP%201.0/docs/TechDesign_1.0.md) | Regras de negócio, padrões técnicos e segurança |
-| [Revisão](amanda-e-camilla/MVP%201.0/docs/revisao.md) | O que rejeitamos, corrigimos e aceitamos do agente |
-| [CLAUDE.md](amanda-e-camilla/CLAUDE.md) | Processo de trabalho e regras para agentes de IA |
+| Documento                                                                                              | Para que serve                                     |
+| ------------------------------------------------------------------------------------------------------ | -------------------------------------------------- |
+| [Constituição](amanda-e-camilla/MVP%201.0/docs/constitution.md)                                        | Os cinco princípios do projeto                     |
+| [PRD](amanda-e-camilla/MVP%201.0/docs/PRD_v1.0.md)                                                     | O que o produto faz e para quem                    |
+| [Spec da listagem](amanda-e-camilla/MVP%201.0/docs/spec.md)                                            | O quê e o porquê, com 24 critérios de sucesso      |
+| [Plano](amanda-e-camilla/MVP%201.0/docs/plano.md) e [tarefas](amanda-e-camilla/MVP%201.0/docs/task.md) | Como construir e testar a listagem                 |
+| [TechDesign](amanda-e-camilla/MVP%201.0/docs/TechDesign_1.0.md)                                        | Regras de negócio, padrões técnicos e segurança    |
+| [Revisão](amanda-e-camilla/MVP%201.0/docs/revisao.md)                                                  | O que rejeitamos, corrigimos e aceitamos do agente |
+| [CLAUDE.md](amanda-e-camilla/CLAUDE.md)                                                                | Processo de trabalho e regras para agentes de IA   |
 
 ### Estrutura de pastas
 
