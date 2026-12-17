@@ -341,3 +341,50 @@ test('CORS middleware allows configured origins and omits disallowed origins', a
     ])
   }
 })
+
+// T52 — deploy do TraceBot com Gemini (Fase 10)
+
+test('render.yaml declares GEMINI_API_KEY as a secret without a value', async () => {
+  const { readFile } = await import('node:fs/promises')
+  const renderYaml = await readFile(
+    new URL('../../../render.yaml', import.meta.url),
+    'utf8',
+  )
+
+  assert.match(renderYaml, /- key: GEMINI_API_KEY\r?\n\s+sync: false/)
+  assert.doesNotMatch(renderYaml, /- key: GEMINI_API_KEY\r?\n\s+value:/)
+  assert.match(renderYaml, /- key: GEMINI_MODEL\r?\n\s+(value|sync):/)
+})
+
+test('no versioned source or config file contains a Google API key', async () => {
+  const { readdir, readFile } = await import('node:fs/promises')
+  const { join } = await import('node:path')
+  const { fileURLToPath } = await import('node:url')
+  const projectRoot = fileURLToPath(new URL('../../../', import.meta.url))
+  const ignoredDirectories = new Set(['node_modules', 'dist', '.git'])
+  const googleApiKeyPattern = /AIza[0-9A-Za-z_-]{35}/
+  const offenders = []
+
+  async function scan(directory) {
+    for (const entry of await readdir(directory, { withFileTypes: true })) {
+      const entryPath = join(directory, entry.name)
+      if (entry.isDirectory()) {
+        if (!ignoredDirectories.has(entry.name)) await scan(entryPath)
+        continue
+      }
+      // Arquivos `.env` locais são ignorados pelo Git (.gitignore); os
+      // modelos `.env.example` são versionados e entram na varredura.
+      if (
+        /^\.env(\..+)?$/.test(entry.name) &&
+        !entry.name.endsWith('.example')
+      ) {
+        continue
+      }
+      const content = await readFile(entryPath, 'utf8').catch(() => '')
+      if (googleApiKeyPattern.test(content)) offenders.push(entryPath)
+    }
+  }
+
+  await scan(projectRoot)
+  assert.deepEqual(offenders, [])
+})

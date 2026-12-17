@@ -4,7 +4,7 @@
 | :------ | :-------------------------------------------------------- |
 | Produto | AuditTrace                                                |
 | Feature | Assistente de regras                                      |
-| Data    | 2026-12-16 · Fase 9 acrescentada no mesmo dia (painel flutuante) |
+| Data    | 2026-12-16 · Fase 9 acrescentada no mesmo dia (painel flutuante) · 2026-12-17: Fase 10 (RAG com Gemini) |
 | Autores | Bruna e Huann                                             |
 | Origem  | [`plano.md`](./plano.md) · [`spec.md`](./spec.md)          |
 
@@ -28,6 +28,7 @@
 | 7 | T23–T26 | Tela `/agent` |
 | 8 | T27 | Rastreabilidade e revisão de somente leitura |
 | 9 | T28–T37 | TraceBot flutuante, conversa única e cota semanal (revisão de 16/12) |
+| 10 | T38–T53 | RAG real com Gemini, busca híbrida e modo básico (revisão de 17/12) |
 
 ---
 
@@ -538,6 +539,225 @@ Revisão de 16/12 ([`spec.md`](./spec.md) §5, [`plano.md`](./plano.md) §5 e [`
 
 ---
 
+## Fase 10 — RAG real com Gemini, busca híbrida e modo básico
+
+Revisão de 17/12 ([`spec.md`](./spec.md) H11 e CA9.4, [`plano.md`](./plano.md) §6). Mesmas regras das fases anteriores: teste primeiro, falhando, depois a implementação. **Nenhum teste automatizado usa rede**: o `fetch` e o embedder são injetados. Só a T44 (gerar o índice) e a avaliação ao vivo da T51 chamam a API, e exigem `GEMINI_API_KEY`.
+
+> **Decisões aprovadas em 17/12/2026** ([`revisao.md`](./revisao.md#rag-com-gemini-decisões-aprovadas), D3 a D6): camada gratuita do Gemini com o aviso de CA9.4 (D-RAG-1), índice JSON versionado no lugar do ChromaDB, modelo só em `GEMINI_MODEL` e desconto normal no modo básico. Não há mais bloqueio para a T47.
+>
+> **Fase RED (17/12/2026):** os testes de T38 a T52 foram escritos antes de qualquer implementação e falham pelo motivo esperado (módulo ou comportamento ausente). As saídas estão em [`revisao.md`](./revisao.md#fase-10-antes-da-implementação-testes-falhando). Os testes de módulos novos importam o módulo dentro do próprio teste (`await import(...)`), para que um módulo ausente derrube só aquele teste e não o arquivo inteiro.
+
+### T38 — Configuração do Gemini, carregamento do `.env` e seleção de provedor
+
+- **CA:** CA11.4
+- **Depende de:** T37
+- **Arquivos:** `BE/agentConfig.js` (novo, `readAgentConfig`), `BE/llmAdapter.js` (`getLlmProviderName`), `src/backend/package.json` (scripts), `src/backend/.env.example`, `BE/llm.test.js`
+- **Teste que deve falhar antes** (`BE/llm.test.js`):
+  - "selects gemini when GEMINI_API_KEY is set and basic otherwise, in demo and outside demo"
+  - "LLM_PROVIDER=basic forces basic mode even with a key"
+  - "requires GEMINI_MODEL when the gemini provider is selected"
+  - "rejects invalid AGENT_MIN_SIMILARITY, AGENT_EMBEDDING_DIMENSIONS and AGENT_CHUNK_MAX_CHARS"
+  - "backend scripts load the root and backend .env files and .env.example documents Gemini"
+  - Teste existente reescrito: "uses the basic answerer without a key, in demo or not, and rejects unsupported providers" (antes, a falta de provedor fora do modo demo lançava erro)
+- **Como verificar:**
+  - `cd src/backend && node --test --test-name-pattern="selects gemini|forces basic|GEMINI_MODEL|AGENT_MIN" src/features/agent/llm.test.js`
+  - `dev`, `dev:demo`, `start` e `start:demo` usam `--env-file-if-exists=../../.env --env-file-if-exists=.env`; `.env.example` lista as variáveis do plano §6.8 sem valores de chave, e `LLM_API_KEY` não aparece mais.
+- **Pronto quando:** a falta de chave nunca derruba o boot; ela só seleciona o modo básico e escreve um aviso único no log.
+
+### T39 — Chunking com `chunkId`, `contentHash` e texto de embedding
+
+- **CA:** CA11.8
+- **Depende de:** T38
+- **Arquivos:** `BE/knowledgeBase.js`, `BE/agent.test.js`
+- **Teste que deve falhar antes** (`BE/agent.test.js`):
+  - "each section gets a stable chunkId and a contentHash of its embedding text"
+  - "embedding text prefixes the document id, title, section title and refs"
+  - "sections longer than AGENT_CHUNK_MAX_CHARS are split by paragraph and keep the heading"
+  - "changing a section text changes only its contentHash"
+- **Como verificar:** `cd src/backend && node --test --test-name-pattern="chunkId|embedding text|AGENT_CHUNK|contentHash" src/features/agent/agent.test.js`
+- **Pronto quando:** os campos atuais dos trechos (`id`, `title`, `kind`, `refs`, `route`, `text`) não mudam, e os testes de BM25 e os 30 casos de avaliação continuam verdes.
+
+### T40 — Cliente HTTP do Gemini e classificação de erros
+
+- **CA:** CA11.5, CA11.7
+- **Depende de:** T38
+- **Arquivos:** `BE/geminiClient.js` (novo), `BE/gemini.test.js` (novo), `BE/fixtures/gemini/*.json` (respostas gravadas, sem chave)
+- **Teste que deve falhar antes** (`BE/gemini.test.js`):
+  - "sends the key only in the x-goog-api-key header, never in the URL"
+  - "maps 429 RESOURCE_EXHAUSTED to ProviderQuotaError with retryAfterMs from RetryInfo"
+  - "maps API_KEY_INVALID, 401, 403 and unknown model 404 to ProviderAuthError"
+  - "maps 500, 503 and network failures to ProviderTransientError"
+  - "propagates AbortSignal as AbortError"
+  - "error messages and causes never contain the API key"
+- **Como verificar:** `cd src/backend && node --test src/features/agent/gemini.test.js`
+- **Pronto quando:** é o único módulo que conhece a URL base e a chave, e recebe `fetch` por injeção.
+
+### T41 — Embedder Gemini e embedder determinístico de teste
+
+- **CA:** CA11.1, CA11.2
+- **Depende de:** T40
+- **Arquivos:** `BE/embedder.js` (novo), `BE/gemini.test.js`
+- **Teste que deve falhar antes** (`BE/gemini.test.js`):
+  - "embedDocuments uses batchEmbedContents with RETRIEVAL_DOCUMENT in batches of at most 100"
+  - "embedQuery uses RETRIEVAL_QUERY and the configured outputDimensionality"
+  - "returned vectors are L2-normalized"
+  - "deterministic embedder returns the same normalized vector for the same text"
+- **Como verificar:** `cd src/backend && node --test --test-name-pattern="embed" src/features/agent/gemini.test.js`
+- **Pronto quando:** `createGeminiEmbedder({ client, model, dimensions })` e `createDeterministicEmbedder({ dimensions })` expõem a mesma interface `{ embedDocuments, embedQuery }`.
+
+### T42 — Vector store em disco
+
+- **CA:** CA11.8
+- **Depende de:** T39, T41
+- **Arquivos:** `BE/vectorStore.js` (novo), `BE/vectorStore.test.js` (novo)
+- **Teste que deve falhar antes** (`BE/vectorStore.test.js`):
+  - "loads a valid index, rejects a malformed one and treats a different model or dimensions as fully stale" (modelo ou dimensão diferentes não derrubam o boot: o índice inteiro fica obsoleto, como no plano §6.8)
+  - "search returns chunks by cosine similarity above minSimilarity, best first, honoring limit"
+  - "chunks whose contentHash differs from the knowledge base are reported as stale and never returned"
+  - "a missing index file yields an empty store and lexical-only mode instead of throwing"
+  - "writeIndex writes atomically through a temporary file"
+- **Como verificar:** `cd src/backend && node --test src/features/agent/vectorStore.test.js`
+- **Pronto quando:** a interface é `{ search(vector, { limit, minSimilarity }), size, staleChunkIds }`, sem nenhuma dependência nova, e a revisão confirma que só lê o arquivo do índice.
+
+### T43 — Script de ingestão `agent:index` e modo `--check`
+
+- **CA:** CA11.8
+- **Depende de:** T42
+- **Arquivos:** `src/backend/scripts/buildAgentIndex.js` (novo), `src/backend/package.json` e `package.json` da raiz (`agent:index`), `BE/vectorStore.test.js`
+- **Teste que deve falhar antes** (`BE/vectorStore.test.js`, com embedder determinístico e diretório temporário):
+  - "agent:index embeds only new or changed chunks and reuses unchanged vectors"
+  - "agent:index without GEMINI_API_KEY exits with a clear message and keeps the existing index"
+  - "agent:index --check exits 1 listing stale and missing chunkIds without network"
+  - "agent:index is available from the backend and the monorepo root"
+- **Como verificar:** `cd src/backend && node --test --test-name-pattern="agent:index" src/features/agent/vectorStore.test.js`
+- **Pronto quando:** o script reaproveita `loadKnowledgeBase()` e nunca apaga o índice existente quando falha.
+
+### T44 — Índice versionado e teste de sincronia
+
+- **CA:** CA11.8
+- **Depende de:** T43
+- **Arquivos:** `BE/knowledge-index/vectors.json` (gerado), `BE/vectorIndex.test.js` (novo)
+- **Teste que deve falhar antes** (`BE/vectorIndex.test.js`): "the committed vector index matches the knowledge base, model and dimensions" (falha enquanto o arquivo não existe)
+- **Como verificar:**
+  - Com a chave no `.env`: `npm run agent:index`; depois `npm test`.
+  - Editar uma seção de `R01.md` sem regenerar e confirmar que o teste fica vermelho listando o `chunkId`; desfazer.
+- **Pronto quando:** o arquivo tem `model: gemini-embedding-001`, `dimensions: 768`, um vetor por trecho, e não contém nada além dos campos do plano §6.3.
+
+### T45 — Busca híbrida com fusão RRF e degradação para BM25
+
+- **CA:** CA11.1, CA11.2, CA3.1
+- **Depende de:** T44
+- **Arquivos:** `BE/hybridRetriever.js` (novo), `BE/agent.test.js`
+- **Teste que deve falhar antes** (`BE/agent.test.js`, com embedder determinístico ou vetores fixos):
+  - "hybrid retrieval finds a chunk that only matches by vector"
+  - "hybrid retrieval keeps exact code matches from BM25 first (R03, A.5.19)"
+  - "RRF merges both rankings and returns at most five chunks"
+  - "returns no chunks when neither BM25 nor vector passes the cut"
+  - "falls back to BM25 only and reports retrieval lexical when embedQuery fails or times out after 5 s"
+- **Como verificar:** `cd src/backend && node --test --test-name-pattern="hybrid|RRF|falls back to BM25" src/features/agent/agent.test.js`
+- **Pronto quando:** devolve `{ chunks, retrieval: 'hybrid' | 'lexical' }`, e os trechos têm o mesmo formato que o controller usa hoje.
+
+### T46 — Guarda de controle ISO ausente antes da busca
+
+- **CA:** CA3.4, CA11.9
+- **Depende de:** T38
+- **Arquivos:** `BE/agentController.js`, `BE/agentRoutes.test.js`
+- **Teste que deve falhar antes** (`BE/agentRoutes.test.js`):
+  - "an ISO control absent from every refs is refused without calling the embedder or the LLM" (`A.8.24`, `A.5.99`)
+  - "an ISO control present in refs still reaches retrieval" (`A.5.3`)
+- **Como verificar:** `cd src/backend && node --test --test-name-pattern="ISO control" src/features/agent/agentRoutes.test.js`
+- **Pronto quando:** a lista de controles válidos é derivada dos `refs` carregados, sem lista fixa no código, e a guarda de "regra 5" continua igual.
+
+### T47 — Adaptador de geração Gemini
+
+- **CA:** CA11.3, CA8.2, CA1.3
+- **Depende de:** T40 (D-RAG-1 aprovada em 17/12)
+- **Arquivos:** `BE/geminiLlmAdapter.js` (novo), `BE/llmAdapter.js` (fábrica), `BE/gemini.test.js`
+- **Teste que deve falhar antes** (`BE/gemini.test.js`):
+  - "request has systemInstruction, maps assistant to model, and has no tools or toolConfig"
+  - "request asks for JSON with the answer, sourceIds, coverage and suggestedRoute schema"
+  - "returns the concatenated text and usage from usageMetadata"
+  - "a blocked or empty candidate becomes text that the validator turns into the default refusal"
+  - "actorId and identity fields never appear in the request body"
+- **Como verificar:** `cd src/backend && node --test --test-name-pattern="request|usageMetadata|blocked|actorId" src/features/agent/gemini.test.js`
+- **Pronto quando:** implementa a mesma porta `generate({ system, messages, signal })` e passa pelo `responseValidator` sem nenhuma mudança nele.
+
+### T48 — Modo básico (`basicAnswerer`)
+
+- **CA:** CA11.4
+- **Depende de:** T38
+- **Arquivos:** `BE/basicAnswerer.js` (renomeado de parte de `llmAdapter.js`), `BE/llmAdapter.js`, `BE/llm.test.js`, `BE/evaluation.test.js`
+- **Teste que deve falhar antes** (`BE/llm.test.js`):
+  - "basic answerer builds an extractive answer with sources from the retrieved chunks"
+  - "createFakeLlmAdapter remains an alias of the basic answerer for existing tests"
+- **Como verificar:** `cd src/backend && node --test src/features/agent/llm.test.js src/features/agent/evaluation.test.js`
+- **Pronto quando:** os 30 casos da avaliação passam sem alteração em modo básico.
+
+### T49 — Controller: provedor, modo básico, cooldown, `mode` e `/health`
+
+- **CA:** CA11.4, CA11.5, CA11.6, CA11.7, CA6.5, CA6.6, CA9.2
+- **Depende de:** T45, T46, T47, T48
+- **Arquivos:** `BE/agentController.js`, `BE/agentRoutes.js`, `BE/providerState.js` (novo), `BE/index.js` (JSDoc com `mode`), `BE/agentRoutes.test.js`
+- **Teste que deve falhar antes** (`BE/agentRoutes.test.js`):
+  - "without a key the answer comes in basic mode with sources, mode basic and one question debited"
+  - "a 429 from generation answers in basic mode, debits one question and starts the cooldown"
+  - "during cooldown the provider is not called and the answer comes in basic mode"
+  - "after the cooldown the next question calls the provider again"
+  - "an invalid key answers in basic mode and logs provider_auth_error"
+  - "a 503 from generation is retried once and then returns AGENT_PROVIDER_ERROR without debit"
+  - "an embedding failure answers with lexical retrieval and the AI still generates"
+  - "health reports provider, model, mode, retrieval and vector index without the key"
+  - "logs include mode, retrieval and fallbackReason and never the question, answer or key"
+- **Como verificar:** `cd src/backend && node --test src/features/agent/agentRoutes.test.js`
+- **Pronto quando:** a tabela do plano §6.6 está coberta linha a linha, e a ordem do fluxo continua: validação → reserva → guardas → busca → teto global → geração → validação → débito → log.
+
+### T50 — Frontend: avisos de modo básico e de serviço externo
+
+- **CA:** CA9.4, CA11.4, CA11.5
+- **Depende de:** T49 (campo `mode`)
+- **Arquivos:** `FE/contracts.js`, `FE/components/AgentMessage.jsx`, `FE/components/AgentPanel.jsx`, `src/frontend/test/agent.test.js`
+- **Teste que deve falhar antes** (`src/frontend/test/agent.test.js`):
+  - "a basic-mode answer with content shows the notice without AI"
+  - "a basic-mode refusal does not show the notice without AI"
+  - "the privacy notice says questions are processed by an external AI service"
+- **Como verificar:** `node --test --test-name-pattern="basic-mode|privacy notice" src/frontend/test/agent.test.js` e o roteiro manual §11.
+- **Pronto quando:** o aviso usa a mesma área visual do aviso de resposta parcial e nenhum outro texto do painel muda.
+
+### T51 — Avaliação de paráfrases e calibração do corte
+
+- **CA:** CA11.1, CA11.2, CA11.9
+- **Depende de:** T49
+- **Arquivos:** `BE/evaluation.test.js`, `BE/evaluation.live.js` (novo, fora do `npm test`), `package.json` da raiz (`agent:eval:live`)
+- **Teste que deve falhar antes** (`BE/evaluation.test.js`, com vetores fixos por pergunta): "paraphrase cases reach the expected rule through the vector side" e "absent rules and controls are refused even with similar vectors"
+- **Como verificar:**
+  - `npm test` (casos determinísticos).
+  - Com a chave: `npm run agent:eval:live`, que imprime acerto no top 3 e na fonte citada para as 12 paráfrases e as 6 perguntas fora da base. Meta do plano §6.11: 11 de 12 e 6 de 6.
+- **Pronto quando:** o valor final de `AGENT_MIN_SIMILARITY` e a saída da avaliação ao vivo estão registrados na Evidência da T53.
+
+### T52 — Deploy e documentação de uso
+
+- **CA:** CA11.4 (deploy sem chave continua funcionando)
+- **Depende de:** T49
+- **Arquivos:** `render.yaml`, `README.md`, `src/backend/.env.example`
+- **Teste que deve falhar antes:** `src/backend/test/infrastructure.test.js` → "render.yaml declares GEMINI_API_KEY as a secret without a value"
+- **Como verificar:** `node --test src/backend/test/infrastructure.test.js`; ler o README: como obter a chave no AI Studio, onde colocá-la, `npm run agent:index` ao editar a base, e o que é o modo básico.
+- **Pronto quando:** `render.yaml` tem `GEMINI_API_KEY` com `sync: false` e `GEMINI_MODEL`, e nenhum arquivo versionado contém uma chave (`git grep -n "AIza"` vazio).
+
+### T53 — Rastreabilidade, revisão e evidência da Fase 10
+
+- **CA:** H11 e CA9.4
+- **Depende de:** T50, T51, T52
+- **Arquivos:** `../docs/agent-acceptance-traceability.md`, `../docs/revisao.md`, `../docs/constituicao.md` (texto do princípio 5, se a revisão concordar)
+- **Teste que deve falhar antes:** — (tarefa de documentação e revisão)
+- **Como verificar:**
+  1. As linhas de CA9.4 e CA11.1–CA11.9 deixam o status "planejado" e apontam para os testes reais.
+  2. `revisao.md` registra D-RAG-1, a escolha do vector store (Chroma × JSON) e o valor calibrado do corte.
+  3. A revisão arquitetural do plano §6.11 está feita, e o grep de T27 continua vazio.
+  4. `npm test`, `npm run lint` e `npm run format:check` passam, com as saídas na Evidência.
+- **Pronto quando:** os quatro itens estão feitos.
+
+---
+
 ## Ordem e dependências
 
 ```mermaid
@@ -565,8 +785,17 @@ flowchart LR
     T32 & T33 --> T34
     T34 --> T35 & T36
     T27 & T35 & T36 --> T37
+    T37 --> T38
+    T38 --> T39 & T40 & T46 & T48
+    T40 --> T41 & T47
+    T39 & T41 --> T42 --> T43 --> T44 --> T45
+    T45 & T46 & T47 & T48 --> T49
+    T49 --> T50 & T51 & T52
+    T50 & T51 & T52 --> T53
 ```
 
 Na Fase 9, o backend (T28–T29) vem primeiro porque define o contrato; T31 e T32 podem ser feitas em paralelo.
 
 As fases 1 a 3 podem ser feitas em paralelo. O frontend (T19 em diante) depende só do contrato definido em T10.
+
+Na Fase 10, T46 (guarda de controle ISO ausente) e T48 (modo básico) não usam rede nem o índice e podem ser feitas logo depois da T38. A T47 é a única que espera a decisão D-RAG-1. O frontend (T50) depende só do campo `mode` definido na T49.

@@ -4,7 +4,7 @@
 |:------- |:------------------------------------------------- |
 | Produto | AuditTrace                                        |
 | Feature | TraceBot — Assistente de regras (chatbot de consulta com IA) |
-| Data    | 2026-12-16 · revisada no mesmo dia para o painel flutuante (ver §5) |
+| Data    | 2026-12-16 · revisada no mesmo dia para o painel flutuante · 2026-12-17: respostas com IA real e modo básico (ver §5) |
 | Autores | Bruna e Huann                                     |
 | Origem  | [`prd.md`](./prd.md) · [`design.md`](./design.md) · [protótipo](<./prototipo/Protótipo agent flutuante — Assistente de regras.html>) |
 
@@ -88,6 +88,19 @@ O TraceBot responde essas dúvidas em linguagem natural, em português, e sempre
 2. O campo de pergunta fica bloqueado com o aviso "Limite semanal de 150 perguntas atingido. Renova em X dias." A conversa continua visível para leitura.
 3. Sete dias depois da primeira pergunta da janela, a cota volta a 150.
 
+### J9 — Perguntar com as próprias palavras
+
+1. A pessoa não lembra o código da regra e pergunta "O que acontece quando o valor de uma compra já aprovada muda?" ou "Existe alguma regra sobre separação de funções?".
+2. O assistente encontra a regra pelo sentido da pergunta, não só pelas palavras exatas, e responde sobre R01 (ou R02), com um texto redigido para a pergunta feita, e não uma cópia do trecho.
+3. A seção **Fontes** mostra a regra usada, como em J1.
+
+### J10 — Usar o TraceBot quando a IA está indisponível
+
+1. O serviço de IA não está configurado no ambiente ou atingiu o limite de uso do provedor.
+2. A pessoa pergunta "O que é R01?". O TraceBot continua respondendo em **modo básico**: mostra o trecho da base que responde à pergunta, com as fontes, e o aviso "Resposta montada direto da base de regras, sem IA."
+3. No modo básico, perguntas escritas sem o código da regra ou com outras palavras podem receber a recusa padrão com mais frequência.
+4. Quando a IA volta a ficar disponível, as respostas seguintes voltam a ser redigidas por ela, sem a pessoa precisar fazer nada.
+
 ---
 
 ## 3. Critérios de sucesso
@@ -156,6 +169,7 @@ _Removida (CA4.1 a CA4.4). O TraceBot tem uma única conversa por sessão; para 
 - **CA9.1:** **Dado** que estou no campo de pergunta, **quando** o visualizo, **então** vejo um aviso para não digitar dados pessoais.
 - **CA9.2:** **Dado** que fiz perguntas, **quando** a sessão termina, **então** nenhuma pergunta ou resposta fica guardada no AuditTrace, e a identidade simulada nunca é enviada para a IA.
 - **CA9.3:** **Dado** que a cota semanal é contada por navegador, **quando** uma pergunta é enviada, **então** a contagem usa só um código anônimo do navegador, sem a identidade simulada nem dados pessoais.
+- **CA9.4:** **Dado** que o TraceBot usa um serviço de IA externo, **quando** olho o campo de pergunta, **então** o aviso de privacidade informa que as perguntas são enviadas a esse serviço para gerar a resposta (ex.: "Não digite dados pessoais: as perguntas são processadas por um serviço de IA externo.").
 
 ### H10 — Painel flutuante
 
@@ -170,6 +184,18 @@ _Removida (CA4.1 a CA4.4). O TraceBot tem uma única conversa por sessão; para 
 - **CA10.9:** **Dado** que nunca abri o TraceBot na sessão, **quando** uso as telas do sistema, **então** nenhuma comunicação com o assistente acontece e as telas não ficam mais lentas por causa dele.
 - **CA10.10:** **Dado** que o TraceBot substituiu a página do assistente, **quando** olho o menu lateral ou acesso `/agent`, **então** não há item "Assistente de regras" no menu e `/agent` mostra a página de não encontrado.
 
+### H11 — Respostas com IA, encontradas pelo sentido
+
+- **CA11.1:** **Dado** que a IA está disponível, **quando** pergunto sobre uma regra sem citar o código (ex.: "O que acontece quando o valor de uma compra já aprovada muda?"), **então** recebo a resposta sobre a regra certa (R01), com ela entre as fontes.
+- **CA11.2:** **Dado** que uso um sinônimo ou uma paráfrase do nome da regra (ex.: "separação de funções" para R02, "avaliação de segurança do fornecedor" para R03), **quando** envio, **então** a resposta trata da regra certa e a cita como fonte.
+- **CA11.3:** **Dado** que a IA está disponível, **quando** recebo uma resposta com conteúdo, **então** ela é um texto em português redigido para a minha pergunta, e cada afirmação vem dos trechos mostrados em **Fontes**; uma fonte que não estava entre os trechos consultados nunca aparece.
+- **CA11.4:** **Dado** que o serviço de IA não está configurado no ambiente, **quando** pergunto sobre uma regra citando o código (ex.: "O que é R01?"), **então** recebo a resposta em modo básico, com o trecho da base, as fontes e o aviso "Resposta montada direto da base de regras, sem IA.", e não uma mensagem de erro.
+- **CA11.5:** **Dado** que o serviço de IA atingiu o limite de uso do provedor, **quando** envio uma pergunta, **então** recebo a resposta em modo básico com o mesmo aviso de CA11.4, em vez de erro, e as perguntas seguintes não esperam o serviço voltar enquanto o limite durar.
+- **CA11.6:** **Dado** que a resposta veio em modo básico, **quando** confiro o contador, **então** ele diminuiu em um, como em qualquer pergunta respondida (CA6.6).
+- **CA11.7:** **Dado** que a falha da IA é passageira (rede, serviço instável ou demora acima de 60 s), **quando** ela acontece, **então** vejo a mensagem de erro com "Tentar novamente" (CA7.2, CA7.3) e a pergunta não é descontada (CA6.5); o modo básico não esconde falhas passageiras.
+- **CA11.8:** **Dado** que uma regra da base foi atualizada, **quando** pergunto sobre ela, **então** a resposta e o trecho exibido em **Fontes** refletem o texto novo, nunca uma versão antiga.
+- **CA11.9:** **Dado** que pergunto sobre uma regra ou controle que não existe na base (ex.: "regra 5", "A.8.24"), **quando** a busca pelo sentido encontra trechos parecidos, **então** o assistente ainda devolve a recusa padrão de CA3.4, em vez de responder sobre outra regra.
+
 ---
 
 ## 4. Fora do escopo
@@ -178,6 +204,8 @@ _Removida (CA4.1 a CA4.4). O TraceBot tem uma única conversa por sessão; para 
 - Executar ações: aprovar, revisar alertas, cadastrar ou editar qualquer coisa.
 - Alterar qualquer informação, inclusive a própria base de regras.
 - Responder com conhecimento geral da IA sobre temas fora da base.
+- Garantir respostas redigidas pela IA quando o serviço de IA está indisponível ou no limite: nesse caso vale o modo básico (J10).
+- Escolher o modelo de IA pela interface ou mostrar qual modelo respondeu.
 - Controlar a interface: a IA não navega, não monta telas e não mostra dados da aplicação; a resposta é só texto.
 - Guardar conversas entre sessões ou registrá-las na trilha de auditoria.
 - Ter várias conversas ao mesmo tempo.
@@ -197,3 +225,4 @@ _Removida (CA4.1 a CA4.4). O TraceBot tem uma única conversa por sessão; para 
 | 2026-12-16 | A página `/agent` vira o painel flutuante TraceBot: J1, J5, J7 e CA7.5 reescritos; H10 nova; J8 nova. | PRD H9 e premissa 10 · protótipo flutuante |
 | 2026-12-16 | Uma conversa por sessão: H4 e CA2.2 removidos; CA5.4 e CA5.5 novos. | PRD premissas 4 e 5 |
 | 2026-12-16 | Cota de 150 perguntas a cada 7 dias: CA6.3, CA6.4 e CA6.7 reescritos; CA6.9 a CA6.11 e CA9.3 novos. | PRD premissa 9 e CA6.7 |
+| 2026-12-17 | Respostas redigidas por IA real, busca pelo sentido e modo básico sem IA: J9, J10, H11 (CA11.1 a CA11.9) e CA9.4 novos. Os demais critérios não mudam. | PRD premissa 3 e pergunta em aberto 1 · plano §6 |

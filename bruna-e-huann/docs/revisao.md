@@ -32,6 +32,34 @@ A mudança seguiu o fluxo SDD da disciplina: prompt para o Claude Design e prot�
 
 ---
 
+## RAG com Gemini: decisões aprovadas
+
+Em 17/12, a dupla pediu para trocar o adaptador `fake` por um RAG real (Gemini do Google AI Studio, `gemini-embedding-001` e um vector store local). Antes de qualquer código, o agente atualizou spec (J9, J10, H11 e CA9.4), plano (§6), tarefas (Fase 10, T38–T53) e rastreabilidade, e levantou quatro decisões. A dupla aprovou as quatro recomendações como foram propostas.
+
+### D3. Camada gratuita do Gemini, com aviso de serviço externo (D-RAG-1)
+
+- **O que o agente propôs:** apontou que, na camada gratuita da Gemini API, o Google pode usar o conteúdo enviado para melhorar seus produtos, o que contradiz a mitigação do plano §4 ("provedor real só com não uso para treinamento"). Em vez de contornar o conflito, registrou-o como decisão pendente e propôs aceitar no ambiente acadêmico.
+- **O que fizemos:** aprovamos. O painel passa a avisar que as perguntas são processadas por um serviço de IA externo (CA9.4); `actorId`, dados de outras features e histórico além de 20 mensagens continuam fora do que é enviado.
+- **Por quê:** a base de regras é pública e os dados do AuditTrace são fictícios. Numa versão comercial, a mitigação seria ativar o faturamento (a camada paga não usa os dados para treinamento).
+
+### D4. Índice JSON versionado no lugar do ChromaDB
+
+- **O que o agente propôs:** em Node, o ChromaDB é só cliente e exige um servidor Chroma (Python ou Docker) à parte, que seria um segundo serviço no Render gratuito, com disco efêmero. Para cerca de 25 trechos, propôs um índice JSON gerado por `npm run agent:index`, versionado no Git, com busca por cosseno em código próprio atrás de uma interface trocável.
+- **O que fizemos:** aprovamos. Nenhuma dependência npm nova (princípio 5).
+- **Por quê:** o índice não chama a API no boot, sobrevive ao disco efêmero do Render e é verificado por teste (`--check`). A interface `{ search, size, staleChunkIds }` permite trocar por Chroma se a base crescer.
+
+### D5. Modelo só em `GEMINI_MODEL`
+
+- **O que o agente propôs:** não fixar o nome do modelo no código, porque não conseguiu confirmar os nomes sugeridos e eles mudam com frequência.
+- **O que fizemos:** aprovamos. O nome é definido no `.env` (ex.: `gemini-2.5-flash`); com a chave e sem o modelo, a configuração falha com mensagem clara.
+
+### D6. Modo básico desconta uma pergunta (CA11.6)
+
+- **O que o agente propôs:** tratar a resposta em modo básico como qualquer resposta: desconta uma pergunta, como já diz o CA6.6.
+- **O que fizemos:** aprovamos, para não criar exceção na cota. Falhas passageiras continuam sem desconto (CA6.5, CA11.7).
+
+---
+
 ## Rejeitado
 
 ### R1. Spec, plano e tarefas escritos para a funcionalidade errada
@@ -405,6 +433,27 @@ SyntaxError: Unexpected token 'const'
 ℹ fail 2
 ✖ a primeira abertura aquece a API e mostra a cota antes da primeira pergunta (14391.4544ms)
 ```
+
+### Fase 10 antes da implementação (testes falhando)
+
+Rodada de 17/12/2026, com os testes de T38 a T52 escritos e nenhum código de produção alterado. Nenhum teste usa rede: o Gemini é simulado por `fetch` e clientes falsos com respostas gravadas (`fixtures/gemini/*.json`), e os testes de rota recebem um `fetch` que lança erro se for chamado. `npm run lint` e `npm run format:check` passam com os testes novos.
+
+| Suíte | Testes | Passam | Falham | Observação |
+| :--- | ---: | ---: | ---: | :--- |
+| `npm run test:backend` | 194 | 139 | 55 | 53 testes novos e 2 existentes reescritos para o novo contrato |
+| `node --test src/backend/test/infrastructure.test.js` | 14 | 13 | 1 | Falha só o teste do `render.yaml` (T52) |
+| `npm run test:frontend` | 72 | 65 | 4 | 3 testes de navegador pulados (sem `AUDITTRACE_BROWSER_BIN`) |
+
+Motivos das falhas, conferidos um a um:
+
+- **Módulo ainda inexistente** (`ERR_MODULE_NOT_FOUND`): `agentConfig.js`, `basicAnswerer.js`, `geminiClient.js`, `embedder.js`, `geminiLlmAdapter.js`, `vectorStore.js`, `hybridRetriever.js` e `scripts/buildAgentIndex.js`. Os módulos novos são importados dentro de cada teste, por isso cada ausência derruba só os testes que dependem dela.
+- **Comportamento ainda ausente** (asserção): sem chave a rota responde `503` em vez de `200` em modo básico; `getLlmProviderName` devolve `unconfigured` em vez de `gemini`/`basic`; `LLM_PROVIDER=basic` é "não suportado"; os trechos não têm `chunkId`, `contentHash` nem `embeddingText`; a pergunta sobre `A.8.24` ainda chama o LLM (responde "A resposta fundamentada na R02."); o `/health` não tem `model`, `mode`, `retrieval` nem `vectorIndex`; os scripts do backend não carregam o `.env` da raiz; não há script `agent:index`; `render.yaml` não declara `GEMINI_API_KEY`; o índice `knowledge-index/vectors.json` não existe.
+- **Frontend:** `sendAgentMessage` aceita `mode: "turbo"`; o store descarta `mode`; não há aviso de modo básico; o aviso de privacidade ainda é só "Não digite dados pessoais.".
+- **Testes existentes reescritos:** "uses the basic answerer without a key, in demo or not, and rejects unsupported providers" (antes exigia erro sem provedor fora do demo) e "mounts and serves agent routes…" (o provedor sem chave passa de `fake` a `basic`). O teste de cotas deixou de comparar o `/health` inteiro e passou a conferir só os campos dele.
+
+Três testes novos já passam, de propósito, porque protegem contra regressão e não dependem de código novo: "an ISO control present in refs still reaches retrieval" (a guarda nova não pode recusar `A.5.3`), "no versioned source or config file contains a Google API key" e "a basic-mode refusal does not show the notice without AI".
+
+O teste da T44 ("the committed vector index matches…") só passa depois que a dupla rodar `npm run agent:index` com a `GEMINI_API_KEY` no `.env`, já que é a única etapa que precisa da API de verdade.
 
 ### Testes (`npm test`)
 

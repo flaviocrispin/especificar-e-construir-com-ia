@@ -25,6 +25,12 @@ const fakeSourceAnswer = JSON.stringify({
   coverage: 'full',
 })
 
+// Fase 10: nenhum teste de rota pode chegar à rede. Toda composição que
+// teria uma chave do Gemini recebe este `fetch`.
+function offlineFetch() {
+  throw new Error('network disabled in tests')
+}
+
 function createLogger() {
   const entries = []
   return {
@@ -755,13 +761,13 @@ test('enforces IP and global quotas from environment and reports the global cap 
   assert.equal(anotherIp.response.status, 429)
   assert.match(anotherIp.payload.error.message, /limite diário/)
 
+  // Fase 10: o /health ganhou campos (modelo, modo, busca e índice), cobertos
+  // em "health reports provider, model, mode, retrieval and vector index…".
   const healthResponse = await fetch(`${server.baseUrl}/health`)
   const health = await healthResponse.json()
-  assert.deepEqual(health.data, {
-    provider: 'fake',
-    documentCount: 5,
-    globalLimitReached: true,
-  })
+  assert.equal(health.data.provider, 'fake')
+  assert.equal(health.data.documentCount, 5)
+  assert.equal(health.data.globalLimitReached, true)
 })
 
 test('returns 504 on timeout, aborts the provider, and releases session and IP reservations', async (t) => {
@@ -823,12 +829,15 @@ test('provider errors do not debit the session question quota', async (t) => {
   assert.equal(retried.payload.data.remaining, 149)
 })
 
+// Fase 10 (T38): sem chave, o provedor é `basic` dentro e fora do modo demo;
+// `LLM_PROVIDER=fake` continua aceito como apelido.
 test('mounts and serves agent routes in standard and demo application compositions', async (t) => {
   for (const demo of [false, true]) {
     const app = createApp({
       demo,
       agentOptions: {
         env: demo ? {} : { LLM_PROVIDER: 'fake' },
+        fetch: offlineFetch,
         logger: { info() {} },
       },
     })
@@ -838,7 +847,8 @@ test('mounts and serves agent routes in standard and demo application compositio
     const response = await fetch(`${server.baseUrl}/health`)
     const payload = await response.json()
     assert.equal(response.status, 200)
-    assert.equal(payload.data.provider, 'fake')
+    assert.equal(payload.data.provider, demo ? 'basic' : 'fake')
+    assert.equal(payload.data.mode, 'basic')
     assert.equal(payload.data.documentCount, 5)
     assert.equal(payload.data.globalLimitReached, false)
 
@@ -847,6 +857,430 @@ test('mounts and serves agent routes in standard and demo application compositio
     })
     assert.equal(message.response.status, 200)
     assert.equal(message.payload.data.coverage, 'full')
+    assert.equal(message.payload.data.mode, 'basic')
     assert.equal(message.payload.data.remaining, 149)
   }
+})
+
+// T46 — guarda de controle ISO ausente antes da busca
+
+function createSpyEmbedder() {
+  const calls = []
+  return {
+    calls,
+    async embedDocuments() {
+      throw new Error('embedDocuments is not used at query time')
+    },
+    async embedQuery(text) {
+      calls.push(text)
+      throw new Error('embedding offline')
+    },
+  }
+}
+
+function createSpyAdapter(text = fakeSourceAnswer) {
+  const calls = []
+  return {
+    calls,
+    async generate(input) {
+      calls.push(input)
+      return { text, usage: {} }
+    },
+  }
+}
+
+function questionBody(question, history = []) {
+  return { conversationId: 'conversation-rag', question, history }
+}
+
+test('an ISO control absent from every refs is refused without calling the embedder or the LLM', async (t) => {
+  const embedder = createSpyEmbedder()
+  const llmAdapter = createSpyAdapter()
+  const server = await listen(
+    createIsolatedAgentApp({ embedder, llmAdapter, fetch: offlineFetch }),
+  )
+  t.after(() => server.close())
+
+  for (const question of [
+    'O que diz o controle A.8.24 da ISO?',
+    'E o A.5.99, o que exige?',
+  ]) {
+    const { response, payload } = await postMessage(server, {
+      body: questionBody(question),
+    })
+    assert.equal(response.status, 200, question)
+    assert.equal(payload.data.answer, DEFAULT_REFUSAL, question)
+    assert.equal(payload.data.coverage, 'none', question)
+    assert.deepEqual(payload.data.sources, [], question)
+    assert.equal(payload.data.suggestedRoute, '/politicas-e-padroes', question)
+  }
+  assert.equal(llmAdapter.calls.length, 0)
+  assert.equal(embedder.calls.length, 0)
+})
+
+test('an ISO control present in refs still reaches retrieval', async (t) => {
+  const llmAdapter = createSpyAdapter()
+  const server = await listen(
+    createIsolatedAgentApp({ llmAdapter, fetch: offlineFetch }),
+  )
+  t.after(() => server.close())
+
+  const { response, payload } = await postMessage(server, {
+    body: questionBody('O que diz o controle A.5.3?'),
+  })
+
+  assert.equal(response.status, 200)
+  assert.equal(llmAdapter.calls.length, 1)
+  assert.deepEqual(
+    payload.data.sources.map(({ id }) => id),
+    ['R02'],
+  )
+})
+
+// T49 — provedor, modo básico, cooldown, `mode` e `/health`
+
+const GEMINI_ENV = Object.freeze({
+  GEMINI_API_KEY: 'test-secret-key-0000',
+  GEMINI_MODEL: 'gemini-test',
+})
+const R01_AI_ANSWER = JSON.stringify({
+  answer: 'Resposta redigida pela IA sobre a R01.',
+  sourceIds: ['R01'],
+  coverage: 'full',
+})
+
+function loadProviderErrors() {
+  return import('./geminiClient.js')
+}
+
+function createStubVectorStore({ size = 3, staleChunkIds = [] } = {}) {
+  return {
+    size,
+    staleChunkIds,
+    search() {
+      return []
+    },
+  }
+}
+
+function createReadyEmbedder() {
+  const calls = []
+  return {
+    calls,
+    async embedDocuments() {
+      throw new Error('embedDocuments is not used at query time')
+    },
+    async embedQuery(text) {
+      calls.push(text)
+      return [1, 0, 0]
+    },
+  }
+}
+
+function createRagApp(options = {}) {
+  return createIsolatedAgentApp({
+    env: GEMINI_ENV,
+    fetch: offlineFetch,
+    embedder: createSpyEmbedder(),
+    vectorStore: createStubVectorStore(),
+    providerRetryDelayMs: 1,
+    ...options,
+  })
+}
+
+async function getHealth(server) {
+  const response = await fetch(`${server.baseUrl}/health`)
+  return {
+    response,
+    text: await response.clone().text(),
+    ...(await response.json()),
+  }
+}
+
+test('without a key the answer comes in basic mode with sources, mode basic and one question debited', async (t) => {
+  const server = await listen(
+    createIsolatedAgentApp({ env: {}, fetch: offlineFetch }),
+  )
+  t.after(() => server.close())
+
+  const { response, payload } = await postMessage(server, {
+    body: questionBody('O que é R01?'),
+  })
+
+  assert.equal(response.status, 200)
+  assert.equal(payload.data.mode, 'basic')
+  assert.equal(payload.data.coverage, 'full')
+  assert.equal(payload.data.sources[0].id, 'R01')
+  assert.equal(payload.data.remaining, 149)
+})
+
+test('a 429 from generation answers in basic mode, debits one question and starts the cooldown', async (t) => {
+  const { ProviderQuotaError } = await loadProviderErrors()
+  let calls = 0
+  const server = await listen(
+    createRagApp({
+      llmAdapter: {
+        async generate() {
+          calls += 1
+          throw new ProviderQuotaError('quota', { retryAfterMs: 30_000 })
+        },
+      },
+    }),
+  )
+  t.after(() => server.close())
+
+  const { response, payload } = await postMessage(server, {
+    body: questionBody('O que é R01?'),
+  })
+
+  assert.equal(calls, 1)
+  assert.equal(response.status, 200)
+  assert.equal(payload.data.mode, 'basic')
+  assert.equal(payload.data.coverage, 'full')
+  assert.equal(payload.data.sources[0].id, 'R01')
+  assert.equal(payload.data.remaining, 149)
+
+  const health = await getHealth(server)
+  assert.equal(health.data.mode, 'cooldown')
+})
+
+test('during cooldown the provider is not called and the answer comes in basic mode', async (t) => {
+  const { ProviderQuotaError } = await loadProviderErrors()
+  const logs = createLogger()
+  let calls = 0
+  const server = await listen(
+    createRagApp({
+      logger: logs,
+      llmAdapter: {
+        async generate() {
+          calls += 1
+          throw new ProviderQuotaError('quota', { retryAfterMs: 30_000 })
+        },
+      },
+    }),
+  )
+  t.after(() => server.close())
+
+  await postMessage(server, { body: questionBody('O que é R01?') })
+  const second = await postMessage(server, {
+    body: questionBody('E qual a evidência da R01?'),
+  })
+
+  assert.equal(calls, 1)
+  assert.equal(second.response.status, 200)
+  assert.equal(second.payload.data.mode, 'basic')
+  assert.equal(second.payload.data.remaining, 148)
+  const messageLogs = logs.entries.filter(
+    ({ outcome }) => outcome === 'ok' || outcome === 'rejected_no_source',
+  )
+  assert.deepEqual(
+    messageLogs.map(({ fallbackReason }) => fallbackReason),
+    ['provider_quota', 'provider_cooldown'],
+  )
+})
+
+test('after the cooldown the next question calls the provider again', async (t) => {
+  const { ProviderQuotaError } = await loadProviderErrors()
+  let current = FIXED_NOW
+  let calls = 0
+  const server = await listen(
+    createRagApp({
+      now: () => current,
+      llmAdapter: {
+        async generate() {
+          calls += 1
+          if (calls === 1) {
+            throw new ProviderQuotaError('quota', { retryAfterMs: 30_000 })
+          }
+          return { text: R01_AI_ANSWER, usage: {} }
+        },
+      },
+    }),
+  )
+  t.after(() => server.close())
+
+  const first = await postMessage(server, {
+    body: questionBody('O que é R01?'),
+  })
+  assert.equal(first.payload.data.mode, 'basic')
+
+  current += 30_001
+  const second = await postMessage(server, {
+    body: questionBody('O que é R01?'),
+  })
+
+  assert.equal(calls, 2)
+  assert.equal(second.response.status, 200)
+  assert.equal(second.payload.data.mode, 'ai')
+  assert.equal(
+    second.payload.data.answer,
+    'Resposta redigida pela IA sobre a R01.',
+  )
+  assert.equal(second.payload.data.sources[0].id, 'R01')
+})
+
+test('an invalid key answers in basic mode and logs provider_auth_error', async (t) => {
+  const { ProviderAuthError } = await loadProviderErrors()
+  const logs = createLogger()
+  let calls = 0
+  const server = await listen(
+    createRagApp({
+      logger: logs,
+      llmAdapter: {
+        async generate() {
+          calls += 1
+          throw new ProviderAuthError('invalid key')
+        },
+      },
+    }),
+  )
+  t.after(() => server.close())
+
+  const first = await postMessage(server, {
+    body: questionBody('O que é R01?'),
+  })
+  const second = await postMessage(server, {
+    body: questionBody('O que é R02?'),
+  })
+
+  for (const { response, payload } of [first, second]) {
+    assert.equal(response.status, 200)
+    assert.equal(payload.data.mode, 'basic')
+    assert.equal(payload.data.coverage, 'full')
+  }
+  // Chave inválida não se resolve sozinha: o provedor fica indisponível
+  // até o processo reiniciar (plano §6.6).
+  assert.equal(calls, 1)
+  const reasons = logs.entries
+    .filter(({ fallbackReason }) => fallbackReason)
+    .map(({ fallbackReason }) => fallbackReason)
+  assert.deepEqual(reasons, ['provider_auth_error', 'provider_auth_error'])
+})
+
+test('a 503 from generation is retried once and then returns AGENT_PROVIDER_ERROR without debit', async (t) => {
+  const { ProviderTransientError } = await loadProviderErrors()
+  let calls = 0
+  const server = await listen(
+    createRagApp({
+      llmAdapter: {
+        async generate() {
+          calls += 1
+          throw new ProviderTransientError('unavailable', { status: 503 })
+        },
+      },
+    }),
+  )
+  t.after(() => server.close())
+
+  const { response, payload } = await postMessage(server, {
+    body: questionBody('O que é R01?'),
+  })
+
+  assert.equal(calls, 2)
+  assert.equal(response.status, 502)
+  assert.equal(payload.error.code, 'AGENT_PROVIDER_ERROR')
+
+  const quota = await fetch(`${server.baseUrl}/quota`, {
+    headers: { 'X-Agent-Client': 'client-001' },
+  })
+  assert.equal((await quota.json()).data.remaining, 150)
+})
+
+test('an embedding failure answers with lexical retrieval and the AI still generates', async (t) => {
+  const logs = createLogger()
+  const llmAdapter = createSpyAdapter()
+  const embedder = createSpyEmbedder()
+  const server = await listen(
+    createRagApp({ logger: logs, llmAdapter, embedder }),
+  )
+  t.after(() => server.close())
+
+  const { response, payload } = await postMessage(server)
+
+  assert.equal(response.status, 200)
+  assert.equal(embedder.calls.length, 1)
+  assert.equal(llmAdapter.calls.length, 1)
+  assert.equal(payload.data.mode, 'ai')
+  assert.equal(payload.data.sources[0].id, 'R02')
+  const [entry] = logs.entries.filter(({ outcome }) => outcome === 'ok')
+  assert.equal(entry.mode, 'ai')
+  assert.equal(entry.retrieval, 'lexical')
+  assert.equal(entry.fallbackReason, 'embedding_error')
+})
+
+test('health reports provider, model, mode, retrieval and vector index without the key', async (t) => {
+  const server = await listen(
+    createRagApp({
+      embedder: createReadyEmbedder(),
+      vectorStore: createStubVectorStore({
+        size: 3,
+        staleChunkIds: ['R01#condicao'],
+      }),
+      llmAdapter: createSpyAdapter(),
+    }),
+  )
+  t.after(() => server.close())
+
+  const health = await getHealth(server)
+  assert.equal(health.response.status, 200)
+  assert.deepEqual(health.data, {
+    provider: 'gemini',
+    model: 'gemini-test',
+    mode: 'ai',
+    retrieval: 'hybrid',
+    vectorIndex: {
+      chunks: 3,
+      staleChunks: 1,
+      model: 'gemini-embedding-001',
+      dimensions: 768,
+    },
+    documentCount: 5,
+    globalLimitReached: false,
+  })
+  assert.equal(health.text.includes(GEMINI_ENV.GEMINI_API_KEY), false)
+
+  const withoutKey = await listen(
+    createIsolatedAgentApp({ env: {}, fetch: offlineFetch }),
+  )
+  t.after(() => withoutKey.close())
+  const basicHealth = await getHealth(withoutKey)
+  assert.equal(basicHealth.data.provider, 'basic')
+  assert.equal(basicHealth.data.model, null)
+  assert.equal(basicHealth.data.mode, 'basic')
+  assert.equal(basicHealth.data.retrieval, 'lexical')
+})
+
+test('logs include mode, retrieval and fallbackReason and never the question, answer or key', async (t) => {
+  const { ProviderAuthError } = await loadProviderErrors()
+  const logs = createLogger()
+  const question = 'Pergunta sigilosa: o que a R01 exige como evidência 98765?'
+  const server = await listen(
+    createRagApp({
+      logger: logs,
+      llmAdapter: {
+        async generate() {
+          throw new ProviderAuthError(
+            `invalid key ${GEMINI_ENV.GEMINI_API_KEY}`,
+          )
+        },
+      },
+    }),
+  )
+  t.after(() => server.close())
+
+  const { payload } = await postMessage(server, {
+    body: questionBody(question),
+  })
+  assert.equal(payload.data.mode, 'basic')
+
+  const [entry] = logs.entries.filter(({ outcome }) => outcome === 'ok')
+  assert.equal(entry.mode, 'basic')
+  assert.equal(entry.retrieval, 'lexical')
+  assert.equal(entry.fallbackReason, 'provider_auth_error')
+
+  const serializedLogs = JSON.stringify(logs.entries)
+  assert.equal(serializedLogs.includes(question), false)
+  assert.equal(serializedLogs.includes('98765'), false)
+  assert.equal(serializedLogs.includes(payload.data.answer), false)
+  assert.equal(serializedLogs.includes(GEMINI_ENV.GEMINI_API_KEY), false)
 })

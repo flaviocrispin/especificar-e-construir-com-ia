@@ -1,0 +1,19 @@
+{
+  "candidates": [
+    {
+      "content": {
+        "role": "model",
+        "parts": [
+          { "text": "{\"answer\":\"A R02 bloqueia a autoaprovação.\"," },
+          { "text": "\"sourceIds\":[\"R02\"],\"coverage\":\"full\"}" }
+        ]
+      },
+      "finishReason": "STOP"
+    }
+  ],
+  "usageMetadata": {
+    "promptTokenCount": 812,
+    "candidatesTokenCount": 41,
+    "totalTokenCount": 853
+  }
+}

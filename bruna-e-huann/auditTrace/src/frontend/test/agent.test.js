@@ -680,3 +680,135 @@ test('agent panel header shows TraceBot, the Trace avatar, Minimizar and Reinici
   assert.match(html, /500 caracteres restantes/)
   assert.match(html, /Não digite dados pessoais/)
 })
+
+// T50 — avisos de modo básico e de serviço externo (Fase 10)
+
+const BASIC_NOTICE = 'Resposta montada direto da base de regras, sem IA.'
+
+function renderAssistantMessage(message) {
+  return renderToStaticMarkup(
+    createElement(
+      MemoryRouter,
+      null,
+      createElement(AgentMessage, {
+        message: {
+          id: 'answer-mode',
+          role: 'assistant',
+          content: 'Revalidação de compras alteradas (R01).',
+          sources: [
+            {
+              id: 'R01',
+              title: 'Revalidação de compras alteradas',
+              route: '/politicas-e-padroes',
+              excerpt: 'A edição invalida a aprovação vigente.',
+            },
+          ],
+          coverage: 'full',
+          ...message,
+        },
+        isLatestResponse: true,
+      }),
+    ),
+  )
+}
+
+test('agent API keeps the answer mode and rejects an unknown mode', async () => {
+  const serverResponse = {
+    answer: 'Revalidação de compras alteradas (R01).',
+    sources: [],
+    coverage: 'none',
+    remaining: 149,
+    resetsAt: RESETS_AT,
+    mode: 'basic',
+  }
+  const request = {
+    conversationId: 'conversation-1',
+    question: 'O que é R01?',
+    history: [],
+    clientId: 'client-123',
+  }
+
+  globalThis.fetch = async () => Response.json({ data: serverResponse })
+  const response = await agentApi.sendAgentMessage(request)
+  assert.equal(response.mode, 'basic')
+
+  globalThis.fetch = async () =>
+    Response.json({ data: { ...serverResponse, mode: 'turbo' } })
+  await assert.rejects(agentApi.sendAgentMessage(request))
+})
+
+test('agent store keeps the answer mode in the conversation and in sessionStorage', () => {
+  const storage = new MemoryStorage()
+  const useTestAgentStore = agentStoreFactory.createAgentStore({
+    identityStore: createTestIdentityStore(),
+    storage,
+  })
+
+  useTestAgentStore.getState().addMessage({
+    role: 'assistant',
+    content: 'Resposta em modo básico.',
+    coverage: 'full',
+    mode: 'basic',
+  })
+  useTestAgentStore.getState().addMessage({
+    role: 'assistant',
+    content: 'Modo desconhecido.',
+    coverage: 'full',
+    mode: 'turbo',
+  })
+
+  const [basic, unknown] = useTestAgentStore.getState().conversation.messages
+  assert.equal(basic.mode, 'basic')
+  assert.equal('mode' in unknown, false)
+
+  const rehydrated = agentStoreFactory.createAgentStore({
+    identityStore: createTestIdentityStore(),
+    storage,
+  })
+  assert.equal(rehydrated.getState().conversation.messages[0].mode, 'basic')
+})
+
+test('a basic-mode answer with content shows the notice without AI', () => {
+  assert.ok(renderAssistantMessage({ mode: 'basic' }).includes(BASIC_NOTICE))
+  assert.equal(
+    renderAssistantMessage({ mode: 'basic', coverage: 'partial' }).includes(
+      BASIC_NOTICE,
+    ),
+    true,
+  )
+  assert.equal(
+    renderAssistantMessage({ mode: 'ai' }).includes(BASIC_NOTICE),
+    false,
+  )
+})
+
+test('a basic-mode refusal does not show the notice without AI', () => {
+  const markup = renderAssistantMessage({
+    mode: 'basic',
+    coverage: 'none',
+    sources: [],
+    content:
+      'Esse conteúdo não está na base de regras. Posso ajudar com perguntas sobre as regras de auditoria.',
+  })
+  assert.equal(markup.includes(BASIC_NOTICE), false)
+})
+
+test('the privacy notice says questions are processed by an external AI service', async () => {
+  const { default: AgentPanel } = await vite.ssrLoadModule(
+    '/src/features/agent/components/AgentPanel.jsx',
+  )
+  agentStore.getState().open()
+  const html = renderToStaticMarkup(
+    createElement(
+      MemoryRouter,
+      null,
+      createElement(AgentPanel, { id: 'tracebot-panel' }),
+    ),
+  )
+  agentStore.getState().minimize()
+
+  assert.match(
+    html,
+    /Não digite dados pessoais: as perguntas são processadas por um serviço de IA externo\./,
+  )
+})
