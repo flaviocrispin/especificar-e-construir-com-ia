@@ -2,7 +2,7 @@ from datetime import date, datetime, time, timezone
 
 import pytest
 
-from prazos.agrupamento import Visao, agrupar
+from prazos.agrupamento import Visao, agrupar, tempo_relativo
 from prazos.datas import FUSO
 from prazos.modelo import Entrega
 
@@ -254,3 +254,20 @@ def test_ca27_concluida_nao_entra_no_resumo():
 
     assert visao.atrasadas == [pendente]
     assert visao.resumo == "1 atrasada, 0 para hoje"
+
+
+@pytest.mark.parametrize(
+    ("dia", "hora", "esperado"),
+    [
+        pytest.param(date(2026, 12, 7), time(23, 59), "venceu há 1 dia", id="ca02_ontem_conta_dia_nao_horas"),
+        pytest.param(date(2026, 12, 5), time(23, 59), "venceu há 3 dias", id="tres_dias"),
+        pytest.param(date(2026, 12, 8), time(9, 0), "venceu há 1 hora", id="ca04_uma_hora"),
+        pytest.param(date(2026, 12, 8), time(7, 30), "venceu há 2 horas", id="horas_completas"),
+        pytest.param(date(2026, 12, 8), time(9, 40), "venceu há 20 minutos", id="ca37_vinte_minutos"),
+        pytest.param(date(2026, 12, 8), time(9, 59), "venceu há 1 minuto", id="um_minuto"),
+    ],
+)
+def test_ca02_ca04_ca37_tempo_relativo_de_atrasada(dia, hora, esperado):
+    e = entrega(1, "Cálculo II", "Lista 3", dia, hora)
+
+    assert tempo_relativo(e, AGORA) == esperado

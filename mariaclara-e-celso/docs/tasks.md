@@ -97,7 +97,7 @@
   - **Verificação:** `python -m pytest tests/test_agrupamento.py -v`
   - **Commit:** `Gera resumo de atrasadas e entregas de hoje`
 
-- [ ] **T09 — Implementar `tempo_relativo` para Atrasadas (CA2, CA4, CA37)**
+- [x] **T09 — Implementar `tempo_relativo` para Atrasadas (CA2, CA4, CA37)**
   - **Arquivos:** `tests/test_agrupamento.py`, `prazos/agrupamento.py`
   - **Ação:** Adicionar casos parametrizados `(prazo -> texto)` com `AGORA`: 07/12 23:59 -> `"venceu há 1 dia"` (dia de calendário, **não** 10 horas), 05/12 23:59 -> `"venceu há 3 dias"`, 08/12 09:00 -> `"venceu há 1 hora"`, 08/12 07:30 -> `"venceu há 2 horas"`, 08/12 09:40 -> `"venceu há 20 minutos"`, 08/12 09:59 -> `"venceu há 1 minuto"`. **Não** testar menos de 1 minuto (pergunta em aberto 1 da spec).
   - **Critério Red:** Confirmar falha (`ImportError` de `tempo_relativo`).

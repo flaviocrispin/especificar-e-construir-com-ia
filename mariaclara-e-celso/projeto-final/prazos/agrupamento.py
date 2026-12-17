@@ -42,6 +42,25 @@ def agrupar(entregas: list[Entrega], agora: datetime) -> Visao:
     )
 
 
+def tempo_relativo(entrega: Entrega, agora: datetime) -> str:
+    """Texto curto do prazo em relação ao agora, conforme o grupo da entrega."""
+    agora = agora.astimezone(FUSO)
+    prazo = entrega.dueAt.astimezone(FUSO)
+
+    if prazo < agora:
+        dias = (agora.date() - prazo.date()).days
+        if dias >= 1:  # prazo num dia anterior: conta dias de calendário
+            return f"venceu há {dias} {'dia' if dias == 1 else 'dias'}"
+        decorrido = agora - prazo
+        horas = decorrido // timedelta(hours=1)
+        if horas >= 1:
+            return f"venceu há {horas} {'hora' if horas == 1 else 'horas'}"
+        minutos = decorrido // timedelta(minutes=1)
+        return f"venceu há {minutos} {'minuto' if minutos == 1 else 'minutos'}"
+
+    raise NotImplementedError("tempo relativo de Hoje e Próximos 7 dias: T10")
+
+
 def _resumo(qtd_atrasadas: int, qtd_hoje: int) -> str:
     """Ex.: "2 atrasadas, 1 para hoje". Singular só para 1; "para hoje" não varia."""
     atrasadas = "atrasada" if qtd_atrasadas == 1 else "atrasadas"
