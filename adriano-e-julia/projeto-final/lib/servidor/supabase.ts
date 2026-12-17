@@ -7,6 +7,7 @@
 import "server-only";
 import { createServerClient } from "@supabase/ssr";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
+import { io } from "next/cache";
 import { cookies } from "next/headers";
 
 /**
@@ -21,7 +22,13 @@ export function supabaseConfigurado(): boolean {
   return configurado;
 }
 
+/**
+ * Cliente do usuário. O `io()` vem antes de tudo: o cliente lê o relógio ao conferir a sessão e consulta o banco,
+ * e isso não pode acontecer na pré-renderização que o Next faz para validar as telas (Cache Components). Durante
+ * ela o `io()` nunca resolve; numa requisição, nos testes e nos scripts, resolve na hora.
+ */
 export async function clienteDoUsuario(): Promise<SupabaseClient> {
+  await io();
   const loja = await cookies();
   return createServerClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!, {
     cookies: {
