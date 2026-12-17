@@ -16,7 +16,7 @@ Atualizado em 17/12/2026.
 |---|---|
 | PRD, Constituição e protótipo do MVP 1.0 | Concluído |
 | TechDesign do MVP 1.0 | Aprovado por Camilla em 17/12/2026 |
-| Spec da listagem de produtos | Aprovada por Camilla em 17/12/2026 |
+| Spec da listagem de produtos | Concluída em 17/12/2026 (aprovada por Camilla) |
 | Plano e tarefas da listagem | Escritos; variação A escolhida (Python 3, arquivo JSON e pytest) |
 | Testes da listagem | 12 testes de lógica; os 19 casos passam |
 | Código da listagem | Implementado em `MVP 1.0/desapega/`: regras, leitura do arquivo JSON, API e páginas |

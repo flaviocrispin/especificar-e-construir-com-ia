@@ -2,8 +2,8 @@
 
 | Campo | Valor |
 |---|---|
-| Versão | 1.2 |
-| Situação | Aprovada por Camilla em 17/12/2026 |
+| Versão | 1.3 |
+| Situação | Concluída em 17/12/2026 (aprovada por Camilla em 17/12/2026) |
 | Autoria | Amanda |
 | Data | 15/12/2026 |
 | Fase | MVP |
@@ -274,12 +274,55 @@ A Constituição pede 12 itens em cada spec. Os que são decisões técnicas fic
 | 7. Dados e dados pessoais | Dados pessoais: seção 7. Armazenamento: [plano](plano.md), seção 1.1 |
 | 8. Erros e casos de borda | Jornada J4, CS02, CS03, CS17, CS20 a CS22 |
 | 9. Invariantes e como são garantidas | Seção 8 e [plano](plano.md), seção 1 |
-| 10. Plano de testes, um por critério | [task.md](task.md), tabela de rastreabilidade |
+| 10. Plano de testes, um por critério | Seção 11 e [task.md](task.md) |
 | 11. Dependências novas | [plano](plano.md), seção 7: só `pytest`, de desenvolvimento |
 | 12. Questões em aberto e suposições | Seções 6 e 9 |
+
+## 11. Rastreabilidade
+
+Situação em 17/12/2026. Mostra como cada critério e cada invariante foi verificado.
+
+- **Teste automático:** função de [`tests/test_listagem.py`](../tests/test_listagem.py). Os 19 casos passam.
+- **Roteiro:** linha de [`tests/roteiro-tela.md`](../tests/roteiro-tela.md), executado por Amanda em 17/12/2026. As 11 linhas passaram.
+- **Futuro:** teste automático que ficou para depois (README, "O que fica para depois").
+- **Tarefa:** a tarefa do [task.md](task.md) que construiu o critério.
+
+| Critério | Tarefa | Teste automático (`test_listagem.py`) | Roteiro | Futuro |
+|---|---|---|---|---|
+| CS01 | T07 | `test_cs01_cs03_vitrine_mostra_os_8_mais_recentes_de_qualquer_data` | | |
+| CS02 | T07 | `test_cs02_vitrine_com_menos_de_8` | | |
+| CS03 | T07 | `test_cs01_cs03_vitrine_mostra_os_8_mais_recentes_de_qualquer_data` | | |
+| CS04 | T07, T13 | `test_cs04_categoria_filtra_antes_de_cortar_em_8` | | Filtro pela API |
+| CS05 | T07 | `test_cs04_categoria_filtra_antes_de_cortar_em_8` (parte "Tudo") | | |
+| CS06 | T20, T21 | | 1 | |
+| CS07 | T08, T14 | `test_cs07_achados_nao_tem_limite_de_8` | | API com login |
+| CS08 | T14, T17 | | 11 | API (401) e página (303) |
+| CS09 | T20, T21 | | 2 | |
+| CS10 | T08 | `test_inv14_cs17_mais_recente_primeiro_e_desempate_por_id` (ordem) | | |
+| CS11 | T04, T05 | `test_cs11_cs12_formatar_preco` | | |
+| CS12 | T04, T05 | `test_cs11_cs12_formatar_preco`, `test_cs12_doacao_mostra_doacao_no_lugar_do_preco` | | |
+| CS13 | T05 | `test_cs13_cs14_preco_anterior_so_quando_baixou` | | |
+| CS14 | T05 | `test_cs13_cs14_preco_anterior_so_quando_baixou` | | |
+| CS15 | T03, T16 | `test_inv09_cs15_card_sem_dados_do_anunciante` | | Respostas da API |
+| CS16 | T06 | `test_inv07_cs16_indisponivel_nao_aparece_em_nenhuma_lista` | | |
+| CS17 | T06 | `test_inv14_cs17_mais_recente_primeiro_e_desempate_por_id` | | |
+| CS18 | T09 | | | Leitura sem cache |
+| CS19 | T19, T21 | | 3, 4 | |
+| CS20 | T08, T19, T21 | `test_cs20_sem_produtos_devolve_lista_vazia_sem_erro` | 5 | |
+| CS21 | T10, T15, T21 | | 6 | Arquivo ausente ou corrompido; 503 |
+| CS22 | T19, T21 | | 7 | |
+| CS23 | T18, T21 | | 8 | |
+| CS24 | T18, T20, T21 | | 9, 10 | |
+| INV-07 | T06 | `test_inv07_cs16_indisponivel_nao_aparece_em_nenhuma_lista` | | |
+| INV-08 | T09 | | | Leitura sem cache (CS18) |
+| INV-09 | T03, T16 | `test_inv09_cs15_card_sem_dados_do_anunciante` | | Respostas da API |
+| INV-10 | T13, T14, T17 | | 1, 11 | Rotas públicas e com login |
+| INV-14 | T06 | `test_inv14_cs17_mais_recente_primeiro_e_desempate_por_id` | | |
+| Categoria inválida (spec, seção 6) | T07, T13 | `test_vitrine_categoria_invalida_gera_erro` | | API (400) |
 
 ## Histórico
 
 - **1.0 (15/12/2026):** primeira versão.
 - **1.1 (15/12/2026):** autoria, objetivo, INV-08, dados pessoais, invariantes, suposições e conformidade com o Art. 6.2. Links do PRD e da Constituição corrigidos. Os critérios não mudaram.
 - **1.2 (16/12/2026):** seção 6 registra que, no MVP, a pessoa é considerada logada, e as mensagens de erro que não aparecem na tela. Os critérios não mudaram.
+- **1.3 (17/12/2026):** seção 11, com a rastreabilidade de cada critério (teste automático, roteiro manual ou trabalho futuro). A spec passa a "Concluída". Os critérios não mudaram.
