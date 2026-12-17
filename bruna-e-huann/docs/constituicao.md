@@ -51,5 +51,5 @@ Antes de entrar no projeto, uma biblioteca ou serviço novo precisa estar justif
 
 | Pessoa | Aprovou | Data |
 | :--- | :--- | :--- |
-| Bruna | Pendente | — |
-| Huann | Pendente | — |
+| Bruna | Sim (versão 1.2.0) | 17/12/2026 |
+| Huann | Sim (versão 1.2.0) | 17/12/2026 |
