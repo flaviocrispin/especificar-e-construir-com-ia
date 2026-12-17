@@ -1,20 +1,50 @@
 """Linha de comando: a única parte que lê o relógio e imprime."""
 
 import argparse
+import re
+import sys
+import traceback
 from datetime import datetime, timezone
 from pathlib import Path
 
 from prazos import armazenamento
 from prazos.agrupamento import agrupar, formatar
 from prazos.datas import ler_agora
+from prazos.modelo import ArquivoIlegivel, EntradaInvalida
+
+COMANDOS = ("registrar", "concluir")
+
+MENSAGEM_ARQUIVO_ILEGIVEL = (
+    "Não foi possível ler o arquivo de entregas:\n"
+    "  {caminho}\n"
+    "Ele não foi alterado. Abra-o num editor de texto para corrigir, "
+    "ou peça ajuda mostrando este arquivo."
+)
+
+
+class ErroDeUso(Exception):
+    """Comando digitado de um jeito que a aplicação não entende (código de saída 2)."""
+
+    def __init__(self, mensagem: str):
+        super().__init__(mensagem)
+        self.mensagem = mensagem
+
+
+class ParserEmPortugues(argparse.ArgumentParser):
+    """ArgumentParser que troca o "usage: ... error: ..." em inglês por mensagens em português."""
+
+    def error(self, message: str):
+        comando = re.search(r"invalid choice: '([^']*)'", message)
+        if comando:
+            raise ErroDeUso(
+                f'Comando desconhecido: "{comando.group(1)}". '
+                f"Os comandos são {' e '.join(COMANDOS)}. Exemplos no README."
+            )
+        raise ErroDeUso("Não entendi o comando. Exemplos no README.")
 
 
 def _relogio_do_computador() -> datetime:
     return datetime.now(timezone.utc)  # a agrupar converte para o horário da Bahia
-
-
-class ParserEmPortugues(argparse.ArgumentParser):
-    """ArgumentParser do organizador. Os erros de uso em português chegam na T18."""
 
 
 def _criar_parser() -> ParserEmPortugues:
@@ -38,15 +68,52 @@ def _criar_parser() -> ParserEmPortugues:
         help="finge que agora é esta data e hora (para a demonstração)",
     )
     parser.add_argument("--debug", action="store_true", help="mostra o erro técnico completo")
+
+    comandos = parser.add_subparsers(dest="comando")  # os subcomandos herdam ParserEmPortugues
+    registrar = comandos.add_parser(
+        "registrar", help="registra uma entrega: matéria, título, data e, se quiser, --hora"
+    )
+    registrar.add_argument("materia", help='nome da matéria; use aspas se tiver espaço, ex.: "Cálculo II"')
+    registrar.add_argument("titulo", help='nome da entrega; use aspas se tiver espaço, ex.: "Lista 3"')
+    registrar.add_argument("data", help="DD/MM/AAAA ou DD/MM")
+    registrar.add_argument("--hora", metavar="HH:MM", help="horário-limite; sem ele, vale até 23:59")
+    concluir = comandos.add_parser("concluir", help="marca uma entrega como concluída pelo número (#)")
+    concluir.add_argument("numero", help="o número da entrega, como aparece na visão")
     return parser
 
 
 def main(argv: list[str] | None = None, relogio=None) -> int:
-    """Roda um comando e devolve o código de saída (0 deu certo)."""
-    args = _criar_parser().parse_args(argv)
-    relogio = relogio or _relogio_do_computador
-    agora = ler_agora(args.agora) if args.agora else relogio()
+    """Roda um comando e devolve o código de saída: 0 deu certo, 1 erro de entrada ou de
+    arquivo, 2 erro de uso. Sem --debug, nenhum erro mostra traceback."""
+    argumentos = sys.argv[1:] if argv is None else argv
+    debug = "--debug" in argumentos  # lido antes, porque o erro pode vir da própria leitura
+    try:
+        args = _criar_parser().parse_args(argumentos)
+        agora = _agora(args.agora, relogio or _relogio_do_computador)
+        if args.comando is not None:  # Etapas B (concluir) e C (registrar) da SPEC-002
+            raise ErroDeUso(f'O comando "{args.comando}" ainda não está disponível nesta versão.')
+        entregas = armazenamento.ler(args.arquivo)
+        print(formatar(agrupar(entregas, agora), agora))
+        return 0
+    except ErroDeUso as erro:
+        _mostrar_erro(erro.mensagem, debug)
+        return 2
+    except ArquivoIlegivel as erro:
+        _mostrar_erro(MENSAGEM_ARQUIVO_ILEGIVEL.format(caminho=erro.caminho), debug)
+        return 1
 
-    entregas = armazenamento.ler(args.arquivo)
-    print(formatar(agrupar(entregas, agora), agora))
-    return 0
+
+def _agora(texto: str | None, relogio) -> datetime:
+    if texto is None:
+        return relogio()
+    try:
+        return ler_agora(texto)
+    except EntradaInvalida as erro:  # opção mal digitada é erro de uso (código 2)
+        raise ErroDeUso(erro.mensagem) from erro
+
+
+def _mostrar_erro(mensagem: str, debug: bool) -> None:
+    print(mensagem, file=sys.stderr)
+    if debug:
+        print(file=sys.stderr)
+        traceback.print_exc()  # chamado dentro do except: mostra o erro que está sendo tratado

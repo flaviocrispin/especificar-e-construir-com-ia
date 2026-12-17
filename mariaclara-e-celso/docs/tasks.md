@@ -213,7 +213,7 @@
   - **Critério Green:** `ParserEmPortugues` com `--agora`, `--arquivo` e `--debug`. `main` lê o arquivo, chama `agrupar` e `formatar` e imprime. `__main__.py` chama `main`.
   - **Commit:** `feat: mostra a visão pelo terminal (T17)`
 
-- [ ] **T18 — CLI: erros da visão (CA41, CA35, CA42, CA38 parte A)**
+- [x] **T18 — CLI: erros da visão (CA41, CA35, CA42, CA38 parte A)**
   - **Arquivos:** `tests/test_cli.py`, `prazos/cli.py`
   - **Ação:** Testes:
     - `--agora "30/02/2026 10:00"` mostra a mensagem do CA41 no stderr, com código 2 (CA41);

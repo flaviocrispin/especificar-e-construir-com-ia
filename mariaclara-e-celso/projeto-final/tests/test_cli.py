@@ -93,3 +93,68 @@ def test_python_m_prazos_funciona_no_terminal(tmp_path):
     assert resultado.stdout.decode("utf-8").strip() == (
         "Nenhuma entrega pendente nos próximos 7 dias."
     )
+
+
+MENSAGEM_ARQUIVO_ILEGIVEL = (
+    "Não foi possível ler o arquivo de entregas:\n"
+    "  {caminho}\n"
+    "Ele não foi alterado. Abra-o num editor de texto para corrigir, "
+    "ou peça ajuda mostrando este arquivo.\n"
+)
+
+
+def test_ca41_agora_invalido_mostra_mensagem_e_sai_com_codigo_2(tmp_path, capsys):
+    arquivo = gravar(tmp_path / "prazos.json", em(8, 9, 0, 1, "Física I", "Relatório 1"))
+    antes = arquivo.read_bytes()
+
+    codigo = main(["--agora", "30/02/2026 10:00", "--arquivo", str(arquivo)])
+
+    saida = capsys.readouterr()
+    assert codigo == 2
+    assert saida.out == ""
+    assert saida.err == (
+        'Opção --agora: data inválida "30/02/2026 10:00". '
+        'Use "DD/MM/AAAA HH:MM", por exemplo "08/12/2026 10:00".\n'
+    )
+    assert arquivo.read_bytes() == antes
+
+
+def test_ca35_arquivo_corrompido_mostra_mensagem_sem_traceback(tmp_path, capsys):
+    arquivo = tmp_path / "prazos.json"
+    arquivo.write_bytes(b'{"versao": 1, "entregas": [')
+
+    codigo = main(["--agora", "08/12/2026 10:00", "--arquivo", str(arquivo)])
+
+    saida = capsys.readouterr()
+    assert codigo == 1
+    assert saida.out == ""
+    assert saida.err == MENSAGEM_ARQUIVO_ILEGIVEL.format(caminho=arquivo)
+    assert "Traceback" not in saida.err
+    assert arquivo.read_bytes() == b'{"versao": 1, "entregas": ['
+
+
+def test_ca42_com_debug_mostra_a_mensagem_e_depois_o_traceback(tmp_path, capsys):
+    arquivo = tmp_path / "prazos.json"
+    arquivo.write_bytes(b'{"versao": 1, "entregas": [')
+
+    codigo = main(["--debug", "--agora", "08/12/2026 10:00", "--arquivo", str(arquivo)])
+
+    erro = capsys.readouterr().err
+    mensagem = MENSAGEM_ARQUIVO_ILEGIVEL.format(caminho=arquivo)
+    assert codigo == 1
+    assert erro.startswith(mensagem + "\nTraceback (most recent call last):")
+    assert "JSONDecodeError" in erro  # a causa real aparece para quem investiga
+
+
+def test_ca38_comando_desconhecido_mostra_mensagem_em_portugues(tmp_path, capsys):
+    codigo = main(["apagar", "3", "--arquivo", str(tmp_path / "prazos.json")])
+
+    saida = capsys.readouterr()
+    assert codigo == 2
+    assert saida.out == ""
+    assert saida.err == (
+        'Comando desconhecido: "apagar". Os comandos são registrar e concluir. '
+        "Exemplos no README.\n"
+    )
+    assert "usage:" not in saida.err
+    assert "error:" not in saida.err
