@@ -9,7 +9,8 @@
 
 ### Fase 1: Modelos e Arquivo de Tipos
 
-- [ ] **T01 — Acrescentar os modelos da validação e o arquivo de tipos**
+- [x] **T01 — Acrescentar os modelos da validação e o arquivo de tipos**
+  - **Feita em:** commit `b4af6be` (Gyan, base do trio).
   - **Arquivos:** `tests/test_modelos.py`, `validador/modelos.py`, `tipos_compra.toml`
   - **Ação:**
     * Escrever um teste que cria um `Resultado` e confere que alterar um campo lança `dataclasses.FrozenInstanceError`, e que `Status.NAO_VERIFICADO.value == "NÃO VERIFICADO"`.
