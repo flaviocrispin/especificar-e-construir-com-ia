@@ -2,7 +2,7 @@
 
 **Dupla:** Maria Clara e Celso · **Funcionalidades:** Visão de Prazos por Urgência (SPEC-001) e Usar o Organizador pelo Terminal (SPEC-002)
 
-> Escrito durante as tarefas T01 a T23 (SPEC-001 e Etapas A e B da SPEC-002). Será completado com a Etapa C (registrar) e a saída final dos testes.
+> Escrito durante as tarefas T01 a T30: a SPEC-001 e as três etapas da SPEC-002 (ver, concluir e registrar).
 
 Cada item responde a três perguntas: o que o agente propôs, o que a dupla fez e por quê.
 
@@ -56,20 +56,32 @@ Para conferir se os limites estão protegidos por testes, o código foi alterado
 | `concluir` altera a lista recebida | CA29 (T21) |
 | `concluir` esquece de gravar | CA29 e a jornada da demonstração (T22) |
 | `--arquivo` do subcomando apaga o digitado antes dele | 5 testes (T23) |
+| Contar o dia de hoje como "já passou" na regra do ano | 2 testes (T24) |
+| Não converter o "agora" para a Bahia na regra do ano | Só o teste de 01:00 UTC (T24) |
+| Sem horário, valer 00:00 em vez de 23:59 | O caso sem horário (T25) |
+| Número novo = quantidade de entregas + 1 | Nenhum teste do `tasks.md`: só o caso de números com buracos (#3, #5, #7 → #8), acrescentado depois (T26) |
+| Duplicata comparando só a data, sem o horário | Só o teste do mesmo dia com outro horário (T27) |
+| Duplicata contando entregas concluídas | CA33 (T27) |
+| Vencer exatamente agora contar como "já passou" | O caso "vence agora" (T28) |
+| O 7º dia dar aviso de fora da janela | O caso do 7º dia (T28) |
+| Aviso de fora da janela sem o ano, para o ano seguinte | CA20 (T28) |
+| `registrar` esquece de gravar | 4 testes (T29) |
+| Confirmação sem o ano, ou sem os avisos | CA20 pelo terminal (T29) |
 
 Os testes da T11 passaram de primeira, porque são testes de caracterização, sem a fase Red. Por isso, cada um foi conferido com um mutante, para confirmar que eles protegem alguma coisa.
 
 Os valores esperados dos testes foram escritos à mão a partir da spec e do `tasks.md`, e não copiados da saída das funções.
 
-**Roteiro da demonstração (objetivo O1 do PRD).** Os gabaritos de `tests/test_roteiro.py` foram escritos à mão a partir da jornada da SPEC-002, antes da primeira execução. O roteiro bateu na primeira vez: 100% das entregas no grupo e na ordem do gabarito (commit `660cbe3`).
+**Roteiro da demonstração (objetivo O1 do PRD).** Os gabaritos de `tests/test_roteiro.py` foram escritos à mão a partir da jornada da SPEC-002, antes da primeira execução. O roteiro bateu na primeira vez: 100% das entregas no grupo e na ordem do gabarito (commit `660cbe3`). A jornada completa, do passo 1 ao 5 (ver, concluir, registrar e a data inválida), também bateu na primeira execução (commit `59bacf0`).
 
 **README.** Conferido seguindo o passo a passo no PowerShell, como faria uma pessoa de fora: cópia do roteiro, visão, `concluir`, as mensagens de erro da tabela e os testes (commit `5729c93`).
 
-Saída dos testes em 17/12/2026, depois da T23 (Etapas A e B da SPEC-002). _(Atualizar ao fim da Etapa C.)_
+Saída dos testes em 17/12/2026, depois da T30 (todas as tarefas concluídas):
 
 ```
 $ python -m pytest -q
-........................................................................ [ 57%]
-.....................................................                    [100%]
-125 passed in 0.56s
+........................................................................ [ 40%]
+........................................................................ [ 80%]
+....................................                                     [100%]
+180 passed in 0.73s
 ```
