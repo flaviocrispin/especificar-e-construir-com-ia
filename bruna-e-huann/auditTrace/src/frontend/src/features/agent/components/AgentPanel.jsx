@@ -177,7 +177,7 @@ function AgentPanel({ id }) {
     conversation.id,
   )
   const questionFieldRef = useRef(null)
-  const endOfMessagesRef = useRef(null)
+  const messagesRef = useRef(null)
   const activeRequestRef = useRef(null)
   const questionRemaining = MAX_QUESTION_LENGTH - draft.length
   const isSending = requestState?.status === 'loading'
@@ -221,9 +221,21 @@ function AgentPanel({ id }) {
     if (isOpen) questionFieldRef.current?.focus()
   }, [isOpen])
 
+  // Rola só a lista de mensagens até a última (CA10.6), sem mexer na página.
   useEffect(() => {
-    endOfMessagesRef.current?.scrollIntoView?.({ block: 'end' })
-  }, [messages.length, requestState?.status])
+    const list = messagesRef.current
+    if (isOpen && list) list.scrollTop = list.scrollHeight
+  }, [isOpen, messages.length, requestState?.status])
+
+  function handleKeyDown(event) {
+    if (event.key !== 'Escape') return
+    event.stopPropagation()
+    if (isConfirmingReset) {
+      setIsConfirmingReset(false)
+      return
+    }
+    useAgentStore.getState().minimize()
+  }
 
   async function submitQuestion(question = draft, retryPayload = null) {
     const trimmedQuestion = question.trim()
@@ -333,7 +345,10 @@ function AgentPanel({ id }) {
       aria-modal="false"
       aria-labelledby="tracebot-title"
       hidden={!isOpen}
-      className="fixed right-4 bottom-24 z-40 flex h-[min(600px,calc(100dvh-8rem))] w-[min(400px,calc(100vw-2rem))] flex-col overflow-hidden rounded-xl border border-border bg-card text-card-foreground shadow-xl sm:right-6"
+      onKeyDown={handleKeyDown}
+      // Até 640 px o painel ocupa a tela inteira (CA10.8); acima disso flutua
+      // sobre o botão, sem fundo escurecido (CA10.3).
+      className="fixed inset-0 z-50 flex h-dvh w-full flex-col overflow-hidden bg-card text-card-foreground min-[641px]:inset-auto min-[641px]:right-6 min-[641px]:bottom-24 min-[641px]:z-40 min-[641px]:h-[min(600px,calc(100dvh-8rem))] min-[641px]:w-[min(400px,calc(100vw-2rem))] min-[641px]:rounded-xl min-[641px]:border min-[641px]:border-border min-[641px]:shadow-xl"
     >
       <header className="flex shrink-0 items-center gap-3 border-b border-border px-4 py-3">
         <TraceAvatar size={36} />
@@ -377,7 +392,11 @@ function AgentPanel({ id }) {
         />
       )}
 
-      <div className="min-h-0 flex-1 overflow-y-auto p-4">
+      <div
+        ref={messagesRef}
+        data-slot="agent-messages"
+        className="min-h-0 flex-1 overflow-y-auto p-4"
+      >
         {messages.length === 0 ? (
           <EmptyState
             mascotVariant="wave"
@@ -433,7 +452,6 @@ function AgentPanel({ id }) {
             )}
           </div>
         )}
-        <div ref={endOfMessagesRef} />
       </div>
 
       {isLimitReached && (

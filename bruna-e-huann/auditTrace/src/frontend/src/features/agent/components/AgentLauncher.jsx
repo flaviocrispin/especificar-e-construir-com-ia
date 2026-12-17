@@ -1,4 +1,5 @@
-import { lazy, Suspense, useState } from 'react'
+import { lazy, Suspense, useEffect, useRef, useState } from 'react'
+import { LoaderCircle } from 'lucide-react'
 import { TraceMascot } from '@/shared/components/TraceMascot'
 import { cn } from '@/lib/utils'
 import { useAgentStore } from '../agentStore.js'
@@ -13,7 +14,24 @@ function AgentLauncher() {
   const isOpen = useAgentStore((state) => state.isOpen)
   const open = useAgentStore((state) => state.open)
   const minimize = useAgentStore((state) => state.minimize)
+  const activity = useAgentStore((state) => state.activity)
   const [hasLoadedPanel, setHasLoadedPanel] = useState(isOpen)
+  const buttonRef = useRef(null)
+  const wasOpenRef = useRef(isOpen)
+  const minimizedActivity = isOpen ? 'idle' : activity
+  const activityLabel =
+    minimizedActivity === 'loading'
+      ? 'Gerando resposta'
+      : minimizedActivity === 'unread'
+        ? 'Nova resposta do TraceBot'
+        : ''
+
+  // Minimizar (pelo cabeçalho, pelo Esc ou pelo botão) devolve o foco ao
+  // botão flutuante (CA10.4).
+  useEffect(() => {
+    if (wasOpenRef.current && !isOpen) buttonRef.current?.focus()
+    wasOpenRef.current = isOpen
+  }, [isOpen])
 
   function togglePanel() {
     if (isOpen) {
@@ -33,6 +51,7 @@ function AgentLauncher() {
       )}
       <div className="group fixed right-4 bottom-4 z-40 sm:right-6 sm:bottom-6">
         <button
+          ref={buttonRef}
           type="button"
           aria-label={isOpen ? 'Minimizar TraceBot' : 'Abrir TraceBot'}
           aria-expanded={isOpen}
@@ -47,6 +66,23 @@ function AgentLauncher() {
         >
           <TraceMascot size={48} className="translate-y-1" />
         </button>
+        {minimizedActivity === 'loading' && (
+          <span
+            aria-hidden="true"
+            className="absolute -top-1 -right-1 grid size-5 place-items-center rounded-full border-2 border-card bg-primary"
+          >
+            <LoaderCircle className="size-3 animate-spin text-white motion-reduce:animate-none" />
+          </span>
+        )}
+        {minimizedActivity === 'unread' && (
+          <span
+            aria-hidden="true"
+            className="absolute top-0 right-0 size-3.5 rounded-full border-2 border-card bg-risk-critical"
+          />
+        )}
+        <span id="tracebot-launcher-status" role="status" className="sr-only">
+          {activityLabel}
+        </span>
         <span
           id="tracebot-launcher-tip"
           role="tooltip"

@@ -210,8 +210,12 @@ function createAgentStore({
           set({ remaining, resetsAt })
         },
 
+        // Reabrir o painel marca a resposta nova como vista (CA10.7).
         open() {
-          set({ isOpen: true })
+          set((state) => ({
+            isOpen: true,
+            activity: state.activity === 'unread' ? 'idle' : state.activity,
+          }))
         },
 
         minimize() {

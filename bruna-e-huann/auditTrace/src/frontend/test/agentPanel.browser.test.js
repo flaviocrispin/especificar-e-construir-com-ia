@@ -98,6 +98,14 @@ test(
   async (t) => {
     const profile = await mkdtemp(join(tmpdir(), 'audittrace-agent-panel-'))
     const cdp = await connectBrowser(t, profile)
+    const desktopViewport = () =>
+      cdp('Emulation.setDeviceMetricsOverride', {
+        width: 1280,
+        height: 800,
+        deviceScaleFactor: 1,
+        mobile: false,
+      })
+    await desktopViewport()
     t.after(async () => {
       await rm(profile, { recursive: true, force: true, maxRetries: 5 })
     })
@@ -105,6 +113,7 @@ test(
     const api = createApp({ demo: true })
     // Todas as requisições passam pelo Vite: módulos e chamadas à API.
     const seenUrls = []
+    let agentDelayMs = 0
     const vite = await createServer({
       root: fileURLToPath(new URL('..', import.meta.url)),
       cacheDir: join(profile, 'vite-cache'),
@@ -118,6 +127,9 @@ test(
             server.middlewares.use((request, response, next) => {
               seenUrls.push(request.url)
               if (!request.url.startsWith('/api/')) return next()
+              if (request.url.startsWith('/api/agent/messages')) {
+                return pause(agentDelayMs).then(() => api(request, response))
+              }
               return api(request, response)
             })
           },
@@ -160,6 +172,141 @@ test(
         LAUNCHER,
       )
     const agentTraffic = () => seenUrls.filter((url) => AGENT_TRAFFIC.test(url))
+    const click = (selector) =>
+      evaluate((selector) => {
+        const element = document.querySelector(selector)
+        element?.click()
+        return Boolean(element)
+      }, selector)
+    const isPanelOpen = () =>
+      evaluate(() => {
+        const panel = document.querySelector('#tracebot-panel')
+        return Boolean(panel) && !panel.hidden
+      })
+    const openPanel = async () => {
+      if (!(await isPanelOpen())) assert.ok(await click(LAUNCHER))
+      await waitFor(isPanelOpen, 'painel aberto')
+    }
+    const focusedElement = () =>
+      evaluate(() => {
+        const element = document.activeElement
+        return element?.id || element?.getAttribute('aria-label') || ''
+      })
+    const ask = async (question) => {
+      await evaluate((text) => {
+        const field = document.querySelector('#agent-question')
+        Object.getOwnPropertyDescriptor(
+          HTMLTextAreaElement.prototype,
+          'value',
+        ).set.call(field, text)
+        field.dispatchEvent(new Event('input', { bubbles: true }))
+      }, question)
+      await waitFor(
+        () =>
+          evaluate(() => {
+            const send = document.querySelector(
+              '#tracebot-panel [type="submit"]',
+            )
+            if (!send || send.disabled) return false
+            send.click()
+            return true
+          }),
+        'botão Enviar habilitado',
+      )
+    }
+    const conversationText = () =>
+      evaluate(
+        () =>
+          document.querySelector('#tracebot-panel [role="log"]')?.textContent ??
+          '',
+      )
+    const waitForAnswer = (count) =>
+      waitFor(
+        () =>
+          evaluate(
+            (count) =>
+              (document.querySelector('#tracebot-panel [role="log"]')?.children
+                .length ?? 0) >= count &&
+              !document.querySelector(
+                '#tracebot-panel [aria-label="Gerando resposta"]',
+              ),
+            count,
+          ),
+        'resposta do TraceBot',
+      )
+    // Grava uma conversa longa no sessionStorage antes de a aplicação carregar.
+    const seedLongConversation = async (path) => {
+      await open(path, LAUNCHER)
+      await evaluate(() => {
+        const paragraph =
+          'A R02 impede que a mesma pessoa crie e aprove uma compra. '.repeat(6)
+        const messages = Array.from({ length: 16 }, (_, index) => ({
+          id: crypto.randomUUID(),
+          role: index % 2 === 0 ? 'user' : 'assistant',
+          content:
+            index % 2 === 0 ? `Pergunta ${index / 2 + 1}` : paragraph.trim(),
+          createdAt: new Date().toISOString(),
+          ...(index % 2 === 1 ? { coverage: 'full', sources: [] } : {}),
+        }))
+        sessionStorage.setItem(
+          'audittrace-agent-conversation',
+          JSON.stringify({
+            state: {
+              conversation: {
+                id: crypto.randomUUID(),
+                messages,
+                questionCount: 8,
+                createdAt: new Date().toISOString(),
+                updatedAt: new Date().toISOString(),
+              },
+              remaining: 142,
+              resetsAt: new Date(Date.now() + 5 * 86_400_000).toISOString(),
+            },
+            version: 0,
+          }),
+        )
+      })
+      await cdp('Page.reload')
+      await open(path, LAUNCHER)
+    }
+    const wheel = async (selector, deltaY) => {
+      const point = await evaluate((selector) => {
+        const rect = document.querySelector(selector).getBoundingClientRect()
+        return { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 }
+      }, selector)
+      await cdp('Input.dispatchMouseEvent', {
+        type: 'mouseMoved',
+        x: point.x,
+        y: point.y,
+      })
+      await cdp('Input.dispatchMouseEvent', {
+        type: 'mouseWheel',
+        x: point.x,
+        y: point.y,
+        deltaX: 0,
+        deltaY,
+      })
+    }
+    const pressEscape = () =>
+      cdp('Input.dispatchKeyEvent', {
+        type: 'keyDown',
+        key: 'Escape',
+        code: 'Escape',
+        windowsVirtualKeyCode: 27,
+      }).then(() =>
+        cdp('Input.dispatchKeyEvent', {
+          type: 'keyUp',
+          key: 'Escape',
+          code: 'Escape',
+          windowsVirtualKeyCode: 27,
+        }),
+      )
+    const launcherActivity = () =>
+      evaluate(
+        () =>
+          document.querySelector('#tracebot-launcher-status')?.textContent ??
+          '',
+      )
 
     await t.test(
       'nenhuma requisição ao assistente acontece antes do primeiro clique',
@@ -293,6 +440,213 @@ test(
         assert.equal(state.counter, true)
       },
     )
+
+    await t.test(
+      'o painel não bloqueia a página e continua aberto com a conversa ao trocar de tela',
+      async () => {
+        await open('/dashboard?fonte=demo', LAUNCHER)
+        await openPanel()
+        await ask('O que é a R01?')
+        await waitForAnswer(2)
+
+        const blocking = await evaluate(() => {
+          const panel = document.querySelector('#tracebot-panel')
+          const link = [...document.querySelectorAll('nav a')].find((item) =>
+            item.textContent.includes('Compras'),
+          )
+          const rect = link.getBoundingClientRect()
+          const hit = document.elementFromPoint(
+            rect.left + rect.width / 2,
+            rect.top + rect.height / 2,
+          )
+          return {
+            linkReachable: link.contains(hit),
+            overlay: [...document.body.querySelectorAll('*')].some(
+              (element) =>
+                !panel.contains(element) &&
+                getComputedStyle(element).position === 'fixed' &&
+                element.getBoundingClientRect().width >= innerWidth &&
+                element.getBoundingClientRect().height >= innerHeight,
+            ),
+            bodyLocked: getComputedStyle(document.body).overflow === 'hidden',
+            inert: Boolean(
+              document.querySelector('main[inert], main[aria-hidden="true"]'),
+            ),
+          }
+        })
+        assert.deepEqual(blocking, {
+          linkReachable: true,
+          overlay: false,
+          bodyLocked: false,
+          inert: false,
+        })
+
+        await evaluate(() =>
+          [...document.querySelectorAll('nav a')]
+            .find((item) => item.textContent.includes('Compras'))
+            .click(),
+        )
+        await waitFor(
+          () => evaluate(() => location.pathname === '/compras'),
+          'navegação para Compras',
+        )
+        assert.equal(await isPanelOpen(), true)
+        assert.match(await conversationText(), /O que é a R01\?/)
+      },
+    )
+
+    await t.test(
+      'a roda do mouse sobre as mensagens rola a conversa',
+      async () => {
+        await seedLongConversation('/dashboard?fonte=demo')
+        await openPanel()
+        const scroller = '#tracebot-panel [data-slot="agent-messages"]'
+        const metrics = () =>
+          evaluate((selector) => {
+            const element = document.querySelector(selector)
+            return {
+              top: element.scrollTop,
+              max: element.scrollHeight - element.clientHeight,
+              windowY: scrollY,
+            }
+          }, scroller)
+
+        // A conversa abre rolada até a última mensagem (CA10.6).
+        await waitFor(async () => {
+          const { top, max } = await metrics()
+          return max > 200 && Math.abs(top - max) <= 2
+        }, 'conversa rolada até o fim')
+
+        await wheel(scroller, -400)
+        await waitFor(
+          async () => (await metrics()).top < (await metrics()).max - 100,
+          'a roda rola as mensagens para cima',
+        )
+        const before = (await metrics()).windowY
+        assert.equal((await metrics()).windowY, before)
+
+        // Fora do painel, a roda continua rolando a página.
+        await evaluate(() => scrollTo(0, 0))
+        await wheel('main h1', 400)
+        await waitFor(
+          async () => (await metrics()).windowY > 0,
+          'a página de trás continua rolando',
+        )
+      },
+    )
+
+    await t.test(
+      'Minimizar e Esc devolvem o foco ao botão sem apagar a conversa',
+      async () => {
+        await seedLongConversation('/dashboard?fonte=demo')
+        await openPanel()
+        await waitFor(
+          async () => (await focusedElement()) === 'agent-question',
+          'foco no campo de pergunta ao abrir',
+        )
+
+        assert.ok(await click('#tracebot-panel button[aria-label="Minimizar"]'))
+        await waitFor(async () => !(await isPanelOpen()), 'painel minimizado')
+        assert.equal(await focusedElement(), 'Abrir TraceBot')
+
+        await openPanel()
+        assert.match(await conversationText(), /Pergunta 8/)
+        await waitFor(
+          async () => (await focusedElement()) === 'agent-question',
+          'foco no campo ao reabrir',
+        )
+        await pressEscape()
+        await waitFor(async () => !(await isPanelOpen()), 'Esc minimiza')
+        assert.equal(await focusedElement(), 'Abrir TraceBot')
+
+        await openPanel()
+        assert.match(await conversationText(), /Pergunta 8/)
+        assert.equal(
+          await evaluate(() =>
+            [...document.querySelectorAll('#tracebot-panel button')].some(
+              (button) =>
+                /fechar/i.test(button.getAttribute('aria-label') ?? ''),
+            ),
+          ),
+          false,
+        )
+      },
+    )
+
+    await t.test(
+      'o botão mostra carregamento e depois resposta nova quando o painel está minimizado',
+      async () => {
+        await open('/dashboard?fonte=demo', LAUNCHER)
+        await openPanel()
+        assert.equal(await launcherActivity(), '')
+        agentDelayMs = 1500
+        try {
+          await ask('O que é a R03?')
+          assert.ok(
+            await click('#tracebot-panel button[aria-label="Minimizar"]'),
+          )
+          await waitFor(
+            async () => (await launcherActivity()) === 'Gerando resposta',
+            'indicador de carregamento no botão',
+          )
+          await waitFor(
+            async () =>
+              (await launcherActivity()) === 'Nova resposta do TraceBot',
+            'ponto de resposta nova no botão',
+          )
+        } finally {
+          agentDelayMs = 0
+        }
+        await openPanel()
+        await waitFor(
+          async () => (await launcherActivity()) === '',
+          'o aviso some ao reabrir',
+        )
+      },
+    )
+
+    await t.test('em 640 px o painel ocupa a tela inteira', async () => {
+      await cdp('Emulation.setDeviceMetricsOverride', {
+        width: 640,
+        height: 800,
+        deviceScaleFactor: 1,
+        mobile: false,
+      })
+      try {
+        await open('/dashboard?fonte=demo', LAUNCHER)
+        await openPanel()
+        const layout = await evaluate(() => {
+          const rect = document
+            .querySelector('#tracebot-panel')
+            .getBoundingClientRect()
+          const buttons = [
+            ...document.querySelectorAll('#tracebot-panel header button'),
+          ].map((button) => button.getAttribute('aria-label'))
+          return {
+            left: Math.round(rect.left),
+            top: Math.round(rect.top),
+            width: Math.round(rect.width),
+            height: Math.round(rect.height),
+            buttons,
+            // Área visível: a barra de rolagem da página não entra na conta.
+            viewportWidth: document.documentElement.clientWidth,
+            viewportHeight: document.documentElement.clientHeight,
+          }
+        })
+        assert.ok(layout.viewportWidth >= 600)
+        assert.deepEqual(layout, {
+          left: 0,
+          top: 0,
+          width: layout.viewportWidth,
+          height: layout.viewportHeight,
+          buttons: ['Reiniciar sessão', 'Minimizar'],
+          viewportWidth: layout.viewportWidth,
+          viewportHeight: layout.viewportHeight,
+        })
+      } finally {
+        await desktopViewport()
+      }
+    })
 
     await t.test(
       'o botão aparece nas telas do sistema e não no site público',
