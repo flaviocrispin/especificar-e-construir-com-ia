@@ -1,9 +1,9 @@
 # Revisão — AuditTrace: Assistente de regras (`/agent` → TraceBot)
 
-| Campo | Valor |
-| :--- | :--- |
-| Dupla | Bruna e Huann |
-| Data | 16/12/2026 e 17/12/2026 |
+| Campo       | Valor                                                                                                                                                                                                                                                    |
+|:----------- |:-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Dupla       | Bruna e Huann                                                                                                                                                                                                                                            |
+| Data        | 16/12/2026 e 17/12/2026                                                                                                                                                                                                                                  |
 | Referências | [`prd.md`](./prd.md) · [`spec.md`](./spec.md) · [`design.md`](./design.md) · [`plano.md`](./plano.md) · [`tarefas.md`](./tarefas.md) · [`constituicao.md`](./constituicao.md) · [`agent-acceptance-traceability.md`](./agent-acceptance-traceability.md) |
 
 Este documento registra as decisões em que a dupla discordou do que o agente de IA produziu, corrigiu algo ou aceitou com ressalva. Cada item responde a três perguntas: **o que o agente propôs**, **o que fizemos** e **por quê**.
@@ -12,14 +12,14 @@ Este documento registra as decisões em que a dupla discordou do que o agente de
 
 ## Mudança da tela: do `/agent` ao TraceBot
 
-Depois do teste no navegador (16/12), a dupla decidiu refazer a interface do assistente. O pedido partiu de três incômodos na página `/agent`: o avatar era um ícone genérico em vez da Trace, os selos "Somente leitura" e "Sessão" ficavam soltos na tela, e a conversa não rolava com o mouse em cima dela. Em vez de corrigir a página, ela virou um **botão flutuante com a Trace** que abre o painel **TraceBot** em qualquer tela do sistema, sem bloquear a aplicação.
+Depois do teste no navegador (16/12), a dupla decidiu refazer a interface do assistente. O motivo foi a experiência de uso: para fazer uma consulta, a pessoa precisava sair da tela em que estava, abrir outra página e depois voltar para a sua atividade, o que quebrava o fluxo de trabalho. Por isso, a página virou um **botão flutuante com a Trace** que abre o painel **TraceBot** em qualquer tela do sistema, sem bloquear a aplicação.
 
 A mudança seguiu o fluxo SDD da disciplina: prompt para o Claude Design e protótipo exportado (`prototipo/prompt-claude-design-assistente-flutuante.md` e `prototipo/Protótipo agent flutuante — Assistente de regras.html`), depois PRD, spec, design, plano e tarefas T28–T37, e só então o código, com cada teste escrito e visto falhar antes da implementação (saídas na Evidência). As decisões abaixo mudaram o que o PRD gerado pelo agente dizia.
 
 ### D1. Uma conversa por sessão, em vez de cinco
 
 - **O que o agente propôs:** o PRD gerado na primeira versão (premissa 9) definia **até 5 conversas por sessão**, com lista de conversas, botão "Nova conversa" e a história H4 inteira (CA4.1 a CA4.4) para criar, escolher e limitar conversas. A spec e o código seguiram o PRD, com `MAX_CONVERSATIONS = 5`.
-- **O que fizemos:** ao redesenhar a tela, procuramos de onde vinha o número 5 e não encontramos justificativa em nenhum documento: nem no PRD, nem no design, nem nas perguntas em aberto. Mantivemos **uma única conversa por sessão**. Para mudar de assunto, a pessoa usa "Reiniciar sessão", que pede confirmação dentro do painel e é a única ação que apaga a conversa. "Minimizar" só recolhe o painel, e não existe botão de fechar. Removemos H4 e CA2.2 da spec (marcados como removidos, não apagados), criamos CA5.4 e CA5.5, e o store passou a guardar uma conversa só (T31).
+- **O que fizemos:** ao redesenhar a tela, procuramos de onde vinha o número 5 e não encontramos justificativa em nenhum documento: nem no PRD, nem no design, nem nas perguntas em aberto. O número era só uma ideia do brainstorm do início do projeto, que acabou ficando obsoleta. Mantivemos **uma única conversa por sessão**. Para mudar de assunto, a pessoa usa "Reiniciar sessão", que pede confirmação dentro do painel e é a única ação que apaga a conversa. "Minimizar" só recolhe o painel, e não existe botão de fechar. Removemos H4 e CA2.2 da spec (marcados como removidos, não apagados), criamos CA5.4 e CA5.5, e o store passou a guardar uma conversa só (T31).
 - **Por quê:** num painel flutuante, menor e mais próximo de um chat de ajuda, uma lista de conversas toma espaço e confunde. A ideia de várias conversas veio do formato de página e não de uma necessidade do usuário. Separar "minimizar guarda" de "reiniciar apaga" deixa claro o que acontece com a conversa.
 - **Evidência:** `docs/prd.md` §7, `docs/spec.md` §5 e `docs/design.md` §4.6 registram a mudança; testes "agent store keeps a single conversation…" e "Reiniciar sessão pede confirmação, cancelar mantém a conversa e confirmar a apaga"; commits `a8a380c` (T31) e `11788e6` (T34).
 
@@ -61,11 +61,15 @@ A mudança seguiu o fluxo SDD da disciplina: prompt para o Claude Design e prot�
 #### C1, segunda rodada: a correção só cobria um jeito de perguntar
 
 - **O que aconteceu:** no teste manual no navegador (16/12, modo demo), "o que fala a regra 05" e "o que fala a regra 11?" foram recusadas, mas **"e sobre a 12ª regra?" respondeu com a R01**. A correção da primeira rodada só reconhecia o número **depois** da palavra ("regra 12", "R12"). Com o número antes ("12ª regra"), nenhuma regra era detectada, a pergunta seguia para a busca e caía no erro original. "e a regra de número 12?" também passava direto.
+
 - **O que fizemos:** acrescentamos ao mesmo teste as formas "e sobre a 12ª regra?", "e a 12a regra?", "E a 7º regra?", "e a regra de número 12?" e "O que diz a regra número 9?", e vimos o teste falhar (saída na Evidência). Depois, a detecção passou a aceitar o número antes da palavra, desde que com marca de ordinal (ª, º, a, o), e a forma "regra de número N". O teste também passou a conferir que as mesmas formas, citando regras que existem ("e sobre a 2ª regra?", "e a regra de número 3?"), continuam indo para o LLM.
+
 - **Por quê:** o primeiro teste só cobria os formatos que a própria correção já sabia tratar. Ele confirmava o código, e não o comportamento pedido pelo CA3.4. A marca de ordinal é exigida para que uma quantidade ("explique as 5 regras") não seja lida como a regra 5.
+
 - **Evidência:** mesmo teste em `agentRoutes.test.js`, agora com 8 perguntas recusadas e 3 aceitas · commit `ffb9098` (`fix(agent): reconhece o número antes da palavra regra (C1)`).
 
 - **Ressalvas que continuam:**
+  
   - Uma pergunta que mistura uma regra existente e uma inexistente ("compare a R01 com a regra 5") continua indo para o LLM. Nesse caso, a recusa da parte que falta depende do validador e da cobertura `partial`.
   - Números por extenso ("e a décima segunda regra?") não são reconhecidos e seguem o fluxo normal. A causa de fundo, a busca aceitar qualquer palavra em comum (`minScore = 0`), não foi alterada, porque mexer nela muda o conjunto de avaliação de 30 casos.
 
@@ -143,12 +147,15 @@ A mudança seguiu o fluxo SDD da disciplina: prompt para o Claude Design e prot�
 ### A4. Contagem da cota semanal em memória
 
 - **O que o agente propôs:** guardar a contagem da cota semanal na memória do servidor, num `Map` por código do navegador, como já era feito com os limites por IP e diário.
+
 - **O que fizemos:** aceitamos, e registramos as consequências na spec, no design e no README.
+
 - **Por quê, e a ressalva:** gravar a cota no Supabase daria à feature um caminho de escrita e uma credencial de banco, o que vai contra o "somente leitura por construção" (CA8.2 e `design.md` §2). Para uma demonstração, a memória basta. As ressalvas são:
+  
   - **reiniciar o servidor zera a contagem** de todos os navegadores (na demonstração online, a API adormece depois de um tempo sem uso e volta com a contagem zerada);
   - com mais de uma instância do servidor, cada uma teria a sua contagem;
   - quem apaga o `localStorage` ganha um código novo e uma cota nova. O limite por IP (60 perguntas por hora) e o limite diário do ambiente (500 chamadas ao LLM) continuam valendo e seguram o custo nesses casos.
-
+  
   Numa versão comercial, a cota deveria ficar num armazenamento compartilhado e ligada a uma conta de verdade.
 
 ---
@@ -177,7 +184,7 @@ test at src\features\agent\agentRoutes.test.js:217:1
 ✖ refuses questions about a rule that is not in the knowledge base without calling the LLM (82.1882ms)
   AssertionError [ERR_ASSERTION]: O que diz a regra 5?
   + actual - expected
-  
+
     {
   +   answer: 'A R04 trata de fornecedores críticos.',
   +   coverage: 'full',
@@ -197,7 +204,7 @@ test at src\features\agent\agentRoutes.test.js:217:1
   -   sources: [],
   -   suggestedRoute: '/politicas-e-padroes'
     }
-  
+
       at TestContext.<anonymous> (file:///C:/Users/huann/dev/ada/especificar-e-construir-com-ia/bruna-e-huann/auditTrace/src/backend/src/features/agent/agentRoutes.test.js:257:12)
       at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
       at async Test.run (node:internal/test_runner/test:1389:7)
@@ -231,7 +238,7 @@ test at src\features\agent\agentRoutes.test.js:217:1
 ✖ refuses questions about a rule that is not in the knowledge base without calling the LLM (130.2494ms)
   AssertionError [ERR_ASSERTION]: e sobre a 12ª regra?
   + actual - expected
-  
+
     {
   +   answer: 'A R04 trata de fornecedores críticos.',
   +   coverage: 'full',
@@ -251,7 +258,7 @@ test at src\features\agent\agentRoutes.test.js:217:1
   -   sources: [],
   -   suggestedRoute: '/politicas-e-padroes'
     }
-  
+
       at TestContext.<anonymous> (file:///C:/Users/huann/dev/ada/especificar-e-construir-com-ia/bruna-e-huann/auditTrace/src/backend/src/features/agent/agentRoutes.test.js:264:12)
       at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
       at async Test.run (node:internal/test_runner/test:1389:7)
@@ -398,6 +405,7 @@ SyntaxError: Unexpected token 'const'
 ℹ fail 2
 ✖ a primeira abertura aquece a API e mostra a cota antes da primeira pergunta (14391.4544ms)
 ```
+
 ### Testes (`npm test`)
 
 ```text
