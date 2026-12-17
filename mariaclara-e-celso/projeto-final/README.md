@@ -57,16 +57,23 @@ A entrega sai da visão e do resumo, mas não é apagada: continua guardada como
 
 ### Registrar uma entrega
 
-> **Em construção.** O comando `registrar` ainda não está disponível nesta versão. Por enquanto, ele responde que ainda não está disponível.
-
-Quando estiver pronto, ele vai funcionar assim:
+Informe a matéria, o título e a data e, se quiser, o horário:
 
 ```
-python -m prazos registrar "Cálculo II" "Lista 3" 12/12/2026 --hora 23:59
-python -m prazos registrar "Cálculo II" "Lista 3" 12/12
+python -m prazos registrar "Cálculo II" "Lista 3" 12/12/2026 --hora 18:00
+python -m prazos registrar "Cálculo II" "Prova 2" 20/12
 ```
 
-Use aspas quando a matéria ou o título tiverem espaço. Sem `--hora`, o prazo vale até 23:59. Sem o ano, vale a próxima vez que a data chegar.
+```
+Entrega registrada: #7 [Cálculo II] Prova 2, 20/12 às 23:59
+Vence daqui a 12 dias; aparecerá na visão a partir de 13/12.
+```
+
+- Use aspas quando a matéria ou o título tiverem espaço.
+- Sem `--hora`, o prazo vale até 23:59.
+- Sem o ano, vale a próxima vez que a data chegar: em dezembro, "03/01" é janeiro do ano seguinte.
+- A confirmação avisa quando o prazo já passou, ou quando ele ainda está longe e por isso não aparece na visão.
+- A mesma entrega (mesma matéria, título, data e horário) não é registrada duas vezes. Maiúsculas e acentos não fazem diferença.
 
 ### Ajuda
 
@@ -89,6 +96,10 @@ Toda mensagem diz o que aconteceu e o que fazer. Exemplos:
 | :--- | :--- |
 | `Entrega #9 não encontrada. Veja os números na visão: python -m prazos` | Rode `python -m prazos` e use um número que aparece lá. |
 | `Entrega #3 já está concluída.` | Nada: ela já saiu da visão. |
+| `Data inválida: "30/02/2026". Use DD/MM/AAAA ou DD/MM, ...` | Confira o dia e o mês e escreva com dois dígitos, por exemplo `08/12`. |
+| `Horário inválido: "18h". Use HH:MM, ...` | Escreva `--hora 18:00`. |
+| `Essa entrega já está registrada (#3).` | Nada: ela já está na lista com esse número. |
+| `A matéria não pode ficar em branco.` | Informe a matéria entre aspas, por exemplo `"Cálculo II"`. |
 | `Faltou informar o número da entrega. Exemplos no README.` | Escreva o número depois de `concluir`, por exemplo `concluir 3`. |
 | `Comando desconhecido: "apagar". ...` | Os comandos são `registrar` e `concluir`. Sem comando, a aplicação mostra a visão. |
 | `Não foi possível ler o arquivo de entregas: ...` | O arquivo mostrado está estragado. Corrija-o num editor de texto. |
@@ -123,9 +134,11 @@ Depois:
 python -m prazos --agora "08/12/2026 10:00" --arquivo demo.json
 python -m prazos --agora "08/12/2026 10:00" --arquivo demo.json concluir 1
 python -m prazos --agora "08/12/2026 10:00" --arquivo demo.json
+python -m prazos --agora "08/12/2026 10:00" --arquivo demo.json registrar "Cálculo II" "Prova 2" 20/12
+python -m prazos --agora "08/12/2026 10:00" --arquivo demo.json registrar "Física I" "Lista 5" 30/02/2026
 ```
 
-O resumo começa em "2 atrasadas, 1 para hoje" e, depois de concluir a #1, passa para "1 atrasada, 1 para hoje". Para recomeçar, copie o roteiro de novo. O `demo.json` não vai para o Git.
+O resumo começa em "2 atrasadas, 1 para hoje" e, depois de concluir a #1, passa para "1 atrasada, 1 para hoje". A Prova 2 é registrada como #7, com o aviso de que vence daqui a 12 dias. A data 30/02/2026 é recusada, e nada é gravado. Para recomeçar, copie o roteiro de novo. O `demo.json` não vai para o Git.
 
 ### Testes
 

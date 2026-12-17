@@ -329,7 +329,7 @@
     - `registrar "Cálculo II" "Lista 3"` dá "Faltou informar a data. Exemplos no README." (CA38 parte C).
   - **Commit:** `feat: registra entregas pelo terminal (T29)`
 
-- [ ] **T30 — Jornada completa e README**
+- [x] **T30 — Jornada completa e README**
   - **Arquivos:** `tests/test_roteiro.py`, `README.md`
   - **Ação:** Testar os passos 4 e 5 da jornada da SPEC-002, numa cópia do roteiro: `registrar "Cálculo II" "Prova 2" 20/12` dá a #7 com o aviso de 12 dias, e `registrar "Física I" "Lista 5" 30/02/2026` dá o erro do CA12. Os gabaritos são escritos à mão antes. No README, tirar o "Em construção".
   - **Commit:** `test: completa a jornada da demonstração com o registro (T30)`

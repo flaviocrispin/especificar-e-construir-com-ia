@@ -73,3 +73,39 @@ def test_jornada_passos_2_e_3_concluir_a_lista_3_pelo_terminal(tmp_path, capsys)
 
     assert main([*ARGUMENTOS, "--arquivo", str(copia)]) == 0
     assert capsys.readouterr().out == GABARITO_DEPOIS_DE_CONCLUIR_A_1
+
+
+def test_jornada_completa_passos_1_a_5(tmp_path, capsys):
+    copia = tmp_path / "roteiro.json"
+    copia.write_bytes(ROTEIRO.read_bytes())  # o roteiro original não muda
+    com_copia = [*ARGUMENTOS, "--arquivo", str(copia)]
+
+    # Passo 1: a visão inicial.
+    assert main(com_copia) == 0
+    assert capsys.readouterr().out == GABARITO_INICIO
+
+    # Passos 2 e 3: concluir a Lista 3 e ver a visão de novo.
+    assert main([*com_copia, "concluir", "1"]) == 0
+    capsys.readouterr()
+    assert main(com_copia) == 0
+    assert capsys.readouterr().out == GABARITO_DEPOIS_DE_CONCLUIR_A_1
+
+    # Passo 4: a prova de 20/12 chega pelo WhatsApp. Fica fora da janela: a visão não muda.
+    assert main([*com_copia, "registrar", "Cálculo II", "Prova 2", "20/12"]) == 0
+    assert capsys.readouterr().out == (
+        "Entrega registrada: #7 [Cálculo II] Prova 2, 20/12 às 23:59\n"
+        "Vence daqui a 12 dias; aparecerá na visão a partir de 13/12.\n"
+    )
+    assert main(com_copia) == 0
+    assert capsys.readouterr().out == GABARITO_DEPOIS_DE_CONCLUIR_A_1
+
+    # Passo 5: data que não existe. Nada é guardado e não aparece erro técnico.
+    antes = copia.read_bytes()
+    assert main([*com_copia, "registrar", "Física I", "Lista 5", "30/02/2026"]) == 1
+    saida = capsys.readouterr()
+    assert saida.out == ""
+    assert saida.err == (
+        'Data inválida: "30/02/2026". Use DD/MM/AAAA ou DD/MM, por exemplo 12/12/2026.\n'
+    )
+    assert "Traceback" not in saida.err
+    assert copia.read_bytes() == antes
