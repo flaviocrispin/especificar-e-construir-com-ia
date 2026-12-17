@@ -60,7 +60,7 @@
   - **Critério Green:** Ler com `tomllib` e montar os `TipoCompra`.
   - **Verificação:** `python -m pytest tests/test_config.py -v`
 
-- [ ] **T05 — Normalizar os CNAEs do arquivo (CA-04.2)**
+- [x] **T05 — Normalizar os CNAEs do arquivo (CA-04.2)**
   - **Arquivos:** `tests/test_config.py`, `validador/config.py`
   - **Ação:** Dois arquivos, um com `cnaes = ["4761-0/03"]` e outro com `cnaes = ["4761003"]`. Os dois produzem `frozenset({"4761003"})`.
   - **Critério Red:** Confirmar que o arquivo com pontuação devolve `"4761-0/03"` sem normalizar.
