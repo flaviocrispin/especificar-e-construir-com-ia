@@ -75,11 +75,28 @@ Vence daqui a 12 dias; aparecerá na visão a partir de 13/12.
 - A confirmação avisa quando o prazo já passou, ou quando ele ainda está longe e por isso não aparece na visão.
 - A mesma entrega (mesma matéria, título, data e horário) não é registrada duas vezes. Maiúsculas e acentos não fazem diferença.
 
+### Modo interativo
+
+```
+python -m prazos interativo
+```
+
+Mostra a tela de abertura e o prompt `prazos>`. Ali você digita só os comandos, sem `python -m prazos` na frente:
+
+```
+prazos> ver
+prazos> concluir 3
+prazos> registrar "Cálculo II" "Prova 2" 20/12 --hora 18:00
+prazos> sair
+```
+
+Um erro mostra a mensagem, e o prompt continua. Para sair, digite `sair` (ou aperte Ctrl+C). As opções `--agora`, `--arquivo` e `--debug` digitadas ao abrir o modo valem para todos os comandos do prompt.
+
 ### Ajuda
 
 ```
 python -m prazos --help
-python -m prazos concluir --help
+python -m prazos registrar --help
 ```
 
 ## 4. Onde ficam as entregas
@@ -128,27 +145,26 @@ Copy-Item demo/roteiro.json demo.json
 cp demo/roteiro.json demo.json
 ```
 
-Para abrir a apresentação, mostre a tela de abertura, com o roteiro:
+Depois, abra o modo interativo com o "agora" fixo e a cópia. Ele começa na tela de abertura:
 
 ```
-# Windows (PowerShell)
-Get-Content -Encoding UTF8 demo/abertura.txt
-
-# macOS e Linux
-cat demo/abertura.txt
+python -m prazos --agora "08/12/2026 10:00" --arquivo demo.json interativo
 ```
 
-Depois:
+E digite no prompt os 5 passos:
 
 ```
-python -m prazos --agora "08/12/2026 10:00" --arquivo demo.json
-python -m prazos --agora "08/12/2026 10:00" --arquivo demo.json concluir 1
-python -m prazos --agora "08/12/2026 10:00" --arquivo demo.json
-python -m prazos --agora "08/12/2026 10:00" --arquivo demo.json registrar "Cálculo II" "Prova 2" 20/12
-python -m prazos --agora "08/12/2026 10:00" --arquivo demo.json registrar "Física I" "Lista 5" 30/02/2026
+prazos> ver
+prazos> concluir 1
+prazos> ver
+prazos> registrar "Cálculo II" "Prova 2" 20/12
+prazos> registrar "Física I" "Lista 5" 30/02/2026
+prazos> sair
 ```
 
 O resumo começa em "2 atrasadas, 1 para hoje" e, depois de concluir a #1, passa para "1 atrasada, 1 para hoje". A Prova 2 é registrada como #7, com o aviso de que vence daqui a 12 dias. A data 30/02/2026 é recusada, e nada é gravado. Para recomeçar, copie o roteiro de novo. O `demo.json` não vai para o Git.
+
+Os mesmos passos também funcionam como comandos avulsos, por exemplo `python -m prazos --agora "08/12/2026 10:00" --arquivo demo.json concluir 1`. O arquivo `demo/abertura.txt` tem o roteiro em forma de tela, para mostrar com `Get-Content -Encoding UTF8 demo/abertura.txt` (Windows) ou `cat demo/abertura.txt` (macOS e Linux).
 
 ### Testes
 

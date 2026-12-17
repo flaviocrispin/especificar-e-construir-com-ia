@@ -13,6 +13,7 @@ from prazos.agrupamento import agrupar, formatar
 from prazos.datas import FUSO, ler_agora
 from prazos.modelo import ArquivoIlegivel, EntradaInvalida
 from prazos.operacoes import concluir, registrar
+from prazos.tela import TELA
 
 COMANDOS = ("registrar", "concluir")
 COMANDOS_DO_PROMPT = ("ver", "concluir", "registrar", "sair")
@@ -190,6 +191,7 @@ def _opcoes_de_abertura(args: argparse.Namespace, debug: bool) -> list[str]:
 
 def _modo_interativo(opcoes: list[str], relogio, entrada) -> int:
     """Lê comandos no prompt até "sair". Cada linha roda pelo main, como um comando avulso."""
+    print(TELA)
     while True:
         try:
             linha = entrada(PROMPT)

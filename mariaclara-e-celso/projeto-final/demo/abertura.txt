@@ -27,6 +27,6 @@
 │   5. registrar  com a data 30/02/2026: recusada, nada gravado  │
 ╰────────────────────────────────────────────────────────────────╯
 
-     spec → plano → tarefas → TDD → revisão   ·   180 testes
+              spec → plano → tarefas → TDD → revisão
    Maria Clara e Celso · Especificar e Construir com IA · 2026
 

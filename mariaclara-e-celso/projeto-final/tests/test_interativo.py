@@ -167,3 +167,33 @@ def test_opcoes_digitadas_depois_de_interativo_tambem_valem(tmp_path, capsys):
     main(["interativo", *AGORA, "--arquivo", str(arquivo)], entrada=linhas("ver"))
 
     assert "2 atrasadas, 1 para hoje" in capsys.readouterr().out
+
+
+def test_ca_i1_tela_de_abertura_aparece_antes_do_primeiro_prompt(tmp_path, capsys):
+    antes_do_prompt = []
+
+    def entrada(prompt):
+        antes_do_prompt.append(capsys.readouterr().out)  # o que já apareceu na tela
+        raise EOFError
+
+    main([*AGORA, "--arquivo", str(tmp_path / "prazos.json"), "interativo"], entrada=entrada)
+
+    tela = antes_do_prompt[0]
+    linhas_da_tela = tela.splitlines()
+    assert linhas_da_tela[1] == "             ████   ████    ███   █████   ███    ████"
+    for trecho in [
+        "Organizador de Prazos da Faculdade",
+        '"O que eu preciso entregar agora?"',
+        "ATRASADAS",
+        "HOJE",
+        "PRÓXIMOS 7 DIAS",
+        "COMANDOS",
+        "│   ver ",
+        "│   concluir N ",
+        '│   registrar "Matéria" "Título" DD/MM ',
+        "[--hora HH:MM]",
+        "│   sair ",
+    ]:
+        assert trecho in tela, trecho
+    assert max(len(linha) for linha in linhas_da_tela) <= 66  # cabe no projetor
+    assert tela.endswith("\n\n")  # uma linha em branco antes do prompt

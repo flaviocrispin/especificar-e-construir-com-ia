@@ -347,7 +347,7 @@
     - a linha vazia e o `-h` não encerram o modo.
   - **Commit:** `feat: adiciona o modo interativo (T31)`
 
-- [ ] **T32 — Tela de abertura (CA-I1) e README**
+- [x] **T32 — Tela de abertura (CA-I1) e README**
   - **Arquivos:** `tests/test_interativo.py`, `prazos/tela.py`, `prazos/cli.py`, `README.md`
   - **Ação:** A saída começa com a tela (letreiro, nome, pergunta, grupos e comandos), e o primeiro prompt vem depois dela. README: o modo interativo na demonstração.
   - **Commit:** `feat: mostra a tela de abertura no modo interativo (T32)`

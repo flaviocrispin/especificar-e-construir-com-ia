@@ -2,7 +2,7 @@
 
 **Dupla:** Maria Clara e Celso · **Funcionalidades:** Visão de Prazos por Urgência (SPEC-001) e Usar o Organizador pelo Terminal (SPEC-002)
 
-> Escrito durante as tarefas T01 a T30: a SPEC-001 e as três etapas da SPEC-002 (ver, concluir e registrar).
+> Escrito durante as tarefas T01 a T32: a SPEC-001 e as quatro etapas da SPEC-002 (ver, concluir, registrar e o modo interativo).
 
 Cada item responde a três perguntas: o que o agente propôs, o que a dupla fez e por quê.
 
@@ -29,6 +29,7 @@ Cada item responde a três perguntas: o que o agente propôs, o que a dupla fez 
 - **`constituicao.md` alterada.** O plano da SPEC-001 dizia que a constituição não mudaria. Ao renomear `plan.md` para `plano.md` (pedido do feedback do laboratório), o agente também trocou a referência ao nome antigo na constituição. A dupla aceitou: é só o nome de um arquivo, e nenhum princípio mudou. Commit `790f6f8`.
 - **Uma só exceção para "não encontrada" e "já concluída".** O `design.md` previa uma exceção própria, `EntregaNaoEncontrada`. O plano da Etapa B usa a mesma `EntradaInvalida` para os dois casos (CA30 e CA31), porque a CLI trata os dois do mesmo jeito: mostra a mensagem e sai com código 1. É um desvio do design, com o motivo registrado no plano. Commit `4006b69`.
 - **`type` e `url` opcionais no arquivo.** No arquivo de entregas, só esses dois campos podem faltar. Eles existem só para compatibilidade com o ufba.app e ficam sempre vazios, e assim o roteiro da demonstração fica mais curto de escrever à mão. Os demais campos continuam obrigatórios, e um arquivo sem eles é recusado. Commit `e86a748`.
+- **Modo interativo acrescentado no fim.** Com as etapas A a C prontas, a dupla quis que a apresentação começasse numa tela de abertura e seguisse num prompt. O agente sugeriu primeiro deixar a tela como um arquivo à parte, fora da aplicação, para não mexer no que já estava testado. A dupla preferiu o modo interativo, e ele entrou como Etapa D da SPEC-002, com critérios e testes. Para não duplicar regras, cada linha do prompt roda pelo mesmo `main` dos comandos avulsos, e o teste do CA-I2 compara as duas saídas. A ressalva: a mensagem de comando desconhecido (CA38) continua citando só registrar e concluir, porque o `interativo` é um modo para a demonstração, como o `--agora`. Commits `f1fd499` e `b2a6927`.
 
 ## Evidência
 
@@ -67,6 +68,12 @@ Para conferir se os limites estão protegidos por testes, o código foi alterado
 | Aviso de fora da janela sem o ano, para o ano seguinte | CA20 (T28) |
 | `registrar` esquece de gravar | 4 testes (T29) |
 | Confirmação sem o ano, ou sem os avisos | CA20 pelo terminal (T29) |
+| Prompt esquece o `--agora` digitado ao abrir o modo | 6 testes (T31) |
+| Um erro encerra o modo interativo | CA-I2 e CA-I3 (T31) |
+| Separar as palavras sem respeitar as aspas | CA-I2 e CA-I6 (T31) |
+| `-h` no prompt encerra o modo | Só o teste da ajuda no prompt (T31) |
+| `interativo` aceito dentro do prompt | Só o caso do CA-I4 (T31) |
+| Modo interativo sem a tela de abertura | CA-I1 (T32) |
 
 Os testes da T11 passaram de primeira, porque são testes de caracterização, sem a fase Red. Por isso, cada um foi conferido com um mutante, para confirmar que eles protegem alguma coisa.
 
@@ -76,12 +83,12 @@ Os valores esperados dos testes foram escritos à mão a partir da spec e do `ta
 
 **README.** Conferido seguindo o passo a passo no PowerShell, como faria uma pessoa de fora: cópia do roteiro, visão, `concluir`, as mensagens de erro da tabela e os testes (commit `5729c93`).
 
-Saída dos testes em 17/12/2026, depois da T30 (todas as tarefas concluídas):
+Saída dos testes em 17/12/2026, depois da T32 (todas as tarefas concluídas):
 
 ```
 $ python -m pytest -q
-........................................................................ [ 40%]
-........................................................................ [ 80%]
-....................................                                     [100%]
-180 passed in 0.73s
+........................................................................ [ 37%]
+........................................................................ [ 75%]
+................................................                         [100%]
+192 passed in 0.89s
 ```
