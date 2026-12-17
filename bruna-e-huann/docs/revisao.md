@@ -195,6 +195,12 @@ Em 17/12, a dupla pediu para trocar o adaptador `fake` por um RAG real (Gemini d
   
   Numa versão comercial, a cota deveria ficar num armazenamento compartilhado e ligada a uma conta de verdade.
 
+### A5. Escopo congelado depois da IA real (Fase 10)
+
+- **O que aconteceu:** o feedback do laboratório de 17/12 (`feedback-laboratorio.md`) pediu para congelar o escopo, porque a funcionalidade já tinha mudado na madrugada de 17/12 (painel flutuante e cota semanal). Esse feedback foi escrito antes de o repositório receber a integração com a API do Gemini, a Fase 10 (T38–T53), que trocou a resposta simulada (`fake`) por respostas redigidas por IA real (RAG com Gemini).
+- **O que fizemos:** concluímos a Fase 10 seguindo o SDD: spec (J9, J10, H11 e CA9.4), plano (§6), tarefas, testes falhando antes do código (commit `d1b3b5c`) e implementação (commit `c96e021`). **O escopo foi congelado depois da implementação da IA real do Gemini:** a partir daí, só entram documentação, testes do comportamento que já existe e correções de teste, sem funcionalidade nova nem mudança de comportamento do TraceBot.
+- **Por quê, e a ressalva:** a Fase 10 cumpre o que o PRD sempre previu (premissa 3 e pergunta em aberto 1, o provedor de IA) e não acrescentou tela nem fluxo: o painel, a cota e as recusas são os mesmos, e sem chave o TraceBot continua funcionando no modo básico. A ressalva é que ela é uma mudança grande feita no último dia, por isso a congelamos logo em seguida.
+
 ---
 
 ## Evidência
