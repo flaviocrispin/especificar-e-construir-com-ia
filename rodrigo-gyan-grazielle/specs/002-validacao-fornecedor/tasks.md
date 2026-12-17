@@ -26,7 +26,7 @@
 
 ### Fase 2: CNPJ
 
-- [ ] **T02 — Normalizar, validar e formatar um CNPJ válido (CA-03.1)**
+- [x] **T02 — Normalizar, validar e formatar um CNPJ válido (CA-03.1)**
   - **Arquivos:** `tests/test_cnpj.py`, `validador/cnpj.py`
   - **Ação:** Casos parametrizados:
     * `normalizar("12.345.678/0001-95") == "12345678000195"`;
