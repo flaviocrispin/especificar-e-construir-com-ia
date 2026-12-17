@@ -75,23 +75,33 @@ def test_cs_5_6_nao_entregamos(eco_exp, relogio, ceps):
     assert resultado.mensagem == NAO_ENTREGAMOS == "Não entregamos nessa região"
 
 
-@pytest.mark.parametrize(
-    "cep",
-    [
-        "0550-000",  # formato inválido
-        "15000-000",  # formato certo, mas não existe na base
-    ],
-)
-def test_cs_5_7_cep_invalido(eco_exp, relogio, ceps, cep):
-    # CS-5.7: Dado que o CEP informado não existe ou tem formato inválido,
-    # quando o frete é calculado, então aparece uma mensagem pedindo um CEP válido.
+def test_cs_5_7_cep_invalido(eco_exp, relogio, ceps):
+    # CS-5.7: Dado que o CEP informado tem formato inválido (não tem 8 dígitos,
+    # com ou sem hífen), quando o frete é calculado, então aparece uma
+    # mensagem pedindo um CEP válido.
     cadastra(eco_exp, relogio, "ECO", cep_ini="00000-000", cep_fim="99999-999")
 
     with pytest.raises(ErroValidacao) as erro:
-        calcular(eco_exp, ceps, cep, 800, CAIXA_PEQUENA, data=AGORA)
+        calcular(eco_exp, ceps, "0550-000", 800, CAIXA_PEQUENA, data=AGORA)
 
     assert erro.value.campo == "cep"
     assert erro.value.mensagem == "Informe um CEP válido."
+
+
+def test_cs_5_7_so_o_formato_e_validado(eco_exp, relogio, ceps):
+    # Decisão "CEP: só o formato é validado" (PRD): um CEP com formato válido
+    # não é conferido numa base de CEPs. 15000-000 não está na base de teste.
+    cadastra(eco_exp, relogio, "ECO", cep_ini="10000-000", cep_fim="19999-999")
+
+    # Com uma faixa que o cobre, recebe a cotação.
+    [cotacao] = calcular(eco_exp, ceps, "15000-000", 800, CAIXA_PEQUENA, data=AGORA).cotacoes
+    assert cotacao.modalidade == "ECO"
+    assert cotacao.valor_centavos == 1590
+
+    # Sem faixa que o cubra, vale o CS-5.6: "Não entregamos nessa região".
+    resultado = calcular(eco_exp, ceps, "35000-000", 800, CAIXA_PEQUENA, data=AGORA)
+    assert resultado.cotacoes == ()
+    assert resultado.mensagem == NAO_ENTREGAMOS
 
 
 def test_cs_5_4_vale_a_cadastrada_por_ultimo(eco_exp, relogio, ceps):

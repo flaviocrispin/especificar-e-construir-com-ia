@@ -37,14 +37,15 @@ class ResultadoCalculo:
 
 
 def _ler_cep_existente(cep, ceps):
-    """CEP com formato válido e presente na base local; senão, pede um CEP válido."""
+    """CEP com formato válido; senão, pede um CEP válido.
+
+    Só o formato é validado (decisão do PRD): não se confere se o CEP existe.
+    O parâmetro ceps fica sem uso até a T39 tirá-lo.
+    """
     try:
-        numero = ler_cep(cep, campo="cep")
+        return ler_cep(cep, campo="cep")
     except ErroValidacao:
-        numero = None
-    if numero is None or not ceps.existe(numero):
-        raise ErroValidacao("cep", CEP_INVALIDO)
-    return numero
+        raise ErroValidacao("cep", CEP_INVALIDO) from None
 
 
 def _contem(faixa, cep, peso_g):
