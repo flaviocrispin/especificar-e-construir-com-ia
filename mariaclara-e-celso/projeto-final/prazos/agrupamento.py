@@ -66,6 +66,34 @@ def tempo_relativo(entrega: Entrega, agora: datetime) -> str:
     return f"em {_contar(dias, 'dia', 'dias')}"
 
 
+def formatar(visao: Visao, agora: datetime) -> str:
+    """Texto da visão como no protótipo (docs/prototipo/exemplos.md, seções 1 a 3)."""
+    if not (visao.atrasadas or visao.hoje or visao.proximos):
+        return "Nenhuma entrega pendente nos próximos 7 dias."
+
+    blocos = [visao.resumo]
+    grupos = (
+        ("ATRASADAS", visao.atrasadas, True),
+        ("HOJE", visao.hoje, False),  # em Hoje, "até HH:MM" substitui a data
+        ("PRÓXIMOS 7 DIAS", visao.proximos, True),
+    )
+    for titulo, entregas, mostra_data in grupos:
+        if entregas:  # grupo vazio não aparece
+            linhas = [f"  {_linha(e, agora, mostra_data)}" for e in entregas]
+            blocos.append("\n".join([titulo, *linhas]))
+    return "\n\n".join(blocos)
+
+
+def _linha(entrega: Entrega, agora: datetime, mostra_data: bool) -> str:
+    """Ex.: "#5 [Física I] Relatório 2, 05/12 às 23:59, venceu há 3 dias"."""
+    partes = [f"#{entrega.id} [{entrega.courseName}] {entrega.title}"]
+    if mostra_data:
+        prazo = entrega.dueAt.astimezone(FUSO)
+        partes.append(f"{prazo:%d/%m} às {prazo:%H:%M}")  # sempre sem ano (CA-A3)
+    partes.append(tempo_relativo(entrega, agora))
+    return ", ".join(partes)
+
+
 def _grupo_de(entrega: Entrega, agora: datetime) -> str | None:
     """A regra de classificação, num lugar só. O agora já vem no horário da Bahia."""
     prazo = entrega.dueAt.astimezone(FUSO)

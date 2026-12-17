@@ -164,7 +164,7 @@
 
 ### Etapa A: Ver
 
-- [ ] **T13 — `formatar` (CA26, CA14, CA-A1, CA-A3)**
+- [x] **T13 — `formatar` (CA26, CA14, CA-A1, CA-A3)**
   - **Arquivos:** `tests/test_formatar.py`, `prazos/agrupamento.py`
   - **Ação:** Escrever testes que comparam o texto inteiro:
     - as entregas da seção 1 do protótipo dão exatamente a saída da seção 1 (CA26);
