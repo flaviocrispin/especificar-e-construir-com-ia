@@ -47,7 +47,7 @@ Isso cria um ambiente isolado na pasta `.venv` e instala as duas dependências d
 .venv\Scripts\python -m pytest -q
 ```
 
-Leva cerca de 2 minutos, porque cada teste de conta gera um hash de senha. No fim, deve aparecer uma linha como `519 passed`, sem nenhum `failed` (519 em 17/12/2026; o número cresce quando entram testes novos).
+Leva cerca de 2 minutos, porque cada teste de conta gera um hash de senha. No fim, deve aparecer uma linha como `522 passed`, sem nenhum `failed` (522 em 17/12/2026; o número cresce quando entram testes novos).
 
 ### 4. Subir o app
 

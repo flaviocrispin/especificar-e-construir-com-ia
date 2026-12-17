@@ -1,6 +1,6 @@
 # Roteiro da apresentação: FechaTurno (18/12/2026)
 
-> Rascunho: Franciele (Pessoa A), 16/12/2026; refeito em 17/12 para as telas em lista (D25, D26) e a suíte de 519 testes. Revisão: Gustavo (Pessoa B), 17/12/2026, com o vídeo no lugar da demonstração ao vivo. A divisão final das falas a dupla combina em 17/12.
+> Rascunho: Franciele (Pessoa A), 16/12/2026; refeito em 17/12 para as telas em lista (D25, D26) e a suíte de 522 testes. Revisão: Gustavo (Pessoa B), 17/12/2026, com o vídeo no lugar da demonstração ao vivo. A divisão final das falas a dupla combina em 17/12.
 > Formato do professor (`../feedback-laboratorio.md`): **4 minutos de apresentação e 1 de perguntas**, com cinco partes:
 > 1. problema e funcionalidade, com o protótipo (30 s);
 > 2. demonstração rápida;
@@ -114,7 +114,7 @@ Na tela: o app, em Fechar turno.
 
 Na tela: o terminal 2, com a saída pronta.
 
-> "Esta é a suíte inteira, que começou a rodar quando a gente começou a falar: 519 testes passando. Toda regra nasceu de um teste que falhava antes: no histórico, cada `feat` vem depois de um `test`. Os valores esperados são calculados à mão, a partir dos exemplos do PRD, e nunca com a própria função."
+> "Esta é a suíte inteira, que começou a rodar quando a gente começou a falar: 522 testes passando. Toda regra nasceu de um teste que falhava antes: no histórico, cada `feat` vem depois de um `test`. Os valores esperados são calculados à mão, a partir dos exemplos do PRD, e nunca com a própria função."
 
 Se o número mudar até lá, falar o número que estiver na tela.
 
