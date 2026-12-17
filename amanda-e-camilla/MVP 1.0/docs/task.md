@@ -5,7 +5,7 @@
 | Plano | [plano.md](plano.md), **variação A** (API JSON + JavaScript puro), a recomendada |
 | Spec | [spec.md](spec.md), CS01 a CS24 |
 | Data | 15/12/2026 |
-| Situação | T01 a T21 construídas em 16/12/2026; T21 falta executar e T22 está pendente. Ver "Situação da implementação" |
+| Situação | T01 a T21 construídas em 16/12/2026; T21 executada em 17/12/2026; T22 está pendente. Ver "Situação da implementação" |
 
 ## Situação da implementação (16/12/2026)
 
@@ -16,7 +16,7 @@ As tarefas abaixo são o plano original. O que foi feito de diferente:
 - **T02 a T08:** feitas, com 12 testes de lógica em `tests/test_listagem.py` (19 casos), no lugar da lista completa abaixo (ver `revisao.md`, "Corrigido").
 - **T09 a T20:** o código foi construído (leitura do JSON, seed com 12 anúncios, servidor, API e páginas). Os testes listados nessas tarefas chegaram a ser escritos, mas, por questão de tempo e por recomendação do professor, foram retirados. Ficam como trabalho futuro (README, "O que fica para depois").
 - **Extra:** o comando `python -m desapega.web`. No MVP, ele considera a pessoa logada (spec, seção 6); `--sem-login` mostra o CS08.
-- **T21:** o roteiro existe em `tests/roteiro-tela.md`; falta a execução pela pessoa que não escreveu o código.
+- **T21:** o roteiro `tests/roteiro-tela.md` foi executado por Amanda, que não escreveu o código, em 17/12/2026, no Chrome 149. As 11 linhas passaram. O CS23 foi conferido no painel de acessibilidade do Chrome, e não com um leitor de tela (ver `revisao.md`, "Aceito com ressalva").
 - **T22:** pendente. A tabela de rastreabilidade no fim deste arquivo já mostra a situação atual.
 
 ## Como usar esta lista
@@ -274,7 +274,7 @@ As tarefas abaixo são o plano original. O que foi feito de diferente:
 
 - **Arquivos:** `MVP 1.0/tests/roteiro-tela.md`.
 - **Teste que deve falhar antes:** nenhum automático. O roteiro existe porque esses critérios não têm ferramenta de navegador (desvio registrado na T00). Ele cobre CS06, CS09, CS19, CS20, CS22, CS23 e CS24, com passos, resultado esperado e resultado observado.
-- **Como verificar:** a pessoa que **não** escreveu o código executa o roteiro, com leitor de tela (NVDA ou Narrador) para o CS23. Ela marca data e resultado de cada linha. Todas as linhas precisam passar.
+- **Como verificar:** a pessoa que **não** escreveu o código executa o roteiro, conferindo o CS23 no painel de acessibilidade do navegador. Ela marca data e resultado de cada linha. Todas as linhas precisam passar.
 - **Commit:** `test(tela): adiciona e executa o roteiro manual da listagem`
 
 ### T22 — Rastreabilidade da spec

@@ -22,21 +22,20 @@ Preencham "Observado" com ✅ ou ❌ e uma nota curta quando falhar.
 
 | # | Critério | Passos | Esperado | Observado | Data |
 |---|---|---|---|---|---|
-| 1 | CS06 | Com `--sem-login`, abra `/` e clique em um card da vitrine | Nada abre; continua na página inicial | | |
-| 2 | CS09 | Abra `/achados` e clique em um card | Vai para `/produto/<id>` (a página de detalhe é de outra spec e ainda responde "Não encontrado") | | |
-| 3 | CS19 | Com a rede em "3G lento", abra `/` | Aparece "Carregando produtos..." e 8 espaços reservados no lugar dos cards | | |
-| 4 | CS19 | Com a rede em "3G lento", abra `/achados` | O mesmo carregando aparece em "Achados" | | |
-| 5 | CS20 | Com `--dados tests/dados/vazio.json`, abra `/` e depois `/achados` | Nas duas páginas: "Ainda não há produtos por aqui." | | |
-| 6 | CS21 | Com a página aberta, renomeie `dados/anuncios.json` e clique em uma categoria | "Não foi possível carregar os produtos." e o botão "Tentar novamente" | | |
-| 7 | CS22 | Volte o nome do arquivo e clique em "Tentar novamente" | A mensagem some e a lista aparece, **sem** a página recarregar (a categoria escolhida continua marcada) | | |
-| 8 | CS23 | Com o Narrador (Ctrl+Win+Enter) ou o NVDA, repita os passos 3, 5 e 6 | O leitor anuncia "Carregando produtos...", a lista vazia e a falha | | |
-| 9 | CS24 | Em `/`, use só Tab, Shift+Tab, Enter e Espaço nas categorias | Cada categoria recebe foco visível (anel escuro) e é acionada pelo teclado; a escolhida fica marcada | | |
-| 10 | CS24 | Em `/achados`, use Tab e Enter nos cards | Cada card recebe foco visível e abre com Enter | | |
-| 11 | CS08 | Com `--sem-login`, abra `/achados` | Não aparece a lista; o navegador vai para `/entrar` (o login é de outra spec e ainda responde "Não encontrado") | | |
+| 1 | CS06 | Com `--sem-login`, abra `/` e clique em um card da vitrine | Nada abre; continua na página inicial | ✅ | 17/12/2026 |
+| 2 | CS09 | Abra `/achados` e clique em um card | Vai para `/produto/<id>` (a página de detalhe é de outra spec e ainda responde "Não encontrado") | ✅ | 17/12/2026 |
+| 3 | CS19 | Com a rede em "3G lento", abra `/` | Aparece "Carregando produtos..." e 8 espaços reservados no lugar dos cards | ✅ | 17/12/2026 |
+| 4 | CS19 | Com a rede em "3G lento", abra `/achados` | O mesmo carregando aparece em "Achados" | ✅ | 17/12/2026 |
+| 5 | CS20 | Com `--dados tests/dados/vazio.json`, abra `/` e depois `/achados` | Nas duas páginas: "Ainda não há produtos por aqui." | ✅ | 17/12/2026 |
+| 6 | CS21 | Com a página aberta, renomeie `dados/anuncios.json` e clique em uma categoria | "Não foi possível carregar os produtos." e o botão "Tentar novamente" | ✅ | 17/12/2026 |
+| 7 | CS22 | Volte o nome do arquivo e clique em "Tentar novamente" | A mensagem some e a lista aparece, **sem** a página recarregar (a categoria escolhida continua marcada) | ✅ | 17/12/2026 |
+| 8 | CS23 | No Chrome, abra F12 → Elements, selecione o aviso (`#aviso`) e veja o painel Accessibility. Repita os passos 3, 5 e 6 | O aviso é uma região viva (`role="status"`, `aria-live="polite"`), que o leitor de tela anuncia, e mostra "Carregando produtos...", a lista vazia e a falha | ✅ | 17/12/2026 |
+| 9 | CS24 | Em `/`, use só Tab, Shift+Tab, Enter e Espaço nas categorias | Cada categoria recebe foco visível (anel escuro) e é acionada pelo teclado; a escolhida fica marcada | ✅ | 17/12/2026 |
+| 10 | CS24 | Em `/achados`, use Tab e Enter nos cards | Cada card recebe foco visível e abre com Enter | ✅ | 17/12/2026 |
+| 11 | CS08 | Com `--sem-login`, abra `/achados` | Não aparece a lista; o navegador vai para `/entrar` (o login é de outra spec e ainda responde "Não encontrado") | ✅ | 17/12/2026 |
 
 ## Registro
 
-- **Executado por:**
-- **Navegador e versão:**
-- **Leitor de tela:**
-- **Resultado geral:**
+- **Executado por:** Amanda, em 17/12/2026
+- **Navegador e versão:** Google Chrome 149.0.7827.114, no Linux
+- **Resultado geral:** as 11 linhas passaram.

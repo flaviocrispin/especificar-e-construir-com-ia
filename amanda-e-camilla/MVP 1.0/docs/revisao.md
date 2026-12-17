@@ -138,6 +138,12 @@ Testes: [`tests/test_listagem.py`](../tests/test_listagem.py)
   `anunciante_id`. A descrição fica para a página do produto, que é de outra spec. Ressalva:
   a descrição não é um dado privado. O teste junta duas regras, a CS15 (dados privados) e a
   lista de campos da seção 7.
+- **CS23 conferido sem leitor de tela** (`tests/roteiro-tela.md`, linha 8). O roteiro pedia o
+  Narrador ou o NVDA, que são do Windows. Na execução (17/12/2026, Chrome no Linux), trocamos o
+  leitor de tela pelo painel de acessibilidade do Chrome: ele mostra que o aviso é uma região
+  viva (`role="status"`, `aria-live="polite"`) e que as três mensagens aparecem nele. Ressalva:
+  isso prova que a página avisa o leitor de tela, mas não que ele leu a mensagem em voz alta. O
+  teste com um leitor de verdade fica como trabalho futuro.
 
 ### O que ficou sem teste automático
 
