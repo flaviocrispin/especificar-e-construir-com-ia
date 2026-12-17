@@ -40,6 +40,64 @@ Atualizado em 17/12/2026.
 
 ---
 
+## 1. Tutorial: da instalação à vitrine
+
+Neste tutorial você baixa o projeto, sobe a aplicação e navega pela vitrine e pela página "Achados". Leva cerca de cinco minutos.
+
+**Você vai precisar de:** Git e Python 3.10 ou mais novo. Nenhuma biblioteca precisa ser instalada para rodar a aplicação.
+
+> Os comandos abaixo usam `python3`, como no Linux e no macOS. No Windows, troque por `python`.
+
+### Passo 1. Baixe o projeto
+
+```bash
+git clone https://github.com/flaviocrispin/especificar-e-construir-com-ia.git
+cd especificar-e-construir-com-ia
+git checkout aluno/amanda-e-camilla
+```
+
+### Passo 2. Entre na pasta do MVP 1.0
+
+O nome da pasta tem um espaço, por isso as aspas são necessárias:
+
+```bash
+cd "amanda-e-camilla/MVP 1.0"
+```
+
+### Passo 3. Suba a aplicação
+
+```bash
+python3 -m desapega.web
+```
+
+O terminal mostra:
+
+```text
+Desapega Aí rodando em http://localhost:8000/  (Ctrl+C encerra)
+```
+
+### Passo 4. Veja a vitrine
+
+Abra **http://localhost:8000/** no navegador. Você está na página inicial, em **"Achados da semana"**: aparecem os 8 produtos disponíveis mais recentes, cada um com foto, nome, preço (ou "Doação"), condição e local.
+
+### Passo 5. Filtre por categoria
+
+Clique em uma categoria, por exemplo **Livros**. A vitrine passa a mostrar só os produtos dessa categoria, mesmo que sejam mais antigos que os 8 da vitrine completa. Clique em **Tudo** para voltar.
+
+### Passo 6. Abra "Achados"
+
+Abra **http://localhost:8000/achados**. Agora aparecem **todos** os produtos disponíveis, não só 8, do mais recente para o mais antigo.
+
+> No MVP, a aplicação considera a pessoa logada, porque o login é de outra funcionalidade. Para ver como fica para um visitante, siga o guia [Como ver o site como visitante](#como-ver-o-site-como-visitante).
+
+### Passo 7. Encerre
+
+Volte ao terminal e aperte **Ctrl+C**.
+
+Pronto: você rodou a listagem de produtos. Para rodar os testes, siga o guia [Como executar os testes](#como-executar-os-testes).
+
+---
+
 ## Spec selecionada
 
 O PRD do MVP 1.0 tem dez funcionalidades, e o laboratório só comporta uma. Selecionamos a **funcionalidade 5, Listagem de produtos** (US09), descrita na [spec da listagem](amanda-e-camilla/MVP%201.0/docs/spec.md).
