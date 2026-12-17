@@ -1,6 +1,6 @@
 # Plano de Execução Atômico (Tasks): Visão de Prazos por Urgência
 
-**Baseado em:** `plan.md`
+**Baseado em:** `plano.md`
 **Protocolo Obrigatório:** TDD Estrito (`Red -> Green -> Diff -> Commit`). Não avançar para a próxima tarefa enquanto a suíte atual não estiver verde e o `git diff` auditado.
 
 **Convenções:**
@@ -35,7 +35,7 @@
 
 - [ ] **T03 — Esqueleto de `agrupar`: guarda de entrada, lista vazia e fuso**
   - **Arquivos:** `tests/test_agrupamento.py`, `prazos/agrupamento.py`
-  - **Ação:** Escrever testes verificando que: `agrupar([], AGORA)` devolve `Visao` com `atrasadas == []`, `hoje == []`, `proximos == []` e `resumo == "0 atrasadas, 0 para hoje"`; `agrupar([], datetime(2026, 12, 8, 10, 0))` (sem fuso) lança `ValueError` com a mensagem `"agora precisa ter fuso horário"`; criar também a função auxiliar `entrega(...)` do `plan.md`.
+  - **Ação:** Escrever testes verificando que: `agrupar([], AGORA)` devolve `Visao` com `atrasadas == []`, `hoje == []`, `proximos == []` e `resumo == "0 atrasadas, 0 para hoje"`; `agrupar([], datetime(2026, 12, 8, 10, 0))` (sem fuso) lança `ValueError` com a mensagem `"agora precisa ter fuso horário"`; criar também a função auxiliar `entrega(...)` do `plano.md`.
   - **Critério Red:** Confirmar falha (`ImportError` de `agrupar`) antes da implementação.
   - **Critério Green:** Implementar apenas `Visao`, a assinatura de `agrupar`, a guarda de fuso e o retorno de grupos vazios com o resumo fixo.
   - **Verificação:** `python -m pytest tests/test_agrupamento.py -v`
@@ -49,7 +49,7 @@
   - **Arquivos:** `tests/test_agrupamento.py`, `prazos/agrupamento.py`
   - **Ação:** Adicionar casos parametrizados em que a entrega **pendente** cai em `visao.atrasadas`: 07/12 sem horário (CA2), 08/12 às 09:00 (CA4), 08/12 às 09:40 (CA37), 05/12 sem horário (sem limite inferior) e 08/12 às 09:59. Verificar também que as outras duas listas ficam vazias.
   - **Critério Red:** Confirmar falha (a lista `atrasadas` vem vazia).
-  - **Critério Green:** Classificar como atrasada toda pendente com `dueAt < agora` (passos 2 a 4 do algoritmo do `plan.md`, só a primeira regra).
+  - **Critério Green:** Classificar como atrasada toda pendente com `dueAt < agora` (passos 2 a 4 do algoritmo do `plano.md`, só a primeira regra).
   - **Verificação:** `python -m pytest tests/test_agrupamento.py -v`
   - **Commit:** `Agrupa entregas atrasadas`
 
@@ -117,7 +117,7 @@
 
 ### Fase 5: Invariantes, Refatoração e Auditoria de Conformidade
 
-- [ ] **T11 — Testar invariantes de domínio (spec, seção 5; tradução técnica no `plan.md`, seção 1)**
+- [ ] **T11 — Testar invariantes de domínio (spec, seção 5; tradução técnica no `plano.md`, seção 1)**
   - **Arquivos:** `tests/test_agrupamento.py`
   - **Ação:** Adicionar testes (devem passar de primeira; se algum falhar, corrigir o código na mesma tarefa e registrar no commit):
     - **Imutabilidade:** a lista passada e as `Entrega` dentro dela ficam iguais depois de `agrupar` (comparar uma cópia).
@@ -130,7 +130,7 @@
 
 - [ ] **T12 — Refatoração e auditoria contra SPEC-001**
   - **Arquivos:** `prazos/agrupamento.py`, `prazos/modelo.py`, `tests/test_agrupamento.py`
-  - **Ação:** Extrair a constante `JANELA_DIAS = 7`, extrair uma função auxiliar `_grupo_de(entrega, agora)` compartilhada por `agrupar` e `tempo_relativo` (a regra de classificação deve existir **uma vez só**), remover duplicação de formatação de singular/plural e conferir que nenhum teste foi enfraquecido. Auditar o `git diff` garantindo que só os arquivos listados na seção 3 do `plan.md` foram alterados e que `docs/prd.md`, `docs/design.md`, `docs/spec.md`, `docs/constituicao.md` e a `main` continuam intactos. Conferir, critério por critério, que CA2 a CA11, CA27, CA28 e CA37 têm teste.
+  - **Ação:** Extrair a constante `JANELA_DIAS = 7`, extrair uma função auxiliar `_grupo_de(entrega, agora)` compartilhada por `agrupar` e `tempo_relativo` (a regra de classificação deve existir **uma vez só**), remover duplicação de formatação de singular/plural e conferir que nenhum teste foi enfraquecido. Auditar o `git diff` garantindo que só os arquivos listados na seção 3 do `plano.md` foram alterados e que `docs/prd.md`, `docs/design.md`, `docs/spec.md`, `docs/constituicao.md` e a `main` continuam intactos. Conferir, critério por critério, que CA2 a CA11, CA27, CA28 e CA37 têm teste.
   - **Verificação Final:** `python -m pytest -v && git status -s`
   - **Commit:** `Refatora agrupamento e audita conformidade com SPEC-001`
 
