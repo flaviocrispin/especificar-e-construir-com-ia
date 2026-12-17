@@ -22,7 +22,7 @@ Muitas pessoas têm produtos em bom estado parados em casa, e outras procuram us
 
 Quem entra na conta quer ver tudo o que está disponível e decidir rápido o que vale abrir. Por isso, "Achados" é a primeira página depois do login, e cada produto mostra o essencial para a decisão: foto, nome, preço ou doação, condição e localização. Quem já sabe o tipo de produto que procura escolhe a categoria em "Filtros" e vê só ela.
 
-Neste MVP, o login é a porta de entrada: sem ele, não há listagem. A vitrine pública para visitantes ("Achados da semana") é da Fase 2 no PRD.
+Neste MVP, o login é a porta de entrada: sem ele, não há listagem.
 
 ## 2. Onde a listagem aparece
 
@@ -31,7 +31,7 @@ Neste MVP, o login é a porta de entrada: sem ele, não há listagem. A vitrine 
 | **"Achados"**, página principal | Usuário que fez login | Todos os produtos disponíveis, de uma vez, com o filtro por categoria no botão "Filtros" |
 | Página inicial | Ninguém vê lista nela | Leva para "Achados" quem fez login, e para o login quem não fez |
 
-O produto mais recente vem primeiro, e não há opção de mudar a ordem.
+O produto mais recente vem primeiro, para fins dessa spec.
 
 ## 3. Jornadas do usuário
 
@@ -43,18 +43,12 @@ O produto mais recente vem primeiro, e não há opção de mudar a ordem.
 4. Compara preço, condição e localização nos próprios cards.
 5. Clica em um produto para ver os detalhes.
 
-### J2 — Anunciante confere o próprio anúncio
-
-1. A pessoa publica um produto e abre "Achados".
-2. Vê o anúncio no começo da lista, como qualquer outra pessoa veria.
-3. Depois, marca o anúncio como indisponível e abre "Achados" de novo. O produto não está mais lá.
-
-### J3 — Algo não sai como esperado
+### J2 — Algo não sai como esperado
 
 1. Se não houver produtos, a pessoa vê uma mensagem no lugar da lista.
 2. Se a lista não carregar, a pessoa é avisada e pode tentar novamente sem sair da página.
 
-### J4 — Usuário procura um tipo de produto
+### J3 — Usuário procura um tipo de produto
 
 1. Em "Achados", a pessoa clica em "Filtros" e abre o menu lateral.
 2. No grupo "Tipo", escolhe "Livros" e vê no rodapé quantos resultados vai encontrar.
@@ -213,7 +207,6 @@ O produto mais recente vem primeiro, e não há opção de mudar a ordem.
 
 **Fase 2:**
 
-- vitrine pública "Achados da semana" para visitantes (US09, primeiro critério; RF-DES-01; RN45);
 - ordenar a lista e mostrar a distância até o produto (US31);
 - "Sugeridos pra você" (US18).
 

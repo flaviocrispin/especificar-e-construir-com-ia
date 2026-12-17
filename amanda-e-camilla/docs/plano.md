@@ -12,9 +12,9 @@
 
 A spec diz **o que** a listagem faz. Este plano diz **como** construí-la e oferece duas variações para a equipe escolher. As duas usam o mesmo núcleo, descrito na seção 2. Elas diferem na forma de entregar a lista à tela.
 
-> **Por que simplificamos a stack.** A visão do produto (TechDesign 1.0, seção 3) usa React, Node.js + Express e PostgreSQL. Para as duas aulas do laboratório, isso é infraestrutura demais para uma funcionalidade só: três tecnologias para instalar, configurar e testar, além de um banco para subir. Trocamos por Python 3 com a biblioteca padrão, um arquivo JSON como armazenamento e pytest. Assim, o tempo vai para as regras da listagem e para os testes, não para a configuração.
+> **Por que simplificamos a stack.** A visão do produto usa React, Node.js + Express e PostgreSQL. Para as duas aulas do laboratório, isso é infraestrutura demais para uma funcionalidade só: três tecnologias para instalar, configurar e testar, além de um banco para subir. Trocamos por Python 3 com a biblioteca padrão, um arquivo JSON como armazenamento e pytest. Assim, o tempo vai para as regras da listagem e para os testes, não para a configuração.
 >
-> A troca não exige emenda: a stack saiu da Constituição na revisão de 16/12/2026 e passou a ser decidida neste plano (TechDesign 1.0, "Escopo do laboratório"). O plano mantém a arquitetura da visão (núcleo de regras separado do acesso a dados, REST com JSON), para que uma troca futura por TypeScript e PostgreSQL mude só as pontas.
+> A troca não exige emenda: a stack saiu da Constituição na revisão de 16/12/2026 e passou a ser decidida neste plano. O plano mantém a arquitetura da visão (núcleo de regras separado do acesso a dados, REST com JSON), para que uma troca futura por TypeScript e PostgreSQL mude só as pontas.
 
 ---
 
