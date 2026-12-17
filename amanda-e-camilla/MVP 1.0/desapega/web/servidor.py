@@ -34,6 +34,17 @@ def _pagina_achados(usuario_atual):
     return handler
 
 
+def _pagina_inicial(usuario_atual):
+    """GET / — quem fez login vai direto para "Achados"; o visitante vê a vitrine."""
+
+    def handler(requisicao: Requisicao) -> Resposta:
+        if usuario_atual(requisicao) is not None:
+            return Resposta(303, cabecalhos={"Location": "/achados"})
+        return servir_arquivo(PASTA_ESTATICO, "index.html")
+
+    return handler
+
+
 def criar_servidor(
     repositorio,
     usuario_atual=ninguem_logado,
@@ -50,7 +61,7 @@ def criar_servidor(
         "/health": _health,
         "/api/vitrine": api.rota_vitrine(repositorio),
         "/api/achados": api.rota_achados(repositorio, usuario_atual),
-        "/": lambda requisicao: servir_arquivo(PASTA_ESTATICO, "index.html"),
+        "/": _pagina_inicial(usuario_atual),
         "/achados": _pagina_achados(usuario_atual),
     }
     prefixos = {
