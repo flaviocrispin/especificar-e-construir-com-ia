@@ -4,7 +4,7 @@ Miniaplicação web para quem trabalha com entregas ou transporte por aplicativo
 
 Laboratório do Módulo 2, "Especificar e construir com IA" (Ada / DiverseDev, 2026), feito em dupla por Franciele (front-end) e Gustavo (back-end).
 
-> Rascunho do README: Franciele, 16/12/2026. Revisão: Gustavo, pendente.
+> Rascunho do README: Franciele, 16/12/2026. Revisão: Gustavo, 17/12/2026.
 
 Este README segue o formato Diátaxis:
 
@@ -47,7 +47,7 @@ Isso cria um ambiente isolado na pasta `.venv` e instala as duas dependências d
 .venv\Scripts\python -m pytest -q
 ```
 
-Leva cerca de 2 minutos, porque cada teste de conta gera um hash de senha. No fim, deve aparecer uma linha como `513 passed`, sem nenhum `failed` (513 em 17/12/2026; o número cresce quando entram testes novos).
+Leva cerca de 2 minutos, porque cada teste de conta gera um hash de senha. No fim, deve aparecer uma linha como `517 passed`, sem nenhum `failed` (517 em 17/12/2026; o número cresce quando entram testes novos).
 
 ### 4. Subir o app
 
