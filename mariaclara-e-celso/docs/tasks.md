@@ -33,7 +33,7 @@
 
 ### Fase 2: Contrato de `agrupar`
 
-- [ ] **T03 — Esqueleto de `agrupar`: guarda de entrada, lista vazia e fuso**
+- [x] **T03 — Esqueleto de `agrupar`: guarda de entrada, lista vazia e fuso**
   - **Arquivos:** `tests/test_agrupamento.py`, `prazos/agrupamento.py`
   - **Ação:** Escrever testes verificando que: `agrupar([], AGORA)` devolve `Visao` com `atrasadas == []`, `hoje == []`, `proximos == []` e `resumo == "0 atrasadas, 0 para hoje"`; `agrupar([], datetime(2026, 12, 8, 10, 0))` (sem fuso) lança `ValueError` com a mensagem `"agora precisa ter fuso horário"`; criar também a função auxiliar `entrega(...)` do `plano.md`.
   - **Critério Red:** Confirmar falha (`ImportError` de `agrupar`) antes da implementação.
