@@ -15,7 +15,7 @@ from datetime import datetime, timedelta, timezone
 
 import pytest
 
-from desapega.dominio.listagem import achados, formatar_preco, para_card, vitrine
+from desapega.dominio.listagem import achados, formatar_preco, para_card
 from desapega.dominio.modelos import Anuncio, Card
 
 AGORA = datetime(2026, 12, 16, 12, 0, tzinfo=timezone.utc)
@@ -50,10 +50,10 @@ def ids(cards):
 
 
 # ---------------------------------------------------------------------------
-# Preço (CS11, CS12, CS13, CS14)
+# Preço (CS12, CS13, CS14, CS15)
 # ---------------------------------------------------------------------------
 
-# Caso: CS11 (produto à venda) e CS12 (produto para doação).
+# Caso: CS12 (produto à venda) e CS13 (produto para doação).
 # O preço aparece em reais no padrão brasileiro: "R$ 89" sem centavos, "R$ 89,90"
 # com centavos, "R$ 1.250" com ponto no milhar. Sem preço, aparece "Doação".
 @pytest.mark.parametrize(
@@ -66,12 +66,12 @@ def ids(cards):
         (None, "Doação"),         # doação não tem preço
     ],
 )
-def test_cs11_cs12_formatar_preco(centavos, esperado):
+def test_cs12_cs13_formatar_preco(centavos, esperado):
     """Confira: 8905 vira "89,05" (não "89,5") e o milhar usa ponto, não vírgula."""
     assert formatar_preco(centavos) == esperado
 
 
-# Caso: CS13 (produto que baixou de preço) e CS14 (produto sem redução de preço).
+# Caso: CS14 (produto que baixou de preço) e CS15 (produto sem redução de preço).
 # Só aparece o preço anterior riscado quando ele é MAIOR que o atual. Se o preço
 # nunca mudou, ficou igual ou subiu, o card mostra só o preço atual.
 @pytest.mark.parametrize(
@@ -83,16 +83,16 @@ def test_cs11_cs12_formatar_preco(centavos, esperado):
         (None, None),       # nunca mudou
     ],
 )
-def test_cs13_cs14_preco_anterior_so_quando_baixou(anterior, esperado):
+def test_cs14_cs15_preco_anterior_so_quando_baixou(anterior, esperado):
     """O preço atual é R$ 89. Só um preço anterior MAIOR aparece no card."""
     card = para_card(anuncio("a1", preco_centavos=8900, preco_anterior_centavos=anterior))
     assert card.preco_anterior == esperado
 
 
-# Caso: CS12 (produto para doação).
+# Caso: CS13 (produto para doação).
 # Dado um produto para doação, o card mostra "Doação" no lugar do preço.
-def test_cs12_doacao_mostra_doacao_no_lugar_do_preco():
-    """CS12: o card de uma doação mostra "Doação" no lugar do preço.
+def test_cs13_doacao_mostra_doacao_no_lugar_do_preco():
+    """CS13: o card de uma doação mostra "Doação" no lugar do preço.
 
     Uma doação com preço anterior não existe em dados válidos (INV-04): os
     dois campos de preço são null (ver docs/revisao.md, seção Rejeitado).
@@ -102,13 +102,13 @@ def test_cs12_doacao_mostra_doacao_no_lugar_do_preco():
 
 
 # ---------------------------------------------------------------------------
-# Dados privados (CS15, INV-09)
+# Dados privados (CS16, INV-09)
 # ---------------------------------------------------------------------------
 
-# Caso: CS15 (dados privados) e INV-09 (e-mail, WhatsApp e CEP não aparecem).
+# Caso: CS16 (dados privados) e INV-09 (e-mail, WhatsApp e CEP não aparecem).
 # Em nenhuma lista, com ou sem login, aparecem dados de contato de quem anunciou.
 # O teste confere que o Card nem tem campos para esses dados.
-def test_inv09_cs15_card_sem_dados_do_anunciante():
+def test_inv09_cs16_card_sem_dados_do_anunciante():
     """O card não tem como carregar contato: nenhum campo privado existe nele."""
     proibidos = {"email", "whatsapp", "cep", "anunciante_id", "descricao"}
     campos_do_card = {campo.name for campo in fields(Card)}
@@ -116,30 +116,30 @@ def test_inv09_cs15_card_sem_dados_do_anunciante():
 
 
 # ---------------------------------------------------------------------------
-# Disponibilidade e ordem (CS16, CS17, INV-07, INV-14)
+# Disponibilidade e ordem (CS17, CS18, INV-07, INV-14)
 # ---------------------------------------------------------------------------
 
-# Caso: CS16 (produto indisponível) e INV-07 (indisponível não aparece na listagem).
-# Um produto marcado como indisponível não aparece na vitrine nem em "Achados".
-def test_inv07_cs16_indisponivel_nao_aparece_em_nenhuma_lista():
+# Caso: CS17 (produto indisponível) e INV-07 (indisponível não aparece na listagem).
+# Um produto marcado como indisponível não aparece em "Achados", com ou sem categoria.
+def test_inv07_cs17_indisponivel_nao_aparece_em_nenhuma_lista():
     """O indisponível é o MAIS recente: se o filtro falhar, ele aparece em primeiro."""
     lista = [
         anuncio("velho", dias_atras=3),
         anuncio("escondido", dias_atras=0, disponivel=False),
         anuncio("medio", dias_atras=1),
     ]
-    assert ids(vitrine(lista, None)) == ["medio", "velho"]
+    assert ids(achados(lista, "Casa")) == ["medio", "velho"]
     assert ids(achados(lista)) == ["medio", "velho"]
 
 
-# Caso: INV-14 (do mais recente para o mais antigo) e CS17 (produto disponível de novo).
+# Caso: INV-14 (do mais recente para o mais antigo) e CS18 (produto disponível de novo).
 # A lista vem do mais novo para o mais antigo. Um produto que voltou a ficar
 # disponível aparece na posição da sua data de publicação original.
-def test_inv14_cs17_mais_recente_primeiro_e_desempate_por_id():
+def test_inv14_cs18_mais_recente_primeiro_e_desempate_por_id():
     """Ordem por data de publicação, do mais novo ao mais antigo.
 
     - "voltou" foi publicado há 5 dias e ficou disponível de novo: fica entre
-      os de 4 e 6 dias, e não vai para o topo (CS17).
+      os de 4 e 6 dias, e não vai para o topo (CS18).
     - "a-0002" e "a-0003" têm a mesma data: o id maior vem antes (plano, seção 1).
     - A lista original não pode ser alterada pela função.
     """
@@ -156,74 +156,55 @@ def test_inv14_cs17_mais_recente_primeiro_e_desempate_por_id():
     assert lista == copia
 
 
-# ---------------------------------------------------------------------------
-# Vitrine sem login (CS01 a CS05)
-# ---------------------------------------------------------------------------
-
-# Caso: CS01 (ver os mais recentes sem login) e CS03 (produtos com mais de uma semana).
-# Sem login, a página inicial mostra os 8 produtos mais recentes, mesmo que
-# todos tenham sido publicados há mais de 7 dias.
-def test_cs01_cs03_vitrine_mostra_os_8_mais_recentes_de_qualquer_data():
-    """10 anúncios publicados há 10 a 19 dias (mais de uma semana).
-
-    Voltam os 8 mais novos: dias 10 a 17. Os de 18 e 19 dias ficam de fora.
-    """
-    lista = [anuncio(f"d{d}", dias_atras=d) for d in range(19, 9, -1)]
-    assert ids(vitrine(lista, None)) == [f"d{d}" for d in range(10, 18)]
-
-
-# Caso: CS02 (menos de 8 produtos).
-# Com só 3 produtos disponíveis, a vitrine mostra os 3.
-def test_cs02_vitrine_com_menos_de_8():
-    lista = [anuncio(f"a{i}", dias_atras=i) for i in range(3)]
-    assert ids(vitrine(lista, None)) == ["a0", "a1", "a2"]
-
-
-# Caso: CS04 (filtrar por categoria).
-# Ao escolher "Livros", aparecem os livros mais recentes, mesmo os que não estavam
-# entre os 8 de "Tudo". Em "Tudo" (categoria None), o livro antigo fica de fora.
-def test_cs04_categoria_filtra_antes_de_cortar_em_8():
-    """O erro clássico: cortar em 8 e DEPOIS filtrar a categoria.
-
-    8 produtos de "Casa" recentes e 1 livro mais antigo (o 9º em "Tudo").
-    Em "Livros", o livro precisa aparecer. Se o corte vier antes, a lista
-    volta vazia.
-    """
-    lista = [anuncio(f"casa{i}", dias_atras=i, categoria="Casa") for i in range(8)]
-    lista.append(anuncio("livro", dias_atras=30, categoria="Livros"))
-
-    assert "livro" not in ids(vitrine(lista, None))
-    assert ids(vitrine(lista, "Livros")) == ["livro"]
-
-
-# Caso: regra do plano (T07), definida na spec 1.2, seção 6 ("Categoria inválida.").
-# Ver docs/revisao.md, seção Aceito com ressalva.
-# Uma categoria que não existe no PRD, como "Carros", gera erro em vez de lista vazia.
-def test_vitrine_categoria_invalida_gera_erro():
-    """Categoria fora do PRD não pode virar lista vazia em silêncio (vira 400 na API)."""
-    with pytest.raises(ValueError):
-        vitrine([anuncio("a1")], "Carros")
-
 
 # ---------------------------------------------------------------------------
-# Achados com login (CS07, CS20)
+# Achados com login (CS08, CS01, CS21)
 # ---------------------------------------------------------------------------
 
-# Caso: CS07 (ver todos os produtos disponíveis).
-# Com login, "Achados" mostra todos os produtos disponíveis, sem o limite de 8.
-def test_cs07_achados_nao_tem_limite_de_8():
-    """O limite de 8 é só da vitrine. Com 30 disponíveis, "Achados" mostra 30."""
+# Caso: CS01 (ver todos os produtos disponíveis).
+# "Achados" mostra todos os produtos disponíveis, sem limite de quantidade.
+def test_cs01_achados_nao_tem_limite():
+    """Com 30 disponíveis, "Achados" mostra os 30."""
     lista = [anuncio(f"a{i:02d}", dias_atras=i) for i in range(30)]
     assert len(achados(lista)) == 30
 
 
-# Caso: CS20 (nenhum produto).
+# Caso: CS08 (filtrar por categoria no botão "Filtros").
+# Ao escolher "Livros", aparecem só os livros disponíveis, todos, do mais novo
+# ao mais antigo. Sem categoria (opção "Tudo"), aparecem todos.
+def test_cs08_categoria_mostra_todos_os_da_categoria_em_ordem():
+    """10 livros intercalados com 10 produtos de "Casa", e 1 livro indisponível.
+
+    Em "Livros" voltam os 10 livros disponíveis, sem corte, na ordem de
+    publicação. O livro indisponível continua de fora (INV-07).
+    """
+    lista = []
+    for i in range(10):
+        lista.append(anuncio(f"casa{i:02d}", dias_atras=2 * i, categoria="Casa"))
+        lista.append(anuncio(f"livro{i:02d}", dias_atras=2 * i + 1, categoria="Livros"))
+    lista.append(anuncio("livro-vendido", dias_atras=0, categoria="Livros", disponivel=False))
+
+    assert ids(achados(lista, "Livros")) == [f"livro{i:02d}" for i in range(10)]
+    assert len(achados(lista, None)) == 20
+    assert len(achados(lista)) == 20
+
+
+# Caso: regra do plano (T07), definida na spec, seção 6 ("Categoria inválida.").
+# Ver docs/revisao.md, seção Aceito com ressalva.
+# Uma categoria que não existe no PRD, como "Carros", gera erro em vez de lista vazia.
+def test_achados_categoria_invalida_gera_erro():
+    """Categoria fora do PRD não pode virar lista vazia em silêncio (vira 400 na API)."""
+    with pytest.raises(ValueError):
+        achados([anuncio("a1")], "Carros")
+
+
+# Caso: CS21 (nenhum produto) e CS11 (categoria sem produtos).
 # Sem produtos disponíveis, ou sem nenhum na categoria escolhida, a lista volta
-# vazia e sem erro. A tela então mostra "Ainda não há produtos por aqui."
-def test_cs20_sem_produtos_devolve_lista_vazia_sem_erro():
-    """Sem nada disponível, as funções devolvem [] e a tela mostra a mensagem de vazio."""
+# vazia e sem erro. A tela então mostra "Ainda não há produtos por aqui." (CS21)
+# ou, com filtro, "Nada por aqui com esses filtros" (CS11).
+def test_cs21_sem_produtos_devolve_lista_vazia_sem_erro():
+    """Sem nada disponível, a função devolve [] e a tela mostra a mensagem de vazio."""
     so_indisponiveis = [anuncio("a1", disponivel=False)]
     assert achados([]) == []
     assert achados(so_indisponiveis) == []
-    assert vitrine(so_indisponiveis, None) == []
-    assert vitrine([anuncio("a1", categoria="Casa")], "Livros") == []
+    assert achados([anuncio("a1", categoria="Casa")], "Livros") == []

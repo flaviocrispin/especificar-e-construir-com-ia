@@ -14,7 +14,7 @@ class ErroDeArmazenamento(Exception):
 
 
 class RepositorioJSON:
-    """Lê o arquivo a cada chamada, sem cache (CS16 a CS18)."""
+    """Lê o arquivo a cada chamada, sem cache (CS17 a CS19)."""
 
     def __init__(self, caminho: Path | str):
         self.caminho = Path(caminho)

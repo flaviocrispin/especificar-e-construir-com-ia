@@ -10,9 +10,10 @@
 </head>
 <body>
   <!--
-    Visual do protótipo logado (Fluxo 2), completo. Só a listagem funciona neste laboratório:
-    Favoritos, menu da conta (Meus pedidos e Meus anúncios), busca, filtros e o coração dos cards
-    são de outras specs (spec da listagem, seção 5). Aparecem com o visual final, mas não fazem nada.
+    Visual do protótipo logado (Fluxo 2), completo. Funcionam a listagem e o filtro por categoria
+    no botão "Filtros" (grupo "Tipo"). Favoritos, menu da conta (Meus pedidos e Meus anúncios), busca,
+    os outros grupos de filtros e o coração dos cards são de outras specs (spec da listagem, seção 5.1).
+    Aparecem com o visual final, mas não fazem nada.
     A faixa "Imperdíveis pra você" (US17, no MVP desde a revisão do PRD de 17/12/2026) vem do protótipo
     completo e ainda é só visual: mostra os produtos que baixaram de preço, não só os favoritos.
   -->
@@ -65,16 +66,52 @@
         <label for="q" class="da-sr">Buscar produtos</label>
         <input id="q" placeholder="Busque por jaqueta, berço, livro…" readonly aria-disabled="true">
         <button type="button" class="da-btn da-btn-brand" aria-disabled="true">Buscar</button>
-        <button type="button" class="fbtn" aria-disabled="true">
+        <button type="button" class="fbtn" id="abrir-filtros" aria-haspopup="dialog" aria-controls="menu-filtros">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16 M7 12h10 M10 18h4"></path></svg>
           Filtros
+          <span class="fbadge" id="filtros-selo" aria-hidden="true" hidden></span>
         </button>
+      </div>
+      <div class="filtros-linha">
+        <span class="small contagem" id="contagem" role="status"></span>
+        <span id="filtros-ativos" class="filtros-ativos"></span>
       </div>
 
       <div id="aviso" class="aviso" role="status" aria-live="polite"></div>
-      <ul id="lista" class="grade" data-modo="achados" aria-labelledby="titulo-achados"></ul>
+      <ul id="lista" class="grade" aria-labelledby="titulo-achados"></ul>
     </section>
   </main>
+
+  <!-- Menu lateral "Filtros" (US11, variante A). Neste laboratório, só o grupo "Tipo" (categoria). -->
+  <dialog class="drawer" id="menu-filtros" aria-labelledby="titulo-filtros">
+    <div class="drawer-caixa">
+      <div class="drawer-topo">
+        <h2 class="h2" id="titulo-filtros">Filtros</h2>
+        <button type="button" class="xb xb-grande" id="filtros-fechar" aria-label="Fechar filtros">×</button>
+      </div>
+      <div class="drawer-body">
+        <div class="fgroup" role="group" aria-labelledby="grupo-tipo">
+          <h3 id="grupo-tipo">Tipo</h3>
+          <div class="opts">
+            <button type="button" class="optb" data-tipo="" aria-pressed="true">Tudo</button>
+            <button type="button" class="optb" data-tipo="Moda" aria-pressed="false">Moda</button>
+            <button type="button" class="optb" data-tipo="Casa" aria-pressed="false">Casa</button>
+            <button type="button" class="optb" data-tipo="Infantil" aria-pressed="false">Infantil</button>
+            <button type="button" class="optb" data-tipo="Livros" aria-pressed="false">Livros</button>
+            <button type="button" class="optb" data-tipo="Eletrônicos" aria-pressed="false">Eletrônicos</button>
+            <button type="button" class="optb" data-tipo="Esporte e lazer" aria-pressed="false">Esporte e lazer</button>
+          </div>
+        </div>
+      </div>
+      <div class="drawer-rodape">
+        <button type="button" class="linkbtn" id="filtros-limpar-tudo">Limpar tudo</button>
+        <div class="drawer-acoes">
+          <span class="small" id="filtros-resultados" role="status"></span>
+          <button type="button" class="da-btn da-btn-brand da-btn-lg" id="filtros-aplicar">Aplicar filtros</button>
+        </div>
+      </div>
+    </div>
+  </dialog>
 
   <script src="/estatico/listagem.js"></script>
 </body>

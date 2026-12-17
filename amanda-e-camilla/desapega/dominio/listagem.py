@@ -3,9 +3,6 @@
 from desapega.dominio.catalogo import CATEGORIAS
 from desapega.dominio.modelos import Anuncio, Card
 
-LIMITE_VITRINE = 8
-
-
 def formatar_preco(centavos: int | None) -> str:
     """8900 -> "R$ 89", 8905 -> "R$ 89,05", 125000 -> "R$ 1.250", None -> "Doação"."""
     if centavos is None:
@@ -35,7 +32,7 @@ def para_card(anuncio: Anuncio) -> Card:
 
 
 def disponiveis(anuncios: list[Anuncio]) -> list[Anuncio]:
-    """Só os anúncios disponíveis (INV-07, CS16)."""
+    """Só os anúncios disponíveis (INV-07, CS17)."""
     return [a for a in anuncios if a.disponivel]
 
 
@@ -44,16 +41,11 @@ def ordenar_recentes(anuncios: list[Anuncio]) -> list[Anuncio]:
     return sorted(anuncios, key=lambda a: (a.publicado_em, a.id), reverse=True)
 
 
-def vitrine(anuncios: list[Anuncio], categoria: str | None) -> list[Card]:
-    """Os 8 mais recentes, filtrando a categoria ANTES do corte (CS01–CS05)."""
+def achados(anuncios: list[Anuncio], categoria: str | None = None) -> list[Card]:
+    """Todos os disponíveis, sem limite (CS01); só da categoria, se houver (CS08)."""
     if categoria is not None and categoria not in CATEGORIAS:
         raise ValueError("Categoria inválida.")
     lista = disponiveis(anuncios)
     if categoria is not None:
         lista = [a for a in lista if a.categoria == categoria]
-    return [para_card(a) for a in ordenar_recentes(lista)[:LIMITE_VITRINE]]
-
-
-def achados(anuncios: list[Anuncio]) -> list[Card]:
-    """Todos os disponíveis, sem limite (CS07)."""
-    return [para_card(a) for a in ordenar_recentes(disponiveis(anuncios))]
+    return [para_card(a) for a in ordenar_recentes(lista)]

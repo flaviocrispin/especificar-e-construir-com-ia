@@ -17,14 +17,21 @@ log = logging.getLogger("desapega.web")
 
 PASTA_ESTATICO = Path(__file__).resolve().parent / "estatico"
 PASTA_FOTOS = Path(__file__).resolve().parents[2] / "dados" / "fotos"
+# Única cópia dos tokens: a do design system do protótipo (feedback da Aula 04).
+PASTA_DS = Path(__file__).resolve().parents[2] / "prototipo" / "artefatos" / "ds" / "desapegaai"
 
 
 def _health(requisicao: Requisicao) -> Resposta:
     return resposta_json(200, {"ok": True})
 
 
+def _tokens(requisicao: Requisicao) -> Resposta:
+    """GET /estatico/tokens.css — servido do protótipo, sem cópia no app."""
+    return servir_arquivo(PASTA_DS, "tokens.css")
+
+
 def _pagina_achados(usuario_atual):
-    """GET /achados — sem login, redireciona para o login (CS08)."""
+    """GET /achados — sem login, redireciona para o login (CS02)."""
 
     def handler(requisicao: Requisicao) -> Resposta:
         if usuario_atual(requisicao) is None:
@@ -35,12 +42,11 @@ def _pagina_achados(usuario_atual):
 
 
 def _pagina_inicial(usuario_atual):
-    """GET / — quem fez login vai direto para "Achados"; o visitante vê a vitrine."""
+    """GET / — "Achados" é a página principal; sem login, vai para o login (CS02)."""
 
     def handler(requisicao: Requisicao) -> Resposta:
-        if usuario_atual(requisicao) is not None:
-            return Resposta(303, cabecalhos={"Location": "/achados"})
-        return servir_arquivo(PASTA_ESTATICO, "index.html")
+        destino = "/achados" if usuario_atual(requisicao) is not None else "/entrar"
+        return Resposta(303, cabecalhos={"Location": destino})
 
     return handler
 
@@ -59,10 +65,10 @@ def criar_servidor(
     """
     rotas = {
         "/health": _health,
-        "/api/vitrine": api.rota_vitrine(repositorio),
         "/api/achados": api.rota_achados(repositorio, usuario_atual),
         "/": _pagina_inicial(usuario_atual),
         "/achados": _pagina_achados(usuario_atual),
+        "/estatico/tokens.css": _tokens,
     }
     prefixos = {
         "/estatico/": PASTA_ESTATICO,

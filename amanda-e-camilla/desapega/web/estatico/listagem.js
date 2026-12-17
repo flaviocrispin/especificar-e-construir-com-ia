@@ -1,6 +1,7 @@
 /*
- * Listagem de produtos (variação A do plano): busca os cards na API e monta a lista.
- * Estados: carregando -> lista | vazia | falha (CS19 a CS22).
+ * "Achados" (variação A do plano): busca os cards na API e monta a lista.
+ * Estados: carregando -> lista | vazia | falha (CS20 a CS23).
+ * Filtro por categoria no botão "Filtros", grupo "Tipo" (US11; CS08, CS06 a CS05).
  * Tudo é montado com textContent, nunca com HTML vindo dos dados.
  */
 (function () {
@@ -11,14 +12,19 @@
   var LISTA_VAZIA = "Ainda não há produtos por aqui.";
   var FALHA = "Não foi possível carregar os produtos.";
   var TENTAR_NOVAMENTE = "Tentar novamente";
+  var NADA_COM_FILTROS = "Nada por aqui com esses filtros";
+  var LIMPAR_FILTROS = "Limpar filtros";
 
-  var LIMITE_VITRINE = 8;
+  var RESERVADOS = 8; // espaços reservados enquanto carrega
   var TONS = ["lilac", "lime", "butter", "pink"];
 
   var lista = document.getElementById("lista");
   var aviso = document.getElementById("aviso");
-  var modo = lista.getAttribute("data-modo"); // "vitrine" ou "achados"
-  var categoria = "";
+  var contagem = document.getElementById("contagem");
+  var ativos = document.getElementById("filtros-ativos");
+  var categoria = ""; // filtro aplicado; "" é "Tudo"
+  var rascunho = "";  // escolha no menu, antes de "Aplicar filtros"
+  var todos = null;   // lista completa, para contar os resultados no menu
   var pedidoAtual = 0;
 
   function el(tag, classe, texto) {
@@ -37,12 +43,13 @@
     aviso.appendChild(el("p", null, texto));
   }
 
-  // CS19: mensagem e espaços reservados no lugar dos cards.
+  // CS20: mensagem e espaços reservados no lugar dos cards.
   function mostrarCarregando() {
     mostrarAviso(CARREGANDO);
+    contagem.textContent = "";
     limpar(lista);
     lista.setAttribute("aria-busy", "true");
-    for (var i = 0; i < LIMITE_VITRINE; i++) {
+    for (var i = 0; i < RESERVADOS; i++) {
       var item = el("li", "reservado");
       item.setAttribute("aria-hidden", "true");
       item.appendChild(el("i"));
@@ -52,10 +59,11 @@
     }
   }
 
-  // CS21 e CS22: mensagem de falha e botão que busca de novo, sem recarregar a página.
+  // CS22 e CS23: mensagem de falha e botão que busca de novo, sem recarregar a página.
   function mostrarFalha() {
     lista.removeAttribute("aria-busy");
     limpar(lista);
+    contagem.textContent = "";
     mostrarAviso(FALHA);
     var botao = el("button", "da-btn da-btn-primary", TENTAR_NOVAMENTE);
     botao.type = "button";
@@ -69,16 +77,11 @@
     return TONS[soma % TONS.length];
   }
 
-  // CS11 a CS14: foto, condição no canto da foto, nome, preço (ou "Doação") e local.
-  // CS06: na vitrine o card não é link. CS09 e CS24: em "Achados", é um link que o teclado aciona.
+  // CS12 a CS15: foto, condição no canto da foto, nome, preço (ou "Doação") e local.
+  // CS03 e CS25: o card é um link que o teclado aciona.
   function criarCard(produto, favorito) {
-    var card;
-    if (modo === "achados") {
-      card = el("a", "da-card");
-      card.href = "/produto/" + encodeURIComponent(produto.id);
-    } else {
-      card = el("article", "da-card");
-    }
+    var card = el("a", "da-card");
+    card.href = "/produto/" + encodeURIComponent(produto.id);
 
     var midia = el("div", "da-card-media da-bg-" + tom(produto.id));
     var foto = el("img");
@@ -106,7 +109,7 @@
 
     var item = el("li");
     item.appendChild(card);
-    if (modo === "achados") item.appendChild(criarCoracao(favorito));
+    item.appendChild(criarCoracao(favorito));
     return item;
   }
 
@@ -241,31 +244,40 @@
     atualizar();
   }
 
+  function rotuloProdutos(n) {
+    return n === 1 ? "1 produto" : n + " produtos";
+  }
+
   function mostrarLista(produtos) {
     lista.removeAttribute("aria-busy");
     limpar(lista);
-    var destaques = document.getElementById("destaques");
-    if (destaques && !categoria) {
-      limpar(destaques);
-      produtos.slice(0, 2).forEach(function (produto) {
-        destaques.appendChild(criarCard(produto));
-      });
-      destaques.hidden = produtos.length === 0;
+    if (!categoria) {
+      todos = produtos;
+      mostrarImperdiveis(produtos); // a faixa usa a lista completa, sem filtro
     }
     if (produtos.length === 0) {
-      mostrarAviso(LISTA_VAZIA); // CS20
+      contagem.textContent = "";
+      if (categoria) {
+        // CS11: a categoria não tem nenhum produto.
+        mostrarAviso(NADA_COM_FILTROS);
+        var botao = el("button", "da-btn da-btn-brand", LIMPAR_FILTROS);
+        botao.type = "button";
+        botao.addEventListener("click", function () { aplicar(""); });
+        aviso.appendChild(botao);
+      } else {
+        mostrarAviso(LISTA_VAZIA); // CS21
+      }
       return;
     }
     limpar(aviso);
-    if (modo === "achados") mostrarImperdiveis(produtos);
+    contagem.textContent = rotuloProdutos(produtos.length); // CS05
     produtos.forEach(function (produto) {
       lista.appendChild(criarCard(produto));
     });
   }
 
   function endereco() {
-    if (modo === "achados") return "/api/achados";
-    var url = "/api/vitrine";
+    var url = "/api/achados";
     return categoria ? url + "?categoria=" + encodeURIComponent(categoria) : url;
   }
 
@@ -275,7 +287,7 @@
     fetch(endereco(), { headers: { Accept: "application/json" } })
       .then(function (resposta) {
         if (resposta.status === 401) {
-          window.location.assign("/entrar"); // CS08: a sessão acabou
+          window.location.assign("/entrar"); // CS02: a sessão acabou
           return new Promise(function () {});
         }
         if (!resposta.ok) throw new Error("HTTP " + resposta.status);
@@ -289,18 +301,78 @@
       });
   }
 
-  // CS04, CS05 e CS24: categorias como botões com aria-pressed.
-  var botoes = document.querySelectorAll("[data-categoria]");
-  Array.prototype.forEach.call(botoes, function (botao) {
-    botao.addEventListener("click", function () {
-      Array.prototype.forEach.call(botoes, function (outro) {
-        var ativo = outro === botao;
-        outro.setAttribute("aria-pressed", ativo ? "true" : "false");
-        outro.classList.toggle("da-chip-on", ativo);
-      });
-      categoria = botao.getAttribute("data-categoria");
-      carregar();
+  // ---- Menu lateral "Filtros", só com o grupo "Tipo" (US11, variante A) ----
+  var botaoFiltros = document.getElementById("abrir-filtros");
+  var selo = document.getElementById("filtros-selo");
+  var menu = document.getElementById("menu-filtros");
+  var opcoes = menu.querySelectorAll("[data-tipo]");
+  var resultados = document.getElementById("filtros-resultados");
+
+  // CS07: o rodapé conta os resultados da escolha, antes de aplicar.
+  function pintarRascunho() {
+    Array.prototype.forEach.call(opcoes, function (opcao) {
+      opcao.setAttribute("aria-pressed", opcao.getAttribute("data-tipo") === rascunho ? "true" : "false");
     });
+    if (!todos) {
+      resultados.textContent = "";
+      return;
+    }
+    var n = rascunho
+      ? todos.filter(function (produto) { return produto.categoria === rascunho; }).length
+      : todos.length;
+    resultados.textContent = n === 1 ? "1 resultado" : n + " resultados";
+  }
+
+  // CS08 e CS10: a categoria aplicada vira etiqueta removível, e o botão mostra quantos filtros estão ativos.
+  function pintarAtivos() {
+    limpar(ativos);
+    selo.hidden = !categoria;
+    selo.textContent = categoria ? "1" : "";
+    botaoFiltros.setAttribute("aria-label", categoria ? "Filtros, 1 ativo" : "Filtros");
+    if (!categoria) return;
+    var etiqueta = el("span", "fchip", categoria);
+    var tirar = el("button", "xb", "×");
+    tirar.type = "button";
+    tirar.setAttribute("aria-label", "Tirar filtro " + categoria);
+    tirar.addEventListener("click", function () { aplicar(""); botaoFiltros.focus(); });
+    etiqueta.appendChild(tirar);
+    ativos.appendChild(etiqueta);
+    var limparTudo = el("button", "linkbtn", LIMPAR_FILTROS);
+    limparTudo.type = "button";
+    limparTudo.addEventListener("click", function () { aplicar(""); botaoFiltros.focus(); });
+    ativos.appendChild(limparTudo);
+  }
+
+  function aplicar(novaCategoria) {
+    categoria = novaCategoria;
+    pintarAtivos();
+    carregar();
+  }
+
+  botaoFiltros.addEventListener("click", function () {
+    rascunho = categoria; // CS06: abre com o filtro que está valendo marcado
+    pintarRascunho();
+    menu.showModal();
+  });
+  Array.prototype.forEach.call(opcoes, function (opcao) {
+    opcao.addEventListener("click", function () {
+      rascunho = opcao.getAttribute("data-tipo");
+      pintarRascunho();
+    });
+  });
+  document.getElementById("filtros-limpar-tudo").addEventListener("click", function () {
+    rascunho = "";
+    pintarRascunho();
+  });
+  document.getElementById("filtros-fechar").addEventListener("click", function () {
+    menu.close(); // CS09: fechar sem aplicar não muda a lista
+  });
+  menu.addEventListener("click", function (evento) {
+    if (evento.target === menu) menu.close(); // clique no fundo escuro
+  });
+  document.getElementById("filtros-aplicar").addEventListener("click", function () {
+    menu.close();
+    if (rascunho !== categoria) aplicar(rascunho);
   });
 
   carregar();

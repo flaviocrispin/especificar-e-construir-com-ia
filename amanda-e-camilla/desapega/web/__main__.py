@@ -4,7 +4,7 @@ Abra http://localhost:8000/ no navegador. Ctrl+C encerra.
 
 O login é de outra spec. Por decisão da dupla (16/12/2026), no MVP a pessoa é
 considerada logada, para que o fluxo completo funcione. `--sem-login` mostra
-como fica para um visitante (CS08).
+como fica sem login: tudo leva para /entrar (CS02).
 """
 
 import argparse
@@ -26,7 +26,7 @@ def opcoes(argv: list[str]) -> dict:
     parser.add_argument(
         "--sem-login",
         action="store_true",
-        help="ninguém logado: só a vitrine abre, e \"Achados\" fica fechado (CS08)",
+        help="ninguém logado: \"/\" e \"Achados\" levam para o login (CS02)",
     )
     args = parser.parse_args(argv)
     if args.sem_login:

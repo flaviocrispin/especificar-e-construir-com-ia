@@ -25,7 +25,7 @@ class Anuncio:
 
 @dataclass(frozen=True)
 class Card:
-    """O que aparece na lista. Só campos públicos (INV-09, CS15)."""
+    """O que aparece na lista. Só campos públicos (INV-09, CS16)."""
 
     id: str
     titulo: str
