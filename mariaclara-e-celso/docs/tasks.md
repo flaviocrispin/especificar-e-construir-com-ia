@@ -273,7 +273,7 @@
 
 ### Etapa C: Registrar
 
-- [ ] **T24 — `ler_data` (CA18, CA19, CA20, CA12, CA22)**
+- [x] **T24 — `ler_data` (CA18, CA19, CA20, CA12, CA22)**
   - **Arquivos:** `tests/test_datas.py`, `prazos/datas.py`
   - **Ação:** Casos parametrizados, com o `AGORA` em 08/12/2026 às 10:00:
     - `"12/12/2026"` dá 12/12/2026, e `"12/12"` dá 12/12/2026 (CA18);
