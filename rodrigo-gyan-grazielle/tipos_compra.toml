@@ -1,0 +1,15 @@
+# Tipos de compra aceitos pelo ME.Valida.
+# Cada tipo tem um nome de exibição e os CNAEs (ramos) aceitos.
+# Os CNAEs podem ser escritos com ou sem pontuação: só os dígitos contam.
+
+[material_escritorio]
+nome = "Material de escritório"
+cnaes = ["4761-0/03", "4647-8/01"]
+
+[informatica]
+nome = "Informática"
+cnaes = ["4751-2/01", "4651-6/01"]
+
+[limpeza]
+nome = "Limpeza"
+cnaes = ["4649-4/08", "8121-4/00"]

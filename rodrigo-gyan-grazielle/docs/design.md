@@ -150,6 +150,7 @@ empresa e a mesma data fixa. Nenhum teste abre navegador nem chama a API real.
 - Lista de tipos de compra: alternativa A (só o nome), escolhida no teste de clique. A alternativa B (nome + CNAEs) fica descartada no MVP: as opções ficam longas e são cortadas no celular. Os CNAEs aparecem no resultado APTO e no arquivo de configuração.
 - Interface: Flask com templates Jinja, servida só em `127.0.0.1`, com layout responsivo para desktop e celular. A página responde HTTP 200 com o resultado ou com as mensagens dos campos (campo vazio e tipo inválido). Formulário malformado (sem os campos esperados na requisição) responde HTTP 400.
 - Stack: Python 3.11 ou mais novo, Flask com templates Jinja, `requests` e `pytest`, sem framework de front-end e sem banco de dados.
+- Dependência `tzdata`: no Windows, o `zoneinfo` não traz a base de fusos e `ZoneInfo("America/Sao_Paulo")` falha sem esse pacote. Como o trio usa Windows, ele entra no `requirements.txt`. Um `conftest.py` vazio na raiz faz `pytest -q` encontrar o pacote `validador` sem precisar de `python -m pytest`.
 - Ordem de construção: uma funcionalidade por vez, na ordem das specs: SPEC-001 (consulta à Receita Federal), SPEC-002 (validação do fornecedor) e SPEC-003 (interface web).
 
 ## Alternativas consideradas
