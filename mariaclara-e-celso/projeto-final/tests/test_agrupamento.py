@@ -310,3 +310,10 @@ def test_texto_do_tempo_relativo_combina_com_o_grupo():
         assert tempo_relativo(e, AGORA).startswith("até ")
     for e in visao.proximos:
         assert tempo_relativo(e, AGORA).startswith("em ")
+
+
+def test_atrasada_ha_menos_de_1_minuto():
+    # Decisão da dupla para a pergunta em aberto 1 da spec.
+    e = entrega(1, "Cálculo II", "Lista 3", date(2026, 12, 8), time(9, 59, 30))
+
+    assert tempo_relativo(e, AGORA) == "venceu há menos de 1 minuto"

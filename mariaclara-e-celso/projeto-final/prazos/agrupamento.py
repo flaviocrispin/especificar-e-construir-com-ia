@@ -56,6 +56,8 @@ def tempo_relativo(entrega: Entrega, agora: datetime) -> str:
         if horas >= 1:
             return f"venceu há {horas} {'hora' if horas == 1 else 'horas'}"
         minutos = decorrido // timedelta(minutes=1)
+        if minutos == 0:
+            return "venceu há menos de 1 minuto"
         return f"venceu há {minutos} {'minuto' if minutos == 1 else 'minutos'}"
 
     if prazo.date() == agora.date():  # Hoje: horário-limite
