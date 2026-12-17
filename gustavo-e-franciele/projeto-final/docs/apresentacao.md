@@ -1,6 +1,6 @@
 # Roteiro da apresentação: FechaTurno (18/12/2026)
 
-> Rascunho: Franciele (Pessoa A), 16/12/2026; refeito em 17/12 para as telas em lista (D25, D26) e a suíte de 513 testes. Revisão: Gustavo (Pessoa B), pendente; no plano, o roteiro (G5) é dele.
+> Rascunho: Franciele (Pessoa A), 16/12/2026; refeito em 17/12 para as telas em lista (D25, D26) e a suíte de 517 testes. Revisão: Gustavo (Pessoa B), pendente; no plano, o roteiro (G5) é dele.
 > Formato do professor (`../feedback-laboratorio.md`): **4 minutos de apresentação e 1 de perguntas**, nesta ordem:
 > 1. problema e funcionalidade, com o protótipo (30 s);
 > 2. demonstração rápida;
@@ -22,7 +22,7 @@
 | 5 | O que faríamos diferente | 3:15–4:00 | os dois | — |
 | | Perguntas | 4:00–5:00 | os dois | — |
 
-**Por que o `pytest` começa no segundo 0:** a suíte inteira leva quase 2 minutos (513 testes e 1min41s no computador da Franciele em 17/12; cada teste de conta gera um hash de senha). Começando junto com a fala, a saída fica pronta sem ninguém esperar, e continua sendo a suíte inteira, rodando ao vivo na frente da turma.
+**Por que o `pytest` começa no segundo 0:** a suíte inteira leva quase 2 minutos (517 testes; 513 levaram 1min41s no computador da Franciele em 17/12; cada teste de conta gera um hash de senha). Começando junto com a fala, a saída fica pronta sem ninguém esperar, e continua sendo a suíte inteira, rodando ao vivo na frente da turma.
 
 **Por que os testes vêm depois da decisão:** na ordem do professor, os testes começariam em 1:50, com só 9 segundos de folga, e num computador mais lento a turma veria a suíte ainda rodando. Em 2:45, a folga passa de 1 minuto. O roteiro do professor é uma sugestão, e as cinco partes continuam todas lá.
 
@@ -110,7 +110,7 @@ Na tela: o `revisao.md`, em "Rejeitado", item 2.
 
 Na tela: o terminal 2, com a saída pronta.
 
-> "Esta é a suíte inteira, que começou a rodar quando a gente começou a falar: 513 testes passando. Toda regra nasceu de um teste que falhava antes: no histórico, cada `feat` vem depois de um `test`. Os valores esperados são calculados à mão, a partir dos exemplos do PRD, e nunca com a própria função."
+> "Esta é a suíte inteira, que começou a rodar quando a gente começou a falar: 517 testes passando. Toda regra nasceu de um teste que falhava antes: no histórico, cada `feat` vem depois de um `test`. Os valores esperados são calculados à mão, a partir dos exemplos do PRD, e nunca com a própria função."
 
 Se o número mudar até lá, falar o número que estiver na tela.
 
