@@ -53,7 +53,7 @@
 
 ### Fase 3: Tipos de Compra (Configuração)
 
-- [ ] **T04 — Ler os tipos de compra do TOML (CA-04.1)**
+- [x] **T04 — Ler os tipos de compra do TOML (CA-04.1)**
   - **Arquivos:** `tests/test_config.py`, `validador/config.py`
   - **Ação:** Usando `tmp_path`, gravar um TOML com `[limpeza]`, `nome = "Limpeza"` e `cnaes = ["4649-4/08", "8121-4/00"]`. Conferir que `carregar_tipos(arquivo)["limpeza"] == TipoCompra("limpeza", "Limpeza", frozenset({"4649408", "8121400"}))`.
   - **Critério Red:** Confirmar a falha de `carregar_tipos` ausente.
