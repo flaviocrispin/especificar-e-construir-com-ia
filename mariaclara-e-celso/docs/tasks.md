@@ -184,7 +184,7 @@
   - **Critério Green:** expressão regular `\d{2}/\d{2}/\d{4} \d{2}:\d{2}` com `fullmatch`, e `datetime(...)` dentro de `try` para validar a data. `EntradaInvalida` é criada em `modelo.py`.
   - **Commit:** `feat: lê a opção --agora no horário da Bahia (T14)`
 
-- [ ] **T15 — Converter `Entrega` de e para `dict`**
+- [x] **T15 — Converter `Entrega` de e para `dict`**
   - **Arquivos:** `tests/test_modelo.py`, `prazos/modelo.py`
   - **Ação:** Testes de ida e volta (`de_dict(para_dict(e)) == e`), do formato de `dueAt` (`"2026-12-12T23:59:00-03:00"`) e de `de_dict` levantando erro quando falta um campo, quando um tipo está errado (por exemplo, `id` como texto) e quando o `dueAt` não tem fuso.
   - **Critério Red:** `ImportError` de `de_dict`.
