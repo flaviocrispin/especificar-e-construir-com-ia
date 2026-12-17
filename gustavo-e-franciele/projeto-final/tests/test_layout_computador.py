@@ -73,3 +73,40 @@ def test_salvar_e_remover_no_celular_continuam_como_antes():
     # Fora da regra de computador não existe nenhuma regra de .acoes-peca.
     fora = re.sub(r"@media[^{]*\{(?:[^{}]*\{[^}]*\})*[^{}]*\}", "", CSS)
     assert ".acoes-peca" not in fora
+
+
+def _todas_as_regras(seletor):
+    """Junta as declarações de todas as regras do seletor nas regras de computador, na ordem do arquivo."""
+    texto = ""
+    for bloco in _blocos_de_computador():
+        for achou in re.finditer(r"(?:^|\})\s*" + re.escape(seletor) + r"\s*\{([^}]*)\}", bloco):
+            texto += achou.group(1)
+    return texto
+
+
+def test_botoes_do_computador_tem_o_mesmo_tamanho_e_ficam_no_centro():
+    # D27: todo botão de ação com 220 px de largura e 54 px de altura, no centro.
+    botao = _regra("main .botao.botao")
+    assert "width: 220px" in botao
+    assert "min-height: 54px" in botao
+    assert "justify-self: center" in botao and "margin-inline: auto" in botao
+    assert "align-self: center" in botao  # não estica na altura dentro de grades
+    assert "justify-content: center" in _regra("main .acoes")
+    assert "justify-items: center" in _regra("main .barra-acao")
+    # o "Apagar" da confirmação também segue o padrão
+    assert "width: 220px" in _regra("main .confirmar form .botao.perigo")
+
+
+def test_nenhuma_regra_de_computador_encosta_botao_a_esquerda():
+    for seletor in (".botao", ".acoes", ".barra-acao"):
+        regras = _todas_as_regras(seletor)
+        assert "justify-self: start" not in regras
+        assert "justify-content: start" not in regras
+        assert "justify-items: start" not in regras
+
+
+def test_botoes_ficam_depois_das_regras_gerais():
+    # A regra dos botões vem no fim do arquivo, para valer sobre as regras de cada tela
+    # (ex.: o "Ver relatório" esticado no painel e o "Cancelar" esticado na confirmação).
+    assert CSS.rindex("main .botao.botao") > CSS.rindex(".botao.no-painel")
+    assert CSS.rindex("main .botao.botao") > CSS.rindex(".confirmar > form, .confirmar > .botao")
