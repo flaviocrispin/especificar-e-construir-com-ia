@@ -1,6 +1,8 @@
-# Design doc — Chatbot de consulta às regras (`/agent`)
+# Design doc — Chatbot de consulta às regras (TraceBot)
 
 > Requisitos: [`docs/prd.md`](./prd.md). Este documento trata do **como**; os critérios de aceite são referenciados pelo identificador (ex.: CA6.5) e não são repetidos aqui.
+>
+> **Revisão de 2026-12-16:** a página `/agent` virou o painel flutuante **TraceBot**, com uma conversa por sessão e cota semanal. As decisões dessa revisão estão na §4.6; as seções anteriores foram ajustadas onde mudaram.
 
 ## 1. Contexto e escopo
 
@@ -19,8 +21,8 @@ Este design adiciona uma feature `agent` nas duas pontas. Ela responde perguntas
 
 - Escolher o provedor ou o modelo de LLM.
 - Busca semântica (embeddings). O tamanho previsto da base não justifica isso agora.
-- Persistir conversas ou métricas de uso em banco.
-- Resolver a identificação robusta de sessão sem autenticação (ver §6).
+- Persistir conversas, métricas de uso ou a cota semanal em banco.
+- Resolver a identificação robusta de quem pergunta sem autenticação (ver §6).
 
 ## 4. Design
 
@@ -28,8 +30,9 @@ Este design adiciona uma feature `agent` nas duas pontas. Ela responde perguntas
 
 ```mermaid
 flowchart LR
-    UI[/agent<br/>React/] -->|POST /api/agent/messages| C[agent controller]
-    C --> L[Limiter<br/>sessão + global]
+    UI[TraceBot flutuante<br/>React/] -->|POST /api/agent/messages| C[agent controller]
+    UI -->|GET /api/agent/quota| C
+    C --> L[Limiter<br/>semana + IP + global]
     C --> R[Retriever<br/>BM25 em memória]
     R --> K[(knowledge/*.md<br/>carregado no boot)]
     C --> P[LLM adapter]
@@ -45,8 +48,8 @@ flowchart LR
 
 ### 4.3 Fluxo de uma pergunta
 
-1. **Validação:** o controller recebe `{ conversationId, question, history[] }` e o cabeçalho `X-Agent-Session`. Ele valida o tamanho da pergunta e corta o `history` nas últimas 10 trocas, o que limita o custo da memória.
-2. **Limites:** o `Limiter` confere a cota da sessão e o teto global diário (§6). A cota **só é debitada quando a resposta dá certo** (CA6.5).
+1. **Validação:** o controller recebe `{ conversationId, question, history[] }` e o cabeçalho `X-Agent-Client` (até 16/12, `X-Agent-Session`; ver §4.6). Ele valida o tamanho da pergunta e corta o `history` nas últimas 10 trocas, o que limita o custo da memória.
+2. **Limites:** o `Limiter` confere a cota semanal do navegador, a cota por IP e o teto global diário (§6). A cota **só é debitada quando a resposta dá certo** (CA6.5).
 3. **Recuperação:** o `Retriever` monta a consulta com a pergunta mais a última pergunta do histórico, para resolver referências como "dela" (CA2.1), e devolve os 5 trechos mais relevantes acima de um score mínimo. Se nenhum trecho passar do corte, a resposta padrão de "fora da base" é devolvida **sem chamar o LLM**.
 4. **Geração:** o adaptador recebe um system prompt fixo, os trechos delimitados com seus `id` e o histórico. Nenhuma tool é declarada. O modelo deve responder em JSON: `{ answer, sourceIds[], coverage: "full" | "partial" | "none", suggestedRoute? }`.
 5. **Validação da resposta:**
@@ -54,7 +57,7 @@ flowchart LR
    - Uma resposta `full` ou `partial` sem fonte válida é trocada pela recusa padrão.
    - `suggestedRoute` precisa estar numa lista de rotas permitidas.
    - Os rótulos das fontes exibidos ao usuário vêm do **frontmatter**, nunca do texto do modelo.
-6. **Retorno:** `{ answer, sources[{id,title,route}], coverage, remaining }`.
+6. **Retorno:** `{ answer, sources[{id,title,route}], coverage, remaining, resetsAt }`.
 
 Timeout: o servidor aborta a chamada ao LLM em 50 s (`AbortController`) e responde `504`. O cliente usa 60 s para cobrir a rede.
 
@@ -64,13 +67,41 @@ Interface única `generate({ system, messages, signal }) → { text, usage }`. A
 
 ### 4.5 Frontend
 
-- **Estrutura:** a feature fica em `features/agent/` (`pages/AgentPage`, `components/`, `services/agentApi.js`) e a rota `/agent` entra no layout logado.
-- **Estado:** um store Zustand com o middleware `persist` sobre `sessionStorage`, que guarda as conversas, o `sessionId` (UUID) e o restante da cota. O store assina `identityStore` e se limpa quando a identidade muda (CA5.3). O `sessionStorage` já se apaga ao fechar a aba (CA5.2).
-- **Contador:** o restante de perguntas exibido vem sempre do `remaining` do servidor. O contador local é só otimista.
+- **Estrutura:** a feature fica em `features/agent/` (`components/AgentLauncher`, `components/AgentPanel`, `components/AgentMessage`, `services/agentApi.js`). Não há rota: o botão flutuante é montado no layout logado (§4.6).
+- **Estado:** um store Zustand com o middleware `persist` sobre `sessionStorage`, que guarda a conversa única e o restante da cota. O store assina `identityStore` e se limpa quando a identidade muda (CA5.3). O `sessionStorage` já se apaga ao fechar a aba (CA5.2). O código anônimo do navegador fica fora desse store, em `localStorage` (§4.6).
+- **Contador:** o restante de perguntas e a data de renovação exibidos vêm sempre do servidor (`remaining` e `resetsAt`).
 - **Renderização:**
    - Markdown sem HTML bruto (`react-markdown` sem `rehype-raw`, com links restritos a rotas internas).
    - As fontes são renderizadas a partir de `sources[]` estruturado, nunca a partir do texto do modelo (CA8.5).
-- **Cold start:** ao entrar em `/agent`, a página reaproveita `apiReadiness.js` para aquecer a API antes da primeira pergunta.
+- **Cold start:** na primeira abertura do painel, ele reaproveita `apiReadiness.js` para aquecer a API antes da primeira pergunta (CA7.5).
+
+### 4.6 TraceBot flutuante e cota semanal (revisão de 2026-12-16)
+
+**Interface**
+
+- **Botão sempre presente, painel carregado sob demanda.** `AgentLauncher` é montado no `SharedLayout` (telas do sistema) e não no `PublicLayout` (CA10.1). Ele é leve: não importa `agentApi` nem o painel. Na primeira vez em que é clicado, carrega `AgentPanel` com `React.lazy`. Antes disso não há nenhuma requisição ao assistente (CA10.9).
+- **Painel montado depois da primeira abertura.** Minimizar só esconde o painel (`hidden`), sem desmontá-lo. Assim uma resposta em andamento continua quando o painel é minimizado, e o botão mostra o indicador de carregamento ou de resposta nova (CA10.7). Como o `SharedLayout` não é desmontado ao trocar de rota, o painel e a conversa continuam abertos entre telas (CA10.3, CA5.1).
+- **Não modal.** O painel é `position: fixed`, sem overlay e sem bloquear o foco do resto da página. A semântica é de diálogo não modal (`role="dialog"`, `aria-modal="false"`). Esc dentro do painel minimiza e devolve o foco ao botão (CA10.4).
+- **Rolagem.** O painel tem altura fixa (cerca de 600 px, limitada pela altura da janela). A lista de mensagens é a única área rolável (`min-h-0 flex-1 overflow-y-auto`). Na página antiga, a área de conversa tinha só altura mínima: crescia com as mensagens e nunca rolava, e o `overscroll-contain` prendia a roda do mouse (CA10.5).
+- **Celular.** Até 640 px, o painel ocupa a tela inteira (CA10.8).
+- **Sem rota.** A rota `/agent`, o item do menu e `AgentPage.jsx` saem. `/agent` cai na rota coringa e mostra a página de não encontrado (CA10.10).
+
+**Conversa única**
+
+- O store guarda uma única `conversation` com `id`, mensagens e contagem. "Reiniciar sessão" troca o `id` e apaga as mensagens (CA5.4). O `history` enviado vem só dessa conversa.
+
+**Cota semanal**
+
+- **Quem é contado.** O navegador gera um UUID, guardado em `localStorage` (`audittrace-agent-client`), e o envia no cabeçalho `X-Agent-Client`. Esse código não muda ao fechar a aba, trocar a identidade ou reiniciar a sessão (CA6.10) e não carrega dados pessoais nem o `actorId` (CA9.3).
+- **Janela.** O `Limiter` guarda, por código, `{ windowStart, completed, pending }`. A janela começa no primeiro `commit()` e dura 7 dias. Ao reservar ou consultar, uma janela vencida volta a zero (CA6.9). O limite vem de `AGENT_WEEKLY_LIMIT` (padrão 150), e a duração é fixa no código.
+- **Contrato.** Toda resposta `200` traz `remaining` e `resetsAt` (ISO 8601, ou `null` antes da primeira pergunta). A cota esgotada devolve `429 AGENT_WEEKLY_LIMIT` com `details.resetsAt` (CA6.4). `GET /api/agent/quota` devolve `{ limit, remaining, resetsAt }` sem chamar o LLM nem debitar nada; o painel o chama ao abrir (CA6.3).
+- **Memória, não banco.** A contagem fica em memória para manter a feature sem caminho de escrita (§2). Se o processo reiniciar, a contagem recomeça. Numa proposta comercial, a cota ficaria numa tabela ligada a um usuário autenticado (registrado em `revisao.md`).
+
+| Alternativa para a cota | Por que não |
+| :--- | :--- |
+| Contar pela identidade simulada (`actorId`) | No ambiente público, todos que escolhem a mesma identidade dividiriam a cota; e o `actorId` passaria a circular pela feature. |
+| Contar só por IP | Redes compartilhadas (empresa, faculdade) dividiriam 150 perguntas. A cota por IP continua existindo como proteção por hora. |
+| Guardar a contagem no Supabase | Criaria um caminho de escrita na feature, contra o somente leitura por construção (§2 e Constituição). |
 
 ## 5. Alternativas consideradas
 
@@ -86,8 +117,8 @@ Interface única `generate({ system, messages, signal }) → { text, usage }`. A
 ### Segurança
 
 - **Prompt injection:** o modelo não tem tools, conexão de banco nem acesso às outras features. O pior resultado possível de uma injeção é **texto ruim**, e o validador (§4.3, passo 5) descarta respostas sem fonte válida. Os trechos da base vão delimitados e marcados como dados no prompt.
-- **Abuso e custo:** o limite de sessão é contornável, porque o `sessionId` é gerado pelo cliente. Por isso há três camadas:
-   - cota por `sessionId`
+- **Abuso e custo:** a cota semanal é contornável, porque o código do navegador é gerado pelo cliente (basta limpar o `localStorage`). Por isso há três camadas:
+   - cota semanal por código do navegador
    - cota por IP (janela de 1 h)
    - **teto global diário** de chamadas ao LLM, que, ao ser atingido, devolve `429` com uma mensagem amigável
 
@@ -106,7 +137,7 @@ Interface única `generate({ system, messages, signal }) → { text, usage }`. A
 
 - **Log estruturado por requisição**, sem o texto da pergunta nem da resposta:
    - `requestId`
-   - hash do `sessionId`
+   - hash do código do navegador (até 16/12, do `sessionId`)
    - latência total e do LLM
    - tokens de entrada e saída
    - `coverage` e `sourceIds`

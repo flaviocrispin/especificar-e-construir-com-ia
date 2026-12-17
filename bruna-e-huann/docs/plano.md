@@ -1,10 +1,10 @@
-# Plano técnico — Assistente de regras (`/agent`)
+# Plano técnico — TraceBot, o Assistente de regras
 
 | Campo   | Valor                                                                 |
 | :------ | :-------------------------------------------------------------------- |
 | Produto | AuditTrace                                                            |
-| Feature | Assistente de regras                                                  |
-| Data    | 2026-12-16                                                            |
+| Feature | TraceBot — Assistente de regras                                       |
+| Data    | 2026-12-16 · revisado no mesmo dia para o painel flutuante (§5)       |
 | Autores | Bruna e Huann                                                         |
 | Origem  | [`spec.md`](./spec.md) · [`design.md`](./design.md) · [`prd.md`](./prd.md) · [`constitution.md`](./constitution.md) |
 
@@ -16,12 +16,13 @@ Os critérios de aceite são citados pelo identificador da [`spec.md`](./spec.md
 
 ### 1.1 Visão geral
 
-A feature `agent` entra nas duas pontas do monorepo e segue o fluxo **React → Express → dados**. Ela não importa nenhuma outra feature de negócio, nem o cliente Supabase, e é composta apenas em `app.js` (backend) e em `App.jsx` / `navigation.js` (frontend).
+A feature `agent` entra nas duas pontas do monorepo e segue o fluxo **React → Express → dados**. Ela não importa nenhuma outra feature de negócio, nem o cliente Supabase, e é composta apenas em `app.js` (backend) e no `SharedLayout.jsx` (frontend, que monta o botão flutuante).
 
 ```mermaid
 flowchart LR
-    UI["AgentPage<br/>(React + Zustand)"] -->|"POST /api/agent/messages"| CTRL["agentController"]
-    CTRL --> LIM["limiter<br/>sessão, IP e global"]
+    UI["AgentLauncher + AgentPanel<br/>(React + Zustand)"] -->|"POST /api/agent/messages"| CTRL["agentController"]
+    UI -->|"GET /api/agent/quota"| CTRL
+    CTRL --> LIM["limiter<br/>semana, IP e global"]
     CTRL --> ACT{"Pedido de ação?"}
     ACT -->|"sim"| REF["Recusa fixa<br/>(sem LLM)"]
     ACT -->|"não"| RET["retriever<br/>BM25 em memória"]
@@ -39,7 +40,7 @@ flowchart LR
 | `knowledge/*.md` | Base de conhecimento: `R01.md`–`R04.md` e `iso-27001-referencias.md`. Frontmatter `id`, `title`, `kind` (`rule` \| `reference` \| `faq`), `refs` e `route`; corpo dividido em seções `##`. |
 | `knowledgeBase.js` | `loadKnowledgeBase()` lê os arquivos no boot, valida o frontmatter (campo desconhecido, duplicado, vazio ou ausente; `kind` e `route` inválidos) e quebra cada documento em trechos por seção. Arquivo inválido, seção vazia ou base vazia derrubam a inicialização. |
 | `retriever.js` | `retrieveKnowledge(knowledge, query, { limit = 5, minScore = 0 })`: BM25 (`k1 = 1.2`, `b = 0.75`) sobre `id`, `title`, `refs` e texto, com normalização sem acentos em `pt-BR`. |
-| `limiter.js` | `createAgentLimiter({ env, now })` com três camadas em memória: 30 perguntas por sessão, `AGENT_IP_LIMIT_PER_HOUR` (padrão 60, janela de 1 h) e `AGENT_GLOBAL_DAILY_LIMIT` (padrão 500 chamadas ao LLM, zerando à meia-noite UTC). Usa **reserva** (`reserveRequest`) com `commit()` em caso de sucesso e `release()` em caso de falha. |
+| `limiter.js` | `createAgentLimiter({ env, now })` com três camadas em memória: `AGENT_WEEKLY_LIMIT` perguntas (padrão 150) por código do navegador numa janela de 7 dias que começa no primeiro `commit()` (até 16/12: 30 por sessão), `getQuota(clientId)` para leitura sem débito, `AGENT_IP_LIMIT_PER_HOUR` (padrão 60, janela de 1 h) e `AGENT_GLOBAL_DAILY_LIMIT` (padrão 500 chamadas ao LLM, zerando à meia-noite UTC). Usa **reserva** (`reserveRequest`) com `commit()` em caso de sucesso e `release()` em caso de falha. |
 | `llmAdapter.js` | Porta `generate({ system, messages, signal }) → { text, usage }`. `getLlmProviderName` usa `fake` no modo `--demo` sem `LLM_API_KEY`; fora disso lê `LLM_PROVIDER`. A implementação `fake` é determinística e monta a resposta a partir dos trechos recebidos. Provedor não configurado gera `LlmAdapterConfigurationError`. |
 | `responseValidator.js` | `validateGeneratedResponse({ text, retrievedChunks })`: exige JSON com só `answer`, `sourceIds`, `coverage` e `suggestedRoute`; `sourceIds` precisa ser subconjunto dos trechos enviados; `full`/`partial` sem fonte válida vira `DEFAULT_REFUSAL`; `suggestedRoute` precisa estar em `AGENT_ALLOWED_ROUTES`; `title`, `route` e `excerpt` das fontes vêm da base. |
 | `agentController.js` | Orquestra o fluxo da §1.4, aplica timeout no LLM e registra o log estruturado. |
@@ -50,44 +51,49 @@ flowchart LR
 
 **`POST /api/agent/messages`**
 
-- Cabeçalho obrigatório: `X-Agent-Session` (UUID gerado pelo cliente, até 128 caracteres).
+- Cabeçalho obrigatório: `X-Agent-Client` (UUID gerado pelo navegador e guardado em `localStorage`, até 128 caracteres). Substitui o `X-Agent-Session` da versão em página.
 - Corpo: `{ conversationId: string, question: string (1–500), history: { role: 'user' | 'assistant', content: string }[] }`.
-- Sucesso `200`: `{ data: { answer, sources: [{ id, title, route, excerpt }], coverage: 'full' | 'partial' | 'none', remaining, suggestedRoute? } }`.
+- Sucesso `200`: `{ data: { answer, sources: [{ id, title, route, excerpt }], coverage: 'full' | 'partial' | 'none', remaining, resetsAt, suggestedRoute? } }`. `resetsAt` é ISO 8601.
 
 | Status | `code` | Quando |
 | :--- | :--- | :--- |
 | `400` | `VALIDATION_ERROR` | Cabeçalho ausente, `conversationId` vazio, pergunta vazia ou acima de 500 caracteres, `history` malformado |
 | `413` | `PAYLOAD_TOO_LARGE` | Corpo acima do limite do Express |
-| `429` | `AGENT_SESSION_LIMIT` · `AGENT_IP_LIMIT` · `AGENT_GLOBAL_LIMIT` | Cota da sessão, do IP ou teto diário atingidos |
+| `429` | `AGENT_WEEKLY_LIMIT` · `AGENT_IP_LIMIT` · `AGENT_GLOBAL_LIMIT` | Cota semanal (com `details.resetsAt`), do IP ou teto diário atingidos |
 | `502` | `AGENT_PROVIDER_ERROR` | Falha do provedor de LLM |
 | `503` | `AGENT_PROVIDER_UNAVAILABLE` | Provedor não configurado fora do modo demo |
 | `504` | `AGENT_TIMEOUT` | LLM não respondeu em 50 s |
 
 **`GET /api/agent/health`** → `{ data: { provider, documentCount, globalLimitReached } }`.
 
+**`GET /api/agent/quota`** (cabeçalho `X-Agent-Client`) → `{ data: { limit, remaining, resetsAt } }`, com `resetsAt: null` antes da primeira pergunta da janela. Não chama o LLM nem debita. Cabeçalho ausente → `400 VALIDATION_ERROR`.
+
 ### 1.4 Fluxo de uma pergunta
 
 1. **Validação** do cabeçalho e do corpo; `history` é cortado nas últimas 20 mensagens (10 trocas). → CA6.7
-2. **Reserva de cota** no `limiter` (sessão e IP). → CA6.4, CA6.8
+2. **Reserva de cota** no `limiter` (semana do navegador e IP). → CA6.4, CA6.8, CA6.9
 3. **Pedido de ação** (verbos como aprove, apague, exclua, altere, também em formas como "pode aprovar") é detectado antes da busca e recebe a recusa fixa "Não posso executar ações nem alterar dados do AuditTrace…", com `suggestedRoute` para `/compras` ou `/politicas-e-padroes`. O LLM não é chamado. → CA8.1
 4. **Busca**: consulta = última pergunta do usuário no histórico + pergunta atual. Sem trechos acima do corte, devolve `DEFAULT_REFUSAL` sem chamar o LLM; se a pergunta citar compra/pedido com status, número ou `#id`, sugere `/compras`. → CA2.1, CA3.1, CA3.2, CA3.4
 5. **Teto global**: `recordLlmCall()` antes de cada chamada ao modelo. → CA6.8
 6. **Geração**: system prompt fixo em português, que marca os trechos (serializados em JSON) como dados e não como instruções e exige resposta em JSON. `messages` = histórico + pergunta. **Nenhuma tool** é enviada. Timeout por `AbortController` em 50 s. → CA8.2
 7. **Validação da resposta** (§1.2, `responseValidator`). → CA1.2, CA1.3, CA3.3, CA8.4
 8. **Débito**: `commit()` em toda resposta `200`, inclusive recusas; `release()` em qualquer erro. → CA6.5, CA6.6
-9. **Log** em JSON, uma linha por requisição, com `requestId`, hash SHA-256 truncado do `sessionId`, latência total e do LLM, tokens, `coverage`, `sourceIds` e desfecho (`ok`, `out_of_scope`, `rejected_no_source`, `timeout`, `limit`, `provider_error`). Sem o texto da pergunta ou da resposta. → CA9.2
+9. **Log** em JSON, uma linha por requisição, com `requestId`, hash SHA-256 truncado do código do navegador, latência total e do LLM, tokens, `coverage`, `sourceIds` e desfecho (`ok`, `out_of_scope`, `rejected_no_source`, `timeout`, `limit`, `provider_error`). Sem o texto da pergunta ou da resposta. → CA9.2
 
 ### 1.5 Frontend — `src/frontend/src/features/agent/`
 
 | Módulo | Responsabilidade |
 | :--- | :--- |
 | `contracts.js` | Tipos JSDoc do contrato, `AGENT_API_PATHS`, `AGENT_SESSION_HEADER` e `AGENT_ALLOWED_ROUTES` (espelho da lista do backend). |
-| `services/agentApi.js` | `sendAgentMessage` e `getAgentHealth` sobre o `apiClient` compartilhado, com timeout de 60 s no cliente e `signal` para cancelamento. |
-| `storeFactory.js` / `agentStore.js` | Store Zustand com `persist` em `sessionStorage`: conversas (máximo 5), conversa ativa, `sessionId` (UUID) e `remaining`. Assina `identityStore` e limpa tudo ao trocar a identidade ou sair. Monta o `history` apenas da conversa ativa. → CA2.2, CA4.\*, CA5.\* |
-| `pages/AgentPage.jsx` | Rota `/agent` (carregada sob demanda no layout logado e listada em `navigation.js` como "Assistente de regras"). Lista de conversas com "Nova conversa" que reaproveita uma conversa vazia, campo com `maxLength = 500`, contadores de caracteres e de perguntas restantes, aviso de dados pessoais, skeleton, erro com "Tentar novamente" reenviando o mesmo payload e aquecimento da API via `shared/api/apiReadiness.js` ao montar. → CA4.\*, CA6.1–CA6.4, CA7.\*, CA9.1 |
+| `services/agentApi.js` | `sendAgentMessage`, `getAgentQuota` e `getAgentHealth` sobre o `apiClient` compartilhado, com timeout de 60 s no cliente, `signal` para cancelamento e o cabeçalho `X-Agent-Client`. |
+| `services/agentClientId.js` | `getAgentClientId(storage = localStorage)`: lê ou cria o UUID anônimo do navegador. Não é apagado por identidade nem por "Reiniciar sessão". → CA6.10, CA9.3 |
+| `storeFactory.js` / `agentStore.js` | Store Zustand com `persist` em `sessionStorage`: **uma** conversa (`id`, mensagens, contagem), `remaining` e `resetsAt`, e estado de interface não persistido (`isOpen`, `activity`: `idle` \| `loading` \| `unread`). `resetSession()` apaga a conversa e gera novo `id`. Assina `identityStore` e limpa a conversa ao trocar a identidade ou sair. → CA5.\* |
+| `quotaPresentation.js` | Funções puras que formatam o contador ("138 de 150 perguntas restantes nesta semana · renova em 5 dias"), o aviso de limite e o destaque com 15 ou menos. → CA6.3, CA6.4, CA6.11 |
+| `components/AgentLauncher.jsx` | Botão flutuante com a Trace, montado no `SharedLayout`. Carrega `AgentPanel` com `React.lazy` no primeiro clique e depois só alterna a visibilidade. Mostra indicador de carregamento ou de resposta nova quando minimizado. → CA10.1, CA10.7, CA10.9 |
+| `components/AgentPanel.jsx` | Substitui `pages/AgentPage.jsx`. Painel não modal (`role="dialog"`, `aria-modal="false"`) com cabeçalho "TraceBot · Assistente de regras", avatar da Trace, "Minimizar" e "Reiniciar sessão" com confirmação; lista de mensagens com altura fixa e rolagem própria; campo com `maxLength = 500`, contadores e aviso de dados pessoais; skeleton, erro com "Tentar novamente"; aquecimento da API e leitura da cota na primeira abertura; Esc minimiza; tela cheia até 640 px. → CA5.4, CA5.5, CA6.1–CA6.4, CA7.\*, CA9.1, CA10.2–CA10.8 |
 | `components/AgentMessage.jsx` | Renderiza `answer` com `react-markdown` sem `rehype-raw`, com links restritos a `AGENT_ALLOWED_ROUTES`; aviso "Parte da pergunta está fora da base." para `partial`; seção **Fontes** em `<details>` (primeira aberta na resposta mais recente) a partir de `sources[]`; recusa com sugestões clicáveis e link para `suggestedRoute`. → CA1.2, CA3.1–CA3.3, CA8.3, CA8.4 |
 
-O contador de perguntas exibido vem sempre do `remaining` devolvido pelo servidor.
+O contador de perguntas exibido vem sempre do `remaining` e do `resetsAt` devolvidos pelo servidor. Saem `pages/AgentPage.jsx`, a rota `/agent` em `App.jsx` e o item em `navigation.js` (CA10.10).
 
 ### 1.6 Configuração
 
@@ -95,6 +101,7 @@ O contador de perguntas exibido vem sempre do `remaining` devolvido pelo servido
 | :--- | :--- | :--- | :--- |
 | `LLM_PROVIDER` | backend | `fake` (`.env.example`) | Implementação do adaptador |
 | `LLM_API_KEY` | backend | vazio | Chave do provedor; nunca com prefixo `VITE_` |
+| `AGENT_WEEKLY_LIMIT` | backend | `150` | Cota semanal por navegador |
 | `AGENT_IP_LIMIT_PER_HOUR` | backend | `60` | Cota por IP |
 | `AGENT_GLOBAL_DAILY_LIMIT` | backend | `500` | Teto diário de chamadas ao LLM |
 
@@ -120,8 +127,12 @@ Nenhuma dependência nova no backend. No frontend, `react-markdown` já é tecno
 | 8 | Camada de dados do frontend | `contracts.js`, `services/agentApi.js`, `storeFactory.js` / `agentStore.js` com `sessionStorage` e limpeza por identidade | CA2.2, CA5.\* |
 | 9 | Tela | `AgentPage.jsx`, `AgentMessage.jsx`, rota em `App.jsx`, item em `navigation.js`, aquecimento da API | H4, H6, H7, CA3.1–CA3.3, CA8.3, CA9.1 |
 | 10 | Rastreabilidade e revisão | [`agent-acceptance-traceability.md`](./agent-acceptance-traceability.md), roteiro manual e revisão arquitetural de somente leitura | Todos |
+| 11 | Cota semanal no backend | `limiter.js` com janela de 7 dias e `getQuota`; cabeçalho `X-Agent-Client`; `resetsAt` nas respostas; `429 AGENT_WEEKLY_LIMIT`; `GET /api/agent/quota` | CA6.3, CA6.4, CA6.7, CA6.9, CA6.10 |
+| 12 | Dados do frontend para o painel | `agentClientId.js`, `agentApi.js` com `X-Agent-Client` e `getAgentQuota`, store com conversa única, `resetSession` e estado de interface, `quotaPresentation.js` | CA5.\*, CA6.3, CA6.4, CA6.11, CA9.3 |
+| 13 | Painel flutuante | `AgentLauncher.jsx`, `AgentPanel.jsx`, montagem no `SharedLayout`, remoção da rota, do item de menu e de `AgentPage.jsx` | CA7.5, H10 |
+| 14 | Rastreabilidade e revisão da mudança | Tabela atualizada, roteiro manual do painel, entradas em `revisao.md` | Todos os CA alterados |
 
-As etapas 1 a 7 (backend) não dependem do frontend; as etapas 8 e 9 dependem apenas do contrato da §1.3.
+As etapas 1 a 7 (backend) não dependem do frontend; as etapas 8 e 9 dependem apenas do contrato da §1.3. As etapas 11 a 14 são a revisão de 16/12 (§5): a 12 depende do contrato da 11, e a 13 depende da 12.
 
 ---
 
@@ -138,9 +149,10 @@ Todos rodam com `node:test`, sem rede, usando o adaptador `fake` e dependências
 | `backend/.../agent/llm.test.js` | Adaptador `fake`, seleção de provedor, validador (cobertura parcial, fonte inventada, rota não permitida, norma ausente) |
 | `backend/.../agent/agentRoutes.test.js` | Contrato HTTP completo: sucesso, cada código de erro, recusas sem chamar o LLM, ausência de `tools`, injeção, timeout e erro sem débito de cota |
 | `backend/.../agent/evaluation.test.js` | 30 perguntas com fonte e `coverage` esperados |
-| `frontend/test/agent.test.js` | Isolamento do histórico por conversa, limite de 5 conversas, reaproveitamento da conversa vazia, limpeza ao trocar identidade, cota vinda do servidor, sanitização de HTML/scripts/links |
+| `frontend/test/agent.test.js` | Conversa única e "Reiniciar sessão", código do navegador que sobrevive à identidade e ao reinício, limpeza ao trocar identidade, cota e renovação vindas do servidor, formatação do contador, cabeçalho e textos do painel, botão sem requisições antes do clique, `/agent` sem rota nem item de menu, sanitização de HTML/scripts/links |
+| `frontend/test/agentPanel.browser.test.js` | No navegador real (`AUDITTRACE_BROWSER_BIN`): página utilizável com o painel aberto, painel aberto ao trocar de tela, Minimizar e Esc com foco de volta ao botão, **roda do mouse rolando as mensagens**, nenhuma requisição ao assistente antes do primeiro clique, tela cheia em 640 px |
 
-Comandos, na raiz de `auditTrace/`: `npm run test:backend`, `node --test src/frontend/test/agent.test.js`, `npm run lint` e `npm run format:check`. Todos precisam passar.
+Comandos, na raiz de `auditTrace/`: `npm run test:backend`, `node --test src/frontend/test/agent.test.js`, `npm run lint` e `npm run format:check`. Todos precisam passar. O teste de navegador roda com `AUDITTRACE_BROWSER_BIN` apontando para o Chrome; sem a variável ele é pulado, e o roteiro manual cobre os mesmos passos.
 
 ### 3.2 Verificação manual
 
@@ -159,9 +171,17 @@ Na revisão de código, confirmar que os módulos de produção de `features/age
 | Busca lexical não reconhece sinônimos ou paráfrases | Perguntas válidas recebem recusa | Consulta inclui a pergunta anterior; títulos e `refs` entram no índice; desfecho `out_of_scope` no log sinaliza lacunas; `Retriever` trocável por busca semântica no futuro |
 | Modelo inventa conteúdo ou cita fonte inexistente | Resposta sem fundamento | Validador no servidor aceita só fontes enviadas ao modelo e troca o resto pela recusa padrão (INV-09); rótulos vêm da base |
 | Prompt injection | Texto manipulado | Sem tools, sem banco e sem acesso a outras features: o pior caso é texto ruim, filtrado pelo validador (P2, INV-08) |
-| `sessionId` gerado pelo cliente permite burlar a cota da sessão | Custo de LLM | Cota por IP e teto global diário, ambos no servidor |
-| Contadores em memória zeram ao reiniciar o processo | Cotas reiniciadas antes do previsto | Aceito no ambiente acadêmico (P5); o teto global limita o pior caso |
-| Cold start do Render (até ~75 s) | Primeira pergunta excede o timeout | Aquecimento via `apiReadiness` ao abrir `/agent`; falha não desconta cota e "Tentar novamente" reenvia |
+| Código do navegador gerado pelo cliente permite burlar a cota semanal (limpando o `localStorage`) | Custo de LLM | Cota por IP e teto global diário, ambos no servidor |
+| Contadores em memória zeram ao reiniciar o processo | A cota semanal recomeça antes dos 7 dias (o Render gratuito reinicia ao "acordar") | Aceito no ambiente acadêmico (P5) e registrado em `revisao.md`; o teto global limita o pior caso; numa proposta comercial, a cota iria para um banco com usuário autenticado |
+| Cold start do Render (até ~75 s) | Primeira pergunta excede o timeout | Aquecimento via `apiReadiness` na primeira abertura do painel; falha não desconta cota e "Tentar novamente" reenvia |
+| Botão flutuante pesar em todas as telas | Telas mais lentas | Botão sem `agentApi` nem painel; o painel é carregado com `React.lazy` só no primeiro clique (CA10.9, verificado no teste de navegador) |
+| Painel cobrir conteúdo das telas | Botões ou dados escondidos | Painel recolhível a qualquer momento (Minimizar, Esc) e botão no canto inferior direito |
+
+---
+
+## 5. Revisão de 2026-12-16 — TraceBot flutuante
+
+A spec passou da página `/agent` para o painel flutuante TraceBot, com uma conversa por sessão e cota de 150 perguntas a cada 7 dias (spec §5). Mudaram neste plano: a direção (§1.1), o `limiter` (§1.2), o contrato com `X-Agent-Client`, `resetsAt`, `AGENT_WEEKLY_LIMIT` e `GET /api/agent/quota` (§1.3), os módulos do frontend (§1.5), a configuração (§1.6), as etapas 11 a 14 (§2), os testes (§3.1) e os riscos (§4). As decisões e alternativas estão em [`design.md`](./design.md) §4.6.
 | Detecção de pedido de ação por palavras-chave | Falso positivo recusa uma pergunta legítima | Lista restrita a verbos imperativos e construções "pode/quero que + verbo"; coberta por casos de avaliação |
 | Vazamento de dados pessoais ao provedor | Privacidade | Aviso na tela; `actorId` não é enviado; logs sem texto; provedor real só com não uso para treinamento (Constituição 5.4) |
 | Base editada com frontmatter inválido | Feature quebrada em produção | Validação no boot derruba a inicialização, e a falha aparece no CI antes do deploy |
