@@ -330,3 +330,36 @@ UF e município das 15 empresas atuais (os scores não mudam):
 | Segmento "Tecnologia" | Nenhuma por segmento → removido: as 25 do ranking completo | 1 aviso: "segmento 'Tecnologia' não reconhecido" |
 
 > Na linha de Campinas + Hotelaria, o passo 2 (remover porte) não se aplica, porque não há filtro de porte. Passos que não se aplicam não geram aviso.
+
+## 11. Tarefas
+
+Cada tarefa é pequena: um ciclo Red → Green → Diff, com um commit `test` e um commit `feat`/`fix` (Conventional Commits). O passo a passo de cada uma (arquivos, testes do Red, critério de pronto) está em [`tasks.md`](tasks.md).
+
+| Tarefa | Entrega | Testes |
+|---|---|---|
+| T01 | Projeto Python e pytest | `test_sanidade.py` |
+| T02 | Faixas de aderência: `faixa(score)` | `test_regras.py` |
+| T03 | Porte e capital social (R2) | `test_regras.py` |
+| T04 | Maturidade operacional (R3) | `test_regras.py` |
+| T05 | Aderência do CNAE (R1) | `test_regras.py` |
+| T06 | Validação da análise contextual (R4) | `test_regras.py` |
+| T07 | Gatekeeper e dados incompletos (2.1, HS1, HS7) | `test_score.py` |
+| T08 | Score, composição e alternativa A (2.2, R5, R6, R8) | `test_score.py` |
+| T09 | Ranking, grupos e erros (R7, HS5) | `test_score.py` |
+| T10 | Lista de demonstração com 15 empresas (seção 6) | `test_dados_prospects.py` |
+| T11 | Demonstração no terminal (R9) | `test_cli.py` |
+| T12 | Fechar `revisao.md` | revisão manual |
+| T13 | Segmento do CNAE (refatoração de R1) | `test_regras.py` |
+| T14 | UF, município e macrorregião | `test_busca.py` |
+| T15 | Lista ampliada para 30 empresas (10.2) | `test_dados_prospects.py` |
+| T16 | Filtros exatos e comparação tolerante (R10 a R12) | `test_busca.py` |
+| T17 | Relaxamento com aviso (R13, R14) | `test_busca.py` |
+| T18 | Filtros na demonstração do terminal | `test_cli.py` |
+| T19 | Revisão, evidência e README | revisão manual |
+
+Depois da T19, duas correções do protótipo seguiram o mesmo ciclo, fora do `tasks.md`:
+
+| Correção | Entrega | Testes |
+|---|---|---|
+| P1 | Protótipo (`Main.dc.html`) com a lista e a busca do código | `tests/prototipo/busca.test.mjs`, `tests/test_prototipo.py` |
+| P2 | Redesenho do teste de usabilidade (`Redesenho.dc.html`) com a mesma lista e busca | `tests/prototipo/redesenho.test.mjs` |
