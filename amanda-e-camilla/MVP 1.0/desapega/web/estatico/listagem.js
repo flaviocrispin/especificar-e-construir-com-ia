@@ -159,6 +159,9 @@
         antes > agora ? "-" + Math.round((1 - agora / antes) * 100) + "%" : "Baixou!");
       selo.setAttribute("aria-hidden", "true");
       item.appendChild(selo);
+      Array.prototype.forEach.call(item.querySelectorAll("a, button"), function (alvo) {
+        alvo.tabIndex = -1; // a faixa é aria-hidden: nada nela recebe foco
+      });
       faixa.appendChild(item);
     });
     iniciarRolagem(faixa);
