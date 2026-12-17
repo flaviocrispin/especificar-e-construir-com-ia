@@ -1,8 +1,8 @@
-from datetime import date, datetime, timedelta, timezone
+from datetime import date, datetime, time, timedelta, timezone
 
 import pytest
 
-from prazos.datas import FUSO, ler_agora, ler_data
+from prazos.datas import FUSO, ler_agora, ler_data, ler_horario
 from prazos.modelo import EntradaInvalida
 
 
@@ -87,4 +87,35 @@ def test_ca22_29_de_fevereiro_sem_ano_e_validado_no_ano_escolhido():
 
     assert erro.value.mensagem == (
         'Data inválida: "29/02" seria 29/02/2027, que não existe. Use DD/MM/AAAA ou DD/MM.'
+    )
+
+
+@pytest.mark.parametrize(
+    ("texto", "esperado"),
+    [
+        pytest.param(None, time(23, 59), id="sem_horario_vale_23h59"),
+        pytest.param("09:00", time(9, 0), id="manha"),
+        pytest.param("00:00", time(0, 0), id="meia_noite"),
+        pytest.param("23:59", time(23, 59), id="ultimo_minuto"),
+    ],
+)
+def test_ler_horario_le_hh_mm(texto, esperado):
+    assert ler_horario(texto) == esperado
+
+
+@pytest.mark.parametrize(
+    "texto",
+    [
+        pytest.param("24:00", id="ca23_hora_24"),
+        pytest.param("18h", id="ca23_18h"),
+        pytest.param("9:00", id="hora_com_um_digito"),
+        pytest.param("18:60", id="minuto_60"),
+    ],
+)
+def test_ca23_horario_invalido(texto):
+    with pytest.raises(EntradaInvalida) as erro:
+        ler_horario(texto)
+
+    assert erro.value.mensagem == (
+        f'Horário inválido: "{texto}". Use HH:MM, de 00:00 a 23:59, por exemplo 18:00.'
     )

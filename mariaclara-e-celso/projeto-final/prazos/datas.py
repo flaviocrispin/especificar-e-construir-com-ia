@@ -1,5 +1,5 @@
 import re
-from datetime import date, datetime, timedelta, timezone
+from datetime import date, datetime, time, timedelta, timezone
 
 from prazos.modelo import EntradaInvalida
 
@@ -57,3 +57,21 @@ def ler_data(texto: str, agora: datetime) -> date:
 
 def _data_invalida(texto: str) -> str:
     return f'Data inválida: "{texto}". Use DD/MM/AAAA ou DD/MM, por exemplo 12/12/2026.'
+
+
+_FORMATO_HORARIO = re.compile(r"(\d{2}):(\d{2})")
+
+
+def ler_horario(texto: str | None) -> time:
+    """Lê "HH:MM", de 00:00 a 23:59. Sem horário, a entrega vale até 23:59."""
+    if texto is None:
+        return time(23, 59)
+    partes = _FORMATO_HORARIO.fullmatch(texto)
+    try:
+        if partes is None:
+            raise ValueError(texto)
+        return time(int(partes.group(1)), int(partes.group(2)))
+    except ValueError:  # formato errado, hora 24 ou minuto 60
+        raise EntradaInvalida(
+            f'Horário inválido: "{texto}". Use HH:MM, de 00:00 a 23:59, por exemplo 18:00.'
+        ) from None

@@ -284,7 +284,7 @@
     - `"29/02"` dá `Data inválida: "29/02" seria 29/02/2027, que não existe. Use DD/MM/AAAA ou DD/MM.` (CA22).
   - **Commit:** `feat: lê a data da entrega e escolhe o ano (T24)`
 
-- [ ] **T25 — `ler_horario` (CA23)**
+- [x] **T25 — `ler_horario` (CA23)**
   - **Arquivos:** `tests/test_datas.py`, `prazos/datas.py`
   - **Ação:** `None` dá 23:59; `"09:00"`, `"00:00"` e `"23:59"` são lidos; `"24:00"`, `"18h"`, `"9:00"` e `"18:60"` dão a mensagem do CA23.
   - **Commit:** `feat: lê o horário da entrega (T25)`
