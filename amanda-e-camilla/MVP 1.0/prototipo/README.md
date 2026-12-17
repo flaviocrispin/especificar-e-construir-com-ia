@@ -1,6 +1,6 @@
 # Protótipo do MVP 1.0, Desapega Aí
 
-Protótipo desktop navegável que cobre **só** o escopo do [PRD_v1.0](../docs/PRD_v1.0.md), ou seja, as 10 funcionalidades do MVP (constituição, Art. 1.2). Ele foi feito a partir do protótipo completo (MVP 2.0), tirando o que o [PRD 2.0](../../MVP%202.0/docs/PRD_2.0.md) deixa para a próxima fase.
+Protótipo desktop navegável que cobre **só** o escopo do [PRD_v1.0](../docs/PRD_v1.0.md), ou seja, as 10 funcionalidades do MVP (constituição, Art. 1.2). Ele foi feito a partir do protótipo completo (MVP 2.0), tirando o que o PRD 2.0 deixa para a próxima fase. O protótipo completo e o PRD 2.0 saíram do repositório e ficaram só no histórico do git (até o commit `1a6935f`).
 
 ## Pastas
 

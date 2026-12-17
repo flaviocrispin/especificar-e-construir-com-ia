@@ -10,7 +10,7 @@
 | Princípios | [Constituição](constitution.md) |
 | Processo e agentes | [CLAUDE.md](../../CLAUDE.md) |
 | Produto | [PRD_v1.0](PRD_v1.0.md) |
-| Visão técnica completa | [TechDesign 2.0](../../MVP%202.0/docs/TechDesign_2.0.md), citado abaixo como "TechDesign" |
+| Visão técnica completa | TechDesign 2.0, citado abaixo como "TechDesign". Saiu do repositório e ficou só no histórico do git (até o commit `1a6935f`) |
 
 ## Escopo do laboratório
 
@@ -249,7 +249,6 @@ amanda-e-camilla/
 │   ├── desapega/        código Python: dominio/ (regras puras), dados/ e web/
 │   ├── dados/           anuncios.json e fotos (só dados de teste)
 │   └── tests/           testes pytest, rodados dentro de MVP 1.0/
-└── MVP 2.0/             visão (Fase 2): PRD_2.0, TechDesign e protótipo completo
 ```
 
 **Organização dos testes:**
@@ -396,7 +395,7 @@ Pontos que os outros documentos não definiam, resolvidos da forma mais simples 
 
 ## Anexo B: Como usar os documentos ainda não atualizados
 
-O TechDesign e o protótipo completo (`MVP 2.0/prototipo/`) seguem o PRD v2.1. Eles não precisam ser reescritos para o MVP começar: continuam como referência, com estas regras.
+O TechDesign e o protótipo completo (`MVP 2.0/prototipo/`, os dois só no histórico do git (até o commit `1a6935f`)) seguem o PRD v2.1. Eles não precisam ser reescritos para o MVP começar: continuam como referência, com estas regras.
 
 | Documento | Regra de uso no MVP |
 |---|---|

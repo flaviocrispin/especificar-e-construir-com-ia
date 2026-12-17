@@ -13,7 +13,7 @@ A página "Achados" também mostra, **só como visual**, partes que ainda não f
 
 Cada card mostra foto, nome, preço ou "Doação", condição, bairro e cidade. E-mail, WhatsApp e CEP de quem anuncia nunca aparecem.
 
-> **Para verificação e correção, use somente a pasta `MVP 1.0/`.** A pasta `MVP 2.0/` é só o registro da nossa primeira etapa ([saiba mais](#por-que-existe-a-pasta-mvp-20)).
+> **Para verificação e correção, use somente a pasta `MVP 1.0/`.** A primeira etapa, o MVP 2.0, saiu do repositório e ficou só no histórico do git ([saiba mais](#onde-ficou-o-mvp-20)).
 
 ## Como este README está organizado
 
@@ -317,7 +317,6 @@ amanda-e-camilla/
 │   ├── tests/              testes pytest da listagem e roteiro manual da tela
 │   ├── prototipo/          protótipo navegável
 │   └── pyproject.toml      configuração do projeto e do pytest
-├── MVP 2.0/                registro da primeira etapa (não usar na correção)
 ├── anotacoes-aula.ipynb    anotações e prompts das aulas
 └── feedback-*.md           feedbacks do professor
 ```
@@ -388,14 +387,14 @@ O login é de outra funcionalidade do PRD. Para que o fluxo completo da listagem
 A dupla quis que a página "Achados" já tivesse a cara do protótipo, mesmo com só a listagem funcionando. Por isso, ela mostra partes de outras funcionalidades **sem comportamento**: nada salva, busca ou filtra.
 
 - **Do protótipo do MVP 1.0:** "Favoritos", o menu da conta ("Meus pedidos" e "Meus anúncios"), a busca, os filtros e o coração dos cards. O coração muda de cor ao clicar, mas nada é salvo.
-- **Do protótipo do MVP 2.0, Fase 2:** a faixa "Imperdíveis pra você" e o título "Sugeridos pra você". A faixa mostra os produtos que baixaram de preço, e não só os favoritos (US17). A lista embaixo de "Sugeridos" continua sendo a lista completa (US18).
+- **Do protótipo do MVP 2.0 (hoje só no histórico do git), Fase 2:** a faixa "Imperdíveis pra você" e o título "Sugeridos pra você". A faixa mostra os produtos que baixaram de preço, e não só os favoritos (US17). A lista embaixo de "Sugeridos" continua sendo a lista completa (US18).
 
 O que é prévia, de onde vem cada texto e o que falta para funcionar estão na [spec, seção 5.1](amanda-e-camilla/MVP%201.0/docs/spec.md), e os textos permitidos, no [CLAUDE.md](amanda-e-camilla/CLAUDE.md) ("Textos da prévia visual"). Para "Imperdíveis" e "Sugeridos" funcionarem de verdade, o PRD precisa trazê-los da Fase 2 para o MVP, e "Imperdíveis" depende da funcionalidade de favoritos.
 
-### Por que existe a pasta MVP 2.0
+### Onde ficou o MVP 2.0
 
-> **Atenção: a pasta [`MVP 2.0/`](amanda-e-camilla/MVP%202.0/) não deve ser usada para verificação nem para correção.**
+> **A pasta `MVP 2.0/` foi removida do repositório em 17/12/2026.** Ela continua no histórico do git (até o commit `1a6935f`), mas não faz parte da entrega.
 
 Ela é só um registro da nossa primeira etapa. No início, planejamos um produto maior, com carrinho, pagamento simulado, cálculo de frete, chat do pedido e perfil. Percebemos que esse escopo não cabia no módulo e decidimos dar um passo para trás: voltamos ao MVP 1.0 e, dentro dele, à listagem de produtos.
 
-Guardamos a pasta para mostrar esse caminho e como ideia para o futuro. Nada dela faz parte da entrega atual: o que vale para avaliação está em `MVP 1.0/`. A única exceção é visual: a faixa "Imperdíveis pra você" e o título "Sugeridos pra você" da página "Achados" foram copiados do protótipo do MVP 2.0, sem funcionamento ([saiba mais](#por-que-achados-tem-uma-prévia-visual)).
+Primeiro guardamos a pasta para mostrar esse caminho e como ideia para o futuro. Depois a tiramos do repositório, para que a entrega tenha só o MVP 1.0. Nada dela faz parte da entrega atual: o que vale para avaliação está em `MVP 1.0/`. A única exceção é visual: a faixa "Imperdíveis pra você" e o título "Sugeridos pra você" da página "Achados" foram copiados do protótipo do MVP 2.0, sem funcionamento ([saiba mais](#por-que-achados-tem-uma-prévia-visual)).

@@ -15,7 +15,7 @@ Em caso de conflito, vale o documento que vem primeiro:
 
 Se a Constituição contradisser o PRD_v1.0, o trabalho no ponto em conflito DEVE parar até que a equipe corrija um dos dois. Ninguém DEVE resolver o conflito por conta própria no código.
 
-O PRD v2.1 (só no histórico do git) e o [PRD 2.0](MVP%202.0/docs/PRD_2.0.md) NÃO DEVEM ser usados como fonte de escopo do MVP.
+O PRD v2.1 e o PRD 2.0 (os dois só no histórico do git; o PRD 2.0 até o commit `1a6935f`) NÃO DEVEM ser usados como fonte de escopo do MVP.
 
 ## Textos da prévia visual
 
@@ -41,7 +41,7 @@ A tela da listagem mostra partes de outras specs e da Fase 2 só como visual, se
 | "Busque por jaqueta, berço, livro…", "Buscar" e "Filtros" | Barra de busca | Não (US10 e US11) |
 | "Salvar nos favoritos" e "Tirar dos favoritos" | Rótulo do coração nos cards | Só muda na tela, nada é salvo (US16) |
 
-**Página "Achados", do protótipo do MVP 2.0 (Fluxo 2), Fase 2:**
+**Página "Achados", do protótipo do MVP 2.0 (Fluxo 2, só no histórico do git), Fase 2:**
 
 | Texto | Onde aparece | Funciona? |
 |---|---|---|
