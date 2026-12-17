@@ -153,3 +153,95 @@
 | CA27 | T07, T08 |
 | CA28 | T07 |
 | CA37 | T04, T09 |
+
+---
+
+# Parte 2 — Tarefas: Usar o Organizador pelo Terminal (SPEC-002)
+
+**Baseado em:** `plano.md`, Parte 2
+**Protocolo:** o mesmo da Parte 1 (`Red -> Green -> Diff -> Commit`), com mensagens no padrão do repositório (`feat: ... (T13)`).
+**Ordem:** Etapa A (T13 a T19). As tarefas das Etapas B e C são escritas quando a Etapa A fechar, com `git push` no fim de cada etapa.
+
+### Etapa A: Ver
+
+- [ ] **T13 — `formatar` (CA26, CA14, CA-A1, CA-A3)**
+  - **Arquivos:** `tests/test_formatar.py`, `prazos/agrupamento.py`
+  - **Ação:** Escrever testes que comparam o texto inteiro:
+    - as entregas da seção 1 do protótipo dão exatamente a saída da seção 1 (CA26);
+    - nenhum grupo com entregas dá `"Nenhuma entrega pendente nos próximos 7 dias."` (CA14);
+    - só atrasadas dão o resumo e ATRASADAS, sem HOJE nem PRÓXIMOS 7 DIAS (CA-A1, protótipo, seção 3);
+    - com o "agora" em 02/01/2027 às 10:00, uma atrasada de 20/12/2026 aparece como `20/12 às 23:59, venceu há 13 dias` (CA-A3).
+  - **Critério Red:** `ImportError` de `formatar`.
+  - **Critério Green:** `formatar(visao, agora)`, como na seção 2 do plano (Parte 2).
+  - **Commit:** `feat: formata a visão como no protótipo (T13)`
+
+- [ ] **T14 — `ler_agora` (base do CA41)**
+  - **Arquivos:** `tests/test_datas.py`, `prazos/datas.py`, `prazos/modelo.py`
+  - **Ação:** Casos parametrizados:
+    - `"08/12/2026 10:00"` dá `datetime(2026, 12, 8, 10, 0, tzinfo=FUSO)`;
+    - `"30/02/2026 10:00"`, `"8/12/2026 10:00"`, `"08/12/2026"`, `"08/12/2026 24:00"` e `"amanhã"` levantam `EntradaInvalida` com a mensagem do CA41.
+  - **Critério Red:** `ImportError` de `ler_agora`.
+  - **Critério Green:** expressão regular `\d{2}/\d{2}/\d{4} \d{2}:\d{2}` com `fullmatch`, e `datetime(...)` dentro de `try` para validar a data. `EntradaInvalida` é criada em `modelo.py`.
+  - **Commit:** `feat: lê a opção --agora no horário da Bahia (T14)`
+
+- [ ] **T15 — Converter `Entrega` de e para `dict`**
+  - **Arquivos:** `tests/test_modelo.py`, `prazos/modelo.py`
+  - **Ação:** Testes de ida e volta (`de_dict(para_dict(e)) == e`), do formato de `dueAt` (`"2026-12-12T23:59:00-03:00"`) e de `de_dict` levantando erro quando falta um campo, quando um tipo está errado (por exemplo, `id` como texto) e quando o `dueAt` não tem fuso.
+  - **Critério Red:** `ImportError` de `de_dict`.
+  - **Critério Green:** `para_dict` com `dueAt.isoformat()`. `de_dict` valida os tipos e usa `datetime.fromisoformat`.
+  - **Commit:** `feat: converte entregas de e para o formato do arquivo (T15)`
+
+- [ ] **T16 — `armazenamento.ler`**
+  - **Arquivos:** `tests/test_armazenamento.py`, `prazos/armazenamento.py`, `prazos/modelo.py`
+  - **Ação:** Com `tmp_path`, testar que:
+    - um arquivo inexistente dá `[]`;
+    - um arquivo válido dá as `Entrega`;
+    - JSON quebrado, versão diferente de 1, falta de `"entregas"` e uma entrega inválida levantam `ArquivoIlegivel` com o caminho;
+    - em todos os casos de erro, os bytes do arquivo ficam iguais;
+    - `CAMINHO_PADRAO` termina em `projeto-final/prazos.json`.
+  - **Critério Red:** `ModuleNotFoundError` de `prazos.armazenamento`.
+  - **Critério Green:** `json.loads(caminho.read_text(encoding="utf-8"))` e `de_dict` para cada entrega, com `raise ArquivoIlegivel(caminho) from erro`.
+  - **Commit:** `feat: lê o arquivo de entregas (T16)`
+
+- [ ] **T17 — CLI: ver (CA39, CA-A2, CA14)**
+  - **Arquivos:** `tests/test_cli.py`, `prazos/cli.py`, `prazos/__main__.py`
+  - **Ação:** Testes com `main([...], relogio=...)` e `capsys`:
+    - `--agora "08/12/2026 10:00" --arquivo roteiro.json`, com uma entrega às 09:00, mostra "venceu há 1 hora", qualquer que seja o relógio (CA39);
+    - sem `--agora`, com o relógio em 08/12/2026 às 13:00 em UTC, a saída é igual à de `--agora "08/12/2026 10:00"` (CA-A2);
+    - um arquivo inexistente mostra a mensagem do CA14 com código 0.
+  - **Critério Red:** `ModuleNotFoundError` de `prazos.cli`.
+  - **Critério Green:** `ParserEmPortugues` com `--agora`, `--arquivo` e `--debug`. `main` lê o arquivo, chama `agrupar` e `formatar` e imprime. `__main__.py` chama `main`.
+  - **Commit:** `feat: mostra a visão pelo terminal (T17)`
+
+- [ ] **T18 — CLI: erros da visão (CA41, CA35, CA42, CA38 parte A)**
+  - **Arquivos:** `tests/test_cli.py`, `prazos/cli.py`
+  - **Ação:** Testes:
+    - `--agora "30/02/2026 10:00"` mostra a mensagem do CA41 no stderr, com código 2 (CA41);
+    - um arquivo corrompido mostra a mensagem do protótipo, seção 8, com o caminho, sem `Traceback`, com código 1, e o arquivo fica com os mesmos bytes (CA35);
+    - a mesma situação com `--debug` mostra a mensagem e depois `Traceback` (CA42);
+    - `apagar 3` mostra `Comando desconhecido: "apagar". Os comandos são registrar e concluir. Exemplos no README.`, sem "usage:" nem "error:", com código 2 (CA38 parte A).
+  - **Critério Red:** as mensagens não batem, ou o argparse sai com `SystemExit`.
+  - **Critério Green:** `ErroDeUso`, `ParserEmPortugues.error()` e o tratamento de `EntradaInvalida` e `ArquivoIlegivel` na `main`, com `traceback.print_exc()` só com `--debug`.
+  - **Commit:** `feat: mostra erros da visão em português (T18)`
+
+- [ ] **T19 — Roteiro da demonstração (objetivo O1 do PRD)**
+  - **Arquivos:** `demo/roteiro.json`, `tests/test_roteiro.py`
+  - **Ação:** Montar o `roteiro.json` da jornada da SPEC-002 (resumo "2 atrasadas, 1 para hoje", os três grupos, uma concluída e uma fora da janela). Escrever **à mão, antes de rodar**, o gabarito da saída com `--agora "08/12/2026 10:00"`, e testar `main` contra ele.
+  - **Critério Red:** o arquivo ainda não existe.
+  - **Verificação:** `python -m prazos --agora "08/12/2026 10:00" --arquivo demo/roteiro.json` no terminal, conferindo os acentos.
+  - **Commit:** `test: adiciona o roteiro da demonstração com gabarito (T19)`
+
+## Matriz de Rastreabilidade da Etapa A (critério -> tarefa)
+
+| Critério | Tarefa |
+| :--- | :--- |
+| CA14 | T13, T17 |
+| CA26 | T13, T19 |
+| CA-A1 | T13 |
+| CA-A2 | T17 |
+| CA-A3 | T13 |
+| CA35 | T16, T18 |
+| CA38 (parte A) | T18 |
+| CA39 | T17 |
+| CA41 | T14, T18 |
+| CA42 | T18 |

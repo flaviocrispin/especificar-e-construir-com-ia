@@ -102,3 +102,102 @@ Fora dessa lista, **nenhum arquivo** pode mudar. Em especial: `docs/prd.md`, `do
 * **Limite de 7 dias:** inclusivo. Testar o dia +7 (entra) e o dia +8 (não entra).
 * **Viradas de mês, de ano e fevereiro** vêm da aritmética de `date`, mas ficam cobertas por CA9 e CA10 para impedir uma implementação manual de datas.
 * **Pergunta em aberto 1 da spec** (atrasada há menos de 1 minuto) fica sem teste e sem tratamento especial até a dupla decidir.
+
+---
+
+# Parte 2 — Plano Técnico: Usar o Organizador pelo Terminal
+
+**Spec de Referência:** `docs/spec-002.md`
+**Princípios:** `docs/constituicao.md`
+**Decisões de arquitetura aplicadas:** `docs/design.md` (módulos, armazenamento e CLI) e `docs/prototipo/exemplos.md` (textos)
+
+**Conferência com a constituição:**
+1. *Toda regra tem teste:* cada CA da SPEC-002 vira teste com o número no nome (`test_ca26_...`, `test_ca_a2_...`).
+2. *Cálculo sem relógio nem arquivo:* `formatar`, `ler_agora` e as conversões de `Entrega` são puras. Só `armazenamento.py` abre arquivos, e só `cli.py` lê o relógio e imprime. O teste de pureza da T11 continua valendo para `agrupamento.py`, `modelo.py` e `datas.py`.
+3. *Horário da Bahia:* `--agora` é lido no `FUSO`. O relógio do computador é lido em UTC e convertido pela `agrupar` (CA-A2).
+4. *Sem dependência nova:* só biblioteca padrão (`argparse`, `json`, `os`, `pathlib`, `re`, `traceback`).
+
+## 1. Contexto Técnico e Decisões
+
+* **Raiz do código:** a mesma da Parte 1 (`mariaclara-e-celso/projeto-final/`).
+* **Relógio injetável:** `cli.main(argv, relogio)` recebe uma função que devolve o "agora". O padrão é `lambda: datetime.now(timezone.utc)`. Os testes passam um relógio fixo. É assim que o CA-A2 vira teste automático. Esta é a **única** chamada a `datetime.now` do projeto.
+* **Erros de domínio:** ficam em `modelo.py`, porque todos os módulos já dependem dele (direção do `design.md`). Assim não é preciso criar um módulo novo.
+  * `EntradaInvalida(mensagem)`: o texto já é o que a estudante lê.
+  * `ArquivoIlegivel(caminho)`: levantada com `raise ... from erro_original`, para o `--debug` mostrar a causa.
+* **Erro de uso:** `cli.py` usa uma subclasse de `ArgumentParser` que sobrescreve `error()`. Em vez de imprimir "usage:", ela levanta `ErroDeUso(mensagem)`. A `main` captura, imprime no stderr e devolve 2. Assim, os testes não precisam capturar `SystemExit`.
+  * **Comando desconhecido (CA38):** o argparse avisa com `invalid choice: 'apagar'`. A `error()` extrai o nome com uma expressão regular e monta a mensagem do protótipo. Risco: o texto em inglês do argparse pode mudar entre versões do Python. Há um teste que cobre isso.
+* **`--agora`:** `datas.ler_agora(texto)` exige exatamente `DD/MM/AAAA HH:MM`, por expressão regular, e valida a data com `datetime(...)`. Ela não usa `strptime`, que aceitaria `8/12/2026`. Um valor inválido levanta `EntradaInvalida` com a mensagem do CA41, e a CLI trata como erro de uso (código 2).
+* **Formato do arquivo (`design.md`):** `{"versao": 1, "entregas": [...]}`, com `dueAt` em ISO 8601 com fuso (`"2026-12-12T23:59:00-03:00"`).
+  * `modelo.de_dict(d)` e `modelo.para_dict(e)` fazem a conversão.
+  * `armazenamento.ler(caminho)` devolve `[]` quando o arquivo não existe. Quando o JSON é inválido, a versão é desconhecida, falta um campo, um tipo está errado ou o `dueAt` não tem fuso, ela levanta `ArquivoIlegivel(caminho)` e não altera o arquivo.
+* **Caminho padrão:** `Path(__file__).resolve().parent.parent / "prazos.json"`, como no `design.md`.
+* **Saída:** a visão e as confirmações vão para o stdout. Os erros vão para o stderr, sem traceback, salvo com `--debug`.
+
+## 2. Contrato Público
+
+```python
+# prazos/modelo.py (acréscimos)
+class EntradaInvalida(Exception): ...          # .mensagem
+class ArquivoIlegivel(Exception): ...          # .caminho
+def de_dict(d: dict) -> Entrega: ...           # levanta ValueError, KeyError ou TypeError
+def para_dict(e: Entrega) -> dict: ...
+
+# prazos/datas.py (acréscimo)
+def ler_agora(texto: str) -> datetime: ...     # no FUSO; levanta EntradaInvalida
+
+# prazos/agrupamento.py (acréscimo)
+def formatar(visao: Visao, agora: datetime) -> str: ...
+
+# prazos/armazenamento.py (novo)
+CAMINHO_PADRAO: Path
+def ler(caminho: Path) -> list[Entrega]: ...   # levanta ArquivoIlegivel
+
+# prazos/cli.py (novo)
+def main(argv: list[str] | None = None, relogio=None) -> int: ...   # código de saída
+
+# prazos/__main__.py (novo)
+raise SystemExit(main())
+```
+
+**`formatar`:** com os três grupos vazios, devolve `"Nenhuma entrega pendente nos próximos 7 dias."`. Senão, devolve o resumo, uma linha em branco e cada grupo não vazio (título em maiúsculas e uma linha por entrega, com dois espaços no início), com uma linha em branco entre os grupos. A linha de cada entrega é `#id [Matéria] Título, DD/MM às HH:MM, <tempo_relativo>`. Em Hoje, ela é `#id [Matéria] Título, <tempo_relativo>`, que já começa com "até".
+
+**Etapas B e C** (planejadas aqui, detalhadas nas tarefas quando a Etapa A fechar):
+* `armazenamento.salvar(caminho, entregas)` com gravação atômica (`.tmp` + `os.replace`).
+* `operacoes.concluir(entregas, id)`.
+* `operacoes.registrar(entregas, campos, agora)`.
+* `datas.ler_data` e `datas.ler_horario`, como no `design.md`.
+
+## 3. Estrutura de Arquivos Afetados (Etapa A)
+
+```text
+prazos/
+├── modelo.py              # [ALTERA] erros, de_dict e para_dict
+├── datas.py               # [ALTERA] ler_agora
+├── agrupamento.py         # [ALTERA] formatar
+├── armazenamento.py       # [NOVO] CAMINHO_PADRAO e ler
+├── cli.py                 # [NOVO] main, ParserEmPortugues e ErroDeUso
+└── __main__.py            # [NOVO] chama cli.main
+tests/
+├── test_formatar.py       # [NOVO] CA26, CA14, CA-A1, CA-A3
+├── test_datas.py          # [NOVO] ler_agora
+├── test_armazenamento.py  # [NOVO] ler, inexistente, corrompido e formato inválido
+├── test_cli.py            # [NOVO] CA39, CA-A2, CA41, CA35, CA42, CA38 parte A
+└── test_roteiro.py        # [NOVO] o roteiro da demonstração contra o gabarito
+demo/
+└── roteiro.json           # [NOVO] entregas fictícias da jornada da SPEC-002
+```
+
+Os testes da Parte 1 não mudam.
+
+## 4. Estratégia de Testes
+
+* **Funções puras** (`formatar`, `ler_agora`, `de_dict`): comparação de texto ou de valor, com o `AGORA` da Parte 1.
+* **Armazenamento:** arquivos temporários do pytest (`tmp_path`), cobrindo arquivo inexistente, JSON quebrado, versão desconhecida, campo faltando e ida e volta.
+* **CLI:** `main([...], relogio=...)` com `capsys`, conferindo o stdout, o stderr e o código de saída. "Sem traceback" é conferido pela ausência de `Traceback` no stderr. "Arquivo não alterado" é conferido comparando os bytes do arquivo antes e depois.
+* **Roteiro (objetivo O1 do PRD):** a saída esperada da demonstração é escrita à mão, como gabarito, **antes** de rodar o roteiro pela primeira vez.
+
+## 5. Riscos e Pontos de Atenção
+
+* **Acentos no terminal do Windows:** o PowerShell 5.1 pode mostrar "Física" com caracteres trocados, dependendo da página de código. Conferir no computador da apresentação, e não só nos testes.
+* **Texto do argparse:** o CA38 depende do formato `invalid choice: '...'`. Se o Python da aula for outro, o teste mostra o problema na hora.
+* **Python no PATH:** neste computador, `python` às vezes abre a Microsoft Store. O README precisa do comando que funciona.
