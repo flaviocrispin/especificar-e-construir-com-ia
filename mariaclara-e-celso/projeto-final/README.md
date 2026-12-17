@@ -128,6 +128,16 @@ Copy-Item demo/roteiro.json demo.json
 cp demo/roteiro.json demo.json
 ```
 
+Para abrir a apresentação, mostre a tela de abertura, com o roteiro:
+
+```
+# Windows (PowerShell)
+Get-Content -Encoding UTF8 demo/abertura.txt
+
+# macOS e Linux
+cat demo/abertura.txt
+```
+
 Depois:
 
 ```
