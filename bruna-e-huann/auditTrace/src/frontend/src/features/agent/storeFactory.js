@@ -2,9 +2,11 @@ import { create } from 'zustand'
 import { createJSONStorage, persist } from 'zustand/middleware'
 import { AGENT_ALLOWED_ROUTES } from './contracts.js'
 
-const AGENT_SESSION_STORAGE_KEY = 'audittrace-agent-session'
-const MAX_CONVERSATIONS = 5
-const MAX_SESSION_QUESTIONS = 30
+// Chave nova: a versão em página guardava várias conversas em
+// 'audittrace-agent-session'. O TraceBot guarda uma conversa só (spec H5).
+const AGENT_CONVERSATION_STORAGE_KEY = 'audittrace-agent-conversation'
+const MAX_HISTORY_MESSAGES = 20
+const ACTIVITY_VALUES = new Set(['idle', 'loading', 'unread'])
 const MESSAGE_ROLES = new Set(['user', 'assistant'])
 const MESSAGE_COVERAGE_VALUES = new Set(['full', 'partial', 'none'])
 const REFUSAL_KINDS = new Set(['operational', 'standard', 'topic'])
@@ -48,11 +50,21 @@ function isStoredMessage(message) {
   )
 }
 
+function isResetsAt(value) {
+  return (
+    value === null ||
+    (typeof value === 'string' && !Number.isNaN(Date.parse(value)))
+  )
+}
+
+function isRemaining(value) {
+  return Number.isSafeInteger(value) && value >= 0
+}
+
 function sanitizeStoredConversation(conversation) {
   if (
     !conversation ||
     !isUuid(conversation.id) ||
-    typeof conversation.title !== 'string' ||
     !Array.isArray(conversation.messages)
   ) {
     return null
@@ -88,7 +100,6 @@ function sanitizeStoredConversation(conversation) {
   }))
   return {
     id: conversation.id,
-    title: conversation.title,
     messages: sanitizedMessages,
     questionCount:
       Number.isSafeInteger(conversation.questionCount) &&
@@ -119,50 +130,28 @@ function createAgentStore({
   const jsonStorage = createJSONStorage(() => storage)
   if (!jsonStorage) throw new Error('Agent session storage is unavailable.')
 
+  function createEmptyConversation() {
+    const timestamp = now().toISOString()
+    return {
+      id: createId(),
+      messages: [],
+      questionCount: 0,
+      createdAt: timestamp,
+      updatedAt: timestamp,
+    }
+  }
+
   const useAgentStore = create(
     persist(
       (set, get) => ({
-        sessionId: createId(),
-        conversations: [],
-        activeConversationId: null,
+        conversation: createEmptyConversation(),
         remaining: null,
+        resetsAt: null,
+        // Estado de interface: não é persistido (design.md §4.6).
+        isOpen: false,
+        activity: 'idle',
 
-        createConversation() {
-          const current = get()
-          const emptyConversation = current.conversations.find(
-            ({ messages }) => messages.length === 0,
-          )
-          if (emptyConversation) {
-            set({ activeConversationId: emptyConversation.id })
-            return emptyConversation.id
-          }
-          if (current.conversations.length >= MAX_CONVERSATIONS) return null
-
-          const timestamp = now().toISOString()
-          const conversation = {
-            id: createId(),
-            title: '',
-            messages: [],
-            questionCount: 0,
-            createdAt: timestamp,
-            updatedAt: timestamp,
-          }
-          set((state) => ({
-            conversations: [conversation, ...state.conversations],
-            activeConversationId: conversation.id,
-          }))
-          return conversation.id
-        },
-
-        selectConversation(conversationId) {
-          if (!get().conversations.some(({ id }) => id === conversationId)) {
-            return false
-          }
-          set({ activeConversationId: conversationId })
-          return true
-        },
-
-        addMessage(conversationId, message) {
+        addMessage(message) {
           if (
             !message ||
             !MESSAGE_ROLES.has(message.role) ||
@@ -171,11 +160,7 @@ function createAgentStore({
             throw new TypeError('A message requires a valid role and content.')
           }
 
-          const conversation = get().conversations.find(
-            ({ id }) => id === conversationId,
-          )
-          if (!conversation) return null
-
+          const { conversation } = get()
           const timestamp = now().toISOString()
           const storedMessage = {
             id: createId(),
@@ -195,93 +180,81 @@ function createAgentStore({
               ? { refusalKind: message.refusalKind }
               : {}),
           }
-          const messages = [...conversation.messages, storedMessage]
-          const updatedConversation = {
-            ...conversation,
-            title:
-              conversation.title ||
-              (message.role === 'user'
-                ? message.content.trim().slice(0, 60)
-                : ''),
-            messages,
-            questionCount:
-              conversation.questionCount + (message.role === 'user' ? 1 : 0),
-            updatedAt: timestamp,
-          }
-
-          set((state) => ({
-            conversations: [
-              updatedConversation,
-              ...state.conversations.filter(({ id }) => id !== conversationId),
-            ],
-          }))
+          set({
+            conversation: {
+              ...conversation,
+              messages: [...conversation.messages, storedMessage],
+              questionCount:
+                conversation.questionCount + (message.role === 'user' ? 1 : 0),
+              updatedAt: timestamp,
+            },
+          })
           return storedMessage.id
         },
 
-        setRemainingFromServer(remaining) {
-          if (
-            !Number.isSafeInteger(remaining) ||
-            remaining < 0 ||
-            remaining > MAX_SESSION_QUESTIONS
-          ) {
-            throw new TypeError('remaining must be a server quota from 0 to 30')
-          }
-          set({ remaining })
+        getHistory() {
+          return get()
+            .conversation.messages.map(({ role, content }) => ({
+              role,
+              content,
+            }))
+            .slice(-MAX_HISTORY_MESSAGES)
         },
 
+        setQuotaFromServer({ remaining, resetsAt } = {}) {
+          if (!isRemaining(remaining) || !isResetsAt(resetsAt)) {
+            throw new TypeError(
+              'The quota requires a non-negative remaining and an ISO resetsAt.',
+            )
+          }
+          set({ remaining, resetsAt })
+        },
+
+        open() {
+          set({ isOpen: true })
+        },
+
+        minimize() {
+          set({ isOpen: false })
+        },
+
+        setActivity(activity) {
+          if (!ACTIVITY_VALUES.has(activity)) {
+            throw new TypeError('activity must be idle, loading or unread')
+          }
+          set({ activity })
+        },
+
+        // "Reiniciar sessão": apaga a conversa e começa outra. A cota é da
+        // semana do navegador e não volta (CA6.10).
         resetSession() {
-          set({
-            sessionId: createId(),
-            conversations: [],
-            activeConversationId: null,
-            remaining: null,
-          })
+          set({ conversation: createEmptyConversation(), activity: 'idle' })
         },
       }),
       {
-        name: AGENT_SESSION_STORAGE_KEY,
+        name: AGENT_CONVERSATION_STORAGE_KEY,
         storage: jsonStorage,
-        partialize: ({
-          sessionId,
-          conversations,
-          activeConversationId,
+        partialize: ({ conversation, remaining, resetsAt }) => ({
+          conversation,
           remaining,
-        }) => ({
-          sessionId,
-          conversations,
-          activeConversationId,
-          remaining,
+          resetsAt,
         }),
         merge: (persistedState, currentState) => {
           const persisted =
             persistedState && typeof persistedState === 'object'
               ? persistedState
               : {}
-          const conversations = Array.isArray(persisted.conversations)
-            ? persisted.conversations
-                .map(sanitizeStoredConversation)
-                .filter(Boolean)
-                .slice(0, MAX_CONVERSATIONS)
-            : []
-          const activeConversationId = conversations.some(
-            ({ id }) => id === persisted.activeConversationId,
+          const conversation = sanitizeStoredConversation(
+            persisted.conversation,
           )
-            ? persisted.activeConversationId
-            : null
+          const hasQuota =
+            isRemaining(persisted.remaining) && isResetsAt(persisted.resetsAt)
 
           return {
             ...currentState,
-            sessionId: isUuid(persisted.sessionId)
-              ? persisted.sessionId
-              : currentState.sessionId,
-            conversations,
-            activeConversationId,
-            remaining:
-              Number.isSafeInteger(persisted.remaining) &&
-              persisted.remaining >= 0 &&
-              persisted.remaining <= MAX_SESSION_QUESTIONS
-                ? persisted.remaining
-                : null,
+            conversation: conversation ?? currentState.conversation,
+            remaining: hasQuota ? persisted.remaining : null,
+            resetsAt: hasQuota ? persisted.resetsAt : null,
           }
         },
       },
@@ -297,9 +270,4 @@ function createAgentStore({
   return useAgentStore
 }
 
-export {
-  AGENT_SESSION_STORAGE_KEY,
-  createAgentStore,
-  MAX_CONVERSATIONS,
-  MAX_SESSION_QUESTIONS,
-}
+export { AGENT_CONVERSATION_STORAGE_KEY, createAgentStore }

@@ -54,7 +54,6 @@ let identityStore
 let demoActors
 let AgentMessage
 let getInternalDestination
-let getConversationHistory
 
 before(async () => {
   process.env.VITE_API_BASE_URL = '/api'
@@ -86,9 +85,6 @@ before(async () => {
   )
   ;({ AgentMessage, getInternalDestination } = await vite.ssrLoadModule(
     '/src/features/agent/components/AgentMessage.jsx',
-  ))
-  ;({ getConversationHistory } = await vite.ssrLoadModule(
-    '/src/features/agent/pages/AgentPage.jsx',
   ))
   ;({ useAgentStore: agentStore } = await vite.ssrLoadModule(
     '/src/features/agent/index.js',
@@ -395,104 +391,132 @@ test('agent message renders markdown without raw HTML and restricts links to int
   assert.equal(getInternalDestination('//outside.example'), null)
 })
 
-test('agent store persists UUID session, conversations and server remaining', () => {
-  agentStore.getState().resetSession()
-  const initial = agentStore.getState()
-  assert.match(
-    initial.sessionId,
-    /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i,
-  )
-  assert.equal(initial.remaining, null)
+const UUID_PATTERN =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i
+const RESETS_AT = '2026-12-23T12:00:00.000Z'
 
-  const conversationId = initial.createConversation()
-  initial.addMessage(conversationId, {
-    role: 'user',
-    content: 'How do I follow the policy?',
-  })
-  assert.equal(agentStore.getState().remaining, null)
-  agentStore.getState().setRemainingFromServer(24)
-
-  const persisted = JSON.parse(
-    sessionStorage.getItem('audittrace-agent-session'),
-  )
-  assert.equal(persisted.state.sessionId, initial.sessionId)
-  assert.equal(persisted.state.remaining, 24)
-  assert.equal(persisted.state.conversations.length, 1)
-  assert.equal(persisted.state.conversations[0].messages[0].role, 'user')
-})
-
-test('agent store caps conversations at five and reuses an empty conversation', () => {
-  const identityStoreForTest = create((set) => ({
+function createTestIdentityStore() {
+  return create((set) => ({
     selectedActorId: 'actor-a',
     selectActor: (selectedActorId) => set({ selectedActorId }),
   }))
+}
+
+test('agent store keeps a single conversation and the server quota in sessionStorage', () => {
+  const storage = new MemoryStorage()
   const useTestAgentStore = agentStoreFactory.createAgentStore({
-    identityStore: identityStoreForTest,
-    storage: new MemoryStorage(),
+    identityStore: createTestIdentityStore(),
+    storage,
   })
-  const firstConversation = useTestAgentStore.getState().createConversation()
-  assert.equal(
-    useTestAgentStore.getState().createConversation(),
-    firstConversation,
-  )
+  const initial = useTestAgentStore.getState()
+  assert.match(initial.conversation.id, UUID_PATTERN)
+  assert.deepEqual(initial.conversation.messages, [])
+  assert.equal(initial.remaining, null)
+  assert.equal(initial.resetsAt, null)
+  assert.equal('conversations' in initial, false)
+  assert.equal('createConversation' in initial, false)
 
-  useTestAgentStore.getState().addMessage(firstConversation, {
-    role: 'user',
-    content: 'First question',
-  })
-  for (let index = 1; index < 5; index += 1) {
-    const conversationId = useTestAgentStore.getState().createConversation()
-    useTestAgentStore.getState().addMessage(conversationId, {
-      role: 'user',
-      content: `Question ${index + 1}`,
-    })
-  }
+  initial.addMessage({ role: 'user', content: 'O que é R02?' })
+  useTestAgentStore
+    .getState()
+    .addMessage({ role: 'assistant', content: 'Segregação de funções.' })
+  useTestAgentStore
+    .getState()
+    .setQuotaFromServer({ remaining: 149, resetsAt: RESETS_AT })
 
-  assert.equal(useTestAgentStore.getState().conversations.length, 5)
-  assert.equal(useTestAgentStore.getState().createConversation(), null)
-})
-
-test('a question in conversation B only receives conversation B history', () => {
-  const conversations = [
-    {
-      id: 'conversation-A',
-      messages: [
-        { role: 'user', content: 'Context exclusivo da conversa A' },
-        { role: 'assistant', content: 'Resposta da conversa A' },
-      ],
-    },
-    {
-      id: 'conversation-B',
-      messages: [
-        { role: 'user', content: 'O que é R02?' },
-        { role: 'assistant', content: 'Segregação de funções.' },
-      ],
-    },
-  ]
-
-  assert.deepEqual(getConversationHistory(conversations, 'conversation-B'), [
+  const state = useTestAgentStore.getState()
+  assert.equal(state.conversation.questionCount, 1)
+  assert.deepEqual(state.getHistory(), [
     { role: 'user', content: 'O que é R02?' },
     { role: 'assistant', content: 'Segregação de funções.' },
   ])
+  assert.throws(
+    () => state.setQuotaFromServer({ remaining: -1, resetsAt: null }),
+    TypeError,
+  )
+  assert.throws(
+    () => state.setQuotaFromServer({ remaining: 3, resetsAt: 'next week' }),
+    TypeError,
+  )
+
+  // Estado de interface: abrir, minimizar e atividade não são persistidos.
+  state.open()
+  useTestAgentStore.getState().setActivity('loading')
+  assert.equal(useTestAgentStore.getState().isOpen, true)
+  useTestAgentStore.getState().minimize()
+  assert.equal(useTestAgentStore.getState().isOpen, false)
+  assert.equal(useTestAgentStore.getState().activity, 'loading')
+  assert.throws(
+    () => useTestAgentStore.getState().setActivity('busy'),
+    TypeError,
+  )
+
+  const persisted = JSON.parse(
+    storage.getItem(agentStoreFactory.AGENT_CONVERSATION_STORAGE_KEY),
+  ).state
+  assert.deepEqual(Object.keys(persisted).sort(), [
+    'conversation',
+    'remaining',
+    'resetsAt',
+  ])
+  assert.equal(persisted.conversation.messages.length, 2)
+
+  const rehydrated = agentStoreFactory.createAgentStore({
+    identityStore: createTestIdentityStore(),
+    storage,
+  })
+  assert.equal(rehydrated.getState().conversation.id, state.conversation.id)
+  assert.equal(rehydrated.getState().remaining, 149)
+  assert.equal(rehydrated.getState().resetsAt, RESETS_AT)
+  assert.equal(rehydrated.getState().isOpen, false)
 })
 
-test('agent store resets its session when the selected identity changes', () => {
+test('resetSession clears the conversation, creates a new conversation ID and keeps the client ID', () => {
+  const clientId = agentClientId.getAgentClientId()
+  const useTestAgentStore = agentStoreFactory.createAgentStore({
+    identityStore: createTestIdentityStore(),
+    storage: new MemoryStorage(),
+  })
+  const before = useTestAgentStore.getState()
+  before.addMessage({ role: 'user', content: 'Conversa antiga' })
+  before.setQuotaFromServer({ remaining: 140, resetsAt: RESETS_AT })
+  before.open()
+  useTestAgentStore.getState().setActivity('unread')
+
+  useTestAgentStore.getState().resetSession()
+
+  const after = useTestAgentStore.getState()
+  assert.notEqual(after.conversation.id, before.conversation.id)
+  assert.deepEqual(after.conversation.messages, [])
+  assert.deepEqual(after.getHistory(), [])
+  // A cota é da semana do navegador: reiniciar não devolve perguntas.
+  assert.equal(after.remaining, 140)
+  assert.equal(after.resetsAt, RESETS_AT)
+  assert.equal(after.isOpen, true)
+  assert.equal(after.activity, 'idle')
+  assert.equal(agentClientId.getAgentClientId(), clientId)
+})
+
+test('agent store clears the conversation when the identity changes and keeps the client ID', () => {
+  const clientId = agentClientId.getAgentClientId()
   const actorIds = demoActors.map(({ id }) => id)
   const currentActorId = identityStore.getState().selectedActorId
   const nextActorId = actorIds.find((id) => id !== currentActorId)
   agentStore.getState().resetSession()
-  const oldSessionId = agentStore.getState().sessionId
-  const conversationId = agentStore.getState().createConversation()
-  agentStore.getState().addMessage(conversationId, {
-    role: 'user',
-    content: 'Identity-bound conversation',
-  })
-  agentStore.getState().setRemainingFromServer(12)
+  agentStore
+    .getState()
+    .addMessage({ role: 'user', content: 'Identity-bound conversation' })
+  agentStore
+    .getState()
+    .setQuotaFromServer({ remaining: 12, resetsAt: RESETS_AT })
+  const oldConversationId = agentStore.getState().conversation.id
 
   identityStore.getState().selectActor(nextActorId)
-  assert.notEqual(agentStore.getState().sessionId, oldSessionId)
-  assert.deepEqual(agentStore.getState().conversations, [])
-  assert.equal(agentStore.getState().remaining, null)
+
+  assert.notEqual(agentStore.getState().conversation.id, oldConversationId)
+  assert.deepEqual(agentStore.getState().conversation.messages, [])
+  assert.equal(agentStore.getState().remaining, 12)
+  assert.equal(agentClientId.getAgentClientId(), clientId)
 
   identityStore.getState().selectActor(currentActorId)
 })
