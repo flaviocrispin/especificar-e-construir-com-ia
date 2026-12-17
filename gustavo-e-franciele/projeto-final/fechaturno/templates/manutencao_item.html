@@ -18,6 +18,8 @@
   </section>
   {% endif %}
 
+  {# D27: no computador, o bloco vira uma grade e "Salvar" e "Remover" ficam lado a lado; no celular, nada muda. #}
+  <div class="acoes-peca">
   <form class="formulario" method="post" action="{{ acao }}">
     {% if erro %}<p class="erro">{{ erro }}</p>{% endif %}
     <fieldset class="cartao grupo">
@@ -36,4 +38,5 @@
     <button class="botao perigo" type="submit">{{ icone("trash") }}Remover este item</button>
   </form>
   {% endif %}
+  </div>
 {% endblock %}

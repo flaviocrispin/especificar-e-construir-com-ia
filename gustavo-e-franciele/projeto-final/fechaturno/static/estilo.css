@@ -654,6 +654,12 @@ body.com-tutorial main { padding-bottom: 340px; }
   .campos { gap: var(--e4); }
   .resumo { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   main:not(:has(.abas)) { max-width: 560px; }
+  /* D27: tela da peça, "Salvar" e "Remover este item" lado a lado e centralizados */
+  .acoes-peca { display: grid; grid-template-columns: 1fr auto auto 1fr; column-gap: var(--e3); align-content: start; align-items: start; }
+  .acoes-peca > *, .acoes-peca > .formulario > * { grid-column: 1 / -1; }
+  .acoes-peca > .formulario { display: contents; }
+  .acoes-peca .barra-acao { grid-column: 2; margin-top: var(--e5); padding: 0; }
+  .acoes-peca > .acoes.gerenciar { grid-column: 3; margin-top: var(--e5); }
 }
 
 @media (prefers-reduced-motion: reduce) {

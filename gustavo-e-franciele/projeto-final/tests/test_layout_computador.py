@@ -66,7 +66,7 @@ def test_salvar_e_remover_da_peca_lado_a_lado_e_centralizados():
     assert "grid-template-columns: 1fr auto auto 1fr" in grade
     assert "display: contents" in _regra(".acoes-peca > .formulario")
     assert "grid-column: 2" in _regra(".acoes-peca .barra-acao")
-    assert "grid-column: 3" in _regra(".acoes-peca > .gerenciar")
+    assert "grid-column: 3" in _regra(".acoes-peca > .acoes.gerenciar")
 
 
 def test_salvar_e_remover_no_celular_continuam_como_antes():
