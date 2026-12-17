@@ -69,7 +69,7 @@ Hoje, para entender o que uma regra faz, quando é disparada e qual é a sua ref
 - **Responde sobre as regras R01–R04** e as referências da ISO/IEC 27001:2022, sempre citando a regra ou o documento que sustenta a resposta.
 - **Entende perguntas de acompanhamento** dentro da mesma conversa (_"E qual a referência ISO dela?"_).
 - **Recusa o que não está na base**: perguntas fora do tema, controles não cadastrados e pedidos de dados operacionais (nesse caso, indica o módulo certo, como `/compras`).
-- **Várias conversas por sessão**, descartadas ao fechar a aba ou trocar a identidade.
+- **Uma conversa por sessão**, com memória. "Minimizar" recolhe o painel e guarda a conversa; "Reiniciar sessão" apaga a conversa depois de confirmar. Fechar a aba ou trocar a identidade também descarta a conversa.
 
 ### Princípios de segurança
 
@@ -78,18 +78,18 @@ O chatbot é **somente leitura por construção**, não só por instrução no p
 - O LLM **não tem tools** nem function calling, **nem conexão com o banco**, nem acesso às APIs de Compras, Alertas, Fornecedores ou Auditoria. O pior resultado de um prompt injection é texto ruim, nunca uma escrita.
 - O servidor **valida as fontes** citadas pelo modelo; respostas sem fonte válida viram a recusa padrão. Os rótulos das fontes vêm da base, nunca do texto gerado.
 - A saída é tratada como **markdown sanitizado**, sem HTML, scripts ou componentes.
-- Perguntas e respostas **não são armazenadas** no servidor; o histórico vive só no `sessionStorage`.
+- Perguntas e respostas **não são armazenadas** no servidor; a conversa vive só no `sessionStorage`. A cota é contada por um código anônimo do navegador (no `localStorage`), sem a identidade simulada nem dados pessoais.
 
 ### Limites de uso
 
-| Limite                     | Valor          |
-| :------------------------- | :------------- |
-| Perguntas por sessão       | 30             |
-| Caracteres por pergunta    | 500            |
-| Conversas simultâneas      | 5              |
-| Tempo máximo por resposta  | 60 s           |
+| Limite                     | Valor                                                       |
+| :------------------------- | :---------------------------------------------------------- |
+| Perguntas por navegador    | 150 a cada 7 dias (a janela começa na primeira pergunta)     |
+| Caracteres por pergunta    | 500                                                         |
+| Conversas                  | 1 por sessão                                                |
+| Tempo máximo por resposta  | 60 s                                                        |
 
-Falhas e timeouts não consomem perguntas. O backend revalida os limites e aplica cotas por sessão, por IP e um teto global diário de chamadas ao LLM.
+O painel mostra quantas perguntas restam e em quantos dias a cota renova, com alerta a partir de 15 restantes. Falhas e timeouts não consomem perguntas, e "Reiniciar sessão", fechar a aba ou trocar a identidade não devolvem perguntas. O backend revalida os limites e aplica a cota semanal por navegador (`AGENT_WEEKLY_LIMIT`), a cota por IP (`AGENT_IP_LIMIT_PER_HOUR`) e um teto global diário de chamadas ao LLM (`AGENT_GLOBAL_DAILY_LIMIT`). A contagem fica em memória e recomeça se a API reiniciar.
 
 ### Como funciona
 

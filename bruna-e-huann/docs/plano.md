@@ -145,7 +145,7 @@ Todos rodam com `node:test`, sem rede, usando o adaptador `fake` e dependências
 | Arquivo | Cobertura |
 | :--- | :--- |
 | `backend/.../agent/agent.test.js` | Carga da base; frontmatter inválido, `id` duplicado e seções ausentes; ranqueamento BM25, `limit` e `minScore` |
-| `backend/.../agent/limiter.test.js` | Cotas por sessão, IP e global; reserva, commit, release; virada do dia |
+| `backend/.../agent/limiter.test.js` | Cota semanal por código do navegador (padrão 150, janela de 7 dias a partir da primeira pergunta, renovação e `getQuota` sem débito), cotas por IP e global; reserva, commit, release; virada do dia UTC do teto global |
 | `backend/.../agent/llm.test.js` | Adaptador `fake`, seleção de provedor, validador (cobertura parcial, fonte inventada, rota não permitida, norma ausente) |
 | `backend/.../agent/agentRoutes.test.js` | Contrato HTTP completo: sucesso, cada código de erro, recusas sem chamar o LLM, ausência de `tools`, injeção, timeout e erro sem débito de cota |
 | `backend/.../agent/evaluation.test.js` | 30 perguntas com fonte e `coverage` esperados |

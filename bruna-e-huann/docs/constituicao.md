@@ -2,7 +2,7 @@
 
 | Campo | Valor |
 | :--- | :--- |
-| Versão | 1.0.0 |
+| Versão | 1.1.0 |
 | Data | 16/12/2026 |
 | Autores | Bruna e Huann |
 | Vale para | [`spec.md`](./spec.md), [`plano.md`](./plano.md), [`tarefas.md`](./tarefas.md) e todo o código de `features/agent/`, escrito por pessoas ou gerado por IA |
@@ -27,9 +27,11 @@ O assistente explica regras. Ele não aprova, não apaga e não edita nada, e n�
 
 ### 3. As conversas ficam só na sessão do navegador
 
-Nenhuma pergunta ou resposta é gravada no servidor, e a identidade simulada não é enviada ao modelo. Fechar a aba, trocar de identidade ou sair descarta tudo.
+Nenhuma pergunta ou resposta é gravada no servidor, e a identidade simulada não é enviada ao modelo. Fechar a aba, trocar de identidade, sair ou usar "Reiniciar sessão" descarta a conversa.
 
-- **Como verificar:** o log do servidor não contém o texto da pergunta nem da resposta, e o store do frontend usa `sessionStorage` e é limpo ao trocar de identidade. Os testes de `agentRoutes.test.js` e do frontend cobrem isso (CA5.2, CA5.3 e CA9.2).
+**Única exceção:** para contar a cota semanal, o navegador guarda um código anônimo no `localStorage`, que sobrevive a essas ações de propósito (senão bastaria reabrir a aba para zerar a cota). Esse código não tem a identidade simulada nem dados pessoais, e o servidor só guarda, em memória, quantas perguntas ele fez e quando a janela de 7 dias termina.
+
+- **Como verificar:** o log do servidor não contém o texto da pergunta nem da resposta, e o store do frontend usa `sessionStorage` e é limpo ao trocar de identidade. O código do navegador é um UUID aleatório (`crypto.randomUUID`), e os testes conferem que ele é criado uma vez e sobrevive à troca de identidade e ao reinício da sessão. Os testes de `agentRoutes.test.js`, `limiter.test.js` e do frontend cobrem isso (CA5.2, CA5.3, CA9.2 e CA9.3).
 
 ### 4. Toda regra de negócio tem teste, e nada entra sem os testes verdes
 
