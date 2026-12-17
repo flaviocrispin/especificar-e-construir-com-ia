@@ -1,8 +1,8 @@
-# Situação do laboratório
+# Situação do laboratório (atualização)
 
-**Trio:** Rodrigo, Gyan e Grazielle · **Projeto:** ME.Valida (validador de fornecedores) · **Revisão:** 16/12/2026
+**Dupla:** Rodrigo, Gyan e Grazielle · **Projeto:** ME.Valida (validador de fornecedores) · **Revisão:** 17/12/2026
 
-Este feedback compara o que está no repositório com os 8 entregáveis do laboratório final (`10_Laboratorio_miniaplicacao.md`). Ainda faltam as Aulas 08 (plano), 09 (execução) e 10 (pendências, revisão final, README e apresentação).
+Este feedback atualiza o de 16/12 com o que entrou no repositório até 17/12. Ele compara o projeto com os 8 entregáveis do laboratório final (`10_Laboratorio_miniaplicacao.md`). **Concluído em 16/12: ~30%. Agora: ~40%.**
 
 **Os testes não foram executados nesta revisão.** Os números vêm do que vocês registraram no repositório. Na apresentação da Aula 10, a saída dos testes é mostrada ao vivo.
 
@@ -12,10 +12,10 @@ Legenda: ✅ atende · ⚠️ existe, com ressalvas · ❌ não existe.
 
 | \# | Entregável | Situação |
 | :---- | :---- | :---- |
-| 1 | Spec | ⚠️ a `specs/002` foi ajustada em 16/12 (por quê, jornada e sem detalhes técnicos) ✅; a `specs/001` ainda está técnica e sem por quê; a SPEC-003 (tela) ainda não existe |
+| 1 | Spec | ✅ a `specs/001` foi reescrita em 16/12 (por quê, jornada e sem detalhes técnicos), como a 002. Resta só falar em "API" em algumas mensagens de erro para o usuário |
 | 2 | Design | ✅ |
-| 3 | Protótipo | ✅ Claude Design, com o teste de clique registrado |
-| 4 | Plano | ❌ |
+| 3 | Protótipo | ✅ |
+| 4 | Plano | ✅ `plan.md` e `tasks.md` nas specs 001 e 002 (feitos em 16/12) |
 | 5 | Código e testes | ❌ **nenhuma linha de código** |
 | 6 | README | ❌ |
 | 7 | Commits | ✅ 11 de 12 no padrão |
@@ -23,15 +23,14 @@ Legenda: ✅ atende · ⚠️ existe, com ressalvas · ❌ não existe.
 
 ## Quanto falta
 
-Cerca de 70%. Plano e toda a implementação.
+Cerca de 60%. Toda a implementação.
 
 ## O que falta
 
-1. **Plano** (Aula 08). Os critérios das specs já estão no formato certo para virar testes.
-2. **Implementação com TDD** (Aula 09): primeiro a validação do CNPJ e as 3 regras (funções puras), depois a consulta (com dublê) e, por último, a tela.
-3. Fazer na `specs/001` o mesmo ajuste que fizeram na 002 em 16/12 (por quê, jornada e sem BrasilAPI, HTTP ou tempo limite no texto). A constituição já está enxuta (5 princípios): ótimo.
-4. README e `docs/revisao.md`.
-5. Como são três pessoas, dividam as trilhas (regras, consulta e tela) para caber no tempo.
+1. **Implementar com TDD, já:** primeiro a validação do CNPJ e as 3 regras de INAPTO (funções puras, a partir das `tasks.md` da 002), depois a consulta com dublê (001). A tela fica para o fim, só se der tempo.
+2. **Dividir as trilhas entre as três pessoas.** A Grazielle não aparece no histórico do branch (há commits do Bikila e do GyanRibeiro).
+3. README e `docs/revisao.md`, escritos durante a implementação.
+4. Trocar "API" por "Receita Federal" nas mensagens ao usuário da spec 001 (ajuste pequeno).
 
 ## Como será a apresentação (Aula 10)
 
@@ -62,7 +61,7 @@ O relatório de revisão vale **20% da nota**. Ele mostra que vocês leram criti
    - caso de borda que o agente esqueceu (limite exato, lista vazia, erro).
 5. **Evidência:** colem a saída do comando de testes (`pytest -q` ou `npm test`), sem editar.
 
-**Exemplo** (vocês ainda não têm código, então os casos são hipotéticos, do tipo que costuma aparecer. Comecem o arquivo na primeira tarefa da Aula 09):
+**Exemplo** (os casos são ilustrativos; usem os reais de vocês):
 
 ```markdown
 # Revisão — ME.Valida (validador de fornecedores)
