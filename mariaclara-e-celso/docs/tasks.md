@@ -117,7 +117,7 @@
 
 ### Fase 5: Invariantes, Refatoração e Auditoria de Conformidade
 
-- [ ] **T11 — Testar invariantes de domínio (spec, seção 5; tradução técnica no `plano.md`, seção 1)**
+- [x] **T11 — Testar invariantes de domínio (spec, seção 5; tradução técnica no `plano.md`, seção 1)**
   - **Arquivos:** `tests/test_agrupamento.py`
   - **Ação:** Adicionar testes (devem passar de primeira; se algum falhar, corrigir o código na mesma tarefa e registrar no commit):
     - **Imutabilidade:** a lista passada e as `Entrega` dentro dela ficam iguais depois de `agrupar` (comparar uma cópia).

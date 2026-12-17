@@ -1,4 +1,6 @@
+import re
 from datetime import date, datetime, time, timezone
+from pathlib import Path
 
 import pytest
 
@@ -324,3 +326,50 @@ def test_tempo_relativo_com_agora_sem_fuso_levanta_value_error():
 
     with pytest.raises(ValueError, match="^agora precisa ter fuso horário$"):
         tempo_relativo(e, datetime(2026, 12, 8, 10, 0))
+
+
+def _conjunto_misto():
+    """8 entregas: 6 pendentes na janela, 1 concluída e 1 fora da janela."""
+    return [
+        entrega(1, "Física I", "Relatório", date(2026, 12, 12)),
+        entrega(2, "Cálculo II", "Lista 3", date(2026, 12, 7)),
+        entrega(3, "Português", "Resumo", date(2026, 12, 8), time(18, 0)),
+        entrega(4, "Química", "Exercícios", date(2026, 12, 8), time(9, 40)),
+        entrega(5, "Inglês", "Redação", date(2026, 12, 8), time(10, 0)),
+        entrega(6, "Algoritmos", "Seminário", date(2026, 12, 15)),
+        entrega(7, "Álgebra", "Lista 1", date(2026, 12, 9), done=True),
+        entrega(8, "História", "Fichamento", date(2026, 12, 16)),
+    ]
+
+
+def test_regra_3_agrupar_nao_altera_a_lista_recebida():
+    entregas = _conjunto_misto()
+    copia = list(entregas)
+
+    agrupar(entregas, AGORA)
+
+    assert entregas == copia
+    assert all(depois is antes for depois, antes in zip(entregas, copia))
+
+
+def test_regra_1_cada_entrega_pendente_da_janela_cai_em_um_unico_grupo():
+    visao = agrupar(_conjunto_misto(), AGORA)
+
+    ids = [e.id for grupo in (visao.atrasadas, visao.hoje, visao.proximos) for e in grupo]
+    assert len(ids) == len(set(ids))  # nenhuma entrega em dois grupos
+    assert sorted(ids) == [1, 2, 3, 4, 5, 6]  # sem a concluída (7) e a fora da janela (8)
+
+
+def test_regra_4_mesmo_momento_da_a_mesma_visao():
+    entregas = _conjunto_misto()
+
+    assert agrupar(entregas, AGORA) == agrupar(entregas, AGORA)
+
+
+def test_codigo_da_visao_nao_le_relogio_nem_imprime_nem_abre_arquivo():
+    pasta = Path(__file__).resolve().parent.parent / "prazos"
+    proibido = re.compile(r"now\(|print\(|open\(")
+
+    for nome in ("agrupamento.py", "modelo.py", "datas.py"):
+        codigo = (pasta / nome).read_text(encoding="utf-8")
+        assert not proibido.search(codigo), f"{nome} usa relógio, print ou open"
