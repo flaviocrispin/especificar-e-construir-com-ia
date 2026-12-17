@@ -47,7 +47,8 @@ Só entram na visão as entregas que a estudante **ainda não marcou como conclu
 | :--- | :--- | :--- |
 | Atrasadas, prazo num dia anterior | dias de calendário | "venceu há 3 dias", "venceu há 1 dia" |
 | Atrasadas, prazo hoje, 1 hora ou mais | horas completas | "venceu há 1 hora" |
-| Atrasadas, prazo hoje, menos de 1 hora | minutos | "venceu há 20 minutos" |
+| Atrasadas, prazo hoje, 1 minuto ou mais e menos de 1 hora | minutos | "venceu há 20 minutos" |
+| Atrasadas, prazo hoje, menos de 1 minuto | texto fixo | "venceu há menos de 1 minuto" |
 | Hoje | horário-limite | "até 18:00" |
 | Próximos 7 dias | dias de calendário | "em 4 dias", "em 1 dia" |
 
@@ -114,5 +115,4 @@ Em todos os critérios, **agora = 08/12/2026 às 10:00** (horário da Bahia), sa
 
 ## 7. Perguntas em Aberto
 
-1. **Atrasada há menos de 1 minuto** (prazo 09:59:30, agora 10:00:00): o texto seria "venceu há 0 minutos"? O PRD não define. Sugestão: "venceu há menos de 1 minuto". Este caso **não** é coberto pelos testes até a dupla decidir.
-2. **Pluralização de dias, horas e minutos:** a spec assume singular para 1 ("1 dia", "1 hora", "1 minuto") e plural nos demais, como nos exemplos do PRD (CA2, CA4).
+1. **Pluralização de dias, horas e minutos:** a spec assume singular para 1 ("1 dia", "1 hora", "1 minuto") e plural nos demais, como nos exemplos do PRD (CA2, CA4).

@@ -101,7 +101,7 @@ Fora dessa lista, **nenhum arquivo** pode mudar. Em especial: `docs/prd.md`, `do
 * **Atrasada de ontem às 23:59:** conta em **dias de calendário** (`1 dia`), não em horas (10 h). Há teste explícito (CA2).
 * **Limite de 7 dias:** inclusivo. Testar o dia +7 (entra) e o dia +8 (não entra).
 * **Viradas de mês, de ano e fevereiro** vêm da aritmética de `date`, mas ficam cobertas por CA9 e CA10 para impedir uma implementação manual de datas.
-* **Pergunta em aberto 1 da spec** (atrasada há menos de 1 minuto) fica sem teste e sem tratamento especial até a dupla decidir.
+* **Atrasada há menos de 1 minuto:** a dupla decidiu o texto "venceu há menos de 1 minuto", que agora está na tabela de tempo relativo da spec, e o caso tem teste.
 
 ---
 
