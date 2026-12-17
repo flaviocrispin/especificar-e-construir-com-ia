@@ -17,6 +17,40 @@ Se a Constituição contradisser o PRD_v1.0, o trabalho no ponto em conflito DEV
 
 O PRD v2.1 (só no histórico do git) e o [PRD 2.0](MVP%202.0/docs/PRD_2.0.md) NÃO DEVEM ser usados como fonte de escopo do MVP.
 
+## Textos da prévia visual
+
+A tela da listagem mostra partes de outras specs e da Fase 2 só como visual, sem funcionamento ([spec, seção 5.1](MVP%201.0/docs/spec.md)). Os textos abaixo são os únicos permitidos nessa prévia. Eles vêm dos protótipos e NÃO DEVEM ganhar comportamento sem a spec da funcionalidade. Texto novo na prévia DEVE entrar nesta lista antes de ir para o código.
+
+**Página inicial (vitrine), do protótipo do MVP 1.0 (`Main`):**
+
+| Texto | Onde aparece |
+|---|---|
+| "Venda e doação de usados" | Legenda acima do título |
+| "Vende, doa, acha. Desapega aí!" | Título |
+| "Anuncie o que parou de usar e encontre achados perto de você — por um preço camarada ou de graça." | Texto de abertura |
+| "Ver achados" | Botão que desce até a vitrine |
+
+**Página "Achados", do protótipo do MVP 1.0 (Fluxo 2):**
+
+| Texto | Onde aparece | Funciona? |
+|---|---|---|
+| "Achados" | Menu do topo | Sim |
+| "Favoritos" | Menu do topo | Não (US16) |
+| "Menu da conta" e "Minha conta" | Botão do avatar e título do menu | O menu abre; os itens não |
+| "Meus pedidos" e "Meus anúncios" | Itens do menu da conta | Não |
+| "Busque por jaqueta, berço, livro…", "Buscar" e "Filtros" | Barra de busca | Não (US10 e US11) |
+| "Salvar nos favoritos" e "Tirar dos favoritos" | Rótulo do coração nos cards | Só muda na tela, nada é salvo (US16) |
+
+**Página "Achados", do protótipo do MVP 2.0 (Fluxo 2), Fase 2:**
+
+| Texto | Onde aparece | Funciona? |
+|---|---|---|
+| "Imperdíveis pra você" e "Baixou o preço do que você salvou!" | Faixa amarela do topo | Mostra produtos que baixaram de preço, não só favoritos (US17) |
+| "Ver todos os favoritos" | Link da faixa | Não |
+| "Imperdíveis anteriores" e "Próximos imperdíveis" | Setas do carrossel | Sim, rolam a faixa |
+| Selo de desconto ("-31%", ou "Baixou!" se não der para calcular) | Canto do card na faixa | Sim, calculado do preço anterior |
+| "Sugeridos pra você" e "Com base no que você viu e comprou" | Título da lista | Só título: a lista mostra todos os produtos (US18) |
+
 ## Palavras normativas
 
 - **DEVE / NÃO DEVE:** obrigatório. Violar impede a aprovação.

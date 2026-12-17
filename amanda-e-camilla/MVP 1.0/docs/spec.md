@@ -2,8 +2,8 @@
 
 | Campo | Valor |
 |---|---|
-| Versão | 1.3 |
-| Situação | Concluída em 17/12/2026 (aprovada por Camilla em 17/12/2026) |
+| Versão | 1.4 |
+| Situação | Em revisão: a versão 1.4 aguarda aprovação de Amanda (a 1.3 foi concluída em 17/12/2026, aprovada por Camilla) |
 | Autoria | Amanda |
 | Data | 15/12/2026 |
 | Fase | MVP |
@@ -35,6 +35,8 @@ Por isso, cada produto mostra o essencial para essa decisão: foto, nome, preço
 | **"Achados"**, página principal | Usuário que fez login | Todos os produtos disponíveis, de uma vez |
 
 Nas duas listas, o produto mais recente vem primeiro, e não há opção de mudar a ordem.
+
+Quem fez login e abre a página inicial é levado direto para "Achados". A vitrine "Achados da semana" é a página inicial só de quem não fez login.
 
 O nome "Achados da semana" não limita a data: a vitrine mostra os 8 mais recentes, mesmo que tenham sido publicados há mais de uma semana.
 
@@ -221,6 +223,20 @@ O nome "Achados da semana" não limita a data: a vitrine mostra os 8 mais recent
 - atualizar a lista sozinha enquanto a página está aberta;
 - link "Ver todos" da vitrine, porque visitantes só veem a vitrine. Ele aparecia no protótipo completo e foi retirado do protótipo do MVP 1.0.
 
+### 5.1 Prévia visual na página "Achados"
+
+Por decisão da dupla em 17/12/2026, a página "Achados" mostra o visual completo do protótipo, **sem funcionamento**. Nada abaixo salva, busca ou filtra; os critérios destas partes continuam nas specs de cada funcionalidade.
+
+| Parte da tela | Origem no protótipo | O que acontece hoje | Onde será especificada |
+|---|---|---|---|
+| Topo com "Achados", "Favoritos" e menu da conta com "Meus pedidos" e "Meus anúncios" | MVP 1.0, Fluxo 2 | "Achados" funciona; os outros não abrem nada | Favoritos (US16), pedidos e anúncios |
+| Busca e "Filtros" | MVP 1.0, Fluxo 2 | Não buscam nem filtram | Busca (US10) e filtros (US11) |
+| Coração nos cards | MVP 1.0, Fluxo 2 | Muda de cor ao clicar, mas nada é salvo e some ao recarregar | Favoritos (US16) |
+| Faixa "Imperdíveis pra você", com carrossel e régua do coração | MVP 2.0, Fluxo 2 | Mostra os produtos que baixaram de preço, de qualquer pessoa, e não só os favoritos | Imperdíveis (US17), **Fase 2** |
+| Título "Sugeridos pra você" acima da lista | MVP 2.0, Fluxo 2 | É só o título: a lista embaixo continua sendo **todos** os produtos disponíveis (CS07) | Sugestões (US18), **Fase 2** |
+
+`[SUPOSIÇÃO - VALIDAR]` A Constituição (princípio 5) diz que o que está fora do escopo da spec não deve ser implementado, e o PRD_v1.0 deixa US17 e US18 na Fase 2. A dupla tratou estas partes como prévia visual, sem regra de negócio. Para que "Imperdíveis" e "Sugeridos" funcionem de verdade no MVP, a mudança começa pelo PRD (CLAUDE.md, seção 6.1), e "Imperdíveis" depende da spec de favoritos (US16). Os textos da prévia estão no [CLAUDE.md](../../CLAUDE.md), seção "Textos da prévia visual".
+
 ## 6. Decisões tomadas nesta especificação
 
 O PRD não definia estes pontos. A equipe decidiu em 15/12/2026:
@@ -231,6 +247,8 @@ O PRD não definia estes pontos. A equipe decidiu em 15/12/2026:
 | Quantidade em "Achados" | Todos de uma vez |
 | Lista vazia e falha ao carregar | Mensagens dos critérios CS20 a CS22 |
 | Login no MVP (decidido em 16/12/2026) | O login é de outra funcionalidade. Até ela existir, a aplicação considera a pessoa logada, para que a vitrine e "Achados" possam ser usadas e demonstradas. O CS08 continua valendo: sem login, "Achados" não mostra a lista |
+| Página inicial com login (decidido em 17/12/2026) | Quem fez login e abre a página inicial vai direto para "Achados". Com `--sem-login`, a página inicial continua sendo a vitrine (CS01 a CS06) |
+| Prévia visual (decidido em 17/12/2026) | A página "Achados" mostra partes de outras specs e da Fase 2 só como visual, sem funcionamento (seção 5.1) |
 | Mensagens de erro que não aparecem na tela (decidido em 16/12/2026) | "Não autorizado." quando alguém sem login pede a lista de "Achados" (CS08); "Categoria inválida." quando a categoria pedida não é uma das 6 do PRD; "Erro interno." quando acontece uma falha inesperada. Na tela, a pessoa vê só as mensagens dos critérios CS20 a CS22 |
 
 Estes pontos seguem o comportamento atual do protótipo:
@@ -326,3 +344,4 @@ Situação em 17/12/2026. Mostra como cada critério e cada invariante foi verif
 - **1.1 (15/12/2026):** autoria, objetivo, INV-08, dados pessoais, invariantes, suposições e conformidade com o Art. 6.2. Links do PRD e da Constituição corrigidos. Os critérios não mudaram.
 - **1.2 (16/12/2026):** seção 6 registra que, no MVP, a pessoa é considerada logada, e as mensagens de erro que não aparecem na tela. Os critérios não mudaram.
 - **1.3 (17/12/2026):** seção 11, com a rastreabilidade de cada critério (teste automático, roteiro manual ou trabalho futuro). A spec passa a "Concluída". Os critérios não mudaram.
+- **1.4 (17/12/2026):** quem fez login vai da página inicial direto para "Achados" (seções 2 e 6); nova seção 5.1, com a prévia visual da página "Achados". Os critérios não mudaram. O roteiro manual precisa ser executado de novo. Aguarda aprovação de Amanda.

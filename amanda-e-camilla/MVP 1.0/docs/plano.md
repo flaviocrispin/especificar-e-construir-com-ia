@@ -149,7 +149,7 @@ MVP 1.0/desapega/web/
 |---|---|---|
 | `GET /api/vitrine?categoria=Livros` | Pública (INV-10) | `200` com até 8 cards. Categoria inválida → `400` |
 | `GET /api/achados` | Exige login | `200` com todos os cards; sem login → `401` (CS08) |
-| `GET /` e `GET /achados` | `/` pública; `/achados` exige login e redireciona para o login | HTML estático |
+| `GET /` e `GET /achados` | `/` pública: sem login mostra a vitrine; com login, `303` para `/achados` (spec, seção 6). `/achados` exige login e redireciona para o login | HTML estático |
 | `GET /estatico/...` e `GET /fotos/...` | Pública | Arquivos das pastas `web/estatico/` e `dados/fotos/`, sem seguir `..` |
 | `GET /health` | Pública | `200` com `{"ok": true}` |
 | Falha de leitura | — | `503` com `{"erro": "Não foi possível carregar os produtos."}` |
