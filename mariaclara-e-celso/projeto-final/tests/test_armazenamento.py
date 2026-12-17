@@ -4,7 +4,7 @@ from pathlib import Path
 
 import pytest
 
-from prazos.armazenamento import CAMINHO_PADRAO, ler
+from prazos.armazenamento import CAMINHO_PADRAO, ler, salvar
 from prazos.datas import FUSO
 from prazos.modelo import ArquivoIlegivel, Entrega, para_dict
 
@@ -86,3 +86,48 @@ def test_ca35_caminho_que_e_uma_pasta_levanta_arquivo_ilegivel(tmp_path):
         ler(tmp_path)
 
     assert erro.value.caminho == tmp_path
+
+
+def test_salvar_e_ler_devolve_as_mesmas_entregas(tmp_path):
+    caminho = tmp_path / "prazos.json"
+
+    salvar(caminho, [LISTA_3, RELATORIO])
+
+    assert ler(caminho) == [LISTA_3, RELATORIO]
+
+
+def test_salvar_grava_versao_acentos_legiveis_e_nao_deixa_tmp(tmp_path):
+    caminho = tmp_path / "prazos.json"
+
+    salvar(caminho, [LISTA_3])
+
+    texto = caminho.read_text(encoding="utf-8")
+    assert json.loads(texto)["versao"] == 1
+    assert "Cálculo II" in texto  # legível num editor, sem \u00e1
+    assert list(tmp_path.iterdir()) == [caminho]
+
+
+def test_salvar_ignora_tmp_que_sobrou_de_gravacao_interrompida(tmp_path):
+    caminho = tmp_path / "prazos.json"
+    (tmp_path / "prazos.json.tmp").write_bytes(b'{"versao": 1, "entr')
+
+    salvar(caminho, [LISTA_3])
+
+    assert ler(caminho) == [LISTA_3]
+    assert list(tmp_path.iterdir()) == [caminho]
+
+
+def test_falha_ao_trocar_o_arquivo_preserva_o_original(tmp_path, monkeypatch):
+    caminho = tmp_path / "prazos.json"
+    salvar(caminho, [LISTA_3])
+    antes = caminho.read_bytes()
+
+    def troca_que_falha(origem, destino):
+        raise OSError("disco cheio")
+
+    monkeypatch.setattr("prazos.armazenamento.os.replace", troca_que_falha)
+
+    with pytest.raises(OSError):
+        salvar(caminho, [LISTA_3, RELATORIO])
+
+    assert caminho.read_bytes() == antes

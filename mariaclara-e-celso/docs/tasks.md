@@ -233,7 +233,7 @@
 
 ### Etapa B: Concluir
 
-- [ ] **T20 — `armazenamento.salvar` com gravação atômica**
+- [x] **T20 — `armazenamento.salvar` com gravação atômica**
   - **Arquivos:** `tests/test_armazenamento.py`, `prazos/armazenamento.py`
   - **Ação:** Testes:
     - `ler(salvar(...))` devolve as mesmas entregas;
