@@ -1,8 +1,8 @@
-# Situação do laboratório
+# Situação do laboratório (atualização)
 
-**Dupla:** Alessandra e Isadora · **Projeto:** ProcureRisk / Cotação Certa · **Revisão:** 16/12/2026
+**Dupla:** Alessandra e Isadora · **Projeto:** ProcureRisk / Cotação Certa · **Revisão:** 17/12/2026
 
-Este feedback compara o que está no repositório com os 8 entregáveis do laboratório final (`10_Laboratorio_miniaplicacao.md`). Ainda faltam as Aulas 08 (plano), 09 (execução) e 10 (pendências, revisão final, README e apresentação).
+Este feedback atualiza o de 16/12 com o que entrou no repositório até 17/12. Ele compara o projeto com os 8 entregáveis do laboratório final (`10_Laboratorio_miniaplicacao.md`). **Concluído em 16/12: ~70%. Agora: ~70%.**
 
 **Os testes não foram executados nesta revisão.** Os números vêm do que vocês registraram no repositório. Na apresentação da Aula 10, a saída dos testes é mostrada ao vivo.
 
@@ -12,28 +12,26 @@ Legenda: ✅ atende · ⚠️ existe, com ressalvas · ❌ não existe.
 
 | \# | Entregável | Situação |
 | :---- | :---- | :---- |
-| 1 | Spec | ⚠️ specs 001 a 004 no formato Spec Kit, mas **nenhuma do produto principal** (a recomendação entre propostas) e nenhum `docs/spec.md` |
-| 2 | Design | ✅ `docs/design.md` e registros de decisão (D09, D10) |
-| 3 | Protótipo | ✅ `docs/prototipo/` (Claude Design e exemplos) |
-| 4 | Plano | ⚠️ `plan.md` e `tasks.md` por spec, mas sem `docs/plano.md` |
-| 5 | Código e testes | ✅ 26 arquivos de teste; o README fala em 416 testes. Na Aula 04, um teste falhava (`test_ia`); a situação atual não foi conferida |
-| 6 | README | ⚠️ bem cuidado, mas no formato de apresentação de produto, não nas 4 formas do Diátaxis |
-| 7 | Commits | ⚠️ cerca de 89 dos 164 commits no padrão (o histórico inclui merges) |
+| 1 | Spec | ⚠️ specs 001 a 004 no formato Spec Kit, mas **nenhuma do produto principal** e nenhum `docs/spec.md` |
+| 2 | Design | ✅ |
+| 3 | Protótipo | ✅ |
+| 4 | Plano | ⚠️ `plan.md` e `tasks.md` por spec, sem `docs/plano.md` |
+| 5 | Código e testes | ✅ muito código novo em 16 e 17/12 (análises no banco, e-mails do banco, demo online com modos Simulados e Reais) |
+| 6 | README | ⚠️ continua no formato de apresentação de produto, não nas 4 formas do Diátaxis |
+| 7 | Commits | ⚠️ os da Isadora estão no padrão; o último da Alessandra ("demo online: ...") não |
 | 8 | Revisão | ❌ não há `docs/revisao.md` |
 
 ## Quanto falta
 
-Cerca de 30%, quase tudo em documentação e corte de escopo.
+Cerca de 30%, como em 16/12. Todo o trabalho desde então foi código novo; nenhum dos documentos apontados foi feito.
 
 ## O que falta
 
-1. **`docs/spec.md` do produto principal** (comparar propostas com risco e recomendar), sem decisões técnicas.
-2. **`docs/revisao.md`** com pelo menos 3 decisões contra o agente e a saída do pytest. Com o volume de código gerado, este é o entregável mais importante de vocês.
-3. **README nas 4 formas** (dá para reorganizar o atual: "Como rodar" vira o tutorial e a referência).
+1. **`docs/revisao.md`**: com o volume de código gerado, este é o entregável mais importante delas. Pelo menos 3 decisões contra o agente e a saída do pytest.
+2. **`docs/spec.md` do produto principal** (comparar propostas com risco e recomendar), sem decisões técnicas.
+3. **README nas 4 formas.**
 4. **`docs/plano.md`** (pode apontar para os planos por spec).
-5. **Escopo:** muito código fora do núcleo. O critério "não tem engenharia desnecessária" e o checklist "não há código fora do escopo da especificação" pesam aqui. Na apresentação, mostrem o núcleo.
-6. Conventional Commits daqui em diante.
-7. **Ponto positivo:** a Isadora agora aparece no histórico (77 commits), o que resolve a pendência de participação apontada na Aula 04.
+5. **Parar de acrescentar funcionalidades.** O escopo cresceu de novo (banco, e-mails, demo online). O checklist pede "não há código fora do escopo da especificação".
 
 ## Como será a apresentação (Aula 10)
 
