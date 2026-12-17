@@ -159,7 +159,7 @@ A numeração entre parênteses é a dos critérios de aceite do PRD (ex.: CA3.1
 
 ### 6. Em todas as telas (CA1.10, D10)
 
-- **S6.1** — **Dado** que estou dentro do app, **quando** quero mudar de tela, **então** encontro Fechar turno, Histórico, Manutenção e Perfil sempre à mão: no celular, em abas fixas embaixo, ao alcance do polegar; no computador, num menu lateral, com o menu e o conteúdo juntos no centro da tela (D27). Na tela de uma peça da manutenção, no computador, "Salvar" e "Remover este item" ficam lado a lado, centralizados.
+- **S6.1** — **Dado** que estou dentro do app, **quando** quero mudar de tela, **então** encontro Fechar turno, Histórico, Manutenção e Perfil sempre à mão: no celular, em abas fixas embaixo, ao alcance do polegar; no computador, num menu lateral, com o menu e o conteúdo juntos no centro da tela (D27). Na tela de uma peça da manutenção, no computador, "Salvar" e "Remover este item" ficam lado a lado, centralizados. Em todas as telas, no computador, os botões de ação têm o mesmo tamanho e ficam centralizados.
 - **S6.2** — **Dado** que quero sair da conta, **quando** procuro "Sair", **então** ele fica na tela do perfil, e não nas abas. "Como usar" fica no topo.
 
 ### 7. Melhorias de 15/12 (Gustavo, depois de usar o app)
