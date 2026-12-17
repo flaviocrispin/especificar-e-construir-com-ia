@@ -98,6 +98,87 @@ Pronto: você rodou a listagem de produtos. Para rodar os testes, siga o guia [C
 
 ---
 
+## 2. Guias
+
+Cada guia parte do princípio de que você já está em `amanda-e-camilla/MVP 1.0/` (ver [Tutorial, passo 2](#passo-2-entre-na-pasta-do-mvp-10)).
+
+### Como executar os testes
+
+O pytest é a única dependência, e só para os testes. Instale-o num ambiente virtual, para não mexer no Python do sistema:
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate        # Windows: .venv\Scripts\activate
+pip install pytest
+```
+
+Com o ambiente ativo, rode:
+
+```bash
+python -m pytest -q
+```
+
+O resultado esperado é `19 passed`. São 12 testes; alguns rodam com vários valores, por isso o pytest conta 19 casos. Para ver o nome de cada caso, use `python -m pytest -v`.
+
+Nas próximas vezes, basta ativar o ambiente (`source .venv/bin/activate`) e rodar o pytest. O que cada teste verifica está na [referência dos testes](#testes-automáticos).
+
+### Como alterar os dados de exemplo
+
+Os produtos mostrados vêm de [`MVP 1.0/dados/anuncios.json`](amanda-e-camilla/MVP%201.0/dados/anuncios.json).
+
+1. Abra o arquivo num editor.
+2. Altere um anúncio existente ou copie um bloco `{ ... }` para criar outro. Use um `id` que ainda não exista, como `a-0013`.
+3. Siga as regras do [formato do arquivo](#arquivo-de-anúncios-json). As mais fáceis de errar:
+   - o preço vai em **centavos**: R$ 89,90 é `8990`;
+   - em doação, `modalidade` é `"doacao"` e os dois preços são `null`;
+   - `categoria` precisa ser uma das [categorias válidas](#categorias-e-condições);
+   - `publicado_em` é uma data no formato `2026-12-14T11:23:00+00:00`.
+4. Salve e **atualize a página** no navegador. Não é preciso reiniciar o servidor: o arquivo é lido de novo a cada requisição.
+
+Para **remover** um produto da listagem sem apagá-lo, troque `"disponivel": true` por `false`.
+
+Para **trocar uma foto**, coloque a imagem em `MVP 1.0/dados/fotos/` e aponte o campo `fotos` para ela, por exemplo `["fotos/minha-foto.svg"]`.
+
+Se o arquivo ficar com algum erro (vírgula faltando, campo ausente, data inválida), a página mostra "Não foi possível carregar os produtos." e o detalhe aparece no terminal. Corrija o arquivo e clique em **Tentar novamente**.
+
+**Para testar com outro arquivo** sem mexer no original, passe o caminho com `--dados`. Por exemplo, para ver a lista vazia:
+
+```bash
+python3 -m desapega.web --dados tests/dados/vazio.json
+```
+
+### Como ver o site como visitante
+
+```bash
+python3 -m desapega.web --sem-login
+```
+
+A vitrine continua aberta, mas `/achados` redireciona para o login e `/api/achados` responde `401` (CS08).
+
+### Como usar outra porta
+
+Se a porta 8000 já estiver em uso:
+
+```bash
+python3 -m desapega.web --porta 8080
+```
+
+E abra `http://localhost:8080/`.
+
+### Como conferir a tela manualmente
+
+A tela (carregando, lista vazia, falha, "Tentar novamente", leitor de tela e teclado) ainda não tem teste automático. Siga o [roteiro manual](amanda-e-camilla/MVP%201.0/tests/roteiro-tela.md), que lista cada passo e o resultado esperado.
+
+### Como abrir o protótipo
+
+O protótipo navegável não precisa de servidor. Abra este arquivo direto no navegador:
+
+`amanda-e-camilla/MVP 1.0/prototipo/html/desapega-ai-prototipo-mvp1.html`
+
+Para entrar, use qualquer e-mail e senha fictícios. O [README do protótipo](amanda-e-camilla/MVP%201.0/prototipo/README.md) traz outras dicas.
+
+---
+
 ## Spec selecionada
 
 O PRD do MVP 1.0 tem dez funcionalidades, e o laboratório só comporta uma. Selecionamos a **funcionalidade 5, Listagem de produtos** (US09), descrita na [spec da listagem](amanda-e-camilla/MVP%201.0/docs/spec.md).
@@ -137,31 +218,6 @@ Os testes ficam em [`tests/test_listagem.py`](amanda-e-camilla/MVP%201.0/tests/t
 | 10. Categoria inválida | A função recebe "Carros", categoria que não existe no projeto. | O teste espera um `ValueError`. A regra veio do plano e foi aceita quando a spec 1.2 definiu a mensagem "Categoria inválida.". |
 | 11. Quantidade em Achados | Há 30 anúncios disponíveis. | Achados devolve os 30. O limite de oito vale para a vitrine. |
 | 12. Lista vazia | Não há anúncios, todos estão indisponíveis ou a categoria escolhida existe, mas não tem produtos. | A função devolve `[]`, uma lista vazia, sem gerar erro. |
-
-## Como ver o protótipo
-
-Baixe ou clone o repositório e abra este arquivo no navegador, sem instalar nada:
-
-`amanda-e-camilla/MVP 1.0/prototipo/html/desapega-ai-prototipo-mvp1.html`
-
-Para entrar, use qualquer e-mail e senha fictícios. O [README do protótipo](amanda-e-camilla/MVP%201.0/prototipo/README.md) traz outras dicas de teste.
-
-## Como rodar a aplicação
-
-Precisa de Python 3.11 ou mais novo, sem instalar nenhuma biblioteca. Dentro de `amanda-e-camilla/MVP 1.0/`:
-
-```bash
-python -m desapega.web
-```
-
-Abra `http://localhost:8000/` no navegador. Ctrl+C encerra.
-
-- **Página inicial:** "Achados da semana", com os 8 produtos mais recentes e o filtro por categoria.
-- **"Achados"** (`/achados`): todos os produtos disponíveis.
-
-O login é de outra funcionalidade. Por decisão da dupla (spec, seção 6), no MVP a aplicação considera a pessoa logada. Para ver o site como um visitante, sem acesso a "Achados" (CS08), use `python -m desapega.web --sem-login`.
-
-Os produtos são os 12 anúncios de exemplo do protótipo, em `MVP 1.0/dados/anuncios.json`.
 
 ## O que fica para depois
 
