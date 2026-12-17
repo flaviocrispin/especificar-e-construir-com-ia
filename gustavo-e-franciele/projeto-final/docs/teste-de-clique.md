@@ -1,6 +1,6 @@
 # Teste de clique: "feche o turno de hoje"
 
-> Autoria: Franciele (Pessoa A), 16/12/2026. Revisão: Gustavo (Pessoa B).
+> Autoria: Franciele (Pessoa A), 16/12/2026; preparação refeita em 17/12 para o perfil e a manutenção em lista (D25). Revisão: Gustavo (Pessoa B).
 > Pedido no retorno da aula 4 (atualização de 15/12): pedir a outra dupla para "fechar o turno de hoje" sem ajuda, de preferência no celular, e registrar onde a pessoa travou.
 > Cada problema encontrado vira uma decisão no [`revisao.md`](revisao.md). Se a decisão for mudar uma tela, a mudança vira uma tarefa com TDD no [`plano.md`](plano.md).
 
@@ -11,7 +11,7 @@ Descobrir se quem nunca usou o FechaTurno consegue, **sozinho e no próprio celu
 1. fechar o turno de hoje com os números de um turno de verdade;
 2. entender no resultado se o turno valeu a pena.
 
-**Meta**, tirada dos objetivos do PRD: fechar o turno **em menos de 1 minuto**, contado do toque em "Fechar turno" nas abas até a tela do resultado, sem ajuda e com os números certos.
+**Meta**, tirada dos objetivos do PRD: fechar o turno **em menos de 1 minuto**, contado do toque em "Fechar turno" (na aba ou no botão do histórico vazio) até a tela do resultado, sem ajuda e com os números certos.
 
 ## Quem e quanto tempo
 
@@ -54,16 +54,17 @@ Feito pela pessoa que conduz, **no celular do participante**, antes de entregá-
    - e-mail `teste1@exemplo.com` (`teste2@...` para o segundo participante);
    - senha `senha1234`;
    - veículo **moto**.
-2. **Perfil:**
-   - consumo 40 km/l, combustível R$ 6,00;
-   - mínimo R$ 1,30 por km e meta R$ 25,00 por hora;
-   - marcar os aplicativos **iFood** e **99Food**;
-   - salvar.
-   - Se aparecer o convite do tutorial, feche-o: o teste é justamente sem ajuda.
-3. **Manutenção:** salvar dois itens, que somam R$ 0,15 por km:
-   - Óleo e filtro: R$ 120,00 a cada 1.000 km (R$ 0,12 por km);
-   - Relação: R$ 300,00 a cada 10.000 km (R$ 0,03 por km).
-4. **Não fechar nenhum turno.** Deixar o celular na tela de **Histórico**, para que o participante precise achar sozinho onde se fecha um turno.
+2. **Perfil:** a tela é uma lista. Abrir cada linha, preencher e tocar em **Salvar**:
+   - **Combustível:** consumo 40 km/l e preço R$ 6,00;
+   - **Seus aplicativos:** marcar **iFood** e **99Food**;
+   - **Suas metas:** mínimo R$ 1,30 por km e meta R$ 25,00 por hora; a meta da semana fica em branco.
+   - **Não** tocar em "Começar o tutorial": o teste é justamente sem ajuda.
+3. **Manutenção:** a lista de exemplo da moto tem 6 itens. Deixar só dois, que somam R$ 15,00 a cada 100 km (R$ 0,15 por km):
+   - **Óleo e filtro:** já vem com R$ 120,00 a cada 1.000 km (R$ 12,00 a cada 100 km);
+   - **Relação:** abrir, trocar para R$ 300,00 a cada 10.000 km (R$ 3,00 a cada 100 km) e tocar em **Salvar**;
+   - os outros quatro: abrir cada um e tocar em **Remover este item**.
+   - Conferir no topo da lista: "Manutenção total R$ 15,00 a cada 100 km".
+4. **Não fechar nenhum turno.** Deixar o celular na tela de **Histórico**, para que o participante precise achar sozinho onde se fecha um turno. Com a conta vazia, o histórico mostra "Nenhum turno fechado ainda" e o botão **Fechar o primeiro turno**: usar esse botão ou a aba **Fechar turno** vale igual.
 
 ## Roteiro de quem conduz
 
