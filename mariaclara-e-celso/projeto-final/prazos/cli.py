@@ -9,9 +9,9 @@ from pathlib import Path
 
 from prazos import armazenamento
 from prazos.agrupamento import agrupar, formatar
-from prazos.datas import ler_agora
+from prazos.datas import FUSO, ler_agora
 from prazos.modelo import ArquivoIlegivel, EntradaInvalida
-from prazos.operacoes import concluir
+from prazos.operacoes import concluir, registrar
 
 COMANDOS = ("registrar", "concluir")
 
@@ -136,9 +136,17 @@ def main(argv: list[str] | None = None, relogio=None) -> int:
         args = _criar_parser().parse_args(argumentos)
         arquivo = getattr(args, "arquivo", armazenamento.CAMINHO_PADRAO)
         agora = _agora(getattr(args, "agora", None), relogio or _relogio_do_computador)
-        if args.comando == "registrar":  # Etapa C da SPEC-002
-            raise ErroDeUso('O comando "registrar" ainda não está disponível nesta versão.')
         entregas = armazenamento.ler(arquivo)  # arquivo ilegível: nada é gravado
+        if args.comando == "registrar":
+            novas, nova, avisos = registrar(
+                entregas, args.materia, args.titulo, args.data, args.hora, agora
+            )
+            armazenamento.salvar(arquivo, novas)
+            print(f"Entrega registrada: #{nova.id} [{nova.courseName}] {nova.title}, "
+                  f"{_data_da_confirmacao(nova.dueAt, agora)}")
+            for aviso in avisos:
+                print(aviso)
+            return 0
         if args.comando == "concluir":
             novas, concluida = concluir(entregas, args.numero)
             armazenamento.salvar(arquivo, novas)
@@ -155,6 +163,12 @@ def main(argv: list[str] | None = None, relogio=None) -> int:
     except ArquivoIlegivel as erro:
         _mostrar_erro(MENSAGEM_ARQUIVO_ILEGIVEL.format(caminho=erro.caminho), debug)
         return 1
+
+
+def _data_da_confirmacao(prazo: datetime, agora: datetime) -> str:
+    """DD/MM às HH:MM, com o ano só quando é diferente do ano do "agora" (protótipo, seção 5)."""
+    mesmo_ano = prazo.year == agora.astimezone(FUSO).year
+    return prazo.strftime("%d/%m às %H:%M" if mesmo_ano else "%d/%m/%Y às %H:%M")
 
 
 def _agora(texto: str | None, relogio) -> datetime:

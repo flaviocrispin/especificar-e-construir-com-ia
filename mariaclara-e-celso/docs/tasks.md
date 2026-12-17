@@ -318,7 +318,7 @@
   - **Green:** mover `JANELA_DIAS` para `datas.py`.
   - **Commit:** `feat: avisa prazo passado e fora da janela no registro (T28)`
 
-- [ ] **T29 — CLI: registrar (CA1, CA15, CA34, CA40, CA35 parte C, CA38 parte C e os erros por terminal)**
+- [x] **T29 — CLI: registrar (CA1, CA15, CA34, CA40, CA35 parte C, CA38 parte C e os erros por terminal)**
   - **Arquivos:** `tests/test_cli.py`, `prazos/cli.py`
   - **Ação:** Testes com `main`:
     - a confirmação do CA15, e a do CA20 com o ano (`01/12/2027 às 23:59`) e o aviso na linha seguinte;

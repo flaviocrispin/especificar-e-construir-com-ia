@@ -278,3 +278,124 @@ def test_ajuda_em_portugues(argumentos, capsys):
     assert saida.value.code == 0
     assert "mostra esta ajuda" in texto
     assert "show this help message" not in texto
+
+
+AGORA_DEMO = ["--agora", "08/12/2026 10:00"]
+
+
+def test_ca15_ca34_registrar_cria_o_arquivo_e_confirma(tmp_path, capsys):
+    arquivo = tmp_path / "prazos.json"  # ainda não existe
+
+    codigo = main(
+        [*AGORA_DEMO, "--arquivo", str(arquivo),
+         "registrar", "Cálculo II", "Lista 3", "12/12/2026", "--hora", "23:59"]
+    )
+
+    saida = capsys.readouterr()
+    assert codigo == 0
+    assert saida.out == "Entrega registrada: #1 [Cálculo II] Lista 3, 12/12 às 23:59\n"
+    assert armazenamento.ler(arquivo) == [em(12, 23, 59, 1, "Cálculo II", "Lista 3")]
+
+
+def test_ca1_entrega_registrada_aparece_na_visao(tmp_path, capsys):
+    arquivo = tmp_path / "prazos.json"
+    main([*AGORA_DEMO, "--arquivo", str(arquivo), "registrar", "Cálculo II", "Lista 3", "12/12/2026"])
+    capsys.readouterr()
+
+    main([*AGORA_DEMO, "--arquivo", str(arquivo)])
+
+    assert capsys.readouterr().out == (
+        "0 atrasadas, 0 para hoje\n"
+        "\n"
+        "PRÓXIMOS 7 DIAS\n"
+        "  #1 [Cálculo II] Lista 3, 12/12 às 23:59, em 4 dias\n"
+    )
+
+
+def test_ca20_confirmacao_com_ano_e_aviso_na_linha_seguinte(tmp_path, capsys):
+    arquivo = _tres_entregas(tmp_path)
+
+    codigo = main([*AGORA_DEMO, "--arquivo", str(arquivo), "registrar", "Física I", "Lista 5", "01/12"])
+
+    assert codigo == 0
+    assert capsys.readouterr().out == (
+        "Entrega registrada: #4 [Física I] Lista 5, 01/12/2027 às 23:59\n"
+        "Vence daqui a 358 dias; aparecerá na visão a partir de 24/11/2027.\n"
+    )
+
+
+def test_ca40_registrar_com_arquivo_nao_muda_o_arquivo_padrao(tmp_path, capsys, monkeypatch):
+    padrao = gravar(
+        tmp_path / "prazos.json",
+        em(8, 9, 0, 1, "Física I", "Relatório 1"),
+        em(8, 18, 0, 2, "Português", "Resumo"),
+    )
+    monkeypatch.setattr(armazenamento, "CAMINHO_PADRAO", padrao)
+    antes = padrao.read_bytes()
+    demo = tmp_path / "demo.json"
+
+    codigo = main([*AGORA_DEMO, "registrar", "Cálculo II", "Prova 2", "20/12", "--arquivo", str(demo)])
+
+    assert codigo == 0
+    assert [e.id for e in armazenamento.ler(demo)] == [1]
+    assert padrao.read_bytes() == antes
+
+
+def test_sem_arquivo_registrar_grava_no_arquivo_padrao(tmp_path, capsys, monkeypatch):
+    padrao = tmp_path / "prazos.json"
+    monkeypatch.setattr(armazenamento, "CAMINHO_PADRAO", padrao)
+
+    codigo = main([*AGORA_DEMO, "registrar", "Cálculo II", "Lista 3", "12/12"])
+
+    assert codigo == 0
+    assert [e.title for e in armazenamento.ler(padrao)] == ["Lista 3"]
+
+
+@pytest.mark.parametrize(
+    ("argumentos", "mensagem"),
+    [
+        pytest.param(
+            ["Física I", "Lista 5", "30/02/2026"],
+            'Data inválida: "30/02/2026". Use DD/MM/AAAA ou DD/MM, por exemplo 12/12/2026.',
+            id="ca12_data",
+        ),
+        pytest.param(
+            ["Física I", "Lista 5", "12/12", "--hora", "18h"],
+            'Horário inválido: "18h". Use HH:MM, de 00:00 a 23:59, por exemplo 18:00.',
+            id="ca23_horario",
+        ),
+        pytest.param(["  ", "Lista 5", "12/12"], "A matéria não pode ficar em branco.", id="ca13_materia"),
+        pytest.param(
+            ["cálculo ii", "Lista 3", "12/12"], "Essa entrega já está registrada (#3).", id="ca24_duplicata"
+        ),
+    ],
+)
+def test_registrar_com_entrada_invalida_nao_altera_nada(tmp_path, capsys, argumentos, mensagem):
+    arquivo = _tres_entregas(tmp_path)
+    antes = arquivo.read_bytes()
+
+    codigo = main([*AGORA_DEMO, "--arquivo", str(arquivo), "registrar", *argumentos])
+
+    saida = capsys.readouterr()
+    assert codigo == 1
+    assert saida.out == ""
+    assert saida.err == mensagem + "\n"
+    assert arquivo.read_bytes() == antes
+
+
+def test_ca35_registrar_com_arquivo_corrompido_nao_o_sobrescreve(tmp_path, capsys):
+    arquivo = tmp_path / "prazos.json"
+    arquivo.write_bytes(b'{"versao": 1, "entregas": [')
+
+    codigo = main(["--arquivo", str(arquivo), "registrar", "Cálculo II", "Lista 3", "12/12"])
+
+    assert codigo == 1
+    assert capsys.readouterr().err == MENSAGEM_ARQUIVO_ILEGIVEL.format(caminho=arquivo)
+    assert arquivo.read_bytes() == b'{"versao": 1, "entregas": ['
+
+
+def test_ca38_registrar_sem_data_diz_o_que_faltou(tmp_path, capsys):
+    codigo = main(["--arquivo", str(tmp_path / "prazos.json"), "registrar", "Cálculo II", "Lista 3"])
+
+    assert codigo == 2
+    assert capsys.readouterr().err == "Faltou informar a data. Exemplos no README.\n"
