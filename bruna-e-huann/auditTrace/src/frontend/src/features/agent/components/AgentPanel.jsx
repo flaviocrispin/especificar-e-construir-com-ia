@@ -7,6 +7,8 @@ import {
   Send,
 } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
+import { Link } from 'react-router'
+import { waitForApiReady } from '@/shared/api/apiReadiness'
 import { EmptyState, TraceMascot } from '@/shared/components'
 import { Button, Card, Skeleton } from '@/shared/components/ui'
 import { useAgentStore } from '../agentStore.js'
@@ -16,10 +18,11 @@ import {
   formatWeeklyLimitNotice,
   isQuotaWarning,
 } from '../quotaPresentation.js'
-import { sendAgentMessage } from '../services/agentApi.js'
+import { getAgentQuota, sendAgentMessage } from '../services/agentApi.js'
 import { AgentMessage } from './AgentMessage.jsx'
 
 const MAX_QUESTION_LENGTH = 500
+const READINESS_DEADLINE_MS = 75_000
 const suggestedQuestions = [
   'O que é R01 e quando ela é disparada?',
   'O que é a R02?',
@@ -31,6 +34,23 @@ function getRefusalKind(question, suggestedRoute) {
   if (suggestedRoute === '/compras') return 'operational'
   if (/\b(?:iso|norma|controle\s+a\.\d)/i.test(question)) return 'standard'
   return 'topic'
+}
+
+// Uma preparação por carregamento da página: aquece a API e lê a cota.
+// Fica fora do componente para não repetir as chamadas se o painel for
+// montado de novo (inclusive pelo StrictMode em desenvolvimento). Em caso de
+// falha, a próxima tentativa começa do zero.
+let agentPreparation = null
+
+function prepareAgentOnce() {
+  agentPreparation ??= waitForApiReady().then(
+    () => getAgentQuota().catch(() => null),
+    (error) => {
+      agentPreparation = null
+      throw error
+    },
+  )
+  return agentPreparation
 }
 
 function TraceAvatar({ size = 32 }) {
@@ -115,6 +135,77 @@ function RequestError({ requestState, onRetry }) {
   )
 }
 
+function ColdStart({ elapsedMs, error, onRetry }) {
+  const progress = Math.min(
+    96,
+    Math.floor((elapsedMs / READINESS_DEADLINE_MS) * 96),
+  )
+
+  if (error) {
+    return (
+      <Card
+        role="alert"
+        className="my-4 gap-3 border-risk-critical/20 bg-surface p-4 shadow-xs"
+      >
+        <div className="flex items-start gap-3">
+          <AlertCircle
+            aria-hidden="true"
+            className="mt-0.5 size-5 shrink-0 text-risk-critical"
+          />
+          <div className="space-y-1">
+            <h3 className="font-heading text-sm font-semibold">
+              Não foi possível preparar o assistente
+            </h3>
+            <p className="text-sm text-text-secondary">
+              A API não respondeu dentro do prazo de inicialização. Tente
+              novamente ou abra o modo demonstração.
+            </p>
+          </div>
+        </div>
+        <div className="flex flex-wrap gap-2">
+          <Button type="button" size="sm" variant="outline" onClick={onRetry}>
+            Tentar novamente
+          </Button>
+          <Button asChild size="sm" variant="secondary">
+            <Link to="/dashboard?fonte=demo">Abrir modo demonstração</Link>
+          </Button>
+        </div>
+      </Card>
+    )
+  }
+
+  return (
+    <div
+      role="status"
+      aria-live="polite"
+      className="flex min-h-full flex-col items-center justify-center gap-3 px-2 py-6 text-center"
+    >
+      <TraceMascot variant="wave" size={80} />
+      <div>
+        <h3 className="font-heading text-base font-semibold">
+          Preparando o assistente…
+        </h3>
+        <p className="mt-1 text-sm text-text-secondary">
+          Na primeira abertura, a API pode levar até 75 s para despertar.
+        </p>
+      </div>
+      <div
+        role="progressbar"
+        aria-label="Preparando o assistente"
+        aria-valuemin={0}
+        aria-valuemax={100}
+        aria-valuenow={progress}
+        className="h-2 w-full max-w-64 overflow-hidden rounded-full bg-muted"
+      >
+        <div
+          className="h-full rounded-full bg-primary transition-[width]"
+          style={{ width: `${progress}%` }}
+        />
+      </div>
+    </div>
+  )
+}
+
 function ResetConfirmation({ onCancel, onConfirm }) {
   const cancelRef = useRef(null)
   useEffect(() => cancelRef.current?.focus(), [])
@@ -176,12 +267,19 @@ function AgentPanel({ id }) {
   const [renderedConversationId, setRenderedConversationId] = useState(
     conversation.id,
   )
+  const [readiness, setReadiness] = useState({
+    status: 'checking',
+    attempt: 0,
+    elapsedMs: 0,
+  })
+  const [quotaLimit, setQuotaLimit] = useState(DEFAULT_WEEKLY_LIMIT)
   const questionFieldRef = useRef(null)
   const messagesRef = useRef(null)
   const activeRequestRef = useRef(null)
   const questionRemaining = MAX_QUESTION_LENGTH - draft.length
   const isSending = requestState?.status === 'loading'
   const isLimitReached = remaining === 0
+  const isReady = readiness.status === 'ready'
   const latestResponseId = [...messages]
     .reverse()
     .find(({ role }) => role === 'assistant')?.id
@@ -217,9 +315,54 @@ function AgentPanel({ id }) {
     [],
   )
 
+  // O painel só é montado no primeiro clique e depois fica montado: o
+  // aquecimento da API e a leitura da cota rodam uma vez por carregamento da
+  // página, na primeira abertura, e não ao carregar as telas (CA7.5, CA6.3).
+  useEffect(() => {
+    const startedAt = Date.now()
+    const elapsedTimer = setInterval(() => {
+      setReadiness((current) => ({
+        ...current,
+        elapsedMs: Date.now() - startedAt,
+      }))
+    }, 1000)
+
+    let isCurrent = true
+    prepareAgentOnce().then(
+      (quota) => {
+        clearInterval(elapsedTimer)
+        if (!isCurrent) return
+        setReadiness((current) => ({ ...current, status: 'ready' }))
+        if (quota) {
+          setQuotaLimit(quota.limit)
+          useAgentStore.getState().setQuotaFromServer(quota)
+        }
+      },
+      () => {
+        clearInterval(elapsedTimer)
+        if (isCurrent) {
+          setReadiness((current) => ({ ...current, status: 'error' }))
+        }
+      },
+    )
+
+    return () => {
+      isCurrent = false
+      clearInterval(elapsedTimer)
+    }
+  }, [readiness.attempt])
+
+  function retryReadiness() {
+    setReadiness((current) => ({
+      status: 'checking',
+      attempt: current.attempt + 1,
+      elapsedMs: 0,
+    }))
+  }
+
   useEffect(() => {
     if (isOpen) questionFieldRef.current?.focus()
-  }, [isOpen])
+  }, [isOpen, isReady])
 
   // Rola só a lista de mensagens até a última (CA10.6), sem mexer na página.
   useEffect(() => {
@@ -242,6 +385,7 @@ function AgentPanel({ id }) {
     if (
       !trimmedQuestion ||
       trimmedQuestion.length > MAX_QUESTION_LENGTH ||
+      !isReady ||
       isSending ||
       isLimitReached
     ) {
@@ -397,7 +541,13 @@ function AgentPanel({ id }) {
         data-slot="agent-messages"
         className="min-h-0 flex-1 overflow-y-auto p-4"
       >
-        {messages.length === 0 ? (
+        {!isReady && messages.length === 0 ? (
+          <ColdStart
+            elapsedMs={readiness.elapsedMs}
+            error={readiness.status === 'error'}
+            onRetry={retryReadiness}
+          />
+        ) : messages.length === 0 ? (
           <EmptyState
             mascotVariant="wave"
             title="Pergunte sobre as regras de auditoria"
@@ -412,7 +562,7 @@ function AgentPanel({ id }) {
                     size="sm"
                     variant="outline"
                     className="h-auto justify-start py-2 text-left whitespace-normal"
-                    disabled={isSending || isLimitReached}
+                    disabled={isSending || isLimitReached || !isReady}
                     onClick={() => void submitQuestion(question)}
                   >
                     {question}
@@ -459,7 +609,7 @@ function AgentPanel({ id }) {
           role="status"
           className="shrink-0 border-t border-risk-critical/20 bg-risk-critical-bg px-4 py-2 text-sm font-medium text-risk-critical"
         >
-          {formatWeeklyLimitNotice({ limit: DEFAULT_WEEKLY_LIMIT, resetsAt })}
+          {formatWeeklyLimitNotice({ limit: quotaLimit, resetsAt })}
         </div>
       )}
 
@@ -484,8 +634,12 @@ function AgentPanel({ id }) {
                 void submitQuestion()
               }
             }}
-            disabled={isSending || isLimitReached}
-            placeholder="Escreva sua pergunta sobre as regras..."
+            disabled={!isReady || isSending || isLimitReached}
+            placeholder={
+              isReady
+                ? 'Escreva sua pergunta sobre as regras...'
+                : 'Aguarde o assistente ficar pronto'
+            }
             aria-invalid={questionRemaining === 0}
             className={`max-h-32 min-h-14 w-full resize-none rounded-md border bg-background px-3 py-2 text-sm leading-5 shadow-xs transition-[color,box-shadow] outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/30 disabled:cursor-not-allowed disabled:opacity-50 ${
               questionRemaining === 0
@@ -497,7 +651,7 @@ function AgentPanel({ id }) {
             type="submit"
             size="icon"
             aria-label="Enviar"
-            disabled={!draft.trim() || isSending || isLimitReached}
+            disabled={!draft.trim() || !isReady || isSending || isLimitReached}
           >
             <Send aria-hidden="true" />
           </Button>
@@ -510,11 +664,28 @@ function AgentPanel({ id }) {
           </p>
         )}
 
+        {readiness.status === 'error' && messages.length > 0 && (
+          <p role="alert" className="text-xs text-risk-critical">
+            O assistente está indisponível.{' '}
+            <button
+              type="button"
+              className="font-medium underline underline-offset-2"
+              onClick={retryReadiness}
+            >
+              Tentar novamente
+            </button>
+          </p>
+        )}
+        {readiness.status === 'checking' && messages.length > 0 && (
+          <p role="status" className="text-xs text-text-secondary">
+            Preparando o assistente…
+          </p>
+        )}
         <div className="space-y-0.5 text-xs">
           <p aria-live="polite" className={quotaTone}>
             {formatQuotaCounter({
               remaining,
-              limit: DEFAULT_WEEKLY_LIMIT,
+              limit: quotaLimit,
               resetsAt,
             })}
           </p>

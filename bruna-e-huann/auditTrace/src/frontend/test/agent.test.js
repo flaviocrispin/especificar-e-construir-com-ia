@@ -674,7 +674,8 @@ test('agent panel header shows TraceBot, the Trace avatar, Minimizar and Reinici
   assert.doesNotMatch(html, /aria-label="Fechar"|Nova conversa|Conversas/)
 
   // Uma conversa só, com o contador semanal e o aviso de dados pessoais.
-  assert.match(html, /Pergunte sobre as regras de auditoria/)
+  // Antes de a API responder, o painel mostra a preparação (T36).
+  assert.match(html, /Preparando o assistente/)
   assert.match(html, /— de 150 perguntas restantes nesta semana/)
   assert.match(html, /500 caracteres restantes/)
   assert.match(html, /Não digite dados pessoais/)

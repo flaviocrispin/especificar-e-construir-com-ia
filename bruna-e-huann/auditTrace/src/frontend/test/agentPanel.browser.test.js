@@ -114,6 +114,8 @@ test(
     // Todas as requisições passam pelo Vite: módulos e chamadas à API.
     const seenUrls = []
     let agentDelayMs = 0
+    let healthDelayMs = 0
+    const counts = { health: 0, quota: 0 }
     const vite = await createServer({
       root: fileURLToPath(new URL('..', import.meta.url)),
       cacheDir: join(profile, 'vite-cache'),
@@ -127,6 +129,11 @@ test(
             server.middlewares.use((request, response, next) => {
               seenUrls.push(request.url)
               if (!request.url.startsWith('/api/')) return next()
+              if (request.url === '/api/health') {
+                counts.health += 1
+                return pause(healthDelayMs).then(() => api(request, response))
+              }
+              if (request.url.startsWith('/api/agent/quota')) counts.quota += 1
               if (request.url.startsWith('/api/agent/messages')) {
                 return pause(agentDelayMs).then(() => api(request, response))
               }
@@ -647,6 +654,73 @@ test(
         await desktopViewport()
       }
     })
+
+    await t.test(
+      'a primeira abertura aquece a API e mostra a cota antes da primeira pergunta',
+      async () => {
+        // Navegador novo para o assistente: sem código anônimo e sem conversa.
+        await open('/dashboard?fonte=demo', LAUNCHER)
+        await evaluate(() => {
+          localStorage.removeItem('audittrace-agent-client')
+          sessionStorage.removeItem('audittrace-agent-conversation')
+        })
+        await cdp('Page.reload')
+        await open('/dashboard?fonte=demo', LAUNCHER)
+        await open('/politicas-e-padroes?fonte=demo', LAUNCHER)
+        counts.health = 0
+        counts.quota = 0
+        healthDelayMs = 1500
+
+        try {
+          assert.ok(await click(LAUNCHER))
+          await waitFor(
+            () =>
+              evaluate(
+                () =>
+                  document
+                    .querySelector('#tracebot-panel')
+                    ?.textContent.includes('Preparando o assistente') ?? false,
+              ),
+            'aviso de preparação do assistente',
+          )
+          assert.equal(
+            await evaluate(
+              () => document.querySelector('#agent-question').disabled,
+            ),
+            true,
+          )
+        } finally {
+          healthDelayMs = 0
+        }
+
+        await waitFor(
+          () =>
+            evaluate(() => {
+              const panel = document.querySelector('#tracebot-panel')
+              return (
+                !panel.querySelector('#agent-question').disabled &&
+                panel.textContent.includes(
+                  '150 de 150 perguntas restantes nesta semana',
+                )
+              )
+            }),
+          'campo liberado e cota lida do servidor',
+        )
+        assert.doesNotMatch(
+          await evaluate(
+            () => document.querySelector('#tracebot-panel').textContent,
+          ),
+          /renova em/,
+        )
+        assert.deepEqual(counts, { health: 1, quota: 1 })
+
+        // Minimizar e reabrir não repete o aquecimento nem a leitura da cota.
+        assert.ok(await click('#tracebot-panel button[aria-label="Minimizar"]'))
+        await openPanel()
+        await pause(300)
+        assert.deepEqual(counts, { health: 1, quota: 1 })
+      },
+    )
 
     await t.test(
       'o botão aparece nas telas do sistema e não no site público',
