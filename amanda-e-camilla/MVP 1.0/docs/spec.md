@@ -3,8 +3,8 @@
 | Campo | Valor |
 |---|---|
 | Versão | 1.2 |
-| Situação | Rascunho, aguardando aprovação |
-| Autoria | Amanda e Camilla |
+| Situação | Aprovada por Camilla em 17/12/2026 |
+| Autoria | Amanda |
 | Data | 15/12/2026 |
 | Fase | MVP |
 | Origem | [PRD_v1.0](PRD_v1.0.md): US09; RN08, RN31, RN44 e RN45; RF-DES-01, RF-DES-02 e RF-DES-13 |

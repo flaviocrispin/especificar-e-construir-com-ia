@@ -3,7 +3,8 @@
 | Campo | Valor |
 |---|---|
 | Versão | 1.0 |
-| Situação | Rascunho, aguardando revisão de Amanda e Camilla |
+| Situação | Aprovado por Camilla em 17/12/2026 |
+| Autoria | Amanda |
 | Data | 16/12/2026 |
 | Origem | Conteúdo técnico e de produto que estava na Constituição até 15/12/2026, separado conforme o [feedback da Aula 07](../../feedback-aula-07.md) |
 | Princípios | [Constituição](constitution.md) |

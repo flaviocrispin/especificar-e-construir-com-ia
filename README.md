@@ -10,13 +10,13 @@ Projeto acadêmico de **Amanda e Camilla** para o módulo **Especificar e Constr
 
 ## Situação atual
 
-Atualizado em 16/12/2026.
+Atualizado em 17/12/2026.
 
 | Etapa | Situação |
 |---|---|
 | PRD, Constituição e protótipo do MVP 1.0 | Concluído |
-| TechDesign do MVP 1.0 | Rascunho, aguardando revisão |
-| Spec da listagem de produtos | Escrita, aguardando aprovação |
+| TechDesign do MVP 1.0 | Aprovado por Camilla em 17/12/2026 |
+| Spec da listagem de produtos | Aprovada por Camilla em 17/12/2026 |
 | Plano e tarefas da listagem | Escritos; variação A escolhida (Python 3, arquivo JSON e pytest) |
 | Testes da listagem | 12 testes de lógica; os 19 casos passam |
 | Código da listagem | Implementado em `MVP 1.0/desapega/`: regras, leitura do arquivo JSON, API e páginas |
