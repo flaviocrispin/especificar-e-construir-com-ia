@@ -114,7 +114,7 @@ flowchart LR
 | [Constituição](../docs/constituicao.md) | Os 5 princípios que nenhuma spec, plano ou código do Assistente pode violar. |
 | [Spec](../docs/spec.md)            | Jornadas, critérios de sucesso (Dado/Quando/Então) e fora do escopo do Assistente. |
 | [Plano técnico](../docs/plano.md)  | Direção técnica, contrato da API, ordem de execução, verificação e riscos. |
-| [Protótipo](<../docs/prototipo/Protótipo agent — Assistente de regras.html>) | HTML exportado do Claude Design, com os estados de tela e as alternativas. |
+| [Protótipo](<../docs/prototipo/Protótipo agent flutuante — Assistente de regras.html>) | HTML exportado do Claude Design com os estados do TraceBot flutuante. O prompt usado está em [`prompt-claude-design-assistente-flutuante.md`](../docs/prototipo/prompt-claude-design-assistente-flutuante.md). |
 | [Como rodar localmente](#assistente-de-regras-agent--rodar-localmente) | Passo a passo do modo demonstrativo, sem chave de API. |
 
 ### Como adicionar ou editar uma regra da base
