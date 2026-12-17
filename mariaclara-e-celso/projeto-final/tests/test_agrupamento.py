@@ -317,3 +317,10 @@ def test_atrasada_ha_menos_de_1_minuto():
     e = entrega(1, "Cálculo II", "Lista 3", date(2026, 12, 8), time(9, 59, 30))
 
     assert tempo_relativo(e, AGORA) == "venceu há menos de 1 minuto"
+
+
+def test_tempo_relativo_com_agora_sem_fuso_levanta_value_error():
+    e = entrega(1, "Português", "Resumo", date(2026, 12, 8), time(18, 0))
+
+    with pytest.raises(ValueError, match="^agora precisa ter fuso horário$"):
+        tempo_relativo(e, datetime(2026, 12, 8, 10, 0))

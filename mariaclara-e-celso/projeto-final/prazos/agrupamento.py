@@ -15,9 +15,7 @@ class Visao:
 
 def agrupar(entregas: list[Entrega], agora: datetime) -> Visao:
     """Separa as entregas pendentes em atrasadas, hoje e próximos 7 dias."""
-    if agora.tzinfo is None:
-        raise ValueError("agora precisa ter fuso horário")
-    agora = agora.astimezone(FUSO)  # "hoje" é o dia na Bahia, qualquer que seja o fuso
+    agora = _na_bahia(agora)
     dia_de_hoje = agora.date()
     limite = dia_de_hoje + timedelta(days=7)
 
@@ -44,7 +42,7 @@ def agrupar(entregas: list[Entrega], agora: datetime) -> Visao:
 
 def tempo_relativo(entrega: Entrega, agora: datetime) -> str:
     """Texto curto do prazo em relação ao agora, conforme o grupo da entrega."""
-    agora = agora.astimezone(FUSO)
+    agora = _na_bahia(agora)
     prazo = entrega.dueAt.astimezone(FUSO)
 
     if prazo < agora:
@@ -65,6 +63,13 @@ def tempo_relativo(entrega: Entrega, agora: datetime) -> str:
 
     dias = (prazo.date() - agora.date()).days  # Próximos: dias de calendário
     return f"em {dias} {'dia' if dias == 1 else 'dias'}"
+
+
+def _na_bahia(agora: datetime) -> datetime:
+    """Recusa um agora sem fuso (ambíguo) e o converte para o horário da Bahia."""
+    if agora.tzinfo is None:
+        raise ValueError("agora precisa ter fuso horário")
+    return agora.astimezone(FUSO)  # "hoje" é o dia na Bahia, qualquer que seja o fuso
 
 
 def _resumo(qtd_atrasadas: int, qtd_hoje: int) -> str:
