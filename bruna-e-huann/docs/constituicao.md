@@ -2,8 +2,8 @@
 
 | Campo | Valor |
 | :--- | :--- |
-| Versão | 1.1.0 |
-| Data | 16/12/2026 |
+| Versão | 1.2.0 |
+| Data | 17/12/2026 |
 | Autores | Bruna e Huann |
 | Vale para | [`spec.md`](./spec.md), [`plano.md`](./plano.md), [`tarefas.md`](./tarefas.md) e todo o código de `features/agent/`, escrito por pessoas ou gerado por IA |
 
@@ -43,7 +43,9 @@ Cada critério da spec aponta para um teste automatizado ou para um passo do rot
 
 Antes de entrar no projeto, uma biblioteca ou serviço novo precisa estar justificado no plano: por que é necessário, quais alternativas foram comparadas (incluindo não adicionar nada) e como continua funcionando no modo demonstrativo, sem chave nem custo.
 
-- **Como verificar:** cada dependência nova do `package.json` tem justificativa no [`plano.md`](./plano.md) (§1.7). Hoje o Assistente não adicionou nenhuma: a busca BM25 é código próprio, e o `react-markdown` já era aprovado.
+- **Como verificar:** cada dependência nova do `package.json` e cada serviço externo têm justificativa no [`plano.md`](./plano.md) (§1.7 e §6.8). O Assistente não adicionou nenhuma biblioteca: a busca BM25, a busca vetorial por cosseno e o cliente HTTP do Gemini são código próprio, e o `react-markdown` já era aprovado. O único serviço novo é a Gemini API do Google AI Studio (revisão de 17/12), justificado no plano §6 e nas decisões D3 a D5 de [`revisao.md`](./revisao.md#rag-com-gemini-decisões-aprovadas). Sem `GEMINI_API_KEY`, o modo demonstrativo continua funcionando sem rede, sem chave e sem custo, no modo básico (CA11.4), e nenhum teste automatizado usa a rede.
+
+> **Versão 1.2.0 (17/12/2026):** o "Como verificar" do princípio 5 passou a citar serviços externos, além das dependências do `package.json`, porque o RAG com Gemini trouxe um serviço sem trazer biblioteca. O texto do princípio não mudou.
 
 ## Aprovação
 

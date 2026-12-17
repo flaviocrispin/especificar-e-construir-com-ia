@@ -423,6 +423,7 @@ function AgentPanel({ id }) {
         sources: response.sources,
         coverage: response.coverage,
         suggestedRoute: response.suggestedRoute,
+        mode: response.mode,
         refusalKind:
           response.coverage === 'none'
             ? getRefusalKind(payload.question, response.suggestedRoute)
@@ -690,7 +691,10 @@ function AgentPanel({ id }) {
             })}
           </p>
           <p className="flex flex-wrap justify-between gap-x-3 text-text-secondary">
-            <span>Não digite dados pessoais.</span>
+            <span>
+              Não digite dados pessoais: as perguntas são processadas por um
+              serviço de IA externo.
+            </span>
             <span className={characterTone}>
               {questionRemaining} caracteres restantes
             </span>

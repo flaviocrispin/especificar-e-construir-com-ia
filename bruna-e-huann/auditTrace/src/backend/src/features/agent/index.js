@@ -13,6 +13,7 @@
  * @property {number} remaining Perguntas restantes na semana do navegador.
  * @property {string | null} resetsAt Renovação da cota (ISO 8601), ou null antes da primeira pergunta.
  * @property {string} [suggestedRoute]
+ * @property {'ai' | 'basic'} mode `basic`: resposta montada direto da base, sem IA (sem chave, cota do provedor ou recusa sem IA).
  *
  * Toda requisição envia o cabeçalho X-Agent-Client: código anônimo do navegador.
  *
@@ -20,14 +21,37 @@
  * @property {number} limit
  * @property {number} remaining
  * @property {string | null} resetsAt
+ *
+ * @typedef {object} AgentHealthResponse
+ * @property {'gemini' | 'basic' | 'fake'} provider
+ * @property {string | null} model
+ * @property {'ai' | 'basic' | 'cooldown'} mode
+ * @property {'hybrid' | 'lexical'} retrieval
+ * @property {{chunks: number, staleChunks: number, model: string, dimensions: number}} vectorIndex
+ * @property {number} documentCount
+ * @property {boolean} globalLimitReached
  */
-export { loadKnowledgeBase } from './knowledgeBase.js'
 export {
-  createFakeLlmAdapter,
-  createLlmAdapter,
   getLlmProviderName,
   LlmAdapterConfigurationError,
-} from './llmAdapter.js'
+  readAgentConfig,
+} from './agentConfig.js'
+export { createBasicAnswerer } from './basicAnswerer.js'
+export {
+  createDeterministicEmbedder,
+  createGeminiEmbedder,
+} from './embedder.js'
+export {
+  createGeminiClient,
+  ProviderAuthError,
+  ProviderError,
+  ProviderQuotaError,
+  ProviderTransientError,
+} from './geminiClient.js'
+export { createGeminiLlmAdapter } from './geminiLlmAdapter.js'
+export { createHybridRetriever, fuseRankings } from './hybridRetriever.js'
+export { loadKnowledgeBase } from './knowledgeBase.js'
+export { createFakeLlmAdapter, createLlmAdapter } from './llmAdapter.js'
 export { retrieveKnowledge } from './retriever.js'
 export {
   AgentRateLimitError,
@@ -39,6 +63,12 @@ export {
   WEEKLY_WINDOW_MS,
 } from './limiter.js'
 export { createAgentRoutes } from './agentRoutes.js'
+export {
+  createVectorStore,
+  loadVectorIndex,
+  VectorIndexError,
+  writeVectorIndex,
+} from './vectorStore.js'
 export {
   AGENT_ALLOWED_ROUTES,
   DEFAULT_REFUSAL,

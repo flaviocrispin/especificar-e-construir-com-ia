@@ -1,6 +1,8 @@
+import { createHash } from 'node:crypto'
 import { readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { DEFAULT_CHUNK_MAX_CHARS } from './agentConfig.js'
 
 const DEFAULT_KNOWLEDGE_DIRECTORY = fileURLToPath(
   new URL('./knowledge/', import.meta.url),
@@ -111,7 +113,51 @@ function parseFrontmatter(source, filename) {
   return { metadata, body: source.slice(match[0].length).trim() }
 }
 
-function splitSections(body, metadata, filename) {
+function slugify(value) {
+  return (
+    value
+      .normalize('NFD')
+      .replace(/\p{M}/gu, '')
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-+|-+$/g, '') || 'secao'
+  )
+}
+
+// Seção maior que `chunkMaxChars` é dividida por parágrafo, sem
+// sobreposição, e cada parte repete o cabeçalho "## ..." (plano §6.3).
+function splitByParagraph(text, heading, chunkMaxChars) {
+  if (text.length <= chunkMaxChars) return [text]
+
+  const body = text.slice(heading.length).trim()
+  const paragraphs = body.split(/\n\s*\n/).map((paragraph) => paragraph.trim())
+  const parts = []
+  let current = []
+  for (const paragraph of paragraphs.filter(Boolean)) {
+    const candidate = `${heading}\n${[...current, paragraph].join('\n\n')}`
+    if (current.length > 0 && candidate.length > chunkMaxChars) {
+      parts.push(`${heading}\n${current.join('\n\n')}`)
+      current = [paragraph]
+    } else {
+      current.push(paragraph)
+    }
+  }
+  if (current.length > 0) parts.push(`${heading}\n${current.join('\n\n')}`)
+  return parts
+}
+
+// Texto usado para gerar o embedding: o prefixo dá ao vetor o contexto que
+// a seção sozinha não tem (uma seção "Condição" isolada não diz de qual
+// regra é). O texto exibido nas Fontes continua sendo `text`.
+function buildEmbeddingText({ id, title, refs }, sectionTitle, text) {
+  return `${id} — ${title} › ${sectionTitle}\nReferências: ${refs.join(', ')}\n\n${text}`
+}
+
+function hashContent(value) {
+  return createHash('sha256').update(value).digest('hex').slice(0, 16)
+}
+
+function splitSections(body, metadata, filename, chunkMaxChars) {
   const headings = [...body.matchAll(/^##[ \t]+(.+?)\s*$/gm)]
   if (headings.length === 0) {
     throw documentError(
@@ -120,7 +166,17 @@ function splitSections(body, metadata, filename) {
     )
   }
 
-  return headings.map((heading, index) => {
+  const usedChunkIds = new Set()
+  function uniqueChunkId(baseId) {
+    let chunkId = baseId
+    for (let suffix = 2; usedChunkIds.has(chunkId); suffix += 1) {
+      chunkId = `${baseId}-${suffix}`
+    }
+    usedChunkIds.add(chunkId)
+    return chunkId
+  }
+
+  return headings.flatMap((heading, index) => {
     const start = heading.index
     const end = headings[index + 1]?.index ?? body.length
     const text = body.slice(start, end).trim()
@@ -129,16 +185,36 @@ function splitSections(body, metadata, filename) {
       throw documentError(filename, 'document contains an empty section')
     }
 
-    return {
-      ...metadata,
-      sectionIndex: index,
-      sectionTitle,
-      text,
-    }
+    const headingLine = heading[0].trim()
+    const baseChunkId = `${metadata.id}#${slugify(sectionTitle)}`
+    return splitByParagraph(text, headingLine, chunkMaxChars).map(
+      (partText) => {
+        const embeddingText = buildEmbeddingText(
+          metadata,
+          sectionTitle,
+          partText,
+        )
+        return {
+          ...metadata,
+          sectionIndex: index,
+          sectionTitle,
+          text: partText,
+          chunkId: uniqueChunkId(baseChunkId),
+          embeddingText,
+          contentHash: hashContent(embeddingText),
+        }
+      },
+    )
   })
 }
 
-function loadKnowledgeBase({ directory = DEFAULT_KNOWLEDGE_DIRECTORY } = {}) {
+function loadKnowledgeBase({
+  directory = DEFAULT_KNOWLEDGE_DIRECTORY,
+  chunkMaxChars = DEFAULT_CHUNK_MAX_CHARS,
+} = {}) {
+  if (!Number.isSafeInteger(chunkMaxChars) || chunkMaxChars < 1) {
+    throw new TypeError('chunkMaxChars must be a positive integer')
+  }
   const filenames = readdirSync(directory)
     .filter((filename) => filename.endsWith('.md'))
     .sort()
@@ -156,7 +232,7 @@ function loadKnowledgeBase({ directory = DEFAULT_KNOWLEDGE_DIRECTORY } = {}) {
     }
     seenIds.add(metadata.id)
 
-    return splitSections(body, metadata, filename)
+    return splitSections(body, metadata, filename, chunkMaxChars)
   })
 }
 

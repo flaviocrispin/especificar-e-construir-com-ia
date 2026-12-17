@@ -3,10 +3,13 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "node --env-file-if-exists=.env --watch src/server.js",
-    "dev:demo": "node --watch src/server.js --demo",
-    "start": "node --env-file-if-exists=.env src/server.js",
-    "start:demo": "node src/server.js --demo",
+    "dev": "node --env-file-if-exists=../../.env --env-file-if-exists=.env --watch src/server.js",
+    "dev:demo": "node --env-file-if-exists=../../.env --env-file-if-exists=.env --watch src/server.js --demo",
+    "start": "node --env-file-if-exists=../../.env --env-file-if-exists=.env src/server.js",
+    "start:demo": "node --env-file-if-exists=../../.env --env-file-if-exists=.env src/server.js --demo",
+    "agent:index": "node --env-file-if-exists=../../.env --env-file-if-exists=.env scripts/buildAgentIndex.js",
+    "agent:index:check": "node --env-file-if-exists=../../.env --env-file-if-exists=.env scripts/buildAgentIndex.js --check",
+    "agent:eval:live": "node --env-file-if-exists=../../.env --env-file-if-exists=.env src/features/agent/evaluation.live.js",
     "test": "node --test \"src/**/*.test.js\"",
     "test:alerts-queue": "node src/features/alerts/alertQueue.test.js"
   },

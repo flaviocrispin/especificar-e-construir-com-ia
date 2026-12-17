@@ -23,6 +23,7 @@
  * @property {number} remaining Perguntas restantes na semana do navegador.
  * @property {string | null} resetsAt Renovação da cota (ISO 8601).
  * @property {string} [suggestedRoute]
+ * @property {'ai' | 'basic'} [mode] `basic`: resposta montada direto da base, sem IA.
  *
  * @typedef {object} AgentQuotaResponse
  * @property {number} limit
@@ -45,4 +46,13 @@ const AGENT_ALLOWED_ROUTES = Object.freeze([
   '/politicas-e-padroes',
 ])
 
-export { AGENT_ALLOWED_ROUTES, AGENT_API_PATHS, AGENT_CLIENT_HEADER }
+// Modo da resposta (Fase 10): `ai` (redigida pelo Gemini) ou `basic`
+// (trecho da base, sem IA). Servidores antigos não enviam o campo.
+const AGENT_ANSWER_MODES = Object.freeze(['ai', 'basic'])
+
+export {
+  AGENT_ALLOWED_ROUTES,
+  AGENT_ANSWER_MODES,
+  AGENT_API_PATHS,
+  AGENT_CLIENT_HEADER,
+}

@@ -1,6 +1,6 @@
 import { create } from 'zustand'
 import { createJSONStorage, persist } from 'zustand/middleware'
-import { AGENT_ALLOWED_ROUTES } from './contracts.js'
+import { AGENT_ALLOWED_ROUTES, AGENT_ANSWER_MODES } from './contracts.js'
 
 // Chave nova: a versão em página guardava várias conversas em
 // 'audittrace-agent-session'. O TraceBot guarda uma conversa só (spec H5).
@@ -10,6 +10,7 @@ const ACTIVITY_VALUES = new Set(['idle', 'loading', 'unread'])
 const MESSAGE_ROLES = new Set(['user', 'assistant'])
 const MESSAGE_COVERAGE_VALUES = new Set(['full', 'partial', 'none'])
 const REFUSAL_KINDS = new Set(['operational', 'standard', 'topic'])
+const MESSAGE_MODE_VALUES = new Set(AGENT_ANSWER_MODES)
 const ALLOWED_ROUTE_SET = new Set(AGENT_ALLOWED_ROUTES)
 
 function isUuid(value) {
@@ -97,6 +98,7 @@ function sanitizeStoredConversation(conversation) {
     ...(REFUSAL_KINDS.has(message.refusalKind)
       ? { refusalKind: message.refusalKind }
       : {}),
+    ...(MESSAGE_MODE_VALUES.has(message.mode) ? { mode: message.mode } : {}),
   }))
   return {
     id: conversation.id,
@@ -178,6 +180,9 @@ function createAgentStore({
               : {}),
             ...(REFUSAL_KINDS.has(message.refusalKind)
               ? { refusalKind: message.refusalKind }
+              : {}),
+            ...(MESSAGE_MODE_VALUES.has(message.mode)
+              ? { mode: message.mode }
               : {}),
           }
           set({

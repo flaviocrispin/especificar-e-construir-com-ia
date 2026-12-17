@@ -270,7 +270,7 @@ _\*Alertas já tem um repository Supabase implementado, com reidratação da fil
 | `/api/purchases`    | Cadastro, consulta, aprovação, alteração de valor, histórico e rastro.         | Demonstrativo          |
 | `/api/alerts`       | Consulta com filtros, cabeça da fila, recorte da fila e revisão.               | Demonstrativo          |
 | `/api/dashboard`    | `GET /api/dashboard/summary`.                                                  | Demonstrativo          |
-| `/api/agent`        | `POST /api/agent/messages`, `GET /api/agent/quota` (cota semanal, com o cabeçalho `X-Agent-Client`) e `GET /api/agent/health`. Fora do modo demonstrativo, exige `LLM_PROVIDER`. | Padrão e demonstrativo |
+| `/api/agent`        | `POST /api/agent/messages`, `GET /api/agent/quota` (cota semanal, com o cabeçalho `X-Agent-Client`) e `GET /api/agent/health`. Com `GEMINI_API_KEY` e `GEMINI_MODEL`, responde com o Gemini (RAG); sem a chave, em modo básico. | Padrão e demonstrativo |
 
 As respostas usam o envelope `{ data: ... }`. No modo demonstrativo, o cabeçalho `X-AuditTrace-Persistence: memory-demo` indica dados em memória.
 
@@ -327,7 +327,26 @@ npm run dev:backend:demo
 npm run dev:frontend
 ```
 
-Abra [http://localhost:5173/dashboard](http://localhost:5173/dashboard) (se necessário, entre pelo acesso demonstrativo) e clique no botão da Trace no canto inferior direito. Na primeira abertura, o painel prepara a API e mostra a cota da semana. No modo demo, o adaptador `fake` é selecionado automaticamente quando não há `LLM_API_KEY`; não é necessária chave de API.
+Abra [http://localhost:5173/dashboard](http://localhost:5173/dashboard) (se necessário, entre pelo acesso demonstrativo) e clique no botão da Trace no canto inferior direito. Na primeira abertura, o painel prepara a API e mostra a cota da semana. Sem `GEMINI_API_KEY`, o TraceBot responde em **modo básico**: mostra o trecho mais relevante da base, sem IA, com o aviso “Resposta montada direto da base de regras, sem IA.”.
+
+#### TraceBot com Gemini (RAG)
+
+1. Crie uma chave no Google AI Studio e coloque no `auditTrace/.env` (ou em `src/backend/.env`), que nunca é versionado:
+
+   ```bash
+   GEMINI_API_KEY=sua-chave
+   GEMINI_MODEL=gemini-2.5-flash
+   ```
+
+2. Gere o índice vetorial da base de regras (só envia trechos novos ou alterados; o resultado, `src/backend/src/features/agent/knowledge-index/vectors.json`, é versionado):
+
+   ```bash
+   npm run agent:index
+   ```
+
+3. Suba o backend normalmente. `GET /api/agent/health` mostra `mode` (`ai`, `basic` ou `cooldown`) e `retrieval` (`hybrid` ou `lexical`).
+
+Outros comandos: `npm run agent:index:check` confere o índice sem rede (útil no CI); `npm run agent:eval:live` roda a avaliação com o Gemini de verdade e gasta cota. Se a cota gratuita acabar (429), o assistente entra em modo básico até o tempo indicado pelo Google. A camada gratuita pode usar as perguntas para melhorar os produtos do Google: por isso o painel pede para não digitar dados pessoais.
 
 Testes manuais rápidos:
 
@@ -345,7 +364,7 @@ Veja a [matriz de rastreabilidade CA → testes e o roteiro manual completo](../
 Copie `src/backend/.env.example` para `src/backend/.env`, preencha `SUPABASE_URL` e `SUPABASE_SERVICE_ROLE_KEY` e rode `npm run dev:backend` no lugar do modo demonstrativo. Sem essa configuração, operações que dependem do banco respondem `503 SUPABASE_UNAVAILABLE`.
 
 > [!WARNING]
-> Nunca versione o `.env` nem exponha credenciais no frontend. Não use o prefixo `VITE_` para segredos; isso vale também para a futura `LLM_API_KEY` do chatbot.
+> Nunca versione o `.env` nem exponha credenciais no frontend. Não use o prefixo `VITE_` para segredos; isso vale também para a `GEMINI_API_KEY` do TraceBot.
 
 ### Roteiro rápido
 

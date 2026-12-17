@@ -1,4 +1,4 @@
-import { ChevronDown, CircleHelp, ShieldAlert } from 'lucide-react'
+import { ChevronDown, CircleHelp, Info, ShieldAlert } from 'lucide-react'
 import ReactMarkdown from 'react-markdown'
 import { Link } from 'react-router'
 import { Badge, Button, Card } from '@/shared/components/ui'
@@ -185,6 +185,16 @@ function AgentMessage({
         >
           <ShieldAlert aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
           <span>Parte da pergunta está fora da base.</span>
+        </div>
+      )}
+
+      {message.mode === 'basic' && (
+        <div
+          role="status"
+          className="flex items-start gap-2 rounded-lg border border-border bg-muted px-3 py-2 text-sm text-text-secondary"
+        >
+          <Info aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
+          <span>Resposta montada direto da base de regras, sem IA.</span>
         </div>
       )}
 

@@ -58,6 +58,15 @@ Em 17/12, a dupla pediu para trocar o adaptador `fake` por um RAG real (Gemini d
 - **O que o agente propôs:** tratar a resposta em modo básico como qualquer resposta: desconta uma pergunta, como já diz o CA6.6.
 - **O que fizemos:** aprovamos, para não criar exceção na cota. Falhas passageiras continuam sem desconto (CA6.5, CA11.7).
 
+### D7. Corte de similaridade em 0,55 e modelo de geração (T51 e T53)
+
+- **O que o agente propôs:** começar com `AGENT_MIN_SIMILARITY=0.55` e calibrar pela avaliação ao vivo (`npm run agent:eval:live`), com meta de 11 de 12 paráfrases e 6 de 6 recusas.
+- **O que fizemos:** mantivemos 0,55. Com ele, a busca híbrida pôs a regra certa entre os 3 primeiros trechos nas 12 paráfrases, então não houve motivo para mexer no corte. Para a geração, testamos três modelos em `GEMINI_MODEL`:
+  - `gemini-2.5-flash`: a busca acertou 12 de 12, mas a geração caiu no modo básico, e o placar ficou em 10 de 12 e 3 de 6. Não registramos o motivo; foi esse caso que levou o agente a fazer a avaliação imprimir o `fallbackReason`.
+  - `gemini-3.8-flash`: o modelo existe (a consulta ao modelo na API respondeu 200), mas as primeiras perguntas voltaram com erro HTTP da nossa API, sem resposta. O agente acrescentou à avaliação o código HTTP e o status devolvidos pelo Gemini; não chegamos a registrar a causa e trocamos de modelo.
+  - `gemini-3.5-flash-lite`: funcionou e é o modelo usado na avaliação registrada na Evidência.
+- **Por quê:** o modelo fica só no `.env` (D5), então trocá-lo não muda código nem testes. A causa das falhas dos dois primeiros modelos continua em aberto.
+
 ---
 
 ## Rejeitado
@@ -185,6 +194,12 @@ Em 17/12, a dupla pediu para trocar o adaptador `fake` por um RAG real (Gemini d
   - quem apaga o `localStorage` ganha um código novo e uma cota nova. O limite por IP (60 perguntas por hora) e o limite diário do ambiente (500 chamadas ao LLM) continuam valendo e seguram o custo nesses casos.
   
   Numa versão comercial, a cota deveria ficar num armazenamento compartilhado e ligada a uma conta de verdade.
+
+### A5. Avaliação ao vivo com uma recusa abaixo da meta
+
+- **O que aconteceu:** na avaliação ao vivo com `gemini-3.5-flash-lite`, a fonte citada acertou 11 de 12 paráfrases (meta: 11) e as recusas ficaram em 5 de 6 (meta: 6). As duas perguntas que falharam (uma paráfrase da R03 e uma pergunta fora da base) receberam `503 UNAVAILABLE` do Google, mesmo depois da nova tentativa, e a nossa API devolveu `502 AGENT_PROVIDER_ERROR` sem descontar a cota (CA11.7).
+- **O que fizemos:** aceitamos o resultado sem mudar o código. Nenhuma resposta gerada citou fonte errada ou respondeu fora da base.
+- **Por quê, e a ressalva:** a falha foi de disponibilidade do provedor, não de alucinação, e o comportamento diante dela é o que a spec pede. A ressalva é que a meta de 6 de 6 não foi atingida nesta rodada, e uma nova rodada pode ter outro resultado, porque a avaliação ao vivo depende do modelo e da carga do Google.
 
 ---
 
@@ -454,6 +469,35 @@ Motivos das falhas, conferidos um a um:
 Três testes novos já passam, de propósito, porque protegem contra regressão e não dependem de código novo: "an ISO control present in refs still reaches retrieval" (a guarda nova não pode recusar `A.5.3`), "no versioned source or config file contains a Google API key" e "a basic-mode refusal does not show the notice without AI".
 
 O teste da T44 ("the committed vector index matches…") só passa depois que a dupla rodar `npm run agent:index` com a `GEMINI_API_KEY` no `.env`, já que é a única etapa que precisa da API de verdade.
+
+### Fase 10 depois da implementação
+
+Rodada de 17/12/2026, em `bruna-e-huann/auditTrace/`, depois da T52 e com o índice gerado pela dupla.
+
+| Verificação | Resultado |
+| :--- | :--- |
+| `npm run test:backend` | 194 testes, 194 passam |
+| `node --test src/backend/test/infrastructure.test.js` | 14 testes, 14 passam |
+| `npm run test:frontend` | 72 testes: 69 passam e 3 de navegador são pulados (sem `AUDITTRACE_BROWSER_BIN`) |
+| `npm run agent:index:check` | `Índice vetorial em dia: 17 trechos (gemini-embedding-001, 768 dimensões).` |
+| `npm run lint` | 0 erros; 1 aviso que já existia (`AgentMessage.jsx`, `key` com índice) |
+| `npm run format:check` | `All matched files use Prettier code style!` |
+| Grep de somente leitura da T27 | nenhuma linha (código de saída 1) |
+
+Duas observações sobre essas rodadas:
+
+- **Teste instável fora do Assistente:** o teste do frontend "waitForApiReady only accepts /health payloads with status ok" (`apiClient.test.js`, com prazo de 500 ms) falhou em duas rodadas com `SERVICE_NOT_READY` e passou ao rodar de novo, sem mudança de código. Ele testa a preparação da API, que a Fase 10 não alterou; a falha parece ser de tempo, com a máquina carregada. Não corrigimos nesta fase.
+- **`npm test` da raiz:** numa das rodadas, saiu com código 1 por causa desse mesmo teste instável; o backend passou inteiro.
+
+**Avaliação ao vivo** (`npm run agent:eval:live`, `GEMINI_MODEL=gemini-3.5-flash-lite`, `AGENT_MIN_SIMILARITY=0.55`). Resultado informado pela dupla, que rodou o comando com a própria chave; a saída completa não foi colada aqui:
+
+| Medida | Resultado | Meta |
+| :--- | ---: | ---: |
+| Paráfrases com a regra certa no top 3 da busca híbrida | 12 de 12 | — |
+| Paráfrases com a regra certa entre as fontes citadas | 11 de 12 | 11 |
+| Perguntas fora da base recusadas | 5 de 6 | 6 |
+
+As duas falhas foram `503 UNAVAILABLE` do Google (ver A5).
 
 ### Testes (`npm test`)
 

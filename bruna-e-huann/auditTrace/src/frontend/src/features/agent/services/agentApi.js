@@ -1,6 +1,7 @@
 import { ApiError, apiClient } from '../../../shared/api/apiClient.js'
 import {
   AGENT_ALLOWED_ROUTES,
+  AGENT_ANSWER_MODES,
   AGENT_API_PATHS,
   AGENT_CLIENT_HEADER,
 } from '../contracts.js'
@@ -9,6 +10,7 @@ import { getAgentClientId } from './agentClientId.js'
 const AGENT_API_TIMEOUT_MS = 60_000
 const AGENT_COVERAGE_VALUES = new Set(['full', 'partial', 'none'])
 const ALLOWED_ROUTE_SET = new Set(AGENT_ALLOWED_ROUTES)
+const ANSWER_MODE_SET = new Set(AGENT_ANSWER_MODES)
 
 function isResetsAt(value) {
   return (
@@ -34,7 +36,8 @@ function isAgentMessageResponse(value) {
     value.remaining >= 0 &&
     isResetsAt(value.resetsAt) &&
     (value.suggestedRoute === undefined ||
-      ALLOWED_ROUTE_SET.has(value.suggestedRoute))
+      ALLOWED_ROUTE_SET.has(value.suggestedRoute)) &&
+    (value.mode === undefined || ANSWER_MODE_SET.has(value.mode))
   )
 }
 

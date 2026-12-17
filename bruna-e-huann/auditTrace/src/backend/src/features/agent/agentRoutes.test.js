@@ -150,17 +150,22 @@ test('POST returns a grounded response, remaining quota, and structured logs wit
     coverage: 'full',
     remaining: 149,
     resetsAt: FIXED_RESETS_AT,
+    // Fase 10 (T49): sem chave do Gemini, a resposta vem em modo básico.
+    mode: 'basic',
   })
   assert.equal(logs.entries.length, 1)
   assert.equal(logs.entries[0].outcome, 'ok')
   assert.deepEqual(Object.keys(logs.entries[0]).sort(), [
     'clientHash',
     'coverage',
+    'fallbackReason',
     'inputTokens',
     'llmLatencyMs',
+    'mode',
     'outcome',
     'outputTokens',
     'requestId',
+    'retrieval',
     'sourceIds',
     'totalLatencyMs',
   ])
@@ -227,6 +232,8 @@ test('returns the standard refusal without calling the LLM when retrieval has no
     coverage: 'none',
     remaining: 149,
     resetsAt: FIXED_RESETS_AT,
+    // Fase 10 (T49): recusa sem IA vem marcada como modo básico.
+    mode: 'basic',
   })
   assert.equal(adapterCalls.length, 0)
 })
@@ -287,6 +294,7 @@ test('refuses questions about a rule that is not in the knowledge base without c
         remaining: expectedRemaining,
         resetsAt: FIXED_RESETS_AT,
         suggestedRoute: '/politicas-e-padroes',
+        mode: 'basic',
       },
       question,
     )
