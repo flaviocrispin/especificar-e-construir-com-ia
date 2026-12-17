@@ -1,32 +1,31 @@
 # Roteiro da apresentação: FechaTurno (18/12/2026)
 
-> Rascunho: Franciele (Pessoa A), 16/12/2026; refeito em 17/12 para as telas em lista (D25, D26) e a suíte de 517 testes. Revisão: Gustavo (Pessoa B), pendente; no plano, o roteiro (G5) é dele.
-> Formato do professor (`../feedback-laboratorio.md`): **4 minutos de apresentação e 1 de perguntas**, nesta ordem:
+> Rascunho: Franciele (Pessoa A), 16/12/2026; refeito em 17/12 para as telas em lista (D25, D26) e a suíte de 517 testes. Revisão: Gustavo (Pessoa B), 17/12/2026, com o vídeo no lugar da demonstração ao vivo. A divisão final das falas a dupla combina em 17/12.
+> Formato do professor (`../feedback-laboratorio.md`): **4 minutos de apresentação e 1 de perguntas**, com cinco partes:
 > 1. problema e funcionalidade, com o protótipo (30 s);
 > 2. demonstração rápida;
 > 3. saída dos testes ao vivo;
 > 4. uma decisão em que a dupla discordou do agente;
 > 5. o que fariam diferente.
 >
-> **Mudança de ordem:** neste roteiro, a decisão (4) vem antes dos testes (3). O motivo está logo abaixo da tabela.
+> **Como a dupla dividiu:** o Gustavo fala 1 minuto (partes 1 e 4), um vídeo de 1min45s faz a demonstração (parte 2) e a Franciele fala 1 minuto (partes 3 e 5). A decisão (4) vem antes do vídeo para cada pessoa falar uma vez só, e os testes ficam para o fim, quando a suíte já terminou.
 
 ## Resumo
 
-| # | Parte | Tempo | Quem fala (sugestão) | O que aparece na tela |
+| # | Parte | Tempo | Quem fala | O que aparece na tela |
 |---|---|---|---|---|
 | 0 | Disparar o `pytest` no terminal 2 | 0:00 (2 s) | Franciele | terminal 2 |
 | 1 | Problema e funcionalidade | 0:00–0:30 | Gustavo | protótipo: [`resultado.html`](prototipo/resultado.html) |
-| 2 | Demonstração: fechar o turno da noite (J2) | 0:30–1:50 | Franciele | app, em 375 px |
-| 3 | Decisão em que discordamos do agente | 1:50–2:45 | Gustavo | `revisao.md`, "Rejeitado" |
-| 4 | Testes ao vivo | 2:45–3:15 | Franciele | terminal 2, com a saída pronta |
-| 5 | O que faríamos diferente | 3:15–4:00 | os dois | — |
-| | Perguntas | 4:00–5:00 | os dois | — |
+| 4 | Decisão em que discordamos do agente | 0:30–1:00 | Gustavo | `revisao.md`, "Rejeitado" |
+| 2 | Demonstração: o vídeo | 1:00–2:45 | o vídeo (narração do Gustavo) | `FechaTurno-video-v3.mp4` em tela cheia |
+| 3 | Testes ao vivo | 2:45–3:15 | Franciele | terminal 2, com a saída pronta |
+| 5 | O que faríamos diferente | 3:15–3:45 | Franciele | — |
+| | Folga | 3:45–4:00 | — | — |
+| | Perguntas | 4:00–5:00 | os dois | app aberto, se precisar mostrar algo |
 
-**Por que o `pytest` começa no segundo 0:** a suíte inteira leva quase 2 minutos (517 testes; 513 levaram 1min41s no computador da Franciele em 17/12; cada teste de conta gera um hash de senha). Começando junto com a fala, a saída fica pronta sem ninguém esperar, e continua sendo a suíte inteira, rodando ao vivo na frente da turma.
+**Por que o `pytest` começa no segundo 0:** a suíte inteira leva quase 2 minutos (513 testes levaram 1min41s no computador da Franciele em 17/12; cada teste de conta gera um hash de senha). Começando junto com a fala, em 2:45 a saída já está pronta, e continua sendo a suíte inteira, rodando ao vivo na frente da turma.
 
-**Por que os testes vêm depois da decisão:** na ordem do professor, os testes começariam em 1:50, com só 9 segundos de folga, e num computador mais lento a turma veria a suíte ainda rodando. Em 2:45, a folga passa de 1 minuto. O roteiro do professor é uma sugestão, e as cinco partes continuam todas lá.
-
-**No ensaio (T3):** medir a suíte no computador da apresentação. Se ela terminar em até 1min20s, dá para voltar à ordem do professor (testes em 1:50–2:20, decisão em 2:20–3:15).
+**O que o vídeo mostra (o app de verdade, gravado com dados reais da moto do Gustavo):** o Gustavo na moto à noite e a pergunta "quanto sobrou de verdade?"; criar a conta escolhendo moto e cadastrar a Crosser 150; informar o combustível (38 km/l, R$ 5,99); cadastrar as peças (óleo Yamalube, R$ 119,90 a cada 1.000 km); fechar o turno das 18h às 23h (iFood R$ 160,00, km 4.854 → 4.900) e ver **R$ 139,79** de lucro real; o relatório por dia, semana e mês, a meta da semana e qual aplicativo rendeu mais.
 
 ## Antes da aula (no máximo 15 minutos antes)
 
@@ -39,7 +38,7 @@ $env:SECRET_KEY = "apresentacao-18-12"
 python -c "from fechaturno.app import criar_app; from fechaturno import repositorio; criar_app(repositorio.conectar('apresentacao.db')).run(port=5000, threaded=False)"
 ```
 
-**2. Navegador:** abrir `http://127.0.0.1:5000`, ligar o DevTools em modo celular (375 px) e aumentar o zoom para a turma enxergar. Preparar a conta, como no teste de clique:
+**2. Navegador (plano B do vídeo):** abrir `http://127.0.0.1:5000`, ligar o DevTools em modo celular (375 px) e aumentar o zoom para a turma enxergar. Preparar a conta, como no teste de clique:
 - **criar conta:** Ana, `ana@exemplo.com`, senha `senha1234`, **moto**;
 - **perfil**, uma tela por linha da lista, cada uma com **Salvar**:
   - **Combustível:** 40 km/l e R$ 6,00;
@@ -51,10 +50,11 @@ python -c "from fechaturno.app import criar_app; from fechaturno import reposito
   - os outros quatro: abrir cada um e tocar em **Remover este item**;
 - **parar** na tela **Fechar turno**, sem fechar nenhum turno. O cartão "Primeiros passos" deve mostrar **2 de 3**. Não abrir o tutorial.
 
-**3. Abas do navegador, nesta ordem:**
+**3. Abas e janelas, nesta ordem:**
 1. o protótipo, `docs/prototipo/resultado.html`;
-2. o app, na tela Fechar turno;
-3. o `docs/revisao.md`, aberto em "Rejeitado".
+2. o `docs/revisao.md`, aberto em "Rejeitado";
+3. o vídeo `FechaTurno-video-v3.mp4` (1min45s) aberto no player, em tela cheia, pausado no primeiro quadro e com o som do computador ligado e testado;
+4. o app, na tela Fechar turno, só como plano B do vídeo e para as perguntas.
 
 **4. Terminal 2, na mesma pasta:** deixar digitado, **sem apertar Enter**:
 
@@ -70,16 +70,28 @@ python -m pytest -q
 
 Franciele aperta **Enter** no terminal 2 e volta para o navegador. Ninguém comenta ainda.
 
-### 1. Problema e funcionalidade (0:00–0:30), com o protótipo
+### 1. Problema e funcionalidade (0:00–0:30), com o protótipo — Gustavo
 
 Na tela: `prototipo/resultado.html`.
 
-> "Quem faz entrega ou corrida por aplicativo vê no app só o ganho bruto. Fica de fora o km rodado vazio, o combustível e o desgaste da moto ou do carro: óleo, pneu, freio, relação. Numa moto de uso de motoboy, a lista de manutenção dá uns R$ 0,27 por km de desgaste, contra R$ 0,15 de gasolina. O desgaste custa quase o dobro, e ninguém vê.
-> O FechaTurno resolve isso no fim do dia: você fecha o turno e vê quanto sobrou de verdade, quanto rendeu cada km e cada hora, e se isso bateu o mínimo e a meta que você escolheu."
+> "Eu sou motoboy de aplicativo. No fim do dia, o app mostra só o ganho bruto. Fica de fora o combustível e o desgaste da moto: óleo, pneu, freio, relação. Na minha moto, a manutenção custa mais por km do que a gasolina, e ninguém vê isso.
+> O FechaTurno resolve no fim do dia: você fecha o turno e vê quanto sobrou de verdade, quanto rendeu cada km e cada hora, e se bateu o mínimo e a meta que você escolheu."
 
-*Fonte dos números: spec, "Por quê".*
+*Fonte: spec, "Por quê", e os números da moto do Gustavo no vídeo (R$ 7,25 de gasolina e R$ 12,96 de manutenção num turno de 46 km).*
 
-### 2. Demonstração (0:30–1:50): o turno da noite (jornada J2)
+### 4. Uma decisão em que discordamos do agente (0:30–1:00) — Gustavo
+
+Na tela: o `revisao.md`, em "Rejeitado", item 2.
+
+> "O agente propôs um 'avaliador de corrida': digitar valor e km quando a corrida aparece, para decidir se aceita. A gente rejeitou: no meio de uma entrega ninguém para e digita dois números. O produto virou o fechamento do turno, usado com calma no fim do dia. E o agente também queria deixar a manutenção de fora; rejeitamos, porque sem o desgaste o lucro fica inflado."
+
+*Fonte: `revisao.md`, "Rejeitado", itens 2 e 3. Se faltar tempo, contar só o item 2.*
+
+### 2. Demonstração (1:00–2:45): o vídeo
+
+Gustavo dá o play e não fala por cima: a narração já está no vídeo, com legenda.
+
+**Plano B:** se o vídeo não tocar ou ficar sem som, fazer a demonstração ao vivo no app (aba 4), com a conta da Ana preparada antes:
 
 Na tela: o app, em Fechar turno.
 
@@ -97,16 +109,8 @@ Na tela: o app, em Fechar turno.
 
 **Plano B:** se o app travar, mostrar o mesmo turno no protótipo (`prototipo/resultado.html`) e seguir. Não depurar na frente da turma.
 
-### 3. Uma decisão em que discordamos do agente (1:50–2:45)
 
-Na tela: o `revisao.md`, em "Rejeitado", item 2.
-
-> "No começo, o agente propôs um 'avaliador de corrida': a pessoa digitaria valor e km quando a corrida aparecesse, para decidir se aceitava. A gente rejeitou por experiência: no meio de uma entrega, ninguém para, abre o navegador e digita dois números. Isso mudou o produto inteiro: virou o fechamento do turno, usado com calma no fim do dia. O aviso na hora da corrida ficou como visão futura, porque exige um app Android que lê a tela de outros apps.
-> E o agente também recomendou deixar a manutenção fora do escopo. Também rejeitamos: sem o desgaste, o lucro fica inflado. Foi daí que veio aquele R$ 0,27 por km."
-
-*Fonte: `revisao.md`, "Rejeitado", itens 2 e 3. Se faltar tempo, contar só o item 2.*
-
-### 4. Testes ao vivo (2:45–3:15)
+### 3. Testes ao vivo (2:45–3:15) — Franciele
 
 Na tela: o terminal 2, com a saída pronta.
 
@@ -116,7 +120,7 @@ Se o número mudar até lá, falar o número que estiver na tela.
 
 **Se a suíte ainda estiver rodando:** falar a frase sobre o TDD enquanto ela termina. **Se algum teste falhar ao vivo:** ler o nome do teste e dizer o que ele protege. Não esconder. Não tentar corrigir na hora.
 
-### 5. O que faríamos diferente (3:15–4:00)
+### 5. O que faríamos diferente (3:15–3:45) — Franciele
 
 Escolher **dois** itens antes do ensaio. Os candidatos abaixo vêm do que está registrado no repositório:
 
@@ -124,6 +128,7 @@ Escolher **dois** itens antes do ensaio. Os candidatos abaixo vêm do que está 
 - **Combinar antes de mudar a decisão do outro.** Uma melhoria de 15/12 trocou uma decisão já tomada (D16 no lugar da D1) e trouxe JavaScript (D22) sem conversa antes. Faríamos uma conversa curta antes de cada mudança de decisão.
 - **Protótipo e teste de clique mais cedo.** O protótipo chegou ao branch da entrega depois do back-end, e o teste de clique ficou para o fim.
 - **Testar o que a pessoa vê, e não só o HTML.** Um `<script>` dentro do título da aba passou por todos os testes, até alguém olhar a tela (`3778cfd`).
+
 
 ## Perguntas prováveis (1 minuto)
 
