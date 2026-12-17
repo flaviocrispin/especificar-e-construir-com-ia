@@ -128,7 +128,7 @@
   - **Verificação:** `python -m pytest -v`
   - **Commit:** `Adiciona testes dos invariantes da visão de prazos`
 
-- [ ] **T12 — Refatoração e auditoria contra SPEC-001**
+- [x] **T12 — Refatoração e auditoria contra SPEC-001**
   - **Arquivos:** `prazos/agrupamento.py`, `prazos/modelo.py`, `tests/test_agrupamento.py`
   - **Ação:** Extrair a constante `JANELA_DIAS = 7`, extrair uma função auxiliar `_grupo_de(entrega, agora)` compartilhada por `agrupar` e `tempo_relativo` (a regra de classificação deve existir **uma vez só**), remover duplicação de formatação de singular/plural e conferir que nenhum teste foi enfraquecido. Auditar o `git diff` garantindo que só os arquivos listados na seção 3 do `plano.md` foram alterados e que `docs/prd.md`, `docs/design.md`, `docs/spec.md`, `docs/constituicao.md` e a `main` continuam intactos. Conferir, critério por critério, que CA2 a CA11, CA27, CA28 e CA37 têm teste.
   - **Verificação Final:** `python -m pytest -v && git status -s`
