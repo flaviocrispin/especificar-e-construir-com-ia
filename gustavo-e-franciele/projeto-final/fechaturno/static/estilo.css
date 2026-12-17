@@ -646,10 +646,7 @@ body.com-tutorial main { padding-bottom: 340px; }
   body.com-abas .abas a[aria-current=page] { background: var(--papel); box-shadow: inset 3px 0 0 var(--botao); }
   body.com-abas .abas a[aria-current=page] .icone { background: none; }
   body.com-abas .barra-acao { position: static; }
-  .botao { width: auto; justify-self: start; min-width: 220px; }
-  .acoes { grid-auto-flow: column; justify-content: start; }
   .cartao .botao.fantasma { justify-self: stretch; width: 100%; }
-  .barra-acao { justify-items: start; }
   .barra-acao .total { width: 100%; max-width: 480px; }
   .campos { gap: var(--e4); }
   .resumo { grid-template-columns: repeat(4, minmax(0, 1fr)); }
@@ -806,3 +803,16 @@ details.medias summary::after { content: "›"; font-size: 24px; color: var(--su
 details.medias[open] summary::after { transform: rotate(-90deg); }
 details.medias .resumo { margin-top: var(--e3); }
 .titulo-lista { margin: var(--e5) 0 var(--e3); font-size: var(--t-h2); }
+
+/* D27: no computador, todo botão de ação com o mesmo tamanho e no centro.
+   Fica no fim do arquivo para valer sobre as regras de cada tela. No celular, nada muda. */
+@media (min-width: 900px) {
+  main .botao.botao { display: flex; width: 256px; min-width: 0; max-width: 100%; padding-inline: var(--e4); white-space: nowrap; height: auto; min-height: 54px; justify-self: center; align-self: center; margin-inline: auto; }
+  main .acoes { grid-auto-flow: column; justify-content: center; align-items: center; }
+  main .acoes .botao.botao { margin-inline: 0; }
+  main .barra-acao { justify-items: center; }
+  body:not(.com-abas) main { max-width: 620px; }  /* Entrar e Criar conta: os dois botões cabem lado a lado */
+  main .confirmar > form { width: auto; justify-self: center; }
+  main .confirmar form .botao.perigo { width: 256px; }
+  main .cartao .botao.fantasma { width: 100%; justify-self: stretch; }  /* "Outro aplicativo" segue a largura da lista */
+}

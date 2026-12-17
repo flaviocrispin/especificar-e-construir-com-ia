@@ -85,16 +85,18 @@ def _todas_as_regras(seletor):
 
 
 def test_botoes_do_computador_tem_o_mesmo_tamanho_e_ficam_no_centro():
-    # D27: todo botão de ação com 220 px de largura e 54 px de altura, no centro.
+    # D27: todo botão de ação com 256 px de largura e 54 px de altura, no centro.
     botao = _regra("main .botao.botao")
-    assert "width: 220px" in botao
+    assert "width: 256px" in botao
     assert "min-height: 54px" in botao
     assert "justify-self: center" in botao and "margin-inline: auto" in botao
     assert "align-self: center" in botao  # não estica na altura dentro de grades
     assert "justify-content: center" in _regra("main .acoes")
     assert "justify-items: center" in _regra("main .barra-acao")
+    # nas telas de entrar e criar conta, o cartão alarga para os dois botões caberem lado a lado
+    assert "max-width: 620px" in _regra("body:not(.com-abas) main")
     # o "Apagar" da confirmação também segue o padrão
-    assert "width: 220px" in _regra("main .confirmar form .botao.perigo")
+    assert "width: 256px" in _regra("main .confirmar form .botao.perigo")
 
 
 def test_nenhuma_regra_de_computador_encosta_botao_a_esquerda():
