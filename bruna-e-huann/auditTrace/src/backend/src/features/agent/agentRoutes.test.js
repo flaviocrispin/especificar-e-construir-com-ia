@@ -7,10 +7,17 @@ import {
   apiNotFoundHandler,
 } from '../../shared/http/apiResponses.js'
 import {
+  createAgentLimiter,
   createAgentRoutes,
   createFakeLlmAdapter,
   DEFAULT_REFUSAL,
+  WEEKLY_WINDOW_MS,
 } from './index.js'
+
+// Relógio fixo da cota semanal: a janela começa na primeira pergunta e
+// renova 7 dias depois (spec CA6.3 e CA6.9).
+const FIXED_NOW = Date.UTC(2026, 11, 16, 12)
+const FIXED_RESETS_AT = new Date(FIXED_NOW + WEEKLY_WINDOW_MS).toISOString()
 
 const fakeSourceAnswer = JSON.stringify({
   answer: 'A resposta fundamentada na R02.',
@@ -40,14 +47,16 @@ async function listen(app) {
 }
 
 function createIsolatedAgentApp(options = {}) {
+  const env = options.env ?? { LLM_PROVIDER: 'fake' }
   const app = express()
   app.set('trust proxy', 1)
   app.use(express.json())
   app.use(
     '/api/agent',
     createAgentRoutes({
-      env: { LLM_PROVIDER: 'fake' },
+      env,
       logger: { info() {} },
+      limiter: createAgentLimiter({ env, now: () => FIXED_NOW }),
       ...options,
     }),
   )
@@ -59,7 +68,7 @@ function createIsolatedAgentApp(options = {}) {
 async function postMessage(
   server,
   {
-    sessionId = 'session-001',
+    clientId = 'client-001',
     ip = '203.0.113.10',
     body = {
       conversationId: 'conversation-001',
@@ -73,7 +82,7 @@ async function postMessage(
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
-      'X-Agent-Session': sessionId,
+      'X-Agent-Client': clientId,
       'X-Forwarded-For': ip,
     },
     body: JSON.stringify(body),
@@ -134,22 +143,23 @@ test('POST returns a grounded response, remaining quota, and structured logs wit
     ],
     coverage: 'full',
     remaining: 149,
+    resetsAt: FIXED_RESETS_AT,
   })
   assert.equal(logs.entries.length, 1)
   assert.equal(logs.entries[0].outcome, 'ok')
   assert.deepEqual(Object.keys(logs.entries[0]).sort(), [
+    'clientHash',
     'coverage',
     'inputTokens',
     'llmLatencyMs',
     'outcome',
     'outputTokens',
     'requestId',
-    'sessionHash',
     'sourceIds',
     'totalLatencyMs',
   ])
   assert.match(logs.entries[0].requestId, /^[0-9a-f-]{36}$/)
-  assert.equal(logs.entries[0].sessionHash.length, 16)
+  assert.equal(logs.entries[0].clientHash.length, 16)
   assert.equal(JSON.stringify(logs.entries[0]).includes(question), false)
   assert.equal(
     JSON.stringify(logs.entries[0]).includes(payload.data.answer),
@@ -174,7 +184,7 @@ test('logs invalid agent requests without including the submitted question', asy
   assert.equal(response.status, 400)
   assert.equal(logs.entries.length, 1)
   assert.equal(logs.entries[0].outcome, 'validation_error')
-  assert.equal(logs.entries[0].sessionHash.length, 16)
+  assert.equal(logs.entries[0].clientHash.length, 16)
   assert.equal(JSON.stringify(logs.entries[0]).includes(secretText), false)
   assert.equal(
     JSON.stringify(logs.entries[0]).includes('Esse conteúdo não está'),
@@ -210,6 +220,7 @@ test('returns the standard refusal without calling the LLM when retrieval has no
     sources: [],
     coverage: 'none',
     remaining: 149,
+    resetsAt: FIXED_RESETS_AT,
   })
   assert.equal(adapterCalls.length, 0)
 })
@@ -268,6 +279,7 @@ test('refuses questions about a rule that is not in the knowledge base without c
         sources: [],
         coverage: 'none',
         remaining: expectedRemaining,
+        resetsAt: FIXED_RESETS_AT,
         suggestedRoute: '/politicas-e-padroes',
       },
       question,
@@ -342,7 +354,7 @@ test('debits a session question for out-of-scope, operational, and unsupported-s
   ]
   for (const [index, question] of questions.entries()) {
     const { response, payload } = await postMessage(server, {
-      sessionId: 'refusal-session',
+      clientId: 'refusal-client',
       body: {
         conversationId: `refusal-${index}`,
         question,
@@ -388,7 +400,7 @@ test('refuses requests to perform write actions without calling the LLM', async 
 
   for (const [index, action] of actionRequests.entries()) {
     const { response, payload } = await postMessage(server, {
-      sessionId: 'write-action-session',
+      clientId: 'write-action-client',
       body: {
         conversationId: `write-action-${index}`,
         question: action.question,
@@ -530,17 +542,50 @@ test('rejects questions over 500 characters and keeps the failed request quota',
   assert.equal(valid.payload.data.remaining, 149)
 })
 
-test('blocks a session after 30 successful responses with a friendly 429', async (t) => {
+test('POST requires X-Agent-Client and returns the weekly remaining and resetsAt', async (t) => {
+  const server = await listen(createIsolatedAgentApp())
+  t.after(() => server.close())
+  const body = JSON.stringify({
+    conversationId: 'conversation-header',
+    question: 'xyzzyplugh',
+    history: [],
+  })
+
+  for (const headers of [
+    {},
+    // O cabeçalho da versão em página não é mais aceito.
+    { 'X-Agent-Session': 'session-legacy' },
+  ]) {
+    const response = await fetch(`${server.baseUrl}/messages`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', ...headers },
+      body,
+    })
+    const payload = await response.json()
+    assert.equal(response.status, 400)
+    assert.equal(payload.error.code, 'VALIDATION_ERROR')
+    assert.match(payload.error.message, /X-Agent-Client/)
+  }
+
+  const { response, payload } = await postMessage(server, {
+    clientId: 'client-header',
+  })
+  assert.equal(response.status, 200)
+  assert.equal(payload.data.remaining, 149)
+  assert.equal(payload.data.resetsAt, FIXED_RESETS_AT)
+})
+
+test('blocks a client after the weekly limit with AGENT_WEEKLY_LIMIT and resetsAt', async (t) => {
   const server = await listen(
     createIsolatedAgentApp({
-      env: { LLM_PROVIDER: 'fake', AGENT_WEEKLY_LIMIT: '30' },
+      env: { LLM_PROVIDER: 'fake', AGENT_WEEKLY_LIMIT: '3' },
     }),
   )
   t.after(() => server.close())
 
-  for (let index = 0; index < 30; index += 1) {
+  for (let index = 0; index < 3; index += 1) {
     const result = await postMessage(server, {
-      sessionId: 'session-limit',
+      clientId: 'client-limit',
       body: {
         conversationId: `conversation-${index}`,
         question: 'xyzzyplugh',
@@ -548,11 +593,11 @@ test('blocks a session after 30 successful responses with a friendly 429', async
       },
     })
     assert.equal(result.response.status, 200)
-    assert.equal(result.payload.data.remaining, 29 - index)
+    assert.equal(result.payload.data.remaining, 2 - index)
   }
 
   const limited = await postMessage(server, {
-    sessionId: 'session-limit',
+    clientId: 'client-limit',
     body: {
       conversationId: 'conversation-blocked',
       question: 'xyzzyplugh',
@@ -560,7 +605,88 @@ test('blocks a session after 30 successful responses with a friendly 429', async
     },
   })
   assert.equal(limited.response.status, 429)
-  assert.match(limited.payload.error.message, /limite semanal de 30 perguntas/)
+  assert.deepEqual(limited.payload.error, {
+    code: 'AGENT_WEEKLY_LIMIT',
+    message: 'Você atingiu o limite semanal de 3 perguntas.',
+    details: { resetsAt: FIXED_RESETS_AT },
+  })
+})
+
+test('a new conversation from the same client keeps the weekly count', async (t) => {
+  const server = await listen(createIsolatedAgentApp())
+  t.after(() => server.close())
+
+  const first = await postMessage(server, {
+    clientId: 'client-restart',
+    body: {
+      conversationId: 'conversation-before-restart',
+      question: 'xyzzyplugh',
+      history: [],
+    },
+  })
+  // "Reiniciar sessão" cria outra conversa, mas o navegador é o mesmo.
+  const afterRestart = await postMessage(server, {
+    clientId: 'client-restart',
+    body: {
+      conversationId: 'conversation-after-restart',
+      question: 'xyzzyplugh',
+      history: [],
+    },
+  })
+  const anotherBrowser = await postMessage(server, {
+    clientId: 'client-other-browser',
+  })
+
+  assert.equal(first.payload.data.remaining, 149)
+  assert.equal(afterRestart.payload.data.remaining, 148)
+  assert.equal(anotherBrowser.payload.data.remaining, 149)
+})
+
+test('GET quota returns the weekly quota without calling the LLM or debiting', async (t) => {
+  let llmCalls = 0
+  const server = await listen(
+    createIsolatedAgentApp({
+      llmAdapter: {
+        async generate() {
+          llmCalls += 1
+          return { text: fakeSourceAnswer, usage: {} }
+        },
+      },
+    }),
+  )
+  t.after(() => server.close())
+
+  async function getQuota(clientId) {
+    const response = await fetch(`${server.baseUrl}/quota`, {
+      headers: clientId ? { 'X-Agent-Client': clientId } : {},
+    })
+    return { response, payload: await response.json() }
+  }
+
+  for (let index = 0; index < 3; index += 1) {
+    const { response, payload } = await getQuota('client-quota')
+    assert.equal(response.status, 200)
+    assert.deepEqual(payload.data, {
+      limit: 150,
+      remaining: 150,
+      resetsAt: null,
+    })
+  }
+  assert.equal(llmCalls, 0)
+
+  await postMessage(server, { clientId: 'client-quota' })
+  const afterQuestion = await getQuota('client-quota')
+  assert.deepEqual(afterQuestion.payload.data, {
+    limit: 150,
+    remaining: 149,
+    resetsAt: FIXED_RESETS_AT,
+  })
+  assert.equal(llmCalls, 1)
+
+  const missingHeader = await getQuota('')
+  assert.equal(missingHeader.response.status, 400)
+  assert.equal(missingHeader.payload.error.code, 'VALIDATION_ERROR')
+  assert.match(missingHeader.payload.error.message, /X-Agent-Client/)
 })
 
 test('trims history to the last ten exchanges before retrieval and generation', async (t) => {
@@ -617,13 +743,13 @@ test('enforces IP and global quotas from environment and reports the global cap 
   assert.equal(first.response.status, 200)
 
   const ipLimited = await postMessage(server, {
-    sessionId: 'session-002',
+    clientId: 'client-002',
   })
   assert.equal(ipLimited.response.status, 429)
   assert.match(ipLimited.payload.error.message, /limite de consultas/)
 
   const anotherIp = await postMessage(server, {
-    sessionId: 'session-003',
+    clientId: 'client-003',
     ip: '203.0.113.11',
   })
   assert.equal(anotherIp.response.status, 429)
@@ -717,7 +843,7 @@ test('mounts and serves agent routes in standard and demo application compositio
     assert.equal(payload.data.globalLimitReached, false)
 
     const message = await postMessage(server, {
-      sessionId: `session-${demo ? 'demo' : 'standard'}`,
+      clientId: `client-${demo ? 'demo' : 'standard'}`,
     })
     assert.equal(message.response.status, 200)
     assert.equal(message.payload.data.coverage, 'full')

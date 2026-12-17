@@ -34,23 +34,29 @@ class AgentTimeoutError extends Error {
   }
 }
 
-function hashSessionId(sessionId) {
-  return createHash('sha256').update(sessionId).digest('hex').slice(0, 16)
+const MISSING_CLIENT_MESSAGE = 'O cabeçalho X-Agent-Client é obrigatório.'
+
+function hashClientId(clientId) {
+  return createHash('sha256').update(clientId).digest('hex').slice(0, 16)
 }
 
-function getSessionIdHeader(request) {
-  const sessionHeader =
-    request.get?.('X-Agent-Session') ?? request.headers?.['x-agent-session']
-  return typeof sessionHeader === 'string' ? sessionHeader.trim() : ''
+// Código anônimo do navegador (design.md §4.6). Ele identifica a cota semanal
+// e nunca carrega a identidade simulada nem dados pessoais.
+function getClientIdHeader(request) {
+  const clientHeader =
+    request.get?.('X-Agent-Client') ?? request.headers?.['x-agent-client']
+  return typeof clientHeader === 'string' ? clientHeader.trim() : ''
 }
 
-function validateRequest(request, sessionId) {
+function isValidClientId(clientId) {
+  return Boolean(clientId) && clientId.length <= 128
+}
+
+function validateRequest(request, clientId) {
   const body = request.body
 
-  if (!sessionId || sessionId.length > 128) {
-    throw new AgentRequestValidationError(
-      'O cabeçalho X-Agent-Session é obrigatório.',
-    )
+  if (!isValidClientId(clientId)) {
+    throw new AgentRequestValidationError(MISSING_CLIENT_MESSAGE)
   }
   if (!body || typeof body !== 'object' || Array.isArray(body)) {
     throw new AgentRequestValidationError('O corpo da requisição é inválido.')
@@ -86,7 +92,7 @@ function validateRequest(request, sessionId) {
     conversationId: body.conversationId,
     question: body.question,
     history: body.history.slice(-MAX_HISTORY_MESSAGES),
-    sessionId,
+    clientId,
   }
 }
 
@@ -183,8 +189,10 @@ function logRequest(logger, event) {
   logger.info(JSON.stringify(event))
 }
 
-function sendAgentError(response, status, code, message) {
-  return response.status(status).json({ error: { code, message } })
+function sendAgentError(response, status, code, message, details) {
+  return response
+    .status(status)
+    .json({ error: { code, message, ...(details ? { details } : {}) } })
 }
 
 function createAgentController({
@@ -231,7 +239,7 @@ function createAgentController({
     const documentCount = new Set(knowledge.map(({ id }) => id)).size
     logRequest(logger, {
       requestId,
-      sessionHash: null,
+      clientHash: null,
       totalLatencyMs: Math.max(0, now() - startedAt),
       llmLatencyMs: null,
       inputTokens: null,
@@ -247,42 +255,72 @@ function createAgentController({
     })
   }
 
+  function commitQuota(reservation, clientId) {
+    const remaining = reservation.commit()
+    return { remaining, resetsAt: limiter.getQuota(clientId).resetsAt }
+  }
+
+  function sendQuota(request, response) {
+    const requestId = randomUUID()
+    const startedAt = now()
+    const clientId = getClientIdHeader(request)
+    const valid = isValidClientId(clientId)
+    logRequest(logger, {
+      requestId,
+      clientHash: valid ? hashClientId(clientId) : null,
+      totalLatencyMs: Math.max(0, now() - startedAt),
+      llmLatencyMs: null,
+      inputTokens: null,
+      outputTokens: null,
+      coverage: null,
+      sourceIds: [],
+      outcome: valid ? 'quota' : 'validation_error',
+    })
+    if (!valid) {
+      return sendAgentError(
+        response,
+        400,
+        'VALIDATION_ERROR',
+        MISSING_CLIENT_MESSAGE,
+      )
+    }
+    return sendSuccess(response, limiter.getQuota(clientId))
+  }
+
   async function postMessage(request, response) {
     const requestId = randomUUID()
     const startedAt = now()
-    let sessionHash = null
+    let clientHash = null
     let reservation
 
     try {
-      const headerSessionId = getSessionIdHeader(request)
-      if (headerSessionId && headerSessionId.length <= 128) {
-        sessionHash = hashSessionId(headerSessionId)
+      const headerClientId = getClientIdHeader(request)
+      if (isValidClientId(headerClientId)) {
+        clientHash = hashClientId(headerClientId)
       }
-      const { question, history, sessionId } = validateRequest(
+      const { question, history, clientId } = validateRequest(
         request,
-        headerSessionId,
+        headerClientId,
       )
-      sessionHash = hashSessionId(sessionId)
-      // Até a T29 trocar o cabeçalho, o ID de sessão faz o papel do código
-      // do navegador na cota semanal.
       reservation = limiter.reserveRequest({
-        clientId: sessionId,
+        clientId,
         ip: request.ip ?? request.socket?.remoteAddress ?? 'unknown',
       })
 
       if (isActionRequest(question)) {
-        const remaining = reservation.commit()
+        const { remaining, resetsAt } = commitQuota(reservation, clientId)
         const suggestedRoute = getActionRoute(question)
         const data = {
           answer: ACTION_REFUSAL,
           sources: [],
           coverage: 'none',
           remaining,
+          resetsAt,
           ...(suggestedRoute ? { suggestedRoute } : {}),
         }
         logRequest(logger, {
           requestId,
-          sessionHash,
+          clientHash,
           totalLatencyMs: Math.max(0, now() - startedAt),
           llmLatencyMs: null,
           inputTokens: null,
@@ -302,17 +340,18 @@ function createAgentController({
         referencedRuleIds.length > 0 &&
         referencedRuleIds.every((ruleId) => !knownRuleIds.has(ruleId))
       ) {
-        const remaining = reservation.commit()
+        const { remaining, resetsAt } = commitQuota(reservation, clientId)
         const data = {
           answer: DEFAULT_REFUSAL,
           sources: [],
           coverage: 'none',
           remaining,
+          resetsAt,
           suggestedRoute: '/politicas-e-padroes',
         }
         logRequest(logger, {
           requestId,
-          sessionHash,
+          clientHash,
           totalLatencyMs: Math.max(0, now() - startedAt),
           llmLatencyMs: null,
           inputTokens: null,
@@ -329,18 +368,19 @@ function createAgentController({
       const chunks = retrieveKnowledge(knowledge, query)
 
       if (chunks.length === 0) {
-        const remaining = reservation.commit()
+        const { remaining, resetsAt } = commitQuota(reservation, clientId)
         const suggestedRoute = getOperationalRoute(question)
         const data = {
           answer: DEFAULT_REFUSAL,
           sources: [],
           coverage: 'none',
           remaining,
+          resetsAt,
           ...(suggestedRoute ? { suggestedRoute } : {}),
         }
         logRequest(logger, {
           requestId,
-          sessionHash,
+          clientHash,
           totalLatencyMs: Math.max(0, now() - startedAt),
           llmLatencyMs: null,
           inputTokens: null,
@@ -359,7 +399,7 @@ function createAgentController({
         if (!(error instanceof LlmAdapterConfigurationError)) throw error
         logRequest(logger, {
           requestId,
-          sessionHash,
+          clientHash,
           totalLatencyMs: Math.max(0, now() - startedAt),
           llmLatencyMs: null,
           inputTokens: null,
@@ -390,7 +430,7 @@ function createAgentController({
         const timedOut = error instanceof AgentTimeoutError
         logRequest(logger, {
           requestId,
-          sessionHash,
+          clientHash,
           totalLatencyMs: Math.max(0, now() - startedAt),
           llmLatencyMs: Math.max(0, now() - llmStartedAt),
           inputTokens: null,
@@ -418,7 +458,7 @@ function createAgentController({
         text: generated?.text,
         retrievedChunks: chunks,
       })
-      const remaining = reservation.commit()
+      const { remaining, resetsAt } = commitQuota(reservation, clientId)
       const suggestedRoute =
         validated.suggestedRoute ??
         (validated.coverage === 'none'
@@ -434,11 +474,12 @@ function createAgentController({
         })),
         coverage: validated.coverage,
         remaining,
+        resetsAt,
         ...(suggestedRoute ? { suggestedRoute } : {}),
       }
       logRequest(logger, {
         requestId,
-        sessionHash,
+        clientHash,
         totalLatencyMs: Math.max(0, now() - startedAt),
         llmLatencyMs: Math.max(0, now() - llmStartedAt),
         inputTokens: getTokenCount(generated?.usage, 'inputTokens'),
@@ -452,7 +493,7 @@ function createAgentController({
       if (error instanceof AgentRequestValidationError) {
         logRequest(logger, {
           requestId,
-          sessionHash,
+          clientHash,
           totalLatencyMs: Math.max(0, now() - startedAt),
           llmLatencyMs: null,
           inputTokens: null,
@@ -466,7 +507,7 @@ function createAgentController({
       if (error instanceof AgentRateLimitError) {
         logRequest(logger, {
           requestId,
-          sessionHash,
+          clientHash,
           totalLatencyMs: Math.max(0, now() - startedAt),
           llmLatencyMs: null,
           inputTokens: null,
@@ -475,11 +516,17 @@ function createAgentController({
           sourceIds: [],
           outcome: 'limit',
         })
-        return sendAgentError(response, 429, error.code, error.message)
+        return sendAgentError(
+          response,
+          429,
+          error.code,
+          error.message,
+          error.scope === 'weekly' ? { resetsAt: error.resetsAt } : undefined,
+        )
       }
       logRequest(logger, {
         requestId,
-        sessionHash,
+        clientHash,
         totalLatencyMs: Math.max(0, now() - startedAt),
         llmLatencyMs: null,
         inputTokens: null,
@@ -494,7 +541,7 @@ function createAgentController({
     }
   }
 
-  return { postMessage, sendHealth }
+  return { postMessage, sendHealth, sendQuota }
 }
 
 function generateWithTimeout({ adapter, system, messages, timeoutMs }) {

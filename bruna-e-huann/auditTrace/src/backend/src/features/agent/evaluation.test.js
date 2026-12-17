@@ -230,7 +230,7 @@ test('30-case evaluation set matches expected sources and coverage with the fake
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
-        'X-Agent-Session': 'agent-evaluation-session',
+        'X-Agent-Client': 'agent-evaluation-client',
       },
       body: JSON.stringify({
         conversationId: `evaluation-${evaluationCase.id}`,

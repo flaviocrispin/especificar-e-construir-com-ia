@@ -10,8 +10,16 @@
  * @property {string} answer
  * @property {{id: string, title: string, route: string, excerpt: string}[]} sources
  * @property {'full' | 'partial' | 'none'} coverage
- * @property {number} remaining
+ * @property {number} remaining Perguntas restantes na semana do navegador.
+ * @property {string | null} resetsAt Renovação da cota (ISO 8601), ou null antes da primeira pergunta.
  * @property {string} [suggestedRoute]
+ *
+ * Toda requisição envia o cabeçalho X-Agent-Client: código anônimo do navegador.
+ *
+ * @typedef {object} AgentQuotaResponse
+ * @property {number} limit
+ * @property {number} remaining
+ * @property {string | null} resetsAt
  */
 export { loadKnowledgeBase } from './knowledgeBase.js'
 export {

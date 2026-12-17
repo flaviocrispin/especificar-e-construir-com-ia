@@ -28,6 +28,7 @@ function createAgentRoutes({
   const router = Router()
   router.post('/messages', controller.postMessage)
   router.get('/health', controller.sendHealth)
+  router.get('/quota', controller.sendQuota)
   return router
 }
 
