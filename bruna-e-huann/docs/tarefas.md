@@ -411,6 +411,8 @@ As tarefas desta fase são de interface. Os testes automatizados indicados prote
 
 Revisão de 16/12 ([`spec.md`](./spec.md) §5, [`plano.md`](./plano.md) §5 e [`design.md`](./design.md) §4.6). As tarefas seguem as mesmas regras: o teste listado é escrito primeiro, roda e falha, e só depois vem a implementação. Os testes `*.browser.test.js` rodam com `AUDITTRACE_BROWSER_BIN` apontando para o Chrome; sem a variável, eles são pulados e o roteiro manual cobre os mesmos passos.
 
+> **Execução (16 e 17/12/2026):** todas concluídas, uma por commit, com a saída de cada teste falhando registrada em [`revisao.md`](./revisao.md#fase-9-antes-de-cada-implementação-testes-falhando). T28 `50d286d` · T29 `400ee1c` · T30 `242f3e5` · T31 `a8a380c` · T32 `867dcbc` · T33 `8fe0b53` · T34 `11788e6` · T35 `4e9f0a1` · T36 `424cd82` · T37 no commit de documentação que fecha a fase. Dois ajustes em relação ao plano: na T33, o `AgentPanel.jsx` nasceu só como casca (título e semântica de diálogo não modal) e recebeu a conversa na T34; na T36, a preparação da API virou uma promessa única por carregamento da página, para não repetir as chamadas quando o painel é montado de novo (`revisao.md`, C7).
+
 ### T28 — Cota semanal no `limiter`
 
 - **CA:** CA6.4, CA6.9, CA6.10

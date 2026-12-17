@@ -17,7 +17,7 @@ Projeto Integrador da formação **Ada DiverseDEV**, em parceria com o **Mercado
 ![Express](https://img.shields.io/badge/Express-5-140C87?style=flat-square&logo=express&logoColor=white)
 ![Supabase](https://img.shields.io/badge/Supabase-PostgreSQL-140C87?style=flat-square&logo=supabase&logoColor=B8E34B)
 
-[Novidade: chatbot](#novidade-chatbot-de-consulta-às-regras-agent) ·
+[Novidade: TraceBot](#novidade-tracebot-o-assistente-de-regras) ·
 [Sobre](#sobre-o-audittrace) ·
 [Funcionalidades](#funcionalidades) ·
 [Regras](#regras-de-controle) ·
@@ -34,28 +34,30 @@ Projeto Integrador da formação **Ada DiverseDEV**, em parceria com o **Mercado
 
 ---
 
-## Novidade: chatbot de consulta às regras (`/agent`)
+## Novidade: TraceBot, o assistente de regras
 
 > [!IMPORTANT]
 > **Status: implementado.** Para iniciar localmente em modo demonstrativo, siga a seção de execução local abaixo.
 
+O assistente começou como a página `/agent` e, em 16/12/2026, virou o **TraceBot**: um botão flutuante com a Trace, presente em todas as telas do sistema, que abre um painel de chat sem bloquear a aplicação. O painel tem uma conversa por sessão, "Minimizar" (que guarda a conversa) e "Reiniciar sessão" (que a apaga, depois de confirmar), e uma cota de **150 perguntas a cada 7 dias** por navegador. As decisões e o motivo de cada uma estão na [revisão](../docs/revisao.md#mudança-da-tela-do-agent-ao-tracebot).
+
 ### O que foi feito no laboratório
 
-O AuditTrace já existia: foi construído por uma equipe de cinco pessoas no Projeto Integrador. No laboratório da disciplina **Especificar e Construir com IA** (dezembro de 2026), a dupla **Bruna e Huann** especificou e construiu **só o Assistente de regras (`/agent`)**.
+O AuditTrace já existia: foi construído por uma equipe de cinco pessoas no Projeto Integrador. No laboratório da disciplina **Especificar e Construir com IA** (dezembro de 2026), a dupla **Bruna e Huann** especificou e construiu **só o Assistente de regras**, hoje o painel flutuante **TraceBot**.
 
 | Feito no laboratório (Bruna e Huann) | Já existia no AuditTrace (Projeto Integrador) |
 | :--- | :--- |
 | Documentos do ciclo SDD em [`docs/`](../docs/): PRD, design doc, protótipo, [constituição](../docs/constituicao.md), spec, plano, tarefas, rastreabilidade e revisão | Compras com R01 e R02, Alertas com fila FIFO, Auditoria com lista ligada, Fornecedores com R03 e R04 (DFS), Políticas e Dashboard |
 | Backend `src/backend/src/features/agent/`: base de regras em Markdown, busca BM25, cotas, adaptador de LLM, validador de respostas, controller e rotas `/api/agent` | Arquitetura do monorepo, composição da API em `app.js`, modos padrão e demonstrativo, envelope de respostas e Supabase |
-| Frontend `src/frontend/src/features/agent/`: tela `/agent`, store da sessão, cliente da API e componente de mensagem | Design System, layout logado, identidades demonstrativas e `apiReadiness` (reaproveitado pelo Assistente para preparar a API) |
-| Ligações nos arquivos existentes: rota em `App.jsx`, item em `navigation.js` e montagem em `app.js` | Testes das demais features |
-| Testes do Assistente (`agent*.test.js`, `limiter.test.js`, `llm.test.js`, `evaluation.test.js` e o teste do frontend) e o script `npm test` | — |
+| Frontend `src/frontend/src/features/agent/`: botão flutuante e painel do TraceBot (carregado só no primeiro clique), store da conversa, código anônimo do navegador, textos da cota, cliente da API e componente de mensagem | Design System, layout logado, identidades demonstrativas e `apiReadiness` (reaproveitado pelo Assistente para preparar a API) |
+| Ligações nos arquivos existentes: botão no `SharedLayout.jsx` e montagem em `app.js` (a rota `/agent` e o item do menu foram removidos na mudança para o TraceBot) | Testes das demais features |
+| Testes do Assistente (`agent*.test.js`, `limiter.test.js`, `llm.test.js`, `evaluation.test.js`, `agent.test.js` e o teste de navegador `agentPanel.browser.test.js`) e o script `npm test` | — |
 
 ### Documentação do Assistente nas 4 formas
 
 | Forma | Para quem | Onde está |
 | :--- | :--- | :--- |
-| **Tutorial** (aprender fazendo) | Quem nunca usou o Assistente | [Rodar localmente e fazer as primeiras perguntas](#assistente-de-regras-agent--rodar-localmente) |
+| **Tutorial** (aprender fazendo) | Quem nunca usou o Assistente | [Rodar localmente e fazer as primeiras perguntas](#tracebot-assistente-de-regras--rodar-localmente) |
 | **Guia prático** (resolver uma tarefa) | Quem precisa conferir ou alterar algo | [Conferir os critérios com o roteiro manual](../docs/agent-acceptance-traceability.md#roteiro-manual-de-interface) · [Rodar os testes](#testes-e-validações) · [Adicionar ou editar uma regra da base](#como-adicionar-ou-editar-uma-regra-da-base) |
 | **Referência** (consultar fatos) | Quem precisa de um valor exato | [Limites de uso](#limites-de-uso) · [Endpoints da API](#endpoints-da-api) · [Scripts](#scripts-disponíveis) · [Spec](../docs/spec.md) · [Plano técnico, com o contrato da API](../docs/plano.md) |
 | **Explicação** (entender o porquê) | Quem quer entender as decisões | [Princípios de segurança](#princípios-de-segurança) · [Como funciona](#como-funciona) · [Design doc](../docs/design.md) · [Revisão das decisões sobre o código gerado](../docs/revisao.md) |
@@ -93,8 +95,8 @@ Falhas e timeouts não consomem perguntas. O backend revalida os limites e aplic
 
 ```mermaid
 flowchart LR
-    UI["/agent<br/>React"] -->|POST /api/agent/messages| C[Controller]
-    C --> L["Limiter<br/>sessão, IP e teto global"]
+    UI["TraceBot<br/>painel flutuante React"] -->|"POST /api/agent/messages<br/>GET /api/agent/quota"| C[Controller]
+    C --> L["Limiter<br/>cota semanal, IP e teto global"]
     C --> R["Retriever<br/>BM25 em memória"]
     R --> K[("knowledge/*.md<br/>versionado no repositório")]
     C --> P["Adaptador de LLM<br/>provedor trocável"]
@@ -103,7 +105,8 @@ flowchart LR
 
 - **Base de conhecimento:** arquivos markdown versionados em `src/backend/src/features/agent/knowledge/`, revisados por pull request e indexados com BM25 na inicialização.
 - **Provedor de LLM agnóstico:** interface única `generate()`, com um adaptador `fake` determinístico para o modo demonstrativo offline e para os testes.
-- **Frontend:** feature `features/agent/` com store Zustand persistido em `sessionStorage`, contador de caracteres e de perguntas restantes, skeleton de carregamento e "Tentar novamente".
+- **Frontend:** feature `features/agent/` com o botão flutuante no layout logado e o painel carregado sob demanda (`React.lazy`), store Zustand com uma conversa persistida em `sessionStorage`, contador de caracteres e da cota semanal, skeleton de carregamento e "Tentar novamente".
+- **Cota semanal:** 150 perguntas a cada 7 dias por navegador, contadas por um código anônimo (`X-Agent-Client`, guardado em `localStorage`). A contagem fica na memória do servidor: reiniciar a API a zera (veja [Limitações conhecidas](#limitações-conhecidas)).
 
 ### Documentação
 
@@ -115,7 +118,7 @@ flowchart LR
 | [Spec](../docs/spec.md)            | Jornadas, critérios de sucesso (Dado/Quando/Então) e fora do escopo do Assistente. |
 | [Plano técnico](../docs/plano.md)  | Direção técnica, contrato da API, ordem de execução, verificação e riscos. |
 | [Protótipo](<../docs/prototipo/Protótipo agent flutuante — Assistente de regras.html>) | HTML exportado do Claude Design com os estados do TraceBot flutuante. O prompt usado está em [`prompt-claude-design-assistente-flutuante.md`](../docs/prototipo/prompt-claude-design-assistente-flutuante.md). |
-| [Como rodar localmente](#assistente-de-regras-agent--rodar-localmente) | Passo a passo do modo demonstrativo, sem chave de API. |
+| [Como rodar localmente](#tracebot-assistente-de-regras--rodar-localmente) | Passo a passo do modo demonstrativo, sem chave de API. |
 
 ### Como adicionar ou editar uma regra da base
 
@@ -156,7 +159,7 @@ As políticas simuladas são inspiradas em controles da ISO/IEC 27001:2022 (`A.5
 | **Central de Alertas**     | `/alertas`             | Revisão de alertas em fila FIFO, com filtros e ordenação apenas visuais.                       | Implementado   |
 | **Auditoria e Evidências** | `/auditoria`           | Trilha de eventos encadeados, evidências, filtros e timeline.                                  | Implementado   |
 | **Políticas e padrões**    | `/politicas-e-padroes` | Regras R01–R04 e ligação com a ISO/IEC 27001:2022.                                             | Implementado   |
-| **Assistente de regras**   | `/agent`               | Chatbot somente leitura que explica as regras com fonte citada.                                | **Implementado** |
+| **TraceBot (Assistente de regras)** | Botão flutuante nas telas do sistema | Chatbot somente leitura que explica as regras com fonte citada.          | **Implementado** |
 
 A área pública tem a landing (`/`) e o acesso demonstrativo (`/acesso`), onde se escolhe uma identidade simulada.
 
@@ -267,7 +270,7 @@ _\*Alertas já tem um repository Supabase implementado, com reidratação da fil
 | `/api/purchases`    | Cadastro, consulta, aprovação, alteração de valor, histórico e rastro.         | Demonstrativo          |
 | `/api/alerts`       | Consulta com filtros, cabeça da fila, recorte da fila e revisão.               | Demonstrativo          |
 | `/api/dashboard`    | `GET /api/dashboard/summary`.                                                  | Demonstrativo          |
-| `/api/agent`        | `POST /api/agent/messages` e `GET /api/agent/health`. Fora do modo demonstrativo, exige `LLM_PROVIDER`. | Padrão e demonstrativo |
+| `/api/agent`        | `POST /api/agent/messages`, `GET /api/agent/quota` (cota semanal, com o cabeçalho `X-Agent-Client`) e `GET /api/agent/health`. Fora do modo demonstrativo, exige `LLM_PROVIDER`. | Padrão e demonstrativo |
 
 As respostas usam o envelope `{ data: ... }`. No modo demonstrativo, o cabeçalho `X-AuditTrace-Persistence: memory-demo` indica dados em memória.
 
@@ -304,7 +307,7 @@ npm run dev:backend:demo   # API em http://127.0.0.1:3000, dados em memória
 
 A base inicial tem 12 compras, 8 fornecedores, 7 avaliações, 9 dependências, 3 alertas, 5 eventos de auditoria e 3 evidências. Reiniciar a API restaura esses cenários.
 
-### Assistente de regras (/agent) — rodar localmente
+### TraceBot (Assistente de regras) — rodar localmente
 
 Na raiz da aplicação `auditTrace/`, instale as dependências:
 
@@ -324,7 +327,7 @@ npm run dev:backend:demo
 npm run dev:frontend
 ```
 
-Abra [http://localhost:5173/agent](http://localhost:5173/agent). Se necessário, entre pelo acesso demonstrativo; na área logada, o item fica em **Governança e riscos → Assistente de regras**. No modo demo, o adaptador `fake` é selecionado automaticamente quando não há `LLM_API_KEY`; não é necessária chave de API.
+Abra [http://localhost:5173/dashboard](http://localhost:5173/dashboard) (se necessário, entre pelo acesso demonstrativo) e clique no botão da Trace no canto inferior direito. Na primeira abertura, o painel prepara a API e mostra a cota da semana. No modo demo, o adaptador `fake` é selecionado automaticamente quando não há `LLM_API_KEY`; não é necessária chave de API.
 
 Testes manuais rápidos:
 
@@ -332,7 +335,7 @@ Testes manuais rápidos:
 2. Na mesma conversa, pergunte **“E a aprovação anterior some do histórico?”**; confira se o acompanhamento mantém o contexto de R01.
 3. Pergunte **“Me ajuda a escrever um e-mail para minha mãe?”**; confira a recusa e as sugestões.
 4. Pergunte **“Qual o status da compra #12?”**; confira a recusa de consulta operacional e o link para **Compras**.
-5. Clique em **Nova conversa**; confira que a conversa nova não reutiliza o histórico anterior.
+5. Clique em **Reiniciar sessão** e confirme; confira que a conversa foi apagada, que o painel continua aberto e que o número de perguntas restantes não voltou.
 6. Pergunte **“e sobre a 12ª regra?”**; confira a recusa padrão, porque a base só tem R01 a R04.
 
 Veja a [matriz de rastreabilidade CA → testes e o roteiro manual completo](../docs/agent-acceptance-traceability.md).
@@ -414,7 +417,7 @@ npm run test:alerts-queue   # fila FIFO
 npm run test:infra          # infraestrutura
 ```
 
-Dois testes do frontend rodam num navegador real e ficam como `skipped` sem a variável `AUDITTRACE_BROWSER_BIN`.
+Três arquivos de teste do frontend (`*.browser.test.js`, incluindo o do TraceBot) rodam num navegador real e ficam como `skipped` sem a variável `AUDITTRACE_BROWSER_BIN`. Para rodá-los com o Chrome instalado (PowerShell): `$env:AUDITTRACE_BROWSER_BIN = "C:\Program Files\Google\Chrome\Application\chrome.exe"; npm run test:frontend`.
 
 Antes de enviar alterações:
 
@@ -433,12 +436,13 @@ Para o chatbot, 30 perguntas de avaliação (com fonte e cobertura esperadas, in
 - **Persistência parcial:** só Auditoria e Evidências usam Supabase no modo padrão; o restante é em memória.
 - **Identidade demonstrativa:** sem autenticação nem autorização reais.
 - **R03 e R04 consultivas:** não geram alertas nem eventos persistidos.
-- **Provedor real de LLM:** o `/agent` usa o adaptador `fake` no modo demonstrativo; a integração com um provedor real ainda não está implementada.
+- **Provedor real de LLM:** o TraceBot usa o adaptador `fake` no modo demonstrativo; a integração com um provedor real ainda não está implementada.
+- **Cota semanal em memória:** a contagem das 150 perguntas fica na memória do servidor. Reiniciar a API zera a contagem de todos os navegadores, e apagar o `localStorage` gera um código novo com cota nova; os limites por IP (60 por hora) e do ambiente (500 chamadas ao LLM por dia) continuam valendo.
 - **Publicação:** a demonstração online é publicada a partir do repositório original da equipe. O `render.yaml` desta pasta assume o projeto na raiz de um repositório.
 
 ## Roadmap
 
-1. Integrar um provedor real de LLM ao `/agent`, após a escolha do provedor e do modelo.
+1. Integrar um provedor real de LLM ao TraceBot, após a escolha do provedor e do modelo, e guardar a cota semanal num armazenamento compartilhado ligado a uma conta real.
 2. Montar o repository Supabase de Alertas e criar repositories para Compras e Fornecedores.
 3. Implementar autenticação real com políticas RLS restritivas.
 
@@ -448,13 +452,13 @@ Para o chatbot, 30 perguntas de avaliação (com fonte e cobertura esperadas, in
 
 | Integrante                                                               | Responsabilidade                                                                  |
 | :----------------------------------------------------------------------- | :-------------------------------------------------------------------------------- |
-| [Bruna Brozzi](https://github.com/BrunaStefany) (`@BrunaStefany`)        | Auditoria e rastreabilidade: lista ligada, eventos, evidências e timeline; banco de dados. **Chatbot `/agent`.** |
-| [Huann Almeida](https://github.com/huannvictor) (`@huannvictor`)         | Central de alertas: fila FIFO, severidade, revisão e filtros. **Chatbot `/agent`.** |
+| [Bruna Brozzi](https://github.com/BrunaStefany) (`@BrunaStefany`)        | Auditoria e rastreabilidade: lista ligada, eventos, evidências e timeline; banco de dados. **Chatbot TraceBot.** |
+| [Huann Almeida](https://github.com/huannvictor) (`@huannvictor`)         | Central de alertas: fila FIFO, severidade, revisão e filtros. **Chatbot TraceBot.** |
 | [Eliana](https://github.com/Eliana100) (`@Eliana100`)                    | Fornecedores, GRC e riscos: avaliações, dependências, DFS e R03/R04; Políticas.   |
 | [Julia Neves](https://github.com/junevz) (`@junevz`)                     | Compras e governança: aprovação, atores simulados e R01/R02.                      |
 | [Victória Maciel](https://github.com/victorialm-dev) (`@victorialm-dev`) | Arquitetura, UI/UX e integração: Design System, App Shell e Dashboard.            |
 
-O AuditTrace foi desenvolvido pela equipe de cinco pessoas no Projeto Integrador. O Assistente de regras (`/agent`), da especificação ao código e aos testes, é a entrega da dupla Bruna e Huann na disciplina Especificar e Construir com IA (veja [O que foi feito no laboratório](#o-que-foi-feito-no-laboratório)).
+O AuditTrace foi desenvolvido pela equipe de cinco pessoas no Projeto Integrador. O Assistente de regras (TraceBot), da especificação ao código e aos testes, é a entrega da dupla Bruna e Huann na disciplina Especificar e Construir com IA (veja [O que foi feito no laboratório](#o-que-foi-feito-no-laboratório)).
 
 ## Uso responsável de IA
 
