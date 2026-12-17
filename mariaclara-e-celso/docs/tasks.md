@@ -175,7 +175,7 @@
   - **Critério Green:** `formatar(visao, agora)`, como na seção 2 do plano (Parte 2).
   - **Commit:** `feat: formata a visão como no protótipo (T13)`
 
-- [ ] **T14 — `ler_agora` (base do CA41)**
+- [x] **T14 — `ler_agora` (base do CA41)**
   - **Arquivos:** `tests/test_datas.py`, `prazos/datas.py`, `prazos/modelo.py`
   - **Ação:** Casos parametrizados:
     - `"08/12/2026 10:00"` dá `datetime(2026, 12, 8, 10, 0, tzinfo=FUSO)`;

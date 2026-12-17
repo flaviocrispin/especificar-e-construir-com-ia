@@ -3,6 +3,14 @@ from dataclasses import dataclass
 from datetime import datetime
 
 
+class EntradaInvalida(Exception):
+    """Entrada da estudante que não pode ser aceita. A mensagem já é o texto que ela lê."""
+
+    def __init__(self, mensagem: str):
+        super().__init__(mensagem)
+        self.mensagem = mensagem
+
+
 @dataclass(frozen=True)
 class Entrega:
     id: int
