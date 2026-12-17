@@ -164,6 +164,15 @@ Em 17/12, a dupla pediu para trocar o adaptador `fake` por um RAG real (Gemini d
 - **O que o agente propôs:** a spec do `/agent` (commit `8688843`), sem decisões técnicas, com jornadas, critérios em Dado/Quando/Então e fora do escopo. Ela também acrescentou critérios que o PRD não tinha (CA4.4, CA6.8, CA7.5 e H9).
 - **O que fizemos:** aceitamos a spec sem alterações.
 - **Por quê, e a ressalva:** a spec segue o formato pedido e não traz decisões técnicas. Por outro lado, **não fizemos a revisão frase por frase** que a aula recomenda, e a spec renumerou os critérios em relação ao PRD (ex.: recusar ações é CA8.1 na spec e CA8.3 no PRD). A matriz de rastreabilidade usava a numeração do PRD e não cobria os critérios novos. Corrigimos isso no commit `d98dd5c`: a matriz agora segue a spec, tem uma coluna com o critério de origem no PRD e cobre CA4.4, CA6.6, CA6.8, CA7.5, CA9.1 e CA9.2. A revisão frase por frase continua não feita.
+- **Atualização de 17/12, depois do feedback do laboratório:** fizemos a releitura frase por frase da spec, já com as mudanças de 17/12, perguntando de cada frase "isso é o quê ou o como?". O agente apontou seis trechos e a dupla decidiu cada um:
+  1. **J3, passo 2:** dizia que toda recusa oferece perguntas sugeridas, mas o painel faz isso só para temas fora da base; para um controle ausente, mostra as referências ISO da base, e para um dado operacional, o módulo Compras. **Ajustamos o texto ao comportamento.**
+  2. **CA11.9:** "quando a busca pelo sentido encontra trechos parecidos" descrevia o funcionamento interno. **Reescrito** do ponto de vista de quem usa ("mesmo que existam regras com temas parecidos").
+  3. **CA11.3:** "uma fonte que não estava entre os trechos consultados" também era interno. **Reescrito:** os trechos de Fontes são sempre da base.
+  4. **CA11.5:** "não esperam o serviço voltar enquanto o limite durar" era ambíguo. **Reescrito:** as perguntas seguintes são respondidas na hora, em modo básico, até a IA voltar.
+  5. **CA6.8:** não dizia os valores dos limites. **Incluímos** 60 perguntas por hora da mesma rede e 500 respostas geradas por dia no ambiente.
+  6. **J10, passo 3:** "com mais frequência" é vago, mas é jornada e descreve uma limitação real do modo básico. **Mantido.**
+
+  Nenhuma mudança alterou comportamento, critério verificado ou teste. O histórico da spec (§5) registra a releitura. Com isso, o A1 deixa de ter a ressalva da releitura.
 
 ### A2. Critérios verificados só por roteiro manual
 
@@ -171,6 +180,12 @@ Em 17/12, a dupla pediu para trocar o adaptador `fake` por um RAG real (Gemini d
 - **O que fizemos:** mantivemos esses critérios no roteiro manual.
 - **Por quê:** são estados visuais da tela. As regras por trás deles já têm teste automatizado no servidor: o limite de 500 caracteres é validado de novo no backend, e o teste de timeout e erro garante que a falha não desconta a cota. Testar a tela exigiria uma ferramenta de navegador, que é uma dependência nova (princípio 5). A ressalva é que uma regressão visual nesses estados só é pega rodando o roteiro.
 - **Atualização de 17/12:** o TraceBot passou a ter testes de navegador (`agentPanel.browser.test.js`) com o mesmo padrão já usado no projeto: o Chrome instalado, controlado pelo protocolo de depuração, sem dependência nova. Eles cobrem o painel, a rolagem, o foco, o indicador, a tela de 640 px e a preparação da API (CA7.1 e CA7.5 passaram a ter teste). Continuam só no roteiro o limite de 500 caracteres no campo (CA6.2) e os estados de timeout, erro e "Tentar novamente" (CA7.2–CA7.4). Esses testes só rodam com `AUDITTRACE_BROWSER_BIN`; sem a variável, o `npm test` os pula.
+- **Atualização de 17/12, depois do feedback do laboratório:** o feedback pediu uma escolha explícita para CA6.2 e CA7.2–CA7.4: teste ou ressalva. Escolhemos o teste. `agentPanel.browser.test.js` ganhou três testes, no mesmo padrão e sem dependência nova:
+  - **CA6.2:** digita 500 caracteres e mais um trecho pelo navegador e confere que o campo fica com 500 e mostra o aviso para resumir;
+  - **CA7.3 e CA7.4:** o servidor de teste responde `502 AGENT_PROVIDER_ERROR`; o teste confere a mensagem de erro com "Tentar novamente" e, depois do clique, que a mesma pergunta é reenviada uma vez, sem ser digitada de novo, e recebe resposta;
+  - **CA7.2:** o servidor de teste responde `504 AGENT_TIMEOUT` na hora, sem esperar 60 s reais, e o teste confere o aviso "Sem resposta em 60 segundos" com "Tentar novamente". O prazo de 60 s do navegador já era coberto em `agent.test.js`.
+
+  Como o comportamento já existia, os testes passaram de primeira. Para mostrar que eles pegam erro, quebramos de propósito, sem commit, os três comportamentos no `AgentPanel.jsx` (sem o `maxLength`, com o "Tentar novamente" desligado e com outro título no aviso de tempo esgotado): os três testes falharam e os outros nove continuaram passando (saída na Evidência). Com isso, **nenhum critério da spec fica só no roteiro manual**. O limite de tempo do teste de navegador passou de 90 s para 150 s, porque os testes novos somam cerca de 10 s e a primeira abertura do Vite já levava mais de 30 s.
 
 ### A3. Adaptador `fake` no lugar de um provedor real de LLM
 
@@ -180,6 +195,7 @@ Em 17/12, a dupla pediu para trocar o adaptador `fake` por um RAG real (Gemini d
   - "qual são as 4 regras?" recebeu só o trecho da R04, em vez da lista das quatro regras.
 - **Por quê:** o plano e o princípio 5 da constituição pedem que a feature rode sem rede, sem chave e de forma reproduzível, e o `fake` é o que permite isso e os 30 casos da avaliação. Ensiná-lo a comparar ou listar regras seria simular uma inteligência que ele não tem e mudaria a avaliação. As garantias que importam (fonte validada no servidor, recusa sem chamar o modelo, somente leitura) não dependem do adaptador.
 - **Ressalva:** no modo demonstrativo, perguntas de comparação ou de lista recebem resposta incompleta marcada como completa. Por isso a demonstração usa perguntas sobre uma regra por vez e as recusas. Integrar um provedor real está no Roadmap do README, e só com ele dá para avaliar essas perguntas de verdade.
+- **Atualização de 17/12 (Fase 10):** o provedor real chegou. O `fake` virou o **modo básico** (`basicAnswerer.js`), com a mesma lógica extrativa, usado quando não há chave, quando a chave é rejeitada ou quando a cota do Google acaba, e também nos testes. Com a IA ativa, o Gemini recebe até 5 trechos e pode citar mais de uma fonte. A ressalva acima continua valendo no modo básico. Com a IA, as perguntas de comparação e de lista não foram avaliadas de forma sistemática: a avaliação ao vivo cobre paráfrases e recusas (D7).
 
 ### A4. Contagem da cota semanal em memória
 

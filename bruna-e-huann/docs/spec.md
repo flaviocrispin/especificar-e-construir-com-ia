@@ -52,7 +52,7 @@ O TraceBot responde essas dúvidas em linguagem natural, em português, e sempre
 ### J3 — Perguntar algo que o assistente não cobre
 
 1. A pessoa pede algo fora do tema ("Me ajuda a escrever um e-mail"), pergunta sobre um controle que não está na base ("O que diz o A.8.24?") ou sobre um dado operacional ("Qual o status da compra #12?").
-2. O assistente recusa, explica que o conteúdo não está na base e oferece perguntas sugeridas. Clicar numa sugestão envia essa pergunta.
+2. O assistente recusa e explica que o conteúdo não está na base. Para um pedido fora do tema, oferece perguntas sugeridas, e clicar numa sugestão envia essa pergunta. Para um controle que não está na base, mostra as referências ISO que a base cobre.
 3. Quando a pergunta é sobre um dado operacional, a recusa indica o módulo onde a pessoa encontra a informação (ex.: Compras).
 4. Quando só parte da pergunta é coberta, a resposta traz apenas essa parte, com fontes, e um aviso: "Parte da pergunta está fora da base."
 
@@ -144,7 +144,7 @@ _Removida (CA4.1 a CA4.4). O TraceBot tem uma única conversa por sessão; para 
 - **CA6.5:** **Dado** que uma pergunta falhou por erro ou demora, **quando** confiro o contador, **então** ele não diminuiu.
 - **CA6.6:** **Dado** que uma pergunta foi respondida, inclusive com recusa, **quando** confiro o contador, **então** ele diminuiu em um.
 - **CA6.7:** **Dado** que alguém tenta enviar uma pergunta acima de 500 caracteres ou além das 150 perguntas da semana sem passar pela tela, **quando** a pergunta chega ao AuditTrace, **então** ela é rejeitada do mesmo jeito.
-- **CA6.8:** **Dado** que o limite de perguntas por hora do mesmo endereço ou o limite diário do ambiente público foi atingido, **quando** envio uma pergunta, **então** recebo um aviso amigável para tentar mais tarde e nenhuma pergunta é descontada.
+- **CA6.8:** **Dado** que o limite de 60 perguntas por hora da mesma rede ou o limite diário de 500 respostas geradas no ambiente público foi atingido, **quando** envio uma pergunta, **então** recebo um aviso amigável para tentar mais tarde e nenhuma pergunta é descontada.
 - **CA6.9:** **Dado** que fiz a primeira pergunta da janela há 7 dias ou mais, **quando** abro o painel ou envio uma pergunta, **então** a cota volta a 150 e uma nova janela começa na próxima pergunta.
 - **CA6.10:** **Dado** que tenho perguntas usadas na semana, **quando** fecho a aba, troco a identidade simulada ou reinicio a sessão, **então** o número de perguntas restantes não muda.
 - **CA6.11:** **Dado** que me restam 15 perguntas ou menos na semana, **quando** olho o contador, **então** ele aparece em destaque de alerta.
@@ -188,13 +188,13 @@ _Removida (CA4.1 a CA4.4). O TraceBot tem uma única conversa por sessão; para 
 
 - **CA11.1:** **Dado** que a IA está disponível, **quando** pergunto sobre uma regra sem citar o código (ex.: "O que acontece quando o valor de uma compra já aprovada muda?"), **então** recebo a resposta sobre a regra certa (R01), com ela entre as fontes.
 - **CA11.2:** **Dado** que uso um sinônimo ou uma paráfrase do nome da regra (ex.: "separação de funções" para R02, "avaliação de segurança do fornecedor" para R03), **quando** envio, **então** a resposta trata da regra certa e a cita como fonte.
-- **CA11.3:** **Dado** que a IA está disponível, **quando** recebo uma resposta com conteúdo, **então** ela é um texto em português redigido para a minha pergunta, e cada afirmação vem dos trechos mostrados em **Fontes**; uma fonte que não estava entre os trechos consultados nunca aparece.
+- **CA11.3:** **Dado** que a IA está disponível, **quando** recebo uma resposta com conteúdo, **então** ela é um texto em português redigido para a minha pergunta, e cada afirmação vem dos trechos mostrados em **Fontes**, que são sempre trechos da base de regras.
 - **CA11.4:** **Dado** que o serviço de IA não está configurado no ambiente, **quando** pergunto sobre uma regra citando o código (ex.: "O que é R01?"), **então** recebo a resposta em modo básico, com o trecho da base, as fontes e o aviso "Resposta montada direto da base de regras, sem IA.", e não uma mensagem de erro.
-- **CA11.5:** **Dado** que o serviço de IA atingiu o limite de uso do provedor, **quando** envio uma pergunta, **então** recebo a resposta em modo básico com o mesmo aviso de CA11.4, em vez de erro, e as perguntas seguintes não esperam o serviço voltar enquanto o limite durar.
+- **CA11.5:** **Dado** que o serviço de IA atingiu o limite de uso do provedor, **quando** envio uma pergunta, **então** recebo a resposta em modo básico com o mesmo aviso de CA11.4, em vez de erro, e as perguntas seguintes também são respondidas na hora, em modo básico, até a IA voltar a ficar disponível, sem eu precisar fazer nada (J10).
 - **CA11.6:** **Dado** que a resposta veio em modo básico, **quando** confiro o contador, **então** ele diminuiu em um, como em qualquer pergunta respondida (CA6.6).
 - **CA11.7:** **Dado** que a falha da IA é passageira (rede, serviço instável ou demora acima de 60 s), **quando** ela acontece, **então** vejo a mensagem de erro com "Tentar novamente" (CA7.2, CA7.3) e a pergunta não é descontada (CA6.5); o modo básico não esconde falhas passageiras.
 - **CA11.8:** **Dado** que uma regra da base foi atualizada, **quando** pergunto sobre ela, **então** a resposta e o trecho exibido em **Fontes** refletem o texto novo, nunca uma versão antiga.
-- **CA11.9:** **Dado** que pergunto sobre uma regra ou controle que não existe na base (ex.: "regra 5", "A.8.24"), **quando** a busca pelo sentido encontra trechos parecidos, **então** o assistente ainda devolve a recusa padrão de CA3.4, em vez de responder sobre outra regra.
+- **CA11.9:** **Dado** que pergunto sobre uma regra ou controle que não existe na base (ex.: "regra 5", "A.8.24"), mesmo que existam regras com temas parecidos, **quando** envio, **então** recebo a recusa padrão de CA3.4, e não uma resposta sobre outra regra.
 
 ---
 
@@ -226,3 +226,4 @@ _Removida (CA4.1 a CA4.4). O TraceBot tem uma única conversa por sessão; para 
 | 2026-12-16 | Uma conversa por sessão: H4 e CA2.2 removidos; CA5.4 e CA5.5 novos. | PRD premissas 4 e 5 |
 | 2026-12-16 | Cota de 150 perguntas a cada 7 dias: CA6.3, CA6.4 e CA6.7 reescritos; CA6.9 a CA6.11 e CA9.3 novos. | PRD premissa 9 e CA6.7 |
 | 2026-12-17 | Respostas redigidas por IA real, busca pelo sentido e modo básico sem IA: J9, J10, H11 (CA11.1 a CA11.9) e CA9.4 novos. Os demais critérios não mudam. | PRD premissa 3 e pergunta em aberto 1 · plano §6 |
+| 2026-12-17 | Releitura frase por frase (revisão A1): J3 alinhada ao que o painel mostra em cada recusa; CA6.8 com os valores dos limites; CA11.3, CA11.5 e CA11.9 sem descrever o funcionamento interno. Nenhum comportamento mudou. | Feedback do laboratório, item 4 · `revisao.md` A1 |

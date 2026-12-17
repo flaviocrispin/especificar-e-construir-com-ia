@@ -93,7 +93,7 @@ test(
     skip:
       !browserBinary &&
       'Defina AUDITTRACE_BROWSER_BIN para executar no navegador',
-    timeout: 90_000,
+    timeout: 150_000,
   },
   async (t) => {
     const profile = await mkdtemp(join(tmpdir(), 'audittrace-agent-panel-'))
@@ -115,6 +115,10 @@ test(
     const seenUrls = []
     let agentDelayMs = 0
     let healthDelayMs = 0
+    // Com `agentFailure`, o servidor de teste responde às perguntas com esse
+    // erro, no mesmo envelope da API real (CA7.2 e CA7.3).
+    let agentFailure = null
+    let messageRequests = 0
     const counts = { health: 0, quota: 0 }
     const vite = await createServer({
       root: fileURLToPath(new URL('..', import.meta.url)),
@@ -135,6 +139,14 @@ test(
               }
               if (request.url.startsWith('/api/agent/quota')) counts.quota += 1
               if (request.url.startsWith('/api/agent/messages')) {
+                messageRequests += 1
+                if (agentFailure) {
+                  const { status, code, message } = agentFailure
+                  response.statusCode = status
+                  response.setHeader('Content-Type', 'application/json')
+                  response.end(JSON.stringify({ error: { code, message } }))
+                  return
+                }
                 return pause(agentDelayMs).then(() => api(request, response))
               }
               return api(request, response)
@@ -719,6 +731,163 @@ test(
         await openPanel()
         await pause(300)
         assert.deepEqual(counts, { health: 1, quota: 1 })
+      },
+    )
+
+    // Conversa vazia, painel aberto e campo liberado.
+    const openEmptyPanel = async () => {
+      await open('/dashboard?fonte=demo', LAUNCHER)
+      await evaluate(() =>
+        sessionStorage.removeItem('audittrace-agent-conversation'),
+      )
+      await cdp('Page.reload')
+      await open('/dashboard?fonte=demo', LAUNCHER)
+      await openPanel()
+      await waitFor(
+        () =>
+          evaluate(() => !document.querySelector('#agent-question').disabled),
+        'campo de pergunta liberado',
+      )
+    }
+    const questionFieldValue = () =>
+      evaluate(() => document.querySelector('#agent-question').value)
+    const requestErrorCard = (title) =>
+      evaluate((title) => {
+        const card = [
+          ...document.querySelectorAll('#tracebot-panel [role="alert"]'),
+        ].find((element) => element.textContent.includes(title))
+        if (!card) return null
+        return {
+          text: card.textContent,
+          retry: [...card.querySelectorAll('button')].some((button) =>
+            button.textContent.includes('Tentar novamente'),
+          ),
+        }
+      }, title)
+    const clickRetry = (title) =>
+      evaluate((title) => {
+        const card = [
+          ...document.querySelectorAll('#tracebot-panel [role="alert"]'),
+        ].find((element) => element.textContent.includes(title))
+        const button = [...(card?.querySelectorAll('button') ?? [])].find(
+          (element) => element.textContent.includes('Tentar novamente'),
+        )
+        button?.click()
+        return Boolean(button)
+      }, title)
+
+    await t.test(
+      'CA6.2: o campo não aceita mais de 500 caracteres e pede para resumir a pergunta',
+      async () => {
+        await openEmptyPanel()
+        await evaluate(() => document.querySelector('#agent-question').focus())
+        // Digitação de verdade pelo navegador, que respeita o limite do campo.
+        await cdp('Input.insertText', { text: 'a'.repeat(500) })
+        await cdp('Input.insertText', { text: ' excedente' })
+
+        assert.equal((await questionFieldValue()).length, 500)
+        await waitFor(
+          () =>
+            evaluate(
+              () =>
+                document
+                  .querySelector('#tracebot-panel')
+                  ?.textContent.includes(
+                    'Você chegou ao limite de 500 caracteres. Resuma a pergunta para continuar.',
+                  ) ?? false,
+            ),
+          'aviso para resumir a pergunta',
+        )
+
+        await evaluate(() => {
+          const field = document.querySelector('#agent-question')
+          Object.getOwnPropertyDescriptor(
+            HTMLTextAreaElement.prototype,
+            'value',
+          ).set.call(field, '')
+          field.dispatchEvent(new Event('input', { bubbles: true }))
+        })
+      },
+    )
+
+    await t.test(
+      'CA7.3 e CA7.4: a falha mostra o erro com "Tentar novamente", que reenvia a mesma pergunta',
+      async () => {
+        const question = 'O que é a R02?'
+        const title = 'Não foi possível gerar a resposta'
+        await openEmptyPanel()
+        const requestsBefore = messageRequests
+
+        agentFailure = {
+          status: 502,
+          code: 'AGENT_PROVIDER_ERROR',
+          message: 'Não foi possível gerar uma resposta. Tente novamente.',
+        }
+        try {
+          await ask(question)
+          const card = await waitFor(
+            () => requestErrorCard(title),
+            'mensagem de erro da pergunta',
+          )
+          assert.equal(card.retry, true)
+          assert.match(card.text, /Sua pergunta não foi descontada/)
+        } finally {
+          agentFailure = null
+        }
+        assert.equal(messageRequests, requestsBefore + 1)
+        assert.equal(await questionFieldValue(), '')
+
+        // CA7.4: o clique reenvia a pergunta sem que ela seja digitada de novo.
+        assert.ok(await clickRetry(title))
+        await waitForAnswer(2)
+        await waitFor(
+          async () => (await requestErrorCard(title)) === null,
+          'mensagem de erro removida',
+        )
+        assert.equal(messageRequests, requestsBefore + 2)
+        const conversation = await conversationText()
+        assert.equal(conversation.split(question).length - 1, 1)
+        assert.match(conversation, /R02/)
+      },
+    )
+
+    await t.test(
+      'CA7.2: sem resposta no prazo, o carregamento dá lugar ao aviso de tempo esgotado com "Tentar novamente"',
+      async () => {
+        const title = 'Sem resposta em 60 segundos'
+        await openEmptyPanel()
+
+        // O servidor responde como quando o prazo de 60 s acaba; o valor do
+        // prazo do navegador é coberto em agent.test.js.
+        agentFailure = {
+          status: 504,
+          code: 'AGENT_TIMEOUT',
+          message: 'A resposta excedeu o tempo limite. Tente novamente.',
+        }
+        try {
+          await ask('O que é a R01?')
+          const card = await waitFor(
+            () => requestErrorCard(title),
+            'aviso de tempo esgotado',
+          )
+          assert.equal(card.retry, true)
+          assert.match(card.text, /A pergunta será reenviada sem alterações/)
+          assert.equal(
+            await evaluate(() =>
+              Boolean(
+                document.querySelector(
+                  '#tracebot-panel [aria-label="Gerando resposta"]',
+                ),
+              ),
+            ),
+            false,
+          )
+        } finally {
+          agentFailure = null
+        }
+
+        assert.ok(await clickRetry(title))
+        await waitForAnswer(2)
       },
     )
 
