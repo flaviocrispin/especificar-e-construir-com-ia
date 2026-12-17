@@ -38,3 +38,23 @@ def test_lista_vazia_devolve_grupos_vazios_e_resumo_zerado():
 def test_agora_sem_fuso_levanta_value_error():
     with pytest.raises(ValueError, match="^agora precisa ter fuso horário$"):
         agrupar([], datetime(2026, 12, 8, 10, 0))
+
+
+@pytest.mark.parametrize(
+    ("dia", "hora"),
+    [
+        pytest.param(date(2026, 12, 7), None, id="ca02_ontem_sem_horario"),
+        pytest.param(date(2026, 12, 8), time(9, 0), id="ca04_hoje_09h00"),
+        pytest.param(date(2026, 12, 8), time(9, 40), id="ca37_hoje_09h40"),
+        pytest.param(date(2026, 12, 5), None, id="tres_dias_antes_sem_limite"),
+        pytest.param(date(2026, 12, 8), time(9, 59), id="um_minuto_antes"),
+    ],
+)
+def test_ca02_ca04_ca37_prazo_que_ja_passou_fica_em_atrasadas(dia, hora):
+    e = entrega(1, "Cálculo II", "Lista 3", dia, hora)
+
+    visao = agrupar([e], AGORA)
+
+    assert visao.atrasadas == [e]
+    assert visao.hoje == []
+    assert visao.proximos == []

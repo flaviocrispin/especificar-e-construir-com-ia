@@ -45,7 +45,7 @@
 
 ### Fase 3: Implementação Incremental dos Grupos
 
-- [ ] **T04 — Implementar grupo Atrasadas (US-01: CA2, CA4, CA37)**
+- [x] **T04 — Implementar grupo Atrasadas (US-01: CA2, CA4, CA37)**
   - **Arquivos:** `tests/test_agrupamento.py`, `prazos/agrupamento.py`
   - **Ação:** Adicionar casos parametrizados em que a entrega **pendente** cai em `visao.atrasadas`: 07/12 sem horário (CA2), 08/12 às 09:00 (CA4), 08/12 às 09:40 (CA37), 05/12 sem horário (sem limite inferior) e 08/12 às 09:59. Verificar também que as outras duas listas ficam vazias.
   - **Critério Red:** Confirmar falha (a lista `atrasadas` vem vazia).

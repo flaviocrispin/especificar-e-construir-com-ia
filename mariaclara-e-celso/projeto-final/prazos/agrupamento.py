@@ -16,4 +16,9 @@ def agrupar(entregas: list[Entrega], agora: datetime) -> Visao:
     """Separa as entregas pendentes em atrasadas, hoje e próximos 7 dias."""
     if agora.tzinfo is None:
         raise ValueError("agora precisa ter fuso horário")
-    return Visao(atrasadas=[], hoje=[], proximos=[], resumo="0 atrasadas, 0 para hoje")
+
+    atrasadas = [e for e in entregas if e.dueAt < agora]
+
+    return Visao(
+        atrasadas=atrasadas, hoje=[], proximos=[], resumo="0 atrasadas, 0 para hoje"
+    )
