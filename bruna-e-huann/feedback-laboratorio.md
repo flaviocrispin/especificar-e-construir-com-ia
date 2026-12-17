@@ -1,8 +1,8 @@
-# Situação do laboratório
+# Situação do laboratório (atualização)
 
-**Dupla:** Bruna e Huann · **Projeto:** AuditTrace: Assistente de regras (`/agent`) · **Revisão:** 16/12/2026
+**Dupla:** Bruna e Huann · **Projeto:** AuditTrace: Assistente de regras (`/agent`) · **Revisão:** 17/12/2026
 
-Este feedback compara o que está no repositório com os 8 entregáveis do laboratório final (`10_Laboratorio_miniaplicacao.md`). Ainda faltam as Aulas 08 (plano), 09 (execução) e 10 (pendências, revisão final, README e apresentação).
+Este feedback atualiza o de 16/12 com o que entrou no repositório até 17/12. Ele compara o projeto com os 8 entregáveis do laboratório final (`10_Laboratorio_miniaplicacao.md`). **Concluído em 16/12: ~50%. Agora: ~85%.**
 
 **Os testes não foram executados nesta revisão.** Os números vêm do que vocês registraram no repositório. Na apresentação da Aula 10, a saída dos testes é mostrada ao vivo.
 
@@ -12,27 +12,26 @@ Legenda: ✅ atende · ⚠️ existe, com ressalvas · ❌ não existe.
 
 | \# | Entregável | Situação |
 | :---- | :---- | :---- |
-| 1 | Spec | ⚠️ há o PRD e a especificação de interface, mas **não há `docs/spec.md`** no formato SDD |
+| 1 | Spec | ✅ `docs/spec.md` com por quê, jornadas e critérios em Dado/Quando/Então |
 | 2 | Design | ✅ |
-| 3 | Protótipo | ⚠️ feito no Claude Design, com estados e alternativas, mas só como link e na especificação de interface (o HTML não foi exportado) |
-| 4 | Plano | ❌ |
-| 5 | Código e testes | ✅ feature `/agent` no backend e no frontend, com testes e rastreabilidade critério → teste (`docs/agent-acceptance-traceability.md`). Não executados aqui |
-| 6 | README | ⚠️ o README do AuditTrace tem uma seção do `/agent`, mas não está nas 4 formas |
-| 7 | Commits | ⚠️ 14 de 22 no padrão |
-| 8 | Revisão | ❌ |
+| 3 | Protótipo | ✅ HTML exportado em `docs/prototipo/`, com o prompt do Claude Design |
+| 4 | Plano | ✅ `docs/plano.md`, com as tarefas T1 a T37 |
+| 5 | Código e testes | ✅ testes do backend e do frontend e, desde 17/12, de navegador; TDD visível na Fase 9 (testes falhando colados antes de cada implementação) |
+| 6 | README | ⚠️ o README do AuditTrace separa "O que foi feito no laboratório" e tem a seção "Documentação do Assistente nas 4 formas", mas o resto continua no formato de apresentação do AuditTrace |
+| 7 | Commits | ⚠️ 72 de 82 no padrão |
+| 8 | Revisão | ✅ rejeitado, corrigido e aceito com ressalva (R1, C1 a C7, A1 a A4), com a saída do `npm test` |
 
 ## Quanto falta
 
-Cerca de 50%. O código existe, mas o processo foi pulado.
+Cerca de 15%. Em 16/12 o processo tinha sido pulado; agora spec, plano, constituição e revisão existem e estão bons.
 
 ## O que falta
 
-1. **`docs/spec.md`** e **`docs/constituicao.md`** (Aula 07), escritos a partir do PRD e da especificação de interface.
-2. **`docs/plano.md`.** Como o código veio antes, o plano pode cobrir o que ainda falta, e a spec serve para conferir o que já existe.
-3. **`docs/revisao.md`**, com as decisões tomadas sobre o código gerado e a saída do `npm test`.
-4. **README:** deixar claro **o que foi feito no laboratório** (o `/agent`) e o que já existia no AuditTrace. Isso pesa no "a dupla consegue explicar qualquer trecho".
-5. Exportar o protótipo para `docs/prototipo/`.
-6. **Equilíbrio na dupla:** os commits de código de 15/12 são todos da Bruna. Na Aula 09, dividam as tarefas do plano para que os dois implementem e revisem: na apresentação, qualquer um pode ser perguntado sobre qualquer trecho.
+1. **Equilíbrio na dupla.** Desde 16/12, todo o trabalho é do Huann (67 commits contra 15 da Bruna). A Bruna precisa conseguir explicar o TraceBot na apresentação, inclusive as mudanças de 17/12.
+2. **Congelar o escopo.** Na madrugada de 17/12 a funcionalidade mudou de novo (a página `/agent` virou o botão flutuante com cota semanal, T28 a T37). Foi feito com spec, plano e testes antes, mas não cabe mais nenhuma mudança.
+3. **Critérios sem teste automático:** o CA6.2 (limite de 500 caracteres) e os estados de timeout, erro e "Tentar novamente" (CA7.2 a CA7.4) ficaram só no roteiro manual. Ou ganham teste, ou entram como "aceito com ressalva" de forma explícita (hoje o A2 cobre isso em parte).
+4. **A1 (spec aceita como o agente gerou):** vale reler a spec com olho crítico antes da entrega, já que ela mudou em 17/12.
+5. **README:** levar para o topo a parte do TraceBot nas 4 formas, para quem abrir o repositório ver primeiro o que foi feito no laboratório.
 
 ## Como será a apresentação (Aula 10)
 
@@ -45,43 +44,3 @@ Cada dupla tem **4 minutos de apresentação e 1 minuto de perguntas**. Roteiro 
 5. **O que fariam diferente.**
 
 O tempo é curto: escolham antes o fluxo da demonstração, deixem a aplicação e o terminal abertos e testem tudo antes da aula. O item 4 sai direto do `docs/revisao.md`.
-
-## Como fazer o `docs/revisao.md`
-
-O relatório de revisão vale **20% da nota**. Ele mostra que vocês leram criticamente o que o agente produziu, em vez de aceitar tudo. O enunciado pede **pelo menos três decisões** em que vocês discordaram do agente ou corrigiram algo, mais a **saída real dos testes**.
-
-**Como fazer:**
-
-1. **Escrevam durante o trabalho, não no fim.** Ao revisar o diff de cada tarefa, anotem na hora o que mudaram e por quê. Reconstruir isso na Aula 10 vira um texto genérico.
-2. **Organizem em quatro seções:** Rejeitado, Corrigido, Aceito com ressalva e Evidência.
-3. **Cada item responde três perguntas:** o que o agente propôs, o que vocês fizeram e por quê. Quando houver, citem o teste ou o commit (por exemplo, `fix(...)`).
-4. **Onde procurar decisões:**
-   - código ou opção que não está na spec (fora do escopo);
-   - teste cujo valor esperado foi copiado da saída da própria função, e não calculado à mão;
-   - regra da spec ou da constituição que o agente ignorou;
-   - dependência nova sem justificativa;
-   - caso de borda que o agente esqueceu (limite exato, lista vazia, erro).
-5. **Evidência:** colem a saída do comando de testes (`pytest -q` ou `npm test`), sem editar.
-
-**Exemplo** (os casos são ilustrativos; usem os reais de vocês):
-
-```markdown
-# Revisão — AuditTrace: Assistente de regras (`/agent`)
-
-## Rejeitado
-- O agente propôs que o assistente respondesse perguntas fora da base usando
-  conhecimento geral. Viola o CA3.1 (recusar fora da base); removido.
-
-## Corrigido
-- A cota era debitada mesmo quando o provedor dava timeout. Corrigido para não
-  debitar (CA6.5), com teste.
-- A citação mostrava o nome do arquivo da base, e não o rótulo da regra (CA1.2).
-
-## Aceito com ressalva
-- O agente usou `sessionStorage` para as conversas. Mantido, porque o PRD pede
-  que elas sumam ao fechar a aba (CA5.2).
-
-## Evidência
-$ npm test
-(colem aqui a saída real)
-```
