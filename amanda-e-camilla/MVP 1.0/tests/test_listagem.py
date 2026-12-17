@@ -94,8 +94,8 @@ def test_cs13_cs14_preco_anterior_so_quando_baixou(anterior, esperado):
 def test_cs12_doacao_mostra_doacao_no_lugar_do_preco():
     """CS12: o card de uma doação mostra "Doação" no lugar do preço.
 
-    A doação que já teve preço anterior fica de fora até a dupla decidir
-    como esse histórico aparece (ver docs/revisao.md, seção Rejeitado).
+    Uma doação com preço anterior não existe em dados válidos (INV-04): os
+    dois campos de preço são null (ver docs/revisao.md, seção Rejeitado).
     """
     card = para_card(anuncio("a1", modalidade="doacao", preco_centavos=None))
     assert card.preco == "Doação"

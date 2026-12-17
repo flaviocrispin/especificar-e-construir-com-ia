@@ -4,9 +4,6 @@ Registro das decisões em que a dupla revisou, corrigiu ou rejeitou o que o agen
 Spec: [spec.md](spec.md) ·
 Testes: [`tests/test_listagem.py`](../tests/test_listagem.py)
 
-> Itens marcados com **[A DECIDIR]** ainda dependem da revisão da dupla. Ao decidir, movam o
-> item para a seção certa (Rejeitado, Corrigido ou Aceito com ressalva) e completem o motivo.
-
 ## Rejeitado
 
 - **Organização do MVP proposta no feedback da Aula 04** ([feedback-aula-04.md](../../feedback-aula-04.md),
@@ -28,6 +25,10 @@ Testes: [`tests/test_listagem.py`](../tests/test_listagem.py)
   anúncio que já teve preço. Preferimos manter o teste focado no comportamento definido até a
   dupla decidir como esse histórico deve aparecer. O teste passou a se chamar
   `test_cs12_doacao_mostra_doacao_no_lugar_do_preco` e só confere que o card mostra "Doação".
+  Decisão final (17/12/2026): não voltamos com a exigência. A INV-04 do
+  [TechDesign](TechDesign_1.0.md) diz que doação não tem preço, e o plano (seção 1.1) guarda os
+  dois campos de preço como `null` na doação. Então, com dados válidos, esse caso não acontece.
+  Além disso, o código só mostra o preço anterior quando existe um preço atual.
 
 ### Do protótipo e dos documentos (antes do código)
 
@@ -50,7 +51,9 @@ Testes: [`tests/test_listagem.py`](../tests/test_listagem.py)
 ## Corrigido
 
 - **Local dos testes.** O agente criou `amanda-e-camilla/app/tests/test_listagem.py`, como
-  previa o plano. Movemos para `MVP 1.0/tests/test_listagem.py` porque [motivo da dupla].
+  previa o plano. Movemos para `MVP 1.0/tests/test_listagem.py` porque cada versão tem a própria
+  pasta, com documentos, protótipo e código (commit `7402ada`). Uma pasta `app/` solta ficaria
+  fora dessa organização, e não daria para saber a qual versão ela pertence.
   Consequência: o código da fase verde fica em `MVP 1.0/desapega/`, e não em `app/desapega/`.
   O plano e o `task.md` foram atualizados para `MVP 1.0/` e para um único `test_listagem.py`.
 - **Quantidade de testes.** O `task.md` previa cerca de 40 testes, em 22 tarefas. Pedimos ao
@@ -127,25 +130,14 @@ Testes: [`tests/test_listagem.py`](../tests/test_listagem.py)
   fluxo de compra. Ressalva: o valor não é real, e o TechDesign 2.0 propõe outro cálculo,
   pela distância. A mensagem "Não encontramos esse CEP." existe só no TechDesign, não no
   protótipo.
-
-### [A DECIDIR] Regras que o agente criou além da spec
-
-- **Doação sem preço riscado** (`test_cs12_doacao_nao_mostra_preco_anterior`). O agente exigiu
-  que uma doação nunca mostre preço anterior, mesmo com valor salvo no arquivo. A spec não diz
-  isso. Decisão: [manter / remover], porque [motivo].
 - **`descricao` como campo proibido no card** (`test_inv09_cs15_card_sem_dados_do_anunciante`).
-  A CS15 só proíbe e-mail, WhatsApp e CEP; o agente acrescentou `descricao` (e
-  `anunciante_id`, que vem do plano). Decisão: [a descrição pode ou não aparecer no card],
-  porque [motivo].
-
-### [A DECIDIR] Conferência dos valores esperados
-
-- **CS01 e CS03** (`test_cs01_cs03_...`): com 10 anúncios publicados há 10 a 19 dias, devem
-  ficar os de 10 a 17 dias, nessa ordem. Conferido à mão por [nome] em [data]: [ok / errado].
-- **CS04** (`test_cs04_categoria_filtra_antes_de_cortar_em_8`): o livro é o 9º em "Tudo" e
-  deve aparecer sozinho em "Livros". Conferido por [nome] em [data]: [ok / errado].
-- **INV-14 e CS17** (`test_inv14_cs17_...`): ordem esperada
-  `a-0003, a-0002, quatro, voltou, seis`. Conferido por [nome] em [data]: [ok / errado].
+  A CS15 só proíbe e-mail, WhatsApp e CEP, mas o agente acrescentou `descricao` e
+  `anunciante_id` à lista do teste. Mantivemos os dois. A seção 7 da [spec](spec.md) diz que o
+  card mostra só foto, nome, preço, condição, categoria, bairro e cidade, e que o nome de quem
+  anunciou não aparece. O plano (seção 2) monta o card com uma lista permitida de campos, sem
+  `anunciante_id`. A descrição fica para a página do produto, que é de outra spec. Ressalva:
+  a descrição não é um dado privado. O teste junta duas regras, a CS15 (dados privados) e a
+  lista de campos da seção 7.
 
 ### O que ficou sem teste automático
 
@@ -178,3 +170,21 @@ $ python -m pytest -q
 ...................                                                      [100%]
 19 passed in 0.03s
 ```
+
+### Conferência dos valores esperados (17/12/2026)
+
+Os valores esperados destes testes foram calculados de novo à mão, a partir da spec, sem olhar a
+saída das funções. Conferido por Amanda e Camilla em 17/12/2026.
+
+- **CS01 e CS03** (`test_cs01_cs03_vitrine_mostra_os_8_mais_recentes_de_qualquer_data`): há 10
+  anúncios, publicados entre 10 e 19 dias atrás, todos com mais de uma semana. Do mais novo ao
+  mais antigo, os 8 primeiros são os de 10, 11, 12, 13, 14, 15, 16 e 17 dias. Os de 18 e 19
+  dias ficam de fora. **Ok.**
+- **CS04** (`test_cs04_categoria_filtra_antes_de_cortar_em_8`): os 8 de "Casa" têm de 0 a 7
+  dias, e o livro tem 30. Em "Tudo", os 8 de "Casa" ocupam a vitrine e o livro, o 9º, fica de
+  fora. Em "Livros", primeiro filtra a categoria e depois corta em 8. Assim, sobra só o livro.
+  **Ok.**
+- **INV-14 e CS17** (`test_inv14_cs17_mais_recente_primeiro_e_desempate_por_id`): por data,
+  `a-0002` e `a-0003` têm 2 dias, `quatro` tem 4, `voltou` tem 5 e `seis` tem 6. No empate de 2
+  dias, o id maior vem antes, então `a-0003` fica antes de `a-0002`. `voltou` fica na posição
+  da data original, entre 4 e 6 dias. Ordem: `a-0003, a-0002, quatro, voltou, seis`. **Ok.**
