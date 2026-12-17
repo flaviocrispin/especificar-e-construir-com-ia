@@ -258,6 +258,7 @@ Usando o app no celular e no computador, o Gustavo pediu sete mudanças. Fizemos
 - **Pedido (Gustavo, 17/12):** no celular está bom e não muda; no computador, as informações ficavam descentralizadas.
 - **Causa:** acima de 900 px, o menu ficava colado à esquerda e o conteúdo parava em 760 px, então numa tela de 1440 px sobrava um vazio de uns 440 px só à direita.
 - **Correção:** o menu (240 px) e o conteúdo (até 760 px) viraram um bloco só, centralizado, com a mesma sobra dos dois lados; o topo alinha a marca e o "?" com esse bloco. Só CSS dentro da regra de computador (`min-width: 900px`); nada muda no celular.
+- **Botões da peça (Gustavo, 17/12):** na tela de uma peça da manutenção, no computador, "Remover este item" ficava embaixo de "Salvar". Agora os dois ficam lado a lado, centralizados. Os dois formulários continuam separados (salvar e remover são ações diferentes) e, no celular, tudo continua igual: "Salvar" na barra de baixo e "Remover" logo abaixo do cartão.
 - **Escopo:** não é função nova. É o mesmo critério da navegação (CA1.10, S6.1), agora dizendo como o computador deve ficar. Veio com spec e teste antes, como pede o "nada novo sem estar na spec".
 - **Franciele:** *a confirmar.*
 
