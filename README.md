@@ -179,30 +179,108 @@ Para entrar, use qualquer e-mail e senha fictícios. O [README do protótipo](am
 
 ---
 
-## Spec selecionada
+## 3. Referência
 
-O PRD do MVP 1.0 tem dez funcionalidades, e o laboratório só comporta uma. Selecionamos a **funcionalidade 5, Listagem de produtos** (US09), descrita na [spec da listagem](amanda-e-camilla/MVP%201.0/docs/spec.md).
+### Comandos
 
-Escolhemos a listagem porque:
+Todos rodam dentro de `amanda-e-camilla/MVP 1.0/`.
 
-- **É o centro do produto.** É onde quem anuncia e quem procura se encontram: sem ela, um anúncio publicado não é visto por ninguém.
-- **Era a mais adiantada.** Já tinha spec, plano e tarefas, o que permitia começar os testes logo.
-- **Cabe no prazo.** As regras (preço, ordem, limite de oito, filtro por categoria, dados protegidos) podem ser testadas como lógica pura, sem depender de login, banco de dados ou tela.
-- **Seguiu a orientação do professor.** O [feedback do laboratório](amanda-e-camilla/feedback-laboratorio.md) recomendou cortar o escopo para essa funcionalidade.
+| Comando | O que faz |
+|---|---|
+| `python3 -m desapega.web` | Sobe a aplicação em `http://localhost:8000/` |
+| `python3 -m desapega.web --help` | Lista as opções |
+| `python -m pytest -q` | Roda os testes (com o ambiente virtual ativo) |
+| `python -m pytest -v` | Roda os testes mostrando o nome de cada caso |
 
-As outras nove funcionalidades do MVP 1.0 continuam no PRD e no protótipo, mas ficam fora do laboratório.
+Opções de `python3 -m desapega.web`:
 
-## Testes
+| Opção | Padrão | Efeito |
+|---|---|---|
+| `--porta N` | `8000` | Porta do servidor |
+| `--dados CAMINHO` | `dados/anuncios.json` | Arquivo de anúncios a ler |
+| `--sem-login` | desligada | Ninguém logado: só a vitrine abre, e "Achados" fica fechado (CS08) |
 
-Os testes foram escritos antes do código (TDD), a partir dos critérios de sucesso (CS) da spec e das invariantes (INV) da Constituição. O `task.md` previa cerca de 40 testes; para caber no prazo, a dupla escolheu os **12 testes de lógica** mais importantes. A justificativa e as decisões em que discordamos do agente estão em [`revisao.md`](amanda-e-camilla/MVP%201.0/docs/revisao.md).
+### Rotas
 
-Para rodar, dentro de `amanda-e-camilla/MVP 1.0/`:
+| Rota | Acesso | Resposta |
+|---|---|---|
+| `GET /` | Pública | Página inicial com "Achados da semana" |
+| `GET /achados` | Exige login | Página "Achados". Sem login: `303` para `/entrar` |
+| `GET /api/vitrine` | Pública (INV-10) | `200` com até 8 produtos |
+| `GET /api/vitrine?categoria=Livros` | Pública | `200` com até 8 produtos da categoria. Categoria inexistente: `400` com `{"erro": "Categoria inválida."}` |
+| `GET /api/achados` | Exige login | `200` com todos os produtos disponíveis. Sem login: `401` com `{"erro": "Não autorizado."}` |
+| `GET /estatico/...` | Pública | HTML, CSS e JavaScript de `desapega/web/estatico/` |
+| `GET /fotos/...` | Pública | Imagens de `dados/fotos/`. Caminhos com `..` não saem da pasta |
+| `GET /health` | Pública | `200` com `{"ok": true}` |
 
-```bash
-python -m pytest -q
+Respostas de erro comuns a todas as rotas da API:
+
+| Situação | Resposta |
+|---|---|
+| Arquivo de anúncios ausente ou inválido | `503` com `{"erro": "Não foi possível carregar os produtos."}` |
+| Erro inesperado | `500` com `{"erro": "Erro interno."}` |
+| Rota que não existe | `404` |
+
+As rotas da API devolvem `{"produtos": [...]}`. Cada produto tem só estes campos: `id`, `titulo`, `foto`, `preco`, `preco_anterior`, `condicao`, `local` e `categoria`. E-mail, WhatsApp, CEP, `anunciante_id` e `descricao` nunca aparecem (INV-09).
+
+### Arquivo de anúncios (JSON)
+
+**Local:** [`amanda-e-camilla/MVP 1.0/dados/anuncios.json`](amanda-e-camilla/MVP%201.0/dados/anuncios.json), com 12 anúncios de exemplo iguais aos do protótipo. As fotos ficam em `dados/fotos/`. Um arquivo vazio, usado no roteiro manual, fica em `tests/dados/vazio.json`.
+
+**Formato:**
+
+```json
+{
+  "versao": 1,
+  "anuncios": [
+    {
+      "id": "a-0001",
+      "titulo": "Jaqueta jeans oversized, tam. M",
+      "descricao": "Jaqueta jeans azul médio...",
+      "categoria": "Moda",
+      "condicao": "Seminovo",
+      "modalidade": "venda",
+      "preco_centavos": 8900,
+      "preco_anterior_centavos": 12000,
+      "local": "Pinheiros, SP",
+      "fotos": ["fotos/a-0001-1.svg"],
+      "disponivel": true,
+      "publicado_em": "2026-12-14T11:23:00+00:00",
+      "anunciante_id": "u-0001"
+    }
+  ]
+}
 ```
 
-Os testes ficam em [`tests/test_listagem.py`](amanda-e-camilla/MVP%201.0/tests/test_listagem.py). Alguns rodam com vários valores, por isso o pytest conta 19 casos.
+| Campo | Tipo | Regra |
+|---|---|---|
+| `versao` | número | Precisa ser `1` |
+| `id` | texto | Único. Também desempata anúncios com a mesma data |
+| `titulo` | texto | Nome mostrado no card |
+| `descricao` | texto | Não aparece na listagem |
+| `categoria` | texto | Uma das [categorias válidas](#categorias-e-condições) |
+| `condicao` | texto | Uma das [condições válidas](#categorias-e-condições) |
+| `modalidade` | texto | `"venda"` ou `"doacao"` |
+| `preco_centavos` | número ou `null` | Preço em centavos. `null` em doação, e o card mostra "Doação" |
+| `preco_anterior_centavos` | número ou `null` | Só aparece no card quando é maior que o preço atual |
+| `local` | texto | Bairro e cidade, como `"Pinheiros, SP"` |
+| `fotos` | lista de textos | Caminhos dentro de `dados/fotos/`. O card usa a primeira |
+| `disponivel` | `true` ou `false` | Anúncios com `false` não aparecem |
+| `publicado_em` | data ISO 8601 | Data da publicação original. Define a ordem |
+| `anunciante_id` | texto | Não aparece na listagem |
+
+Todos os campos são obrigatórios. Se faltar algum, a API responde `503`, sem lista pela metade.
+
+### Categorias e condições
+
+- **Categorias:** Moda, Casa, Infantil, Livros, Eletrônicos, Esporte e lazer.
+- **Condições:** Novo com etiqueta, Seminovo, Usado, Com marcas de uso.
+
+As duas listas ficam em [`desapega/dominio/catalogo.py`](amanda-e-camilla/MVP%201.0/desapega/dominio/catalogo.py).
+
+### Testes automáticos
+
+Os testes ficam em [`tests/test_listagem.py`](amanda-e-camilla/MVP%201.0/tests/test_listagem.py).
 
 | Teste | Situação considerada | Resultado esperado |
 |---|---|---|
@@ -219,16 +297,7 @@ Os testes ficam em [`tests/test_listagem.py`](amanda-e-camilla/MVP%201.0/tests/t
 | 11. Quantidade em Achados | Há 30 anúncios disponíveis. | Achados devolve os 30. O limite de oito vale para a vitrine. |
 | 12. Lista vazia | Não há anúncios, todos estão indisponíveis ou a categoria escolhida existe, mas não tem produtos. | A função devolve `[]`, uma lista vazia, sem gerar erro. |
 
-## O que fica para depois
-
-Por questão de tempo, os testes automáticos ficaram só na **lógica da listagem** (seção [Testes](#testes)), como recomendou o professor. As outras partes da aplicação foram construídas, mas ainda não têm testes automáticos. Ficam como trabalho futuro:
-
-- **Leitura do arquivo de anúncios:** um anúncio excluído some na próxima consulta (CS18), e um arquivo ausente ou corrompido vira uma falha controlada (CS21).
-- **API:** a vitrine é pública e "Achados" exige login (CS07 e CS08); a falha de leitura mostra só "Não foi possível carregar os produtos." (CS21); nenhuma resposta traz e-mail, WhatsApp ou CEP (INV-09); uma categoria que não existe responde "Categoria inválida.".
-- **Páginas e arquivos:** o servidor não deixa ler arquivos fora das pastas públicas.
-- **Tela no navegador:** carregando, lista vazia, falha, "Tentar novamente", leitor de tela e teclado (CS19 a CS24). Enquanto não houver teste automático, esses critérios são verificados pelo [roteiro manual](amanda-e-camilla/MVP%201.0/tests/roteiro-tela.md).
-
-## Documentos do MVP 1.0
+### Documentos do MVP 1.0
 
 | Documento | Para que serve |
 |---|---|
@@ -237,9 +306,10 @@ Por questão de tempo, os testes automáticos ficaram só na **lógica da listag
 | [Spec da listagem](amanda-e-camilla/MVP%201.0/docs/spec.md) | O quê e o porquê, com 24 critérios de sucesso |
 | [Plano](amanda-e-camilla/MVP%201.0/docs/plano.md) e [tarefas](amanda-e-camilla/MVP%201.0/docs/task.md) | Como construir e testar a listagem |
 | [TechDesign](amanda-e-camilla/MVP%201.0/docs/TechDesign_1.0.md) | Regras de negócio, padrões técnicos e segurança |
+| [Revisão](amanda-e-camilla/MVP%201.0/docs/revisao.md) | O que rejeitamos, corrigimos e aceitamos do agente |
 | [CLAUDE.md](amanda-e-camilla/CLAUDE.md) | Processo de trabalho e regras para agentes de IA |
 
-## Estrutura de pastas
+### Estrutura de pastas
 
 ```text
 amanda-e-camilla/
@@ -247,7 +317,7 @@ amanda-e-camilla/
 ├── MVP 1.0/                versão atual
 │   ├── docs/               Constituição, PRD, TechDesign, spec, plano, tarefas e revisão
 │   ├── desapega/           código Python: dominio/ (regras), dados/ (leitura do JSON) e web/ (API e páginas)
-│   ├── dados/              anúncios de exemplo e fotos
+│   ├── dados/              anúncios de exemplo (anuncios.json) e fotos
 │   ├── tests/              testes pytest da listagem e roteiro manual da tela
 │   ├── prototipo/          protótipo navegável
 │   └── pyproject.toml      configuração do projeto e do pytest
@@ -255,6 +325,30 @@ amanda-e-camilla/
 ├── anotacoes-aula.ipynb    anotações e prompts das aulas
 └── feedback-*.md           feedbacks do professor
 ```
+
+---
+
+## Spec selecionada
+
+O PRD do MVP 1.0 tem dez funcionalidades, e o laboratório só comporta uma. Selecionamos a **funcionalidade 5, Listagem de produtos** (US09), descrita na [spec da listagem](amanda-e-camilla/MVP%201.0/docs/spec.md).
+
+Escolhemos a listagem porque:
+
+- **É o centro do produto.** É onde quem anuncia e quem procura se encontram: sem ela, um anúncio publicado não é visto por ninguém.
+- **Era a mais adiantada.** Já tinha spec, plano e tarefas, o que permitia começar os testes logo.
+- **Cabe no prazo.** As regras (preço, ordem, limite de oito, filtro por categoria, dados protegidos) podem ser testadas como lógica pura, sem depender de login, banco de dados ou tela.
+- **Seguiu a orientação do professor.** O [feedback do laboratório](amanda-e-camilla/feedback-laboratorio.md) recomendou cortar o escopo para essa funcionalidade.
+
+As outras nove funcionalidades do MVP 1.0 continuam no PRD e no protótipo, mas ficam fora do laboratório.
+
+## O que fica para depois
+
+Por questão de tempo, os testes automáticos ficaram só na **lógica da listagem** (seção [Testes](#testes)), como recomendou o professor. As outras partes da aplicação foram construídas, mas ainda não têm testes automáticos. Ficam como trabalho futuro:
+
+- **Leitura do arquivo de anúncios:** um anúncio excluído some na próxima consulta (CS18), e um arquivo ausente ou corrompido vira uma falha controlada (CS21).
+- **API:** a vitrine é pública e "Achados" exige login (CS07 e CS08); a falha de leitura mostra só "Não foi possível carregar os produtos." (CS21); nenhuma resposta traz e-mail, WhatsApp ou CEP (INV-09); uma categoria que não existe responde "Categoria inválida.".
+- **Páginas e arquivos:** o servidor não deixa ler arquivos fora das pastas públicas.
+- **Tela no navegador:** carregando, lista vazia, falha, "Tentar novamente", leitor de tela e teclado (CS19 a CS24). Enquanto não houver teste automático, esses critérios são verificados pelo [roteiro manual](amanda-e-camilla/MVP%201.0/tests/roteiro-tela.md).
 
 ## Sobre a pasta MVP 2.0
 
