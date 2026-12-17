@@ -88,7 +88,9 @@
     foto.src = "/" + produto.foto;
     foto.alt = "";
     midia.appendChild(foto);
-    midia.appendChild(el("span", "da-card-cond", produto.condicao));
+    var condicao = el("span", "da-card-cond", produto.condicao);
+    condicao.setAttribute("data-cond", String(produto.condicao || "").toLowerCase());
+    midia.appendChild(condicao);
     card.appendChild(midia);
 
     var corpo = el("div", "da-card-body");
@@ -133,13 +135,16 @@
     function pintar(ligado) {
       botao.setAttribute("aria-pressed", ligado ? "true" : "false");
       botao.setAttribute("aria-label", ligado ? "Tirar dos favoritos" : "Salvar nos favoritos");
-      botao.style.background = ligado ? "var(--orange-deep)" : "var(--surface-raised)";
-      botao.style.color = ligado ? "var(--on-orange-deep)" : "var(--ink)";
       svg.setAttribute("fill", ligado ? "currentColor" : "none");
     }
     pintar(!!marcado);
     botao.addEventListener("click", function () {
-      pintar(botao.getAttribute("aria-pressed") !== "true");
+      var ligar = botao.getAttribute("aria-pressed") !== "true";
+      pintar(ligar);
+      // O vermelho nasce no centro e cresce até preencher o círculo (só ao marcar).
+      botao.classList.add("tocado");
+      botao.classList.remove("enchendo");
+      if (ligar) { void botao.offsetWidth; botao.classList.add("enchendo"); }
     });
     return botao;
   }
@@ -302,8 +307,10 @@
     }
     limpar(aviso);
     contagem.textContent = rotuloProdutos(produtos.length); // CS05
-    produtos.forEach(function (produto) {
-      lista.appendChild(criarCard(produto));
+    produtos.forEach(function (produto, i) {
+      var item = criarCard(produto);
+      item.firstChild.style.setProperty("--da-delay", Math.min(i, 11) * 50 + "ms"); // entrada em cascata
+      lista.appendChild(item);
     });
   }
 
