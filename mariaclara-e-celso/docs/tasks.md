@@ -191,7 +191,7 @@
   - **Critério Green:** `para_dict` com `dueAt.isoformat()`. `de_dict` valida os tipos e usa `datetime.fromisoformat`.
   - **Commit:** `feat: converte entregas de e para o formato do arquivo (T15)`
 
-- [ ] **T16 — `armazenamento.ler`**
+- [x] **T16 — `armazenamento.ler`**
   - **Arquivos:** `tests/test_armazenamento.py`, `prazos/armazenamento.py`, `prazos/modelo.py`
   - **Ação:** Com `tmp_path`, testar que:
     - um arquivo inexistente dá `[]`;

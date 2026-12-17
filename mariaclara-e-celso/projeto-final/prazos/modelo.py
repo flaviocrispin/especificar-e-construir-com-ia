@@ -11,6 +11,14 @@ class EntradaInvalida(Exception):
         self.mensagem = mensagem
 
 
+class ArquivoIlegivel(Exception):
+    """O arquivo de entregas existe, mas não pôde ser lido. Ele não é alterado."""
+
+    def __init__(self, caminho):
+        super().__init__(f"não foi possível ler o arquivo de entregas: {caminho}")
+        self.caminho = caminho
+
+
 @dataclass(frozen=True)
 class Entrega:
     id: int
