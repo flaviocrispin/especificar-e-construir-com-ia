@@ -611,13 +611,14 @@ body.com-tutorial main { padding-bottom: 340px; }
 @media (min-width: 900px) {
   body.com-abas {
     display: grid;
-    grid-template-columns: 240px minmax(0, 1fr);
+    /* D27: menu + conteúdo num bloco só (até 1000 px), com a mesma sobra dos dois lados */
+    grid-template-columns: 1fr 240px minmax(0, 760px) 1fr;
     grid-template-rows: auto 1fr;
-    grid-template-areas: "topo topo" "abas conteudo";
+    grid-template-areas: "topo topo topo topo" ". abas conteudo .";
     min-height: 100vh;
   }
-  body.com-abas .topo { grid-area: topo; }
-  body.com-abas main { grid-area: conteudo; max-width: 760px; margin: 0; padding: var(--e6) var(--e6) var(--e6) var(--e5); }
+  body.com-abas .topo { grid-area: topo; padding-inline: max(var(--e4), calc((100% - 1000px) / 2)); }  /* marca e "?" alinhados com o bloco central */
+  body.com-abas main { grid-area: conteudo; width: 100%; max-width: 760px; margin: 0 auto; padding: var(--e6) var(--e4) var(--e6) var(--e5); }
   body.com-abas .abas {
     grid-area: abas;
     position: sticky;
