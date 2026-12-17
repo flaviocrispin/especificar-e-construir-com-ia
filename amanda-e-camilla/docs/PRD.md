@@ -1038,7 +1038,7 @@ Pranchetas do protótipo do MVP:
 | Achados — página principal logada                | `artefatos/Achados.dc.html` | Mesma lógica do Fluxo 2, aberta direto em "Achados".                                                                      |
 | Teste de variantes                               | `artefatos/comparacoes/`    | Categoria (A a C) e busca (A a C). As variantes de região são da Fase 2 e ficam só no protótipo completo.                 |
 
-O protótipo completo tem, além disso, o Fluxo 4 (perfil) e as variantes de região. O `README.md` de cada pasta `prototipo/` explica como abrir, testar e gerar o HTML de novo.
+O protótipo completo tem, além disso, o Fluxo 4 (perfil) e as variantes de região. O README da raiz do repositório explica como abrir o protótipo do MVP ("Como abrir o protótipo").
 
 **Limitações conhecidas do protótipo do MVP** (não são regras do produto):
 
@@ -1062,44 +1062,44 @@ As comparações completas (`AnuncioA/B/C`, `RegiaoA/B/C` e `BuscaA/B/C`) ficava
 
 ## 13. Rastreabilidade: protótipo × histórias × requisitos
 
-As telas citadas são as do protótipo completo (só no histórico do git). A coluna "MVP / Fase 2" mostra o que vai para a construção e os testes do MVP. Em "MVP (parcial)", os trechos da Fase 2 estão marcados nos critérios da história (seção 6). Alguns requisitos de linhas da Fase 2 também têm uma parte no MVP: RF-COM-03 (não exibir o WhatsApp) e RF-ANU-03 (formulário sem campo de frete).
+A coluna "Onde ver" diz em qual protótipo está a tela: **MVP** é o protótipo do repositório (`prototipo/`, seção 12.1), e **Completo** é o protótipo com as telas da Fase 2, que está só no histórico do git. A coluna "MVP / Fase 2" mostra o que vai para a construção e os testes do MVP. Em "MVP (parcial)", os trechos da Fase 2 estão marcados nos critérios da história (seção 6). Alguns requisitos de linhas da Fase 2 também têm uma parte no MVP: RF-COM-03 (não exibir o WhatsApp) e RF-ANU-03 (formulário sem campo de frete).
 
-| **Funcionalidade**                         | **Tela no protótipo**                       | **História** | **Requisitos**                   | **Situação no protótipo** | **MVP / Fase 2** |
-| ------------------------------------------ | ------------------------------------------- | ------------ | -------------------------------- | ------------------------- | --- |
-| Cadastro com validações                    | Fluxo 1 — Criar conta                       | US01         | RF-CON-01, RF-CON-02             | Presente                  | MVP |
-| Login                                      | Fluxo 1 / Fluxo 2 — Entrar                  | US02         | RF-CON-03                        | Parcial                   | MVP |
-| Recuperação de senha                       | Fluxo 2 — link "Esqueci minha senha"        | US02         | RF-CON-10                        | Ausente                   | Fase 2 |
-| Sair                                       | Menu do avatar                              | US29         | RF-CON-04                        | Presente                  | Fase 2 |
-| Menu do topo                               | Todos os fluxos logados                     | US33         | RF-CON-09                        | Presente                  | MVP (parcial) |
-| Vitrine pública com categorias             | Fluxo 1 — Achados da semana                 | US09         | RF-DES-01                        | Presente                  | Fase 2 |
-| Listagem logada e carregamento             | Fluxo 2 — Achados                           | US09         | RF-DES-02, RF-DES-13             | Presente                  | MVP (parcial) |
-| Busca                                      | Fluxo 2 — Achados                           | US10         | RF-DES-03, RF-DES-05             | Presente                  | MVP |
-| Filtros em menu lateral                    | Fluxo 2 — Filtros                           | US11         | RF-DES-04                        | Presente                  | MVP (parcial) |
-| Ordenação e distância                      | Fluxo 2 — Ordenar                           | US31         | RF-DES-10, RF-DES-11             | Presente                  | Fase 2 |
-| Detalhe do produto                         | Fluxo 2 — Produto                           | US12         | RF-DES-06                        | Presente                  | MVP (parcial) |
-| Favoritos com busca, filtros e ordenação   | Fluxo 2 — Meus favoritos                    | US16         | RF-DES-07, RF-DES-12             | Presente                  | MVP (parcial) |
-| Imperdíveis (baixa de preço)               | Fluxo 2 — Achados                           | US17         | RF-DES-08                        | Presente                  | MVP    |
-| Sugeridos pra você                         | Fluxo 2 — Achados                           | US18         | RF-DES-09                        | Presente                  | Fase 2 |
-| Perguntas e respostas no anúncio           | Fluxo 2 — Produto                           | US13         | RF-COM-01, RF-COM-02, RF-COM-03  | Presente                  | Fase 2 |
-| Perguntas pendentes do anunciante          | Fluxo 3 — Meus anúncios                     | US30         | RF-ANU-11                        | Presente                  | Fase 2 |
-| Conversa do pedido e Mensagens             | Fluxo 2 — Mensagens                         | US32         | RF-COM-05, RF-COM-06             | Presente (simulado)       | Fase 2 |
-| Sininho de notificações                    | Todos os fluxos logados                     | US34         | RF-COM-07, RF-COM-08             | Presente                  | Fase 2 |
-| Aviso de pedido ao anunciante              | Sininho e Mensagens ("Você vendeu")         | US25         | RF-COM-04                        | Presente                  | Fase 2 |
-| Carrinho                                   | Fluxo 2 — Carrinho                          | US19         | RF-PED-01, RF-PED-02             | Presente                  | Fase 2 |
-| Entrega ou retirada por item               | Fluxo 2 — Carrinho                          | US20         | RF-PED-03                        | Presente                  | Fase 2 |
-| Frete pela distância                       | Fluxo 2 — Calcular frete / Carrinho; Fluxo 3 — aviso | US15 | RF-ANU-03, RF-PED-12             | Presente (simulado)       | Fase 2 |
-| Finalização do pedido                      | Fluxo 2 — Enviar pedido                     | US21         | RF-PED-04, RF-PED-10             | Presente                  | Fase 2 |
-| Pagamento simulado e "Pagamento aprovado"  | Fluxo 2 — Pagamento                         | US22         | RF-PED-05, RF-PED-06, RF-PED-07  | Presente                  | Fase 2 |
-| Pedido de doação                           | Fluxo 2 — Quero a doação                    | US23         | RF-PED-08, RF-PED-09             | Presente                  | Fase 2 |
-| Meus pedidos e acompanhamento              | Fluxo 2 — Meus pedidos / Detalhe            | US24         | RF-PED-11, RF-PED-13, RF-PED-14  | Presente (etapas avançadas por simulação) | MVP: lista (RF-PED-11). Fase 2: detalhe e acompanhamento (RF-PED-13 e 14) |
-| Publicar anúncio e erro ao publicar        | Fluxo 3 — Novo anúncio                      | US03, US04, US05 | RF-ANU-01, 02, 04, 05, 10, 12 | Presente, exceto RF-ANU-12 | MVP (parcial) |
-| Meus anúncios                              | Fluxo 3 — Meus anúncios                     | US14         | RF-ANU-06                        | Presente                  | MVP (parcial) |
-| Editar anúncio                             | Fluxo 3 — lápis                             | US06         | RF-ANU-07                        | Presente                  | MVP |
-| Excluir anúncio                            | Fluxo 3 — lixeira                           | US07         | RF-ANU-08                        | Presente                  | MVP (parcial) |
-| Disponibilidade                            | Fluxo 3 — Marcar como indisponível          | US08         | RF-ANU-09                        | Presente                  | MVP |
-| Perfil                                     | Fluxo 4 — Meu perfil                        | US26         | RF-CON-05                        | Presente                  | Fase 2 |
-| Editar perfil e senha                      | Fluxo 4 — Editar perfil                     | US27         | RF-CON-06, RF-CON-07             | Presente                  | Fase 2 |
-| Excluir conta                              | Fluxo 4 — Excluir minha conta               | US28         | RF-CON-08                        | Presente                  | Fase 2 |
+| **Funcionalidade**                         | **Tela no protótipo**                       | **Onde ver** | **História** | **Requisitos**                   | **Situação no protótipo** | **MVP / Fase 2** |
+| ------------------------------------------ | ------------------------------------------- | ------------ | ------------ | -------------------------------- | ------------------------- | --- |
+| Cadastro com validações                    | Fluxo 1 — Criar conta                       | MVP | US01         | RF-CON-01, RF-CON-02             | Presente                  | MVP |
+| Login                                      | Fluxo 1 / Fluxo 2 — Entrar                  | MVP | US02         | RF-CON-03                        | Parcial                   | MVP |
+| Recuperação de senha                       | Fluxo 2 — link "Esqueci minha senha"        | Nenhum | US02         | RF-CON-10                        | Ausente                   | Fase 2 |
+| Sair                                       | Menu do avatar                              | Completo | US29         | RF-CON-04                        | Presente                  | Fase 2 |
+| Menu do topo                               | Todos os fluxos logados                     | MVP | US33         | RF-CON-09                        | Presente                  | MVP (parcial) |
+| Vitrine pública com categorias             | Fluxo 1 — Achados da semana                 | MVP (como visão) | US09         | RF-DES-01                        | Presente                  | Fase 2 |
+| Listagem logada e carregamento             | Fluxo 2 — Achados                           | MVP | US09         | RF-DES-02, RF-DES-13             | Presente                  | MVP (parcial) |
+| Busca                                      | Fluxo 2 — Achados                           | MVP | US10         | RF-DES-03, RF-DES-05             | Presente                  | MVP |
+| Filtros em menu lateral                    | Fluxo 2 — Filtros                           | MVP | US11         | RF-DES-04                        | Presente                  | MVP (parcial) |
+| Ordenação e distância                      | Fluxo 2 — Ordenar                           | Completo | US31         | RF-DES-10, RF-DES-11             | Presente                  | Fase 2 |
+| Detalhe do produto                         | Fluxo 2 — Produto                           | MVP | US12         | RF-DES-06                        | Presente                  | MVP (parcial) |
+| Favoritos com busca, filtros e ordenação   | Fluxo 2 — Meus favoritos                    | MVP, sem a ordenação | US16         | RF-DES-07, RF-DES-12             | Presente                  | MVP (parcial) |
+| Imperdíveis (baixa de preço)               | Fluxo 2 — Achados                           | Completo | US17         | RF-DES-08                        | Presente                  | MVP    |
+| Sugeridos pra você                         | Fluxo 2 — Achados                           | Completo | US18         | RF-DES-09                        | Presente                  | Fase 2 |
+| Perguntas e respostas no anúncio           | Fluxo 2 — Produto                           | Completo | US13         | RF-COM-01, RF-COM-02, RF-COM-03  | Presente                  | Fase 2 |
+| Perguntas pendentes do anunciante          | Fluxo 3 — Meus anúncios                     | Completo | US30         | RF-ANU-11                        | Presente                  | Fase 2 |
+| Conversa do pedido e Mensagens             | Fluxo 2 — Mensagens                         | Completo | US32         | RF-COM-05, RF-COM-06             | Presente (simulado)       | Fase 2 |
+| Sininho de notificações                    | Todos os fluxos logados                     | Completo | US34         | RF-COM-07, RF-COM-08             | Presente                  | Fase 2 |
+| Aviso de pedido ao anunciante              | Sininho e Mensagens ("Você vendeu")         | Completo | US25         | RF-COM-04                        | Presente                  | Fase 2 |
+| Carrinho                                   | Fluxo 2 — Carrinho                          | Completo | US19         | RF-PED-01, RF-PED-02             | Presente                  | Fase 2 |
+| Entrega ou retirada por item               | Fluxo 2 — Carrinho                          | Completo | US20         | RF-PED-03                        | Presente                  | Fase 2 |
+| Frete pela distância                       | Fluxo 2 — Calcular frete / Carrinho; Fluxo 3 — aviso | Completo | US15 | RF-ANU-03, RF-PED-12             | Presente (simulado)       | Fase 2 |
+| Finalização do pedido                      | Fluxo 2 — Enviar pedido                     | Completo | US21         | RF-PED-04, RF-PED-10             | Presente                  | Fase 2 |
+| Pagamento simulado e "Pagamento aprovado"  | Fluxo 2 — Pagamento                         | Completo | US22         | RF-PED-05, RF-PED-06, RF-PED-07  | Presente                  | Fase 2 |
+| Pedido de doação                           | Fluxo 2 — Quero a doação                    | Completo | US23         | RF-PED-08, RF-PED-09             | Presente                  | Fase 2 |
+| Meus pedidos e acompanhamento              | Fluxo 2 — Meus pedidos / Detalhe            | MVP (lista) e Completo | US24         | RF-PED-11, RF-PED-13, RF-PED-14  | Presente (etapas avançadas por simulação) | MVP: lista (RF-PED-11). Fase 2: detalhe e acompanhamento (RF-PED-13 e 14) |
+| Publicar anúncio e erro ao publicar        | Fluxo 3 — Novo anúncio                      | MVP | US03, US04, US05 | RF-ANU-01, 02, 04, 05, 10, 12 | Presente, exceto RF-ANU-12 | MVP (parcial) |
+| Meus anúncios                              | Fluxo 3 — Meus anúncios                     | MVP | US14         | RF-ANU-06                        | Presente                  | MVP (parcial) |
+| Editar anúncio                             | Fluxo 3 — lápis                             | MVP | US06         | RF-ANU-07                        | Presente                  | MVP |
+| Excluir anúncio                            | Fluxo 3 — lixeira                           | MVP | US07         | RF-ANU-08                        | Presente                  | MVP (parcial) |
+| Disponibilidade                            | Fluxo 3 — Marcar como indisponível          | MVP | US08         | RF-ANU-09                        | Presente                  | MVP |
+| Perfil                                     | Fluxo 4 — Meu perfil                        | Completo | US26         | RF-CON-05                        | Presente                  | Fase 2 |
+| Editar perfil e senha                      | Fluxo 4 — Editar perfil                     | Completo | US27         | RF-CON-06, RF-CON-07             | Presente                  | Fase 2 |
+| Excluir conta                              | Fluxo 4 — Excluir minha conta               | Completo | US28         | RF-CON-08                        | Presente                  | Fase 2 |
 
 ---
 
