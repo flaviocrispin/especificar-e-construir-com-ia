@@ -1,8 +1,10 @@
 import dataclasses
-import fcntl
 import json
 import os
+import subprocess
+import sys
 from datetime import datetime
+from pathlib import Path
 
 import pytest
 
@@ -171,17 +173,33 @@ def test_transacao_rele_o_arquivo(tmp_path):
         assert estado.proximo_seq == 5
 
 
+OUTRA_ESCRITA = """
+import sys
+from frete.repositorio import Repositorio
+
+with Repositorio(sys.argv[1]).transacao() as estado:
+    estado.proximo_seq = 9
+"""
+
+
 def test_transacao_trava_as_outras_escritas(tmp_path):
+    # Outro processo, e não o mecanismo do lock direto, para valer em qualquer
+    # sistema: com fcntl (Linux e macOS) ou msvcrt (Windows).
     caminho = tmp_path / "frete.json"
-    trava = tmp_path / "frete.lock"
+    raiz = Path(__file__).resolve().parent.parent
 
     with Repositorio(caminho).transacao():
-        # Enquanto a transação está aberta, outra tentativa de pegar o lock falha.
-        with open(trava, "a") as outro:
-            with pytest.raises(BlockingIOError):
-                fcntl.flock(outro.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+        outro = subprocess.Popen(
+            [sys.executable, "-c", OUTRA_ESCRITA, str(caminho)], cwd=raiz
+        )
+        try:
+            # Enquanto a transação está aberta, a outra escrita espera.
+            with pytest.raises(subprocess.TimeoutExpired):
+                outro.wait(timeout=0.5)
+        except BaseException:
+            outro.kill()
+            raise
 
-    # Depois da transação, o lock fica livre.
-    with open(trava, "a") as outro:
-        fcntl.flock(outro.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
-        fcntl.flock(outro.fileno(), fcntl.LOCK_UN)
+    # Fechada a transação, a outra escrita pega o lock e grava.
+    assert outro.wait(timeout=10) == 0
+    assert Repositorio(caminho).carregar().proximo_seq == 9
