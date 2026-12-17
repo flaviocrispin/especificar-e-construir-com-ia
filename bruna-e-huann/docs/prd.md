@@ -146,14 +146,14 @@ _Removida em 2026-12-16._ O limite de 5 conversas veio da premissa 9 sem justifi
 
 ## 5. Perguntas em aberto
 
-1. **Provedor e modelo de LLM:** qual será usado (Claude, OpenAI, modelo local)? Isso afeta custo, latência e requisitos de infraestrutura.
-2. **Responsável pela base de regras:** quem cria e mantém o conteúdo, e por qual processo (seed via script, migração, revisão por GRC)?
-3. **Formato e armazenamento da base:** documentos markdown com embeddings (RAG), tabela no Supabase ou outro formato? Qual mecanismo de recuperação?
-4. **Conteúdo inicial da base:** além de R01–R04 e das referências ISO, entram critérios de avaliação de fornecedores, FAQ e textos explicativos?
-5. **Formato da citação:** a fonte aparece como texto ao final da resposta, como link para `/politicas-e-padroes` ou como trecho expansível do documento?
+1. **Provedor e modelo de LLM:** qual será usado (Claude, OpenAI, modelo local)? Isso afeta custo, latência e requisitos de infraestrutura. _Parcialmente respondida no código: a integração fica atrás de um adaptador escolhido por `LLM_PROVIDER` (`design.md` §4.4). Só existe o adaptador `fake`, determinístico, usado no modo demonstrativo e nos testes; o provedor real continua em aberto (Roadmap do README)._
+2. **Responsável pela base de regras:** quem cria e mantém o conteúdo, e por qual processo (seed via script, migração, revisão por GRC)? _Parcialmente respondida no código: o conteúdo é versionado no repositório, em arquivos markdown alterados por commit e revisão de PR, sem seed nem migração. Quem mantém o conteúdo continua em aberto._
+3. **Formato e armazenamento da base:** documentos markdown com embeddings (RAG), tabela no Supabase ou outro formato? Qual mecanismo de recuperação? _Respondida no código: arquivos markdown com frontmatter validado em `knowledge/` e busca BM25 em memória, sem embeddings nem tabela no Supabase (`design.md` §4.2)._
+4. **Conteúdo inicial da base:** além de R01–R04 e das referências ISO, entram critérios de avaliação de fornecedores, FAQ e textos explicativos? _Respondida no código: só R01–R04 e as referências ISO `A.5.3`, `A.5.19`, `A.5.21` e `A.8.15`. FAQ e critérios de fornecedores ficaram fora do escopo (spec §4)._
+5. **Formato da citação:** a fonte aparece como texto ao final da resposta, como link para `/politicas-e-padroes` ou como trecho expansível do documento? _Respondida no código: seção "Fontes" com trechos expansíveis da base, o primeiro aberto, e nomes vindos do frontmatter, não do texto da IA (spec CA1.2 e CA8.4)._
 6. **Controle de limite no backend:** como identificar a sessão no servidor para aplicar o limite de 30 mensagens, já que não há autenticação real? _Respondida em 2026-12-16: o limite passou a ser semanal e é contado por um código anônimo do navegador (ver premissa 9 e `design.md`)._
-7. **Teto de custo global:** além do limite por sessão, deve haver um limite diário ou mensal para o ambiente público inteiro?
-8. **Cold start:** o timeout de 60 s considera o cold start do Render (até cerca de 75 s)? É preciso aquecer o backend ao entrar em `/agent`?
+7. **Teto de custo global:** além do limite por sessão, deve haver um limite diário ou mensal para o ambiente público inteiro? _Respondida no código: 500 chamadas ao LLM por dia no ambiente (`AGENT_GLOBAL_DAILY_LIMIT`) e 60 perguntas por hora por endereço (`AGENT_IP_LIMIT_PER_HOUR`)._
+8. **Cold start:** o timeout de 60 s considera o cold start do Render (até cerca de 75 s)? É preciso aquecer o backend ao entrar em `/agent`? _Respondida no código: o timeout de 60 s vale só para a resposta; antes da primeira pergunta, o frontend aquece a API com `apiReadiness.js` (`design.md` §4.5). Com o painel flutuante, isso passa a acontecer na primeira abertura (spec CA7.5)._
 9. **Navegação:** onde fica o acesso a `/agent` no menu? Ele aparece também na área pública ou só na área logada? _Respondida em 2026-12-16: não há item de menu nem rota; o acesso é o botão flutuante, só nas telas do sistema (H9)._
 
 ---
