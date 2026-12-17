@@ -1,10 +1,12 @@
-# Situação do laboratório
+# Situação do laboratório (atualização)
 
-**Dupla:** Ana e Lívia · **Projeto:** Calculadora de Frete por Faixa de CEP e Peso · **Revisão:** 16/12/2026
+**Dupla:** Ana e Lívia · **Projeto:** Calculadora de Frete por Faixa de CEP e Peso · **Revisão:** 17/12/2026
 
-Este feedback compara o que está no repositório com os 8 entregáveis do laboratório final (`10_Laboratorio_miniaplicacao.md`). Ainda faltam as Aulas 08 (plano), 09 (execução) e 10 (pendências, revisão final, README e apresentação).
+Este feedback atualiza o de 16/12 com o que entrou no repositório até 17/12. Ele compara o projeto com os 8 entregáveis do laboratório final (`10_Laboratorio_miniaplicacao.md`). **Concluído em 16/12: ~20%. Agora: ~60%.**
 
 **Os testes não foram executados nesta revisão.** Os números vêm do que vocês registraram no repositório. Na apresentação da Aula 10, a saída dos testes é mostrada ao vivo.
+
+**Onde está:** tudo o que é novo está no **PR #9** (`liviadfsilva:aluno/ana-e-livia`), aberto e ainda não mergeado. A tabela considera o conteúdo do PR.
 
 Legenda: ✅ atende · ⚠️ existe, com ressalvas · ❌ não existe.
 
@@ -12,25 +14,27 @@ Legenda: ✅ atende · ⚠️ existe, com ressalvas · ❌ não existe.
 
 | \# | Entregável | Situação |
 | :---- | :---- | :---- |
-| 1 | Spec | ❌ |
-| 2 | Design | ✅ (com as decisões do PR #7) |
-| 3 | Protótipo | ✅ HTML, CSS e JS, com as alternativas de sobreposição |
-| 4 | Plano | ❌ |
-| 5 | Código e testes | ❌ |
-| 6 | README | ❌ |
-| 7 | Commits | ✅ 12 de 13 no padrão |
-| 8 | Revisão | ❌ |
+| 1 | Spec | ✅ `docs/spec.md` com por quê, jornadas e critérios em Dado/Quando/Então |
+| 2 | Design | ✅ atualizado para o armazenamento em JSON |
+| 3 | Protótipo | ✅ |
+| 4 | Plano | ⚠️ `docs/plano.md` e `docs/tarefas.md`, mas com as variações A e B e uma seção "Decisões a confirmar": falta registrar a escolha |
+| 5 | Código e testes | ⚠️ núcleo em Python (cadastro, cálculo, sobreposição, reajuste, histórico) com **163 testes**, segundo o README. Mas o código e os testes entraram **num único commit** de 3.500 linhas ("feat: adiciona testes"), e o TDD não aparece no histórico |
+| 6 | README | ⚠️ tem "Como usar" e "Rodar os testes", mas não está nas 4 formas |
+| 7 | Commits | ✅ 14 de 15 no padrão |
+| 8 | Revisão | ❌ não há `docs/revisao.md` |
 
 ## Quanto falta
 
-Cerca de 80%.
+Cerca de 40%. O salto foi grande, mas a parte de processo (revisão e evidência de TDD) está por fazer.
 
 ## O que falta
 
-1. **`docs/spec.md` e `docs/constituicao.md`** antes ou no início da Aula 08. O PRD, que é enxuto, e as decisões de sobreposição já dão os critérios.
-2. **Plano e implementação com TDD.** O núcleo (achar a faixa e calcular o frete) é pequeno e muito testável: limites de CEP, peso igual ao limite, faixas sobrepostas.
-3. README e `docs/revisao.md`.
-4. É um bom candidato a projeto de linha de comando, que cabe no tempo.
+1. **`docs/revisao.md`** com pelo menos 3 decisões e a saída do pytest. Como o histórico não mostra o teste antes do código, a revisão precisa trazer outra evidência de que os testes protegem as regras (por exemplo, estragar uma regra de propósito e mostrar o teste falhando).
+2. **Constituição:** o `constitution.md` tem 478 linhas, em formato de artigos e RFC 2119, com itens "[SUPOSIÇÃO - VALIDAR]". Reduzam para 3 a 5 princípios, em `docs/constituicao.md`.
+3. **Plano:** registrem qual variação foi escolhida e fechem as "Decisões a confirmar".
+4. **README nas 4 formas.**
+5. **Participação:** todos os commits do PR são da Lívia. A Ana precisa aparecer no histórico e conseguir explicar o código.
+6. **Pedir o merge do PR #9.**
 
 ## Como será a apresentação (Aula 10)
 
@@ -61,7 +65,7 @@ O relatório de revisão vale **20% da nota**. Ele mostra que vocês leram criti
    - caso de borda que o agente esqueceu (limite exato, lista vazia, erro).
 5. **Evidência:** colem a saída do comando de testes (`pytest -q` ou `npm test`), sem editar.
 
-**Exemplo** (vocês ainda não têm código, então os casos são hipotéticos, do tipo que costuma aparecer. Comecem o arquivo na primeira tarefa da Aula 09):
+**Exemplo** (os casos são ilustrativos; usem os reais de vocês):
 
 ```markdown
 # Revisão — Calculadora de Frete por Faixa de CEP e Peso
