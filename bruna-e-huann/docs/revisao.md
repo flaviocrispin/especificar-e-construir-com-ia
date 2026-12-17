@@ -155,6 +155,13 @@ Em 17/12, a dupla pediu para trocar o adaptador `fake` por um RAG real (Gemini d
 - **Por quê:** o CA7.5 pede a preparação uma vez, na primeira abertura. Afrouxar o teste para aceitar duas chamadas esconderia o problema em vez de resolvê-lo.
 - **Evidência:** teste "a primeira abertura aquece a API e mostra a cota antes da primeira pergunta" · commit `424cd82` (T36).
 
+### C8. Testes de preparação da API que falhavam com a máquina carregada
+
+- **O que aconteceu:** três testes do frontend falhavam de vez em quando, com `SERVICE_NOT_READY`, e passavam ao rodar de novo: "waitForApiReady only accepts /health payloads with status ok", "waitForApiReady retries transient failures on /health until API responds" e "waitForApiReady retries RESPONSE_READ_ERROR during health polling" (`apiClient.test.js`). Eles são do AuditTrace base, mas o `npm test` falhava por causa deles, o que é um risco na apresentação, em que a saída dos testes é mostrada ao vivo.
+- **O que fizemos:** reproduzimos a falha rodando duas suítes do frontend ao mesmo tempo que a do backend: em 3 de 4 rodadas, falharam esses mesmos testes, que levaram de 593 a 955 ms. Cada um precisa de várias tentativas dentro de um prazo de 500 ms dado pelo próprio teste, e a máquina carregada passa disso. Aumentamos esse prazo para 5 s **só nesses três testes**. O código de produção não mudou, e os testes do prazo esgotado (40 ms) e do erro 4xx continuam como estavam.
+- **Por quê:** o que esses testes conferem é a sequência de tentativas, não a velocidade. Com o prazo curto, eles mediam a carga da máquina. Depois do ajuste, foram 6 de 6 rodadas sem falha nas mesmas condições.
+- **Evidência:** commit desta correção · saídas na Evidência.
+
 ---
 
 ## Aceito com ressalva

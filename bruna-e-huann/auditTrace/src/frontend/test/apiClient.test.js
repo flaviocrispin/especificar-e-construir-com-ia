@@ -273,7 +273,8 @@ test('waitForApiReady retries transient failures on /health until API responds',
   }
 
   const health = await waitForApiReady({
-    deadlineMs: 500,
+    // Folga para a máquina carregada; o estouro do prazo tem teste próprio.
+    deadlineMs: 5_000,
     attemptTimeoutMs: 100,
     retryDelayMs: 5,
   })
@@ -330,7 +331,8 @@ test('waitForApiReady only accepts /health payloads with status ok', async () =>
   }
 
   const health = await waitForApiReady({
-    deadlineMs: 500,
+    // Folga para a máquina carregada; o estouro do prazo tem teste próprio.
+    deadlineMs: 5_000,
     attemptTimeoutMs: 100,
     retryDelayMs: 5,
   })
@@ -341,7 +343,8 @@ test('waitForApiReady only accepts /health payloads with status ok', async () =>
 test('waitForApiReady retries RESPONSE_READ_ERROR during health polling', async () => {
   let attempts = 0
   const health = await waitForApiReady({
-    deadlineMs: 500,
+    // Folga para a máquina carregada; o estouro do prazo tem teste próprio.
+    deadlineMs: 5_000,
     attemptTimeoutMs: 100,
     retryDelayMs: 5,
     checkHealth: async () => {
