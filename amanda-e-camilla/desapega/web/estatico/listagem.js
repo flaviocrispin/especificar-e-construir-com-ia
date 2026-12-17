@@ -181,21 +181,47 @@
     var coracao = bolinha.querySelector("svg");
     var botoesRolar = document.querySelectorAll("[data-rolar]");
 
+    // Como no protótipo: a régua persegue a rolagem quadro a quadro (suave), o coração gira
+    // enquanto a faixa anda e, quando ela para, completa a volta e fica em pé.
+    var alvo = 0, alvoOnda = 0;                  // para onde a régua vai
+    var atual = 0, atualOnda = 0, giro = 0;      // onde a régua está agora
+    var segurando = false, quadro = 0;
+
     function maximo() { return Math.max(0, faixa.scrollWidth - faixa.clientWidth); }
-    function atualizar() {
-      var fracao = maximo() ? Math.min(1, Math.max(0, faixa.scrollLeft / maximo())) : 0;
-      var posicao = "calc(14px + (100% - 28px) * " + fracao.toFixed(4) + ")";
+    function pintar() {
+      var posicao = "calc(14px + (100% - 28px) * " + atual.toFixed(4) + ")";
       bolinha.style.left = posicao;
       preenchido.style.width = posicao;
-      var desloca = (-faixa.scrollLeft * 0.35).toFixed(1) + "px 50%";
+      var desloca = atualOnda.toFixed(1) + "px 50%";
       onda.style.webkitMaskPosition = desloca;
       onda.style.maskPosition = desloca;
-      coracao.style.transform = "rotate(" + Math.round(faixa.scrollLeft * 0.5) + "deg)";
+      coracao.style.transform = "rotate(" + Math.round(giro) + "deg)";
+      bolinha.style.transform = segurando ? "scale(1.25)" : "";
+    }
+    function passo() {
+      atual += (alvo - atual) * 0.2;
+      atualOnda += (alvoOnda - atualOnda) * 0.2;
+      var bruto = -atualOnda * 1.5;
+      var andando = segurando || Math.abs(alvo - atual) > 0.002;
+      var giroAlvo = andando ? bruto : Math.round(bruto / 360) * 360;
+      giro += (giroAlvo - giro) * 0.18;
+      var parou = !segurando && Math.abs(alvo - atual) < 0.0008 &&
+        Math.abs(alvoOnda - atualOnda) < 0.3 && Math.abs(giroAlvo - giro) < 0.5;
+      if (parou) { atual = alvo; atualOnda = alvoOnda; giro = giroAlvo; }
+      pintar();
+      quadro = parou ? 0 : requestAnimationFrame(passo);
+    }
+    function animar() { if (!quadro) quadro = requestAnimationFrame(passo); }
+    function atualizar() {
+      alvo = maximo() ? Math.min(1, Math.max(0, faixa.scrollLeft / maximo())) : 0;
+      alvoOnda = -faixa.scrollLeft * 0.35;
       Array.prototype.forEach.call(botoesRolar, function (botao) {
-        var fim = botao.getAttribute("data-rolar") === "1" ? fracao > 0.995 : fracao < 0.005;
+        var fim = botao.getAttribute("data-rolar") === "1" ? alvo > 0.995 : alvo < 0.005;
         botao.classList.toggle("no-fim", fim);
       });
+      animar();
     }
+    function segurar(sim) { segurando = sim; animar(); }
     faixa.addEventListener("scroll", atualizar, { passive: true });
     window.addEventListener("resize", atualizar);
     Array.prototype.forEach.call(botoesRolar, function (botao) {
@@ -209,13 +235,14 @@
       if (evento.button !== 0 || evento.pointerType === "touch") return;
       var x0 = evento.clientX, inicio = faixa.scrollLeft, moveu = false;
       function mover(e) {
-        if (Math.abs(e.clientX - x0) > 4) { moveu = true; faixa.classList.add("arrastando"); }
+        if (!moveu && Math.abs(e.clientX - x0) > 4) { moveu = true; faixa.classList.add("arrastando"); segurar(true); }
         if (moveu) faixa.scrollLeft = inicio - (e.clientX - x0);
       }
       function soltar() {
         window.removeEventListener("pointermove", mover);
         window.removeEventListener("pointerup", soltar);
         faixa.classList.remove("arrastando");
+        if (moveu) segurar(false);
         if (moveu) faixa.addEventListener("click", function (e) { e.preventDefault(); e.stopPropagation(); }, { capture: true, once: true });
       }
       window.addEventListener("pointermove", mover);
@@ -227,6 +254,8 @@
       if (evento.button !== 0) return;
       evento.preventDefault();
       trilho.classList.add("pegando");
+      faixa.classList.add("arrastando");   // sem encaixe nos cards enquanto arrasta o coração
+      segurar(true);
       function irPara(e) {
         var caixa = trilho.getBoundingClientRect();
         var fracao = Math.min(1, Math.max(0, (e.clientX - caixa.left - 14) / (caixa.width - 28)));
@@ -234,6 +263,8 @@
       }
       function soltar() {
         trilho.classList.remove("pegando");
+        faixa.classList.remove("arrastando");
+        segurar(false);
         window.removeEventListener("pointermove", irPara);
         window.removeEventListener("pointerup", soltar);
       }
