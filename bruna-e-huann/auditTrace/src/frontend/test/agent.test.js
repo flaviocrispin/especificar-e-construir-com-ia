@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { readFile } from 'node:fs/promises'
 import { after, afterEach, before, test } from 'node:test'
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
@@ -49,6 +50,9 @@ let vite
 let agentApi
 let agentClientId
 let quotaPresentation
+let AgentLauncher
+let navigation
+let AppRoutes
 let agentStore
 let agentStoreFactory
 let identityStore
@@ -84,6 +88,11 @@ before(async () => {
   quotaPresentation = await vite.ssrLoadModule(
     '/src/features/agent/quotaPresentation.js',
   )
+  ;({ AgentLauncher } = await vite.ssrLoadModule(
+    '/src/features/agent/components/AgentLauncher.jsx',
+  ))
+  navigation = await vite.ssrLoadModule('/src/app/layouts/navigation.js')
+  ;({ AppRoutes } = await vite.ssrLoadModule('/src/app/App.jsx'))
   agentStoreFactory = await vite.ssrLoadModule(
     '/src/features/agent/storeFactory.js',
   )
@@ -593,4 +602,48 @@ test('weekly limit notice includes the renewal and the counter warns at 15 or fe
   assert.equal(isQuotaWarning(15), true)
   assert.equal(isQuotaWarning(0), true)
   assert.equal(isQuotaWarning(null), false)
+})
+
+test('agent launcher renders the Trace button with the tooltip and no panel before the first click', async () => {
+  const html = renderToStaticMarkup(createElement(AgentLauncher))
+
+  assert.match(html, /<button[^>]*aria-label="Abrir TraceBot"/)
+  assert.match(html, /aria-expanded="false"/)
+  assert.match(html, /<img[^>]*trace/i)
+  assert.match(html, /role="tooltip"[^>]*>Assistente de regras</)
+  assert.doesNotMatch(html, /role="dialog"/)
+  assert.doesNotMatch(html, /TraceBot<\/h2>/)
+
+  // O painel e o cliente da API só chegam por import() dinâmico (CA10.9).
+  const source = await readFile(
+    `${frontendRoot}/src/features/agent/components/AgentLauncher.jsx`,
+    'utf8',
+  )
+  const staticImports = source.match(/^import .*$/gm).join('\n')
+  assert.doesNotMatch(staticImports, /AgentPanel|agentApi|services\//)
+  assert.match(source, /lazy\(\s*\(\)\s*=>\s*import\('\.\/AgentPanel\.jsx'\)/)
+})
+
+test('navigation has no agent item and /agent falls to the not found page', () => {
+  const routes = navigation.navigationGroups.flatMap(({ items }) =>
+    items.map(({ to }) => to),
+  )
+  assert.equal(routes.includes('/agent'), false)
+  assert.equal(
+    navigation.navigationGroups
+      .flatMap(({ items }) => items)
+      .some(({ label }) => label === 'Assistente de regras'),
+    false,
+  )
+  assert.equal(navigation.getRouteInfo('/agent').label, 'Página não encontrada')
+
+  const html = renderToStaticMarkup(
+    createElement(
+      MemoryRouter,
+      { initialEntries: ['/agent'] },
+      createElement(AppRoutes),
+    ),
+  )
+  assert.match(html, />404</)
+  assert.doesNotMatch(html, /Carregando Assistente de regras/)
 })

@@ -4,6 +4,7 @@ import { Link, Outlet, useLocation } from 'react-router'
 import { AppHeader } from '@/app/layouts/components/AppHeader'
 import { AppSidebar } from '@/app/layouts/components/AppSidebar'
 import { Breadcrumbs } from '@/app/layouts/components/Breadcrumbs'
+import { AgentLauncher } from '@/features/agent/components/AgentLauncher'
 import { useDashboardQuery } from '@/features/dashboard'
 import {
   doesRouteRequireApi,
@@ -268,6 +269,7 @@ function SharedLayout() {
             )}
           </main>
         </div>
+        <AgentLauncher />
       </div>
 
       <SheetContent

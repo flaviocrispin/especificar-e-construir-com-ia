@@ -511,7 +511,7 @@ test('route classification follows React Router matching for slashes and case', 
 
   assert.equal(matchInternalRoute('/Dashboard//'), '/dashboard')
   assert.equal(matchInternalRoute('/ALERTAS/'), '/alertas')
-  assert.equal(matchInternalRoute('/Agent///'), '/agent')
+  assert.equal(matchInternalRoute('/Agent///'), null)
   assert.equal(
     matchInternalRoute('/politicas-e-padroes///'),
     '/politicas-e-padroes',

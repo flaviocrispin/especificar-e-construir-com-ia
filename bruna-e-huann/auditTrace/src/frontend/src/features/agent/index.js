@@ -11,4 +11,4 @@ export {
 } from './services/agentApi.js'
 export { getAgentClientId } from './services/agentClientId.js'
 export { useAgentStore } from './agentStore.js'
-export { AgentPage } from './pages/AgentPage.jsx'
+export { AgentLauncher } from './components/AgentLauncher.jsx'
