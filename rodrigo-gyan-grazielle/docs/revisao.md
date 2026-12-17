@@ -24,6 +24,7 @@ Cada item responde três perguntas:
 - **[F2] "CNPJ não encontrado vira INAPTO" sem teste:** cada spec dizia que a conversão era da outra. Criamos a US-05 (CA-05.1 a CA-05.3) e as tarefas T14 e T15, porque a constituição exige um teste por critério.
 - **[F2] T02 · CNPJ:** o agente usou `str.isdigit()` no `normalizar`, que aceita "²", e `eh_valido("²2345678000195")` quebrava com `ValueError`. O nosso primeiro caso de teste não reproduzia a falha (o "²" estava fora dos 12 primeiros dígitos), então trocamos pelo caso que quebra. Agora só 0–9 são aceitos, e o CNPJ vira "CNPJ inválido" (CA-03.2), nunca um erro.
 - **[F2] T04/T05 · tasks.md com tarefas sobrepostas:** o tasks.md, escrito com o agente, pôs CNAEs com pontuação no teste da T04, o que obriga a T04 a já normalizar e deixa a T05 sem um Red possível. Mantivemos o teste da T04, que reflete o CA-04.1 como o arquivo é escrito, e a T05 fica só como cobertura do CA-04.2 (pontuado e sem pontuação dão o mesmo CNAE), sem Red.
+- **[F2] T06 · erros do arquivo de tipos:** o agente tratava só arquivo inexistente e os casos do tasks.md. Uma pasta no lugar do arquivo (ou arquivo ilegível) derrubava a página com PermissionError; um tipo que não é tabela e cnaes que não é lista viravam ErroConfiguracao com detalhe enganoso ("sem nome" e "CNAE "4" não tem 7 dígitos"). O próprio texto que ditamos para este item supunha que os três derrubavam a página; o Red mostrou que não. Agora os três viram ErroConfiguracao com o detalhe certo, com teste (CA-04.3).
 
 ## Aceito com ressalva
 
@@ -34,6 +35,7 @@ Cada item responde três perguntas:
 - **[Trio] Dependência `tzdata`:** aceita, porque o trio usa Windows e o `zoneinfo` falha sem ela. A decisão está registrada no design (commit `b4af6be`).
 - **[F2] T03 · guarda de tamanho:** o agente apontou que 13 ou 15 dígitos já davam False sem a guarda, por efeito da comparação dos verificadores. Pusemos a guarda explícita de 14 dígitos mesmo sem um Red só dela, para a regra do CA-03.4 ficar visível no código e não depender de como a comparação foi escrita; os casos de 13 e 15 dígitos já cobrem o comportamento.
 - **[F2] T04 · caminho padrão do arquivo de tipos:** o agente implementou o padrão (TIPOS_COMPRA_CONFIG ou tipos_compra.toml) previsto no plan.md, mas nenhuma tarefa o testa. Mantido, porque a tela (SPEC-003) depende dele; o teste entra na T17.
+- **[F2] T06 · detalhe do erro em inglês:** o detalhe do TOML mal formatado vem do tomllib ("at line 3"). Mantido, porque o PRD fixa só o título do aviso e o detalhe serve a quem mantém o arquivo; a tela não deve testar esse texto letra por letra.
 
 ## Evidência
 

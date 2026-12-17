@@ -67,7 +67,7 @@
   - **Critério Green:** Normalizar cada CNAE para só dígitos.
   - **Verificação:** `python -m pytest tests/test_config.py -v`
 
-- [ ] **T06 — Sinalizar erro no arquivo de tipos (CA-04.3)**
+- [x] **T06 — Sinalizar erro no arquivo de tipos (CA-04.3)**
   - **Arquivos:** `tests/test_config.py`, `validador/config.py`
   - **Ação:** Casos que lançam `ErroConfiguracao`:
     * arquivo inexistente: a mensagem contém o nome do arquivo;
