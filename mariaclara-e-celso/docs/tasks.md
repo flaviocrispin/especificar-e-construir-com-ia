@@ -243,7 +243,7 @@
   - **Critério Red:** `ImportError` de `salvar`.
   - **Commit:** `feat: grava o arquivo de entregas sem deixá-lo pela metade (T20)`
 
-- [ ] **T21 — `operacoes.concluir` (CA29, CA30, CA31)**
+- [x] **T21 — `operacoes.concluir` (CA29, CA30, CA31)**
   - **Arquivos:** `tests/test_operacoes.py`, `prazos/operacoes.py`
   - **Ação:** Testes:
     - concluir a #3 devolve uma lista nova com a #3 `done=True`, as outras iguais e a lista original intacta (CA29);
