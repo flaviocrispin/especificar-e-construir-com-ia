@@ -2,7 +2,7 @@ from dataclasses import dataclass
 from datetime import datetime, timedelta
 
 from prazos.datas import FUSO
-from prazos.modelo import Entrega
+from prazos.modelo import Entrega, chave_texto
 
 
 @dataclass(frozen=True)
@@ -24,7 +24,8 @@ def agrupar(entregas: list[Entrega], agora: datetime) -> Visao:
     atrasadas = []
     hoje = []
     proximos = []
-    for e in entregas:
+    pendentes = [e for e in entregas if not e.done]
+    for e in pendentes:
         if e.dueAt < agora:
             atrasadas.append(e)
         elif e.dueAt.date() == dia_de_hoje:
@@ -34,8 +35,13 @@ def agrupar(entregas: list[Entrega], agora: datetime) -> Visao:
         # depois do limite: fora da visão
 
     return Visao(
-        atrasadas=atrasadas,
-        hoje=hoje,
-        proximos=proximos,
+        atrasadas=_ordenar(atrasadas),
+        hoje=_ordenar(hoje),
+        proximos=_ordenar(proximos),
         resumo="0 atrasadas, 0 para hoje",
     )
+
+
+def _ordenar(grupo: list[Entrega]) -> list[Entrega]:
+    """Do prazo mais próximo para o mais distante; no empate, por matéria sem acento."""
+    return sorted(grupo, key=lambda e: (e.dueAt, chave_texto(e.courseName)))

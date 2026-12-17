@@ -73,7 +73,7 @@
   - **Verificação:** `python -m pytest tests/test_agrupamento.py -v`
   - **Commit:** `Agrupa próximos 7 dias e descarta entregas fora da janela`
 
-- [ ] **T07 — Excluir concluídas e ordenar dentro dos grupos (CA27 parcial, CA8, CA28)**
+- [x] **T07 — Excluir concluídas e ordenar dentro dos grupos (CA27 parcial, CA8, CA28)**
   - **Arquivos:** `tests/test_agrupamento.py`, `prazos/agrupamento.py`
   - **Ação:** Adicionar testes:
     - Entregas `done=True` não aparecem em nenhum grupo, mesmo atrasadas, de hoje ou dos próximos dias (CA27, parte da lista).

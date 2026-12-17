@@ -157,3 +157,61 @@ def test_ca09_ca10_janela_atravessa_mes_e_ano(agora, dia):
     visao = agrupar([e], agora)
 
     assert visao.proximos == [e]
+
+
+@pytest.mark.parametrize(
+    ("dia", "hora"),
+    [
+        pytest.param(date(2026, 12, 7), None, id="concluida_atrasada"),
+        pytest.param(date(2026, 12, 8), time(18, 0), id="concluida_de_hoje"),
+        pytest.param(date(2026, 12, 12), None, id="concluida_dos_proximos"),
+    ],
+)
+def test_ca27_entrega_concluida_nao_aparece_em_grupo_nenhum(dia, hora):
+    e = entrega(1, "Cálculo II", "Lista 3", dia, hora, done=True)
+
+    visao = agrupar([e], AGORA)
+
+    assert visao.atrasadas == []
+    assert visao.hoje == []
+    assert visao.proximos == []
+
+
+def test_ca08_proximos_saem_do_prazo_mais_proximo_para_o_mais_distante():
+    dia_12 = entrega(1, "Algoritmos", "Seminário", date(2026, 12, 12))
+    dia_09 = entrega(2, "Algoritmos", "Lista 4", date(2026, 12, 9))
+    dia_10 = entrega(3, "Algoritmos", "Lista 5", date(2026, 12, 10))
+
+    visao = agrupar([dia_12, dia_09, dia_10], AGORA)
+
+    assert visao.proximos == [dia_09, dia_10, dia_12]
+
+
+def test_atrasadas_e_hoje_tambem_saem_ordenadas_por_prazo():
+    ontem = entrega(1, "Física I", "Relatório", date(2026, 12, 7))
+    tres_dias = entrega(2, "Física I", "Lista 2", date(2026, 12, 5))
+    as_18h = entrega(3, "Português", "Resumo", date(2026, 12, 8), time(18, 0))
+    as_12h = entrega(4, "Português", "Leitura", date(2026, 12, 8), time(12, 0))
+
+    visao = agrupar([ontem, tres_dias, as_18h, as_12h], AGORA)
+
+    assert visao.atrasadas == [tres_dias, ontem]
+    assert visao.hoje == [as_12h, as_18h]
+
+
+def test_ca28_mesmo_prazo_ordena_por_materia():
+    fisica = entrega(1, "Física I", "Relatório", date(2026, 12, 12), time(23, 59))
+    calculo = entrega(2, "Cálculo II", "Lista 3", date(2026, 12, 12), time(23, 59))
+
+    visao = agrupar([fisica, calculo], AGORA)
+
+    assert visao.proximos == [calculo, fisica]
+
+
+def test_mesmo_prazo_ordena_materia_sem_acento_e_sem_caixa():
+    calculo = entrega(1, "Cálculo II", "Lista 3", date(2026, 12, 12))
+    algebra = entrega(2, "álgebra", "Lista 1", date(2026, 12, 12))
+
+    visao = agrupar([calculo, algebra], AGORA)
+
+    assert visao.proximos == [algebra, calculo]
