@@ -7,7 +7,9 @@ Projeto acadêmico de **Amanda e Camilla** para o módulo **Especificar e Constr
 **Versão atual: MVP 1.0.** Os arquivos estão em [`amanda-e-camilla/`](amanda-e-camilla/), no branch `aluno/amanda-e-camilla`. O laboratório implementa **somente a listagem de produtos**:
 
 - **"Achados da semana"**, na página inicial: sem login, mostra os 8 produtos disponíveis mais recentes, com filtro por categoria.
-- **"Achados"**: com login, mostra todos os produtos disponíveis, do mais recente para o mais antigo.
+- **"Achados"**: com login, mostra todos os produtos disponíveis, do mais recente para o mais antigo. Quem fez login e abre a página inicial vai direto para cá.
+
+A página "Achados" também mostra, **só como visual**, partes que ainda não funcionam: favoritos, busca, filtros, menu da conta e a faixa "Imperdíveis pra você" ([saiba mais](#por-que-achados-tem-uma-prévia-visual)).
 
 Cada card mostra foto, nome, preço ou "Doação", condição, bairro e cidade. E-mail, WhatsApp e CEP de quem anuncia nunca aparecem.
 
@@ -62,19 +64,25 @@ O terminal mostra:
 Desapega Aí rodando em http://localhost:8000/  (Ctrl+C encerra)
 ```
 
-### Passo 4. Veja a vitrine
+### Passo 4. Veja "Achados"
 
-Abra **http://localhost:8000/** no navegador. Você está na página inicial, em **"Achados da semana"**: aparecem os 8 produtos disponíveis mais recentes, cada um com foto, nome, preço (ou "Doação"), condição e local.
+Abra **http://localhost:8000/** no navegador. No MVP, a aplicação considera a pessoa logada (o login é de outra funcionalidade), então a página inicial leva direto para **"Achados"**: aparecem **todos** os produtos disponíveis, do mais recente para o mais antigo, cada um com foto, nome, preço (ou "Doação"), condição e local.
 
-### Passo 5. Filtre por categoria
+No topo, a faixa **"Imperdíveis pra você"** mostra os produtos que baixaram de preço, e dá para rolar pelo carrossel ou arrastar o coração da régua. A faixa, a busca, os filtros, o coração dos cards e o menu da conta são **só visuais** ([por quê](#por-que-achados-tem-uma-prévia-visual)).
 
-Clique em uma categoria, por exemplo **Livros**. A vitrine passa a mostrar só os produtos dessa categoria, mesmo que sejam mais antigos que os 8 da vitrine completa. Clique em **Tudo** para voltar.
+### Passo 5. Veja a vitrine como visitante
 
-### Passo 6. Abra "Achados"
+Volte ao terminal, aperte **Ctrl+C** e suba a aplicação sem ninguém logado:
 
-Abra **http://localhost:8000/achados**. Agora aparecem **todos** os produtos disponíveis, não só 8, do mais recente para o mais antigo.
+```bash
+python3 -m desapega.web --sem-login
+```
 
-> No MVP, a aplicação considera a pessoa logada, porque o login é de outra funcionalidade. Para ver como fica para um visitante, siga o guia [Como ver o site como visitante](#como-ver-o-site-como-visitante).
+Abra **http://localhost:8000/** de novo. Agora você está na vitrine **"Achados da semana"**, com os 8 produtos disponíveis mais recentes. Se tentar abrir `/achados`, o navegador é levado para o login (CS08).
+
+### Passo 6. Filtre por categoria
+
+Na vitrine, clique em uma categoria, por exemplo **Livros**. Aparecem só os produtos dessa categoria, mesmo que sejam mais antigos que os 8 da vitrine completa. Clique em **Tudo** para voltar.
 
 ### Passo 7. Encerre
 
@@ -139,7 +147,7 @@ python3 -m desapega.web --dados tests/dados/vazio.json
 python3 -m desapega.web --sem-login
 ```
 
-A vitrine continua aberta, mas `/achados` redireciona para o login e `/api/achados` responde `401` (CS08).
+A página inicial mostra a vitrine "Achados da semana". `/achados` redireciona para o login e `/api/achados` responde `401` (CS08).
 
 ### Como usar outra porta
 
@@ -186,13 +194,13 @@ Opções de `python3 -m desapega.web`:
 | ----------------- | --------------------- | ------------------------------------------------------------------ |
 | `--porta N`       | `8000`                | Porta do servidor                                                  |
 | `--dados CAMINHO` | `dados/anuncios.json` | Arquivo de anúncios a ler                                          |
-| `--sem-login`     | desligada             | Ninguém logado: só a vitrine abre, e "Achados" fica fechado (CS08) |
+| `--sem-login`     | desligada             | Ninguém logado: a página inicial mostra a vitrine, e "Achados" fica fechado (CS08) |
 
 ### Rotas
 
 | Rota                                | Acesso           | Resposta                                                                                                  |
 | ----------------------------------- | ---------------- | --------------------------------------------------------------------------------------------------------- |
-| `GET /`                             | Pública          | Página inicial com "Achados da semana"                                                                    |
+| `GET /`                             | Pública          | Sem login: página inicial com "Achados da semana". Com login: `303` para `/achados`                      |
 | `GET /achados`                      | Exige login      | Página "Achados". Sem login: `303` para `/entrar`                                                         |
 | `GET /api/vitrine`                  | Pública (INV-10) | `200` com até 8 produtos                                                                                  |
 | `GET /api/vitrine?categoria=Livros` | Pública          | `200` com até 8 produtos da categoria. Categoria inexistente: `400` com `{"erro": "Categoria inválida."}` |
@@ -291,7 +299,7 @@ Os testes ficam em [`tests/test_listagem.py`](amanda-e-camilla/MVP%201.0/tests/t
 | ------------------------------------------------------------------------------------------------------ | -------------------------------------------------- |
 | [Constituição](amanda-e-camilla/MVP%201.0/docs/constitution.md)                                        | Os cinco princípios do projeto                     |
 | [PRD](amanda-e-camilla/MVP%201.0/docs/PRD_v1.0.md)                                                     | O que o produto faz e para quem                    |
-| [Spec da listagem](amanda-e-camilla/MVP%201.0/docs/spec.md)                                            | O quê e o porquê, com 24 critérios de sucesso      |
+| [Spec da listagem](amanda-e-camilla/MVP%201.0/docs/spec.md)                                            | O quê e o porquê, com 24 critérios de sucesso. Versão 1.4 em revisão |
 | [Plano](amanda-e-camilla/MVP%201.0/docs/plano.md) e [tarefas](amanda-e-camilla/MVP%201.0/docs/task.md) | Como construir e testar a listagem                 |
 | [TechDesign](amanda-e-camilla/MVP%201.0/docs/TechDesign_1.0.md)                                        | Regras de negócio, padrões técnicos e segurança    |
 | [Revisão](amanda-e-camilla/MVP%201.0/docs/revisao.md)                                                  | O que rejeitamos, corrigimos e aceitamos do agente |
@@ -375,10 +383,19 @@ As outras partes da aplicação foram construídas, mas ainda não têm testes a
 
 O login é de outra funcionalidade do PRD. Para que o fluxo completo da listagem funcionasse, decidimos (spec, seção 6) que, no MVP, a aplicação considera a pessoa logada. A opção `--sem-login` existe para mostrar o comportamento de um visitante (CS08).
 
+### Por que "Achados" tem uma prévia visual
+
+A dupla quis que a página "Achados" já tivesse a cara do protótipo, mesmo com só a listagem funcionando. Por isso, ela mostra partes de outras funcionalidades **sem comportamento**: nada salva, busca ou filtra.
+
+- **Do protótipo do MVP 1.0:** "Favoritos", o menu da conta ("Meus pedidos" e "Meus anúncios"), a busca, os filtros e o coração dos cards. O coração muda de cor ao clicar, mas nada é salvo.
+- **Do protótipo do MVP 2.0, Fase 2:** a faixa "Imperdíveis pra você" e o título "Sugeridos pra você". A faixa mostra os produtos que baixaram de preço, e não só os favoritos (US17). A lista embaixo de "Sugeridos" continua sendo a lista completa (US18).
+
+O que é prévia, de onde vem cada texto e o que falta para funcionar estão na [spec, seção 5.1](amanda-e-camilla/MVP%201.0/docs/spec.md), e os textos permitidos, no [CLAUDE.md](amanda-e-camilla/CLAUDE.md) ("Textos da prévia visual"). Para "Imperdíveis" e "Sugeridos" funcionarem de verdade, o PRD precisa trazê-los da Fase 2 para o MVP, e "Imperdíveis" depende da funcionalidade de favoritos.
+
 ### Por que existe a pasta MVP 2.0
 
 > **Atenção: a pasta [`MVP 2.0/`](amanda-e-camilla/MVP%202.0/) não deve ser usada para verificação nem para correção.**
 
 Ela é só um registro da nossa primeira etapa. No início, planejamos um produto maior, com carrinho, pagamento simulado, cálculo de frete, chat do pedido e perfil. Percebemos que esse escopo não cabia no módulo e decidimos dar um passo para trás: voltamos ao MVP 1.0 e, dentro dele, à listagem de produtos.
 
-Guardamos a pasta para mostrar esse caminho e como ideia para o futuro. Nada dela faz parte da entrega atual: o que vale para avaliação está em `MVP 1.0/`.
+Guardamos a pasta para mostrar esse caminho e como ideia para o futuro. Nada dela faz parte da entrega atual: o que vale para avaliação está em `MVP 1.0/`. A única exceção é visual: a faixa "Imperdíveis pra você" e o título "Sugeridos pra você" da página "Achados" foram copiados do protótipo do MVP 2.0, sem funcionamento ([saiba mais](#por-que-achados-tem-uma-prévia-visual)).
