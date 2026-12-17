@@ -1,8 +1,8 @@
-# Situação do laboratório
+# Situação do laboratório (atualização)
 
-**Dupla:** Gustavo e Franciele · **Projeto:** FechaTurno · **Revisão:** 16/12/2026
+**Dupla:** Gustavo e Franciele · **Projeto:** FechaTurno · **Revisão:** 17/12/2026
 
-Este feedback compara o que está no repositório com os 8 entregáveis do laboratório final (`10_Laboratorio_miniaplicacao.md`). Ainda faltam as Aulas 08 (plano), 09 (execução) e 10 (pendências, revisão final, README e apresentação).
+Este feedback atualiza o de 16/12 com o que entrou no repositório até 17/12. Ele compara o projeto com os 8 entregáveis do laboratório final (`10_Laboratorio_miniaplicacao.md`). **Concluído em 16/12: ~90%. Agora: ~93%.**
 
 **Os testes não foram executados nesta revisão.** Os números vêm do que vocês registraram no repositório. Na apresentação da Aula 10, a saída dos testes é mostrada ao vivo.
 
@@ -12,25 +12,25 @@ Legenda: ✅ atende · ⚠️ existe, com ressalvas · ❌ não existe.
 
 | \# | Entregável | Situação |
 | :---- | :---- | :---- |
-| 1 | Spec | ✅ `docs/spec.md`, uma das melhores da turma, e a parte técnica separada em `spec-tecnica.md` |
-| 2 | Design | ✅ |
-| 3 | Protótipo | ✅ 8 páginas HTML em `docs/prototipo/` |
-| 4 | Plano | ✅ `docs/plano.md` com dono, verificação e ordem |
-| 5 | Código e testes | ✅ **339 testes passando**, segundo o `revisao.md`; TDD visível no histórico (`test` → `feat`) |
-| 6 | README | ❌ **não existe** `README.md` no projeto |
-| 7 | Commits | ✅ 166 de 169 no padrão |
-| 8 | Revisão | ✅ rejeitado, corrigido e aceito com ressalva; seção "O que a IA errou"; evidência do pytest |
+| 1 | Spec | ✅ |
+| 2 | Design | ✅ atualizado com o código |
+| 3 | Protótipo | ✅ agora com as duas alternativas do histórico (A e B) |
+| 4 | Plano | ✅ tarefas finais com os retornos de 16/12 |
+| 5 | Código e testes | ✅ **413 testes passando**, segundo o `plano.md` |
+| 6 | README | ⚠️ **existe** e está nas 4 formas do Diátaxis, mas marcado como "Rascunho: Franciele. Revisão: Gustavo, pendente" |
+| 7 | Commits | ✅ 201 de 204 no padrão |
+| 8 | Revisão | ✅ (a evidência ainda mostra 339 testes) |
 
 ## Quanto falta
 
-Cerca de 10%.
+Cerca de 7%.
 
 ## O que falta
 
-1. **README no formato Diátaxis**: como instalar e rodar, como fechar um turno, referência e link para o design. Hoje uma pessoa de fora não consegue rodar o app.
-2. **Constituição** (`docs/constituicao.md`, da Aula 07).
-3. **Pendências da Aula 04:** duas alternativas lado a lado e o registro do teste de clique.
-4. **Cuidar do escopo.** As melhorias de 15/12 (vários aplicativos, turnos com horário, tutorial) ampliaram o projeto. Daqui em diante, nada novo sem estar na spec.
+1. **Tarefa G6 do plano: a revisão do Gustavo** do README, da constituição e do roteiro da apresentação, trocando os "rascunho" e "pendente" dos cabeçalhos pela data da revisão.
+2. **Atualizar a evidência do `revisao.md`:** hoje mostra "339 passed", e o plano fala em 413.
+3. **Teste de clique:** o roteiro existe (`docs/teste-de-clique.md`); falta registrar o resultado (pendência da Aula 04).
+4. **Escopo:** depois do "nada novo sem estar na spec", entraram as decisões D23 a D26 (resumo da semana, telas em lista, meta da semana, relatório). Vieram com spec e teste antes, o que é ótimo, mas agora é hora de parar.
 
 ## Como será a apresentação (Aula 10)
 
