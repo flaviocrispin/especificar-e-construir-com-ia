@@ -263,7 +263,7 @@
   - **Critério Red:** a mensagem "ainda não está disponível" da T18.
   - **Commit:** `feat: conclui entregas pelo terminal (T22)`
 
-- [ ] **T23 — Opções em qualquer posição e ajuda em português (encontrado na T18)**
+- [x] **T23 — Opções em qualquer posição e ajuda em português (encontrado na T18)**
   - **Arquivos:** `tests/test_cli.py`, `prazos/cli.py`
   - **Ação:** Testes:
     - `concluir 3 --arquivo X --agora "..."` funciona igual a `--arquivo X --agora "..." concluir 3`;

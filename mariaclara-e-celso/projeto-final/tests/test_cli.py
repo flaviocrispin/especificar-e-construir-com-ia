@@ -5,6 +5,8 @@ import sys
 from datetime import datetime, timezone
 from pathlib import Path
 
+import pytest
+
 from prazos import armazenamento
 from prazos.cli import main
 from prazos.datas import FUSO
@@ -229,3 +231,50 @@ def test_ca38_concluir_sem_numero_diz_o_que_faltou(tmp_path, capsys):
     saida = capsys.readouterr()
     assert codigo == 2
     assert saida.err == "Faltou informar o número da entrega. Exemplos no README.\n"
+
+
+def test_opcoes_depois_do_comando_funcionam_como_antes(tmp_path, capsys):
+    arquivo = _tres_entregas(tmp_path)
+
+    codigo = main(["concluir", "3", "--arquivo", str(arquivo), "--agora", "08/12/2026 10:00"])
+
+    assert codigo == 0
+    assert capsys.readouterr().out == "Entrega #3 concluída: [Cálculo II] Lista 3\n"
+    assert [e.done for e in armazenamento.ler(arquivo)] == [False, False, True]
+
+
+def test_opcao_antes_e_outra_depois_do_comando_valem_as_duas(tmp_path, capsys):
+    arquivo = _tres_entregas(tmp_path)
+
+    codigo = main(["--arquivo", str(arquivo), "concluir", "3", "--agora", "08/12/2026 10:00"])
+
+    assert codigo == 0  # o --arquivo digitado antes não foi apagado pelo subcomando
+    assert [e.done for e in armazenamento.ler(arquivo)] == [False, False, True]
+
+
+def test_debug_depois_do_comando_mostra_o_traceback(tmp_path, capsys):
+    arquivo = tmp_path / "prazos.json"
+    arquivo.write_bytes(b'{"versao": 1, "entregas": [')
+
+    codigo = main(["concluir", "1", "--arquivo", str(arquivo), "--debug"])
+
+    assert codigo == 1
+    assert "Traceback (most recent call last):" in capsys.readouterr().err
+
+
+@pytest.mark.parametrize(
+    "argumentos",
+    [
+        pytest.param(["--help"], id="ajuda_geral"),
+        pytest.param(["concluir", "--help"], id="ajuda_do_concluir"),
+        pytest.param(["registrar", "-h"], id="ajuda_do_registrar"),
+    ],
+)
+def test_ajuda_em_portugues(argumentos, capsys):
+    with pytest.raises(SystemExit) as saida:
+        main(argumentos)
+
+    texto = capsys.readouterr().out
+    assert saida.value.code == 0
+    assert "mostra esta ajuda" in texto
+    assert "show this help message" not in texto

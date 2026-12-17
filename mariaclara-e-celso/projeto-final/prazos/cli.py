@@ -59,38 +59,67 @@ def _relogio_do_computador() -> datetime:
     return datetime.now(timezone.utc)  # a agrupar converte para o horário da Bahia
 
 
+def _opcoes_globais() -> argparse.ArgumentParser:
+    """Opções que valem antes ou depois do comando.
+
+    Ficam num parser-pai, usado pelo principal e pelos subcomandos. Com default=SUPPRESS,
+    uma opção só entra no resultado se for digitada, e a digitada antes do comando não é
+    apagada pelo subcomando. Os valores padrão são preenchidos em main.
+    """
+    opcoes = argparse.ArgumentParser(add_help=False)
+    opcoes.add_argument(
+        "-h", "--help", action="help", default=argparse.SUPPRESS, help="mostra esta ajuda"
+    )
+    opcoes.add_argument(
+        "--arquivo",
+        metavar="CAMINHO",
+        type=Path,
+        default=argparse.SUPPRESS,
+        help="usa outro arquivo de entregas no lugar do prazos.json",
+    )
+    opcoes.add_argument(
+        "--agora",
+        metavar='"DD/MM/AAAA HH:MM"',
+        default=argparse.SUPPRESS,
+        help="finge que agora é esta data e hora (para a demonstração)",
+    )
+    opcoes.add_argument(
+        "--debug",
+        action="store_true",
+        default=argparse.SUPPRESS,
+        help="mostra o erro técnico completo",
+    )
+    return opcoes
+
+
 def _criar_parser() -> ParserEmPortugues:
+    opcoes = _opcoes_globais()
     parser = ParserEmPortugues(
         prog="prazos",
         description=(
             "Organizador de prazos da faculdade. Sem comando, mostra o que está atrasado, "
             "o que vence hoje e o que vence nos próximos 7 dias."
         ),
+        parents=[opcoes],
+        add_help=False,
     )
-    parser.add_argument(
-        "--arquivo",
-        metavar="CAMINHO",
-        type=Path,
-        default=armazenamento.CAMINHO_PADRAO,
-        help="usa outro arquivo de entregas no lugar do prazos.json",
-    )
-    parser.add_argument(
-        "--agora",
-        metavar='"DD/MM/AAAA HH:MM"',
-        help="finge que agora é esta data e hora (para a demonstração)",
-    )
-    parser.add_argument("--debug", action="store_true", help="mostra o erro técnico completo")
 
     comandos = parser.add_subparsers(dest="comando")  # os subcomandos herdam ParserEmPortugues
     registrar = comandos.add_parser(
-        "registrar", help="registra uma entrega: matéria, título, data e, se quiser, --hora"
+        "registrar",
+        parents=[opcoes],
+        add_help=False,
+        help="registra uma entrega: matéria, título, data e, se quiser, --hora",
     )
     registrar.add_argument("materia", help='nome da matéria; use aspas se tiver espaço, ex.: "Cálculo II"')
     registrar.add_argument("titulo", help='nome da entrega; use aspas se tiver espaço, ex.: "Lista 3"')
     registrar.add_argument("data", help="DD/MM/AAAA ou DD/MM")
     registrar.add_argument("--hora", metavar="HH:MM", help="horário-limite; sem ele, vale até 23:59")
     parser_concluir = comandos.add_parser(
-        "concluir", help="marca uma entrega como concluída pelo número (#)"
+        "concluir",
+        parents=[opcoes],
+        add_help=False,
+        help="marca uma entrega como concluída pelo número (#)",
     )
     parser_concluir.add_argument(
         "numero", type=int, help="o número da entrega, como aparece na visão"
@@ -105,13 +134,14 @@ def main(argv: list[str] | None = None, relogio=None) -> int:
     debug = "--debug" in argumentos  # lido antes, porque o erro pode vir da própria leitura
     try:
         args = _criar_parser().parse_args(argumentos)
-        agora = _agora(args.agora, relogio or _relogio_do_computador)
+        arquivo = getattr(args, "arquivo", armazenamento.CAMINHO_PADRAO)
+        agora = _agora(getattr(args, "agora", None), relogio or _relogio_do_computador)
         if args.comando == "registrar":  # Etapa C da SPEC-002
             raise ErroDeUso('O comando "registrar" ainda não está disponível nesta versão.')
-        entregas = armazenamento.ler(args.arquivo)  # arquivo ilegível: nada é gravado
+        entregas = armazenamento.ler(arquivo)  # arquivo ilegível: nada é gravado
         if args.comando == "concluir":
             novas, concluida = concluir(entregas, args.numero)
-            armazenamento.salvar(args.arquivo, novas)
+            armazenamento.salvar(arquivo, novas)
             print(f"Entrega #{concluida.id} concluída: [{concluida.courseName}] {concluida.title}")
             return 0
         print(formatar(agrupar(entregas, agora), agora))
