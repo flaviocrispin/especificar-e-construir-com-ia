@@ -5,15 +5,19 @@ versões). Os critérios citados como CS-x.y são os da spec.
 
 ## Direção técnica
 
-- **Python 3.11 ou mais recente**, só com a biblioteca padrão.
+- **Python 3.10 ou mais recente**, só com a biblioteca padrão. O código usa
+  `X | None` nas anotações, que exige o 3.10.
 - **Armazenamento em um arquivo JSON**, sem banco de dados.
-- **Nenhuma dependência nova** em tempo de execução. O pytest é a única
-  dependência, e só para os testes.
+- **Nenhuma dependência nova** em tempo de execução, com uma exceção: o
+  `tzdata`, só no Windows, porque lá o `zoneinfo` não encontra a base de
+  fusos (decisão 6). O pytest é a outra dependência, e só para os testes.
 - **Testes com pytest**, com um teste para cada critério da spec.
 
-O plano traz duas variações para o modelo de dados guardado no JSON. A parte
-comum vem primeiro, depois as duas variações, a comparação e a ordem de
-entrega.
+O plano traz duas variações para o modelo de dados guardado no JSON. **As
+autoras escolheram a variação A, versões imutáveis**, que é a implementada
+(ver [Decisões registradas](#decisões-registradas)). A variação B fica como
+registro da alternativa considerada. A parte comum vem primeiro, depois as
+duas variações, a comparação e a ordem de entrega.
 
 ## Parte comum às duas variações
 
@@ -34,8 +38,7 @@ ana-e-livia/projeto-final/
 │   ├── historico.py      consulta e filtros
 │   └── relogio.py        "agora" injetável, para os testes
 ├── dados/
-│   ├── frete.json        tabelas de frete (fora do git)
-│   └── ceps.json         base local de faixas de CEP existentes
+│   └── frete.json        tabelas de frete (fora do git)
 └── tests/
     ├── conftest.py       repositório em pasta temporária, relógio fixo
     └── test_*.py         um arquivo por jornada da spec
@@ -65,23 +68,28 @@ ponto do caminho.
   alguns milhares de faixas, cabe com folga.
 - **Gravação atômica:** grava em `frete.json.tmp`, faz `fsync` e troca com
   `os.replace`. Se o processo cair no meio, o arquivo antigo fica intacto.
-- **Uma escrita por vez:** `fcntl.flock` num arquivo `frete.lock`
+- **Uma escrita por vez:** um lock exclusivo no arquivo `frete.lock`
   substitui o `SELECT ... FOR UPDATE` do design. Isso serializa as escritas
   de todos os processos da mesma máquina. Cada escrita relê o arquivo depois
-  de pegar o lock, aplica a operação e grava.
+  de pegar o lock, aplica a operação e grava. O lock usa `fcntl.flock` no
+  Linux e no macOS e `msvcrt.locking` no Windows, os dois da biblioteca padrão
+  (decisão 4).
 - **Versão do esquema:** o JSON tem `"versao_esquema": 1`, para permitir
   migrações depois.
-- **Cache:** o cálculo usa a cópia em memória e relê o arquivo quando o
-  `mtime` muda. Na virada de uma vigência agendada, a cópia continua válida,
-  porque a data entra na consulta.
+- **Cache:** ainda não existe; o cálculo relê o arquivo a cada chamada. Se a
+  medição da meta de 200 ms pedir, a melhoria prevista é manter a cópia em
+  memória e reler o arquivo só quando o `mtime` mudar. Na virada de uma
+  vigência agendada, a cópia continuaria válida, porque a data entra na
+  consulta.
 
 ### Cálculo (J5) e simulação (J4)
 
 `calcular(cep, itens | peso e dimensões, data=agora)` é a única função de
 cálculo. A simulação chama exatamente a mesma, o que garante o CS-4.3.
 
-1. Valida o formato do CEP e procura o CEP em `ceps.json`. Se falhar, a
-   mensagem pede um CEP válido (CS-5.7).
+1. Valida o formato do CEP: 8 dígitos, com ou sem hífen. Se falhar, a
+   mensagem pede um CEP válido (CS-5.7). Não se verifica se o CEP existe
+   (decisão 3).
 2. Peso considerado por modalidade: `max(peso real, peso cubado)` (CS-5.2),
    com o `fator_cubagem` da modalidade.
 3. Para cada modalidade, pega as faixas que valem na data e contêm o CEP e o
@@ -134,7 +142,7 @@ isso que o aviso usa para nomeá-las.
 ### Fora do plano, e por quê
 
 - **Telas:** o protótipo continua como está. Ligar o protótipo ao back-end é
-  um passo posterior (ver "Decisões a confirmar").
+  um passo posterior (decisão 2).
 - **Autenticação:** as funções recebem `autor_id`. Quem é o usuário e o que ele
   pode fazer dependem de uma pergunta em aberto do PRD.
 - **Rate limit e logs com CEP truncado:** só fazem sentido quando houver um
@@ -297,7 +305,7 @@ alterações agendadas, e um log de eventos à parte para o histórico.
 | Custo de leitura | Reconstrói o estado (ms) | Direto |
 | Complexidade do código | Concentrada em `vigencia.py` | Espalhada pelas operações |
 
-**Recomendação: variação A.** A spec dá muito peso a agendamento, simulação em
+**Escolha: variação A.** A spec dá muito peso a agendamento, simulação em
 data futura e histórico (J3, J4 e J6), e são exatamente os pontos em que a A
 é mais simples e mais segura. As vantagens da B, um JSON legível e um arquivo
 menor, importam menos: o arquivo não é editado à mão, e o volume é pequeno.
@@ -306,8 +314,10 @@ sem mudar o modelo.
 
 ## Ordem de entrega
 
-Cada etapa termina com os testes dela passando. A ordem vale para as duas
-variações; só o conteúdo de `repositorio.py` e de `vigencia.py` muda.
+Cada etapa termina com os testes dela passando. A ordem foi pensada para as
+duas variações (só o conteúdo de `repositorio.py` e de `vigencia.py` mudaria)
+e foi seguida com a variação A, nas tarefas T01 a T37 do
+[tarefas.md](tarefas.md).
 
 | Etapa | Entrega | Critérios cobertos |
 | --- | --- | --- |
@@ -339,23 +349,66 @@ variações; só o conteúdo de `repositorio.py` e de `vigencia.py` muda.
   R$ 0,05.
 - **Rodar:** `cd ana-e-livia/projeto-final && python3 -m pytest`.
 
-## Decisões a confirmar
+## Decisões registradas
 
-Não são pendências do PRD: são escolhas deste plano que vale validar antes de
-começar.
+São escolhas deste plano, não pendências do PRD. Todas foram decididas pelas
+autoras, Ana e Lívia, em 17/12/2026.
 
-1. **Variação:** decidida, **A (versões imutáveis)**. As tarefas estão em
-   [tarefas.md](tarefas.md).
-2. **Interface:** decidida. Esta rodada entrega as funções em Python,
+| # | Decisão | Escolha | Situação |
+| --- | --- | --- | --- |
+| 1 | Variação do modelo | A, versões imutáveis | Implementada (T01 a T37) |
+| 2 | Interface desta rodada | Funções em Python, sem telas nem API | Implementada (etapas 1 a 8) |
+| 3 | Base de CEPs | Validar só o formato do CEP | Feito (T38 e T39) |
+| 4 | Lock das escritas | Lock portável, que também funciona no Windows | Feito (T40) |
+| 5 | Design com armazenamento em JSON | design.md ajustado | Feito |
+| 6 | Fuso no Windows | Pacote `tzdata`, só no Windows | Feito (T41) |
+
+1. **Variação: A (versões imutáveis).** Vigência, simulação em data futura e
+   histórico saem de uma única regra (ver [Comparação](#comparação)). As
+   tarefas estão em [tarefas.md](tarefas.md).
+2. **Interface: só as funções em Python.** Esta rodada entrega as funções,
    testadas, sem telas (etapas 1 a 8). A API JSON com `http.server` (etapa 9)
-   fica para depois.
-3. **Base de CEPs:** o CS-5.7 exige saber se um CEP existe. O plano prevê um
-   `ceps.json` com faixas de CEP válidas, mas falta definir de onde vêm esses
-   dados.
-4. **Um único processo ou máquina:** o lock com `fcntl` serializa escritas só
-   na mesma máquina e não funciona no Windows. Isso basta enquanto o
-   armazenamento for um arquivo local.
-5. **Ajuste no design.md:** feito. O design agora descreve o arquivo JSON:
-   a estrutura do arquivo, a gravação atômica, o lock no lugar do
-   `SELECT ... FOR UPDATE`, a varredura em memória no lugar do índice e o
-   cache como melhoria futura.
+   e a ligação com o protótipo ficam para depois.
+3. **Base de CEPs: validar só o formato.** O cálculo aceita todo CEP com 8
+   dígitos, com ou sem hífen, e não verifica se ele existe. Assim, ele não
+   depende de uma base de CEPs que alguém teria de obter e manter. Um CEP
+   com formato válido que nenhuma faixa cobre recebe "Não entregamos nessa
+   região" (CS-5.6).
+   - **Consequência:** o critério 4.7 do PRD e o CS-5.7 da spec deixam de
+     incluir "não existe" e passam a falar só de formato inválido.
+   - **Aplicada** na ordem do princípio 5 da constituição:
+     1. PRD;
+     2. spec;
+     3. design (a seção da base de CEPs saiu);
+     4. tarefas novas no tarefas.md (T38 e T39);
+     5. código: saíram `frete/ceps.py`, o parâmetro `ceps` de `calcular` e
+        `simular` e o `tests/dados/ceps.json`.
+4. **Lock portável.** O `fcntl` não existe no Windows, onde as autoras
+   também trabalham. O lock passa a escolher o mecanismo pelo sistema:
+   `fcntl.flock` no Linux e no macOS, `msvcrt.locking` no Windows, os dois da
+   biblioteca padrão.
+   - **Limite:** o lock continua valendo só para processos da mesma máquina.
+     Com mais de um servidor, o armazenamento precisa mudar.
+   - **Feito na T40:** o lock fica em `_lock_exclusivo`, no
+     `frete/repositorio.py`. O teste do lock usa um segundo processo, e não
+     o `fcntl` direto.
+5. **Ajuste no design.md: feito.** O design descreve o arquivo JSON:
+   - a estrutura do arquivo;
+   - a gravação atômica;
+   - o lock no lugar do `SELECT ... FOR UPDATE`;
+   - a varredura em memória no lugar do índice;
+   - o cache como melhoria futura.
+6. **Fuso no Windows: pacote `tzdata`.** Esta decisão apareceu ao começar a
+   T40: no Windows, `ZoneInfo("America/Sao_Paulo")` falha, porque o
+   `zoneinfo` lê a base de fusos do sistema operacional, e o Windows não tem
+   essa base. O pacote `tzdata`, do PyPI, é a fonte que o próprio Python usa
+   nesse caso.
+   - **Escolha:** instalar o `tzdata` no Windows. O código continua igual.
+     É a única exceção à regra "só a biblioteca padrão", registrada no
+     princípio 4 da constituição.
+   - **Alternativas descartadas:**
+     - fuso fixo UTC-3: as datas ficariam uma hora erradas se o horário de
+       verão voltar;
+     - rodar só no WSL: a decisão 4 perderia o sentido.
+   - **Feito na T41:** o `tzdata` é instalado no ambiente virtual do
+     Windows, e o CLAUDE.md explica como.

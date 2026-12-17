@@ -20,7 +20,10 @@ A API HTTP (etapa 9) fica fora desta lista. Os critérios CS-x.y são os da
   - na primeira vez: `python3 -m venv .venv` e
     `.venv/bin/python -m pip install pytest`;
   - depois, `source .venv/bin/activate` antes de rodar os comandos desta
-    lista, ou troque `python3` por `.venv/bin/python`.
+    lista, ou troque `python3` por `.venv/bin/python`;
+  - no Windows, o caminho do ambiente é `.venv\Scripts\python`, e é preciso
+    instalar também o `tzdata` (T41):
+    `.venv\Scripts\python -m pip install pytest tzdata`.
 - **Pronto em toda tarefa:**
   - `python3 -m pytest -q` termina sem falhas;
   - `grep -rn "float" frete/` não encontra nada, já que a regra é só inteiros.
@@ -44,6 +47,7 @@ A API HTTP (etapa 9) fica fora desta lista. Os critérios CS-x.y são os da
 | 7 · Simulação | T33 |
 | 8 · Histórico | T34 a T36 |
 | Fechamento | T37 |
+| Decisões 3, 4 e 6 do plano | T38 a T41 (no Windows, a T41 vem antes da T40) |
 
 ---
 
@@ -206,6 +210,7 @@ A API HTTP (etapa 9) fica fora desta lista. Os critérios CS-x.y são os da
   arquivo, entrega o estado, grava só se não houve erro e libera o lock num
   `finally`.
 - **Commit:** `feat: serializa escritas com lock e transação`
+- **Depois:** a decisão 4 do plano torna o lock portável (T40).
 
 ### T12 · Modalidades e fixtures de teste
 
@@ -272,6 +277,8 @@ A API HTTP (etapa 9) fica fora desta lista. Os critérios CS-x.y são os da
   dos dados reais continua em aberto (decisão 3 do plano), e o código não
   depende dela.
 - **Commit:** `feat: consulta a base local de CEPs`
+- **Depois:** a decisão 3 do plano tirou a base de CEPs. A T38 e a T39
+  desfazem esta tarefa.
 
 ### T17 · Peso considerado (CS-5.2)
 
@@ -561,6 +568,88 @@ A API HTTP (etapa 9) fica fora desta lista. Os critérios CS-x.y são os da
 
 ---
 
+## Decisões 3, 4 e 6 do plano
+
+Mudanças decididas em 17/12/2026, depois das tarefas T01 a T37. O PRD, a
+spec, o design e a constituição já foram atualizados. Estas tarefas mudam
+o código, os testes e o ambiente.
+
+No Windows, a T41 vem antes da T40: sem ela, nenhum teste roda.
+
+### T38 · Validar só o formato do CEP (CS-5.7, 5.6)
+
+- **Arquivos:** `frete/calculo.py` (`_ler_cep_existente`) e
+  `tests/test_calculo.py`.
+- **Teste que deve falhar antes:**
+  - `test_cs_5_7_cep_invalido`: fica só o caso de formato inválido
+    (`"0550-000"`), e sai o caso `"15000-000"`;
+  - `test_cs_5_7_so_o_formato_e_validado`: o CEP `"15000-000"`, que tem
+    formato válido mas não está na base de teste, não levanta
+    `ErroValidacao`. Com uma faixa que o cobre, recebe a cotação. Sem faixa,
+    recebe "Não entregamos nessa região" (CS-5.6).
+  - Ele falha porque hoje o cálculo recusa um CEP que não está na base.
+- **Como verificar:** o cálculo chama só `ler_cep`. A assinatura de
+  `calcular` ainda não muda: o parâmetro `ceps` fica sem uso até a T39.
+- **Commit:** `feat: valida só o formato do CEP no cálculo`
+
+### T39 · Remover a base de CEPs
+
+- **Arquivos:**
+  - `frete/calculo.py`: sai o parâmetro `ceps` de `calcular` e `simular`;
+  - saem `frete/ceps.py`, `tests/test_ceps.py` e `tests/dados/ceps.json`;
+  - `tests/conftest.py`: sai a fixture `ceps`;
+  - as chamadas de `calcular` e `simular` em `tests/test_calculo.py`,
+    `test_simulacao.py`, `test_faixa_igual.py` e `test_reajuste.py`;
+  - `CLAUDE.md`: tirar a base de CEPs e o `ceps` da assinatura.
+- **Teste que deve falhar antes:** nenhum. É uma refatoração, sem mudança de
+  comportamento. A suíte passa antes e depois.
+- **Como verificar:**
+  - `grep -rn "ceps" frete/ tests/` não encontra mais a base nem o parâmetro;
+  - a assinatura bate com o design:
+    `calcular(repo, cep, peso_real_g, dimensoes_cm, data)`.
+- **Commit:** `refactor: remove a base de CEPs`
+
+### T40 · Lock portável
+
+- **Arquivos:** `frete/repositorio.py`, `tests/test_repositorio.py` e
+  `CLAUDE.md`.
+- **Teste que deve falhar antes:**
+  - `test_transacao_trava_as_outras_escritas` passa a usar outro processo, e
+    não o `fcntl` direto, para funcionar em qualquer sistema:
+    1. com uma transação aberta, sobe um processo (`subprocess` com
+       `sys.executable`) que abre outra transação e grava
+       `proximo_seq = 9`;
+    2. confere que, meio segundo depois, esse processo ainda está esperando;
+    3. fecha a transação e confere que o processo terminou e gravou o 9.
+  - **No Windows**, a suíte falha antes já ao importar `frete.repositorio`
+    (`ModuleNotFoundError: fcntl`).
+  - **No Linux e no macOS**, o teste novo passa antes também: ele protege o
+    comportamento que já existe.
+- **Como verificar:**
+  - o lock fica numa só função de `repositorio.py`, que escolhe
+    `fcntl.flock` ou `msvcrt.locking` pelo sistema;
+  - no Windows, o `msvcrt.locking` trava o byte 0 do `frete.lock`, então o
+    arquivo volta para a posição 0 antes de travar e de destravar;
+  - nenhum outro arquivo importa `fcntl` nem `msvcrt`;
+  - no Windows, `.venv\Scripts\python -m pytest -q` termina sem falhas.
+- **Commit:** `feat: torna o lock das escritas portável`
+
+### T41 · Fuso no Windows com `tzdata`
+
+- **Arquivos:** `CLAUDE.md` (como instalar e rodar os testes no Windows). O
+  código não muda.
+- **Teste que deve falhar antes:**
+  `test_relogio.py::test_relogio_do_sistema_usa_fuso_de_sao_paulo`, que já
+  existe. No Windows sem `tzdata`, a suíte inteira falha ao importar
+  `frete.relogio` (`ZoneInfoNotFoundError: America/Sao_Paulo`).
+- **Como verificar:**
+  - no Windows, depois de `.venv\Scripts\python -m pip install pytest tzdata`,
+    o teste passa;
+  - o `tzdata` só é instalado no ambiente virtual, que fica fora do git.
+- **Commit:** `docs: registra o tzdata para rodar no Windows`
+
+---
+
 ## Pontos que estas tarefas não resolvem
 
 - **Excluir faixa:** o CS-6.1 cita exclusão no histórico, mas nenhuma jornada
@@ -570,5 +659,3 @@ A API HTTP (etapa 9) fica fora desta lista. Os critérios CS-x.y são os da
   no PRD. A T17 recebe peso e dimensões já somados.
 - **Arredondar o peso cubado para cima, ao grama:** é uma escolha desta
   lista, na T17, com efeito desprezível no valor. Vale confirmar.
-- **Base real de CEPs:** a T16 usa dados fictícios. A origem dos dados reais
-  continua em aberto (decisão 3 do plano).
