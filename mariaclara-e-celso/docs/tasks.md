@@ -203,7 +203,7 @@
   - **Critério Green:** `json.loads(caminho.read_text(encoding="utf-8"))` e `de_dict` para cada entrega, com `raise ArquivoIlegivel(caminho) from erro`.
   - **Commit:** `feat: lê o arquivo de entregas (T16)`
 
-- [ ] **T17 — CLI: ver (CA39, CA-A2, CA14)**
+- [x] **T17 — CLI: ver (CA39, CA-A2, CA14)**
   - **Arquivos:** `tests/test_cli.py`, `prazos/cli.py`, `prazos/__main__.py`
   - **Ação:** Testes com `main([...], relogio=...)` e `capsys`:
     - `--agora "08/12/2026 10:00" --arquivo roteiro.json`, com uma entrega às 09:00, mostra "venceu há 1 hora", qualquer que seja o relógio (CA39);
