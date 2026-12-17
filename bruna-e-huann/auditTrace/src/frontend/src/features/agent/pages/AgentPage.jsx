@@ -357,7 +357,6 @@ function AgentPage() {
     try {
       const response = await sendAgentMessage({
         ...payload,
-        sessionId: store.sessionId,
         signal: controller.signal,
       })
       const refusalKind =

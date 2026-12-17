@@ -40,8 +40,14 @@ class MemoryStorage {
 }
 
 const sessionStorage = new MemoryStorage()
+const localStorage = new MemoryStorage()
+const originalLocalStorageDescriptor = Object.getOwnPropertyDescriptor(
+  globalThis,
+  'localStorage',
+)
 let vite
 let agentApi
+let agentClientId
 let agentStore
 let agentStoreFactory
 let identityStore
@@ -56,6 +62,10 @@ before(async () => {
     configurable: true,
     value: sessionStorage,
   })
+  Object.defineProperty(globalThis, 'localStorage', {
+    configurable: true,
+    value: localStorage,
+  })
   globalThis.location = { origin: 'http://localhost:5173' }
 
   vite = await createServer({
@@ -67,6 +77,9 @@ before(async () => {
   })
   agentApi = await vite.ssrLoadModule(
     '/src/features/agent/services/agentApi.js',
+  )
+  agentClientId = await vite.ssrLoadModule(
+    '/src/features/agent/services/agentClientId.js',
   )
   agentStoreFactory = await vite.ssrLoadModule(
     '/src/features/agent/storeFactory.js',
@@ -106,6 +119,15 @@ after(async () => {
   } else {
     delete globalThis.sessionStorage
   }
+  if (originalLocalStorageDescriptor) {
+    Object.defineProperty(
+      globalThis,
+      'localStorage',
+      originalLocalStorageDescriptor,
+    )
+  } else {
+    delete globalThis.localStorage
+  }
   if (previousApiBaseUrl === undefined) {
     delete process.env.VITE_API_BASE_URL
   } else {
@@ -117,10 +139,42 @@ afterEach(() => {
   globalThis.fetch = originalFetch
   globalThis.AbortSignal.timeout = originalAbortSignalTimeout
   sessionStorage.clear()
+  localStorage.clear()
   agentStore?.getState().resetSession()
 })
 
-test('agent API sends the session header, JSON request and a 60-second timeout', async () => {
+test('agent client ID is created once in localStorage and reused', () => {
+  const storage = new MemoryStorage()
+  const createdIds = []
+  const createId = () => {
+    const id = `0b8c2f1e-4d3a-4c5b-9e7f-00000000000${createdIds.length}`
+    createdIds.push(id)
+    return id
+  }
+
+  const first = agentClientId.getAgentClientId({ storage, createId })
+  const second = agentClientId.getAgentClientId({ storage, createId })
+
+  assert.equal(first, createdIds[0])
+  assert.equal(second, first)
+  assert.equal(createdIds.length, 1)
+  assert.equal(storage.getItem(agentClientId.AGENT_CLIENT_STORAGE_KEY), first)
+  assert.equal(
+    agentClientId.AGENT_CLIENT_STORAGE_KEY,
+    'audittrace-agent-client',
+  )
+
+  // Um valor adulterado é trocado por um código novo, sem dado pessoal.
+  storage.setItem(agentClientId.AGENT_CLIENT_STORAGE_KEY, 'ana@example.com')
+  const replaced = agentClientId.getAgentClientId({ storage, createId })
+  assert.equal(replaced, createdIds[1])
+  assert.equal(
+    storage.getItem(agentClientId.AGENT_CLIENT_STORAGE_KEY),
+    replaced,
+  )
+})
+
+test('agent API sends the client header, JSON request and a 60-second timeout', async () => {
   const serverResponse = {
     answer: 'Use the approved process.',
     sources: [
@@ -132,19 +186,18 @@ test('agent API sends the session header, JSON request and a 60-second timeout',
       },
     ],
     coverage: 'full',
-    remaining: 24,
+    remaining: 124,
+    resetsAt: '2026-12-23T12:00:00.000Z',
     suggestedRoute: '/compras',
   }
   const timeoutValues = []
-  let requestUrl
-  let requestOptions
+  const requests = []
   globalThis.AbortSignal.timeout = (milliseconds) => {
     timeoutValues.push(milliseconds)
     return originalAbortSignalTimeout(milliseconds)
   }
   globalThis.fetch = async (url, options) => {
-    requestUrl = new URL(url)
-    requestOptions = options
+    requests.push({ url: new URL(url), options })
     return Response.json({ data: serverResponse })
   }
 
@@ -152,24 +205,45 @@ test('agent API sends the session header, JSON request and a 60-second timeout',
     conversationId: 'conversation-1',
     question: 'What is the approved process?',
     history: [],
-    sessionId: 'session-123',
+    clientId: 'client-123',
   }
   const response = await agentApi.sendAgentMessage(request)
 
   assert.deepEqual(response, serverResponse)
-  assert.equal(requestUrl.pathname, '/api/agent/messages')
-  assert.equal(requestOptions.method, 'POST')
-  assert.equal(requestOptions.headers.get('x-agent-session'), request.sessionId)
-  assert.deepEqual(JSON.parse(requestOptions.body), {
+  assert.equal(requests[0].url.pathname, '/api/agent/messages')
+  assert.equal(requests[0].options.method, 'POST')
+  assert.equal(
+    requests[0].options.headers.get('x-agent-client'),
+    request.clientId,
+  )
+  assert.equal(requests[0].options.headers.has('x-agent-session'), false)
+  assert.deepEqual(JSON.parse(requests[0].options.body), {
     conversationId: request.conversationId,
     question: request.question,
     history: request.history,
   })
   assert.deepEqual(timeoutValues, [60_000])
   assert.equal(response.suggestedRoute, '/compras')
+
+  // Sem clientId explícito, usa o código guardado no navegador.
+  await agentApi.sendAgentMessage({
+    conversationId: 'conversation-1',
+    question: 'Again',
+    history: [],
+  })
+  assert.equal(
+    requests[1].options.headers.get('x-agent-client'),
+    localStorage.getItem('audittrace-agent-client'),
+  )
 })
 
-test('agent API rejects malformed responses and a missing session ID', async () => {
+test('agent API rejects malformed responses and a missing client ID', async () => {
+  const validRequest = {
+    conversationId: 'conversation-1',
+    question: 'Question',
+    history: [],
+    clientId: 'client-123',
+  }
   globalThis.fetch = async () =>
     Response.json({
       data: {
@@ -184,18 +258,12 @@ test('agent API rejects malformed responses and a missing session ID', async () 
         ],
         coverage: 'unsupported',
         remaining: 24,
+        resetsAt: null,
       },
     })
-
-  await assert.rejects(
-    agentApi.sendAgentMessage({
-      conversationId: 'conversation-1',
-      question: 'Question',
-      history: [],
-      sessionId: 'session-123',
-    }),
-    { code: 'UNEXPECTED_RESPONSE' },
-  )
+  await assert.rejects(agentApi.sendAgentMessage(validRequest), {
+    code: 'UNEXPECTED_RESPONSE',
+  })
 
   globalThis.fetch = async () =>
     Response.json({
@@ -203,29 +271,67 @@ test('agent API rejects malformed responses and a missing session ID', async () 
         answer: 'Refusal',
         sources: [],
         coverage: 'none',
-        remaining: 29,
+        remaining: 149,
+        resetsAt: null,
         suggestedRoute: 'https://outside.example',
       },
     })
-  await assert.rejects(
-    agentApi.sendAgentMessage({
-      conversationId: 'conversation-1',
-      question: 'Question',
-      history: [],
-      sessionId: 'session-123',
-    }),
-    { code: 'UNEXPECTED_RESPONSE' },
-  )
+  await assert.rejects(agentApi.sendAgentMessage(validRequest), {
+    code: 'UNEXPECTED_RESPONSE',
+  })
+
+  globalThis.fetch = async () =>
+    Response.json({
+      data: {
+        answer: 'Refusal',
+        sources: [],
+        coverage: 'none',
+        remaining: 149,
+        resetsAt: 'next week',
+      },
+    })
+  await assert.rejects(agentApi.sendAgentMessage(validRequest), {
+    code: 'UNEXPECTED_RESPONSE',
+  })
 
   await assert.rejects(
-    agentApi.sendAgentMessage({
-      conversationId: 'conversation-1',
-      question: 'Question',
-      history: [],
-      sessionId: '',
-    }),
+    agentApi.sendAgentMessage({ ...validRequest, clientId: '' }),
     { code: 'VALIDATION_ERROR' },
   )
+})
+
+test('agent quota API returns limit, remaining and resetsAt', async () => {
+  const quota = {
+    limit: 150,
+    remaining: 138,
+    resetsAt: '2026-12-21T09:30:00.000Z',
+  }
+  let requestUrl
+  let requestOptions
+  globalThis.fetch = async (url, options) => {
+    requestUrl = new URL(url)
+    requestOptions = options
+    return Response.json({ data: quota })
+  }
+
+  assert.deepEqual(
+    await agentApi.getAgentQuota({ clientId: 'client-quota' }),
+    quota,
+  )
+  assert.equal(requestUrl.pathname, '/api/agent/quota')
+  assert.equal(requestOptions.method, 'GET')
+  assert.equal(requestOptions.headers.get('x-agent-client'), 'client-quota')
+
+  for (const invalid of [
+    { limit: 150, remaining: 151, resetsAt: null },
+    { limit: 0, remaining: 0, resetsAt: null },
+    { limit: 150, remaining: 150, resetsAt: 'soon' },
+  ]) {
+    globalThis.fetch = async () => Response.json({ data: invalid })
+    await assert.rejects(agentApi.getAgentQuota({ clientId: 'client-quota' }), {
+      code: 'UNEXPECTED_RESPONSE',
+    })
+  }
 })
 
 test('agent health API returns the server health payload', async () => {
