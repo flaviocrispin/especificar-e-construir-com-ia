@@ -307,7 +307,7 @@ As decisões e as divergências com o agente de IA estão em [`docs/revisao.md`]
 
 ### Resultado da avaliação
 
-Com `gemini-3.5-flash-lite`, a avaliação ao vivo acertou a regra no top 3 da busca em 12 de 12 paráfrases, citou a fonte certa em 12 de 12 (meta: 11) e recusou 6 de 6 perguntas fora da base (meta: 6). A saída dos testes e da avaliação está na [Evidência da revisão](../docs/revisao.md#fase-10-depois-da-implementação).
+Com `gemini-3.5-flash-lite`, a busca híbrida pôs a regra certa no top 3 em 12 de 12 paráfrases nas duas rodadas registradas. Na rodada da dupla, a fonte certa foi citada em 12 de 12 (meta: 11) e 6 de 6 perguntas fora da base foram recusadas (meta: 6). Na rodada final, o resultado foi 11 de 12 e 4 de 6: uma resposta sem fonte válida foi barrada pelo validador e duas perguntas caíram no modo básico porque a cota gratuita do Google tinha acabado. O resultado varia com a cota e com o modelo. A saída dos testes e da avaliação está na [Evidência da revisão](../docs/revisao.md#fase-10-depois-da-implementação).
 
 ### Limitações do TraceBot
 

@@ -64,7 +64,7 @@ Em 17/12, a dupla pediu para trocar o adaptador `fake` por um RAG real (Gemini d
 - **O que fizemos:** mantivemos 0,55. Com ele, a busca híbrida pôs a regra certa entre os 3 primeiros trechos nas 12 paráfrases, então não houve motivo para mexer no corte. Para a geração, testamos três modelos em `GEMINI_MODEL`:
   - `gemini-2.5-flash`: a busca acertou 12 de 12, mas a geração caiu no modo básico, e o placar ficou em 10 de 12 e 3 de 6. Não registramos o motivo; foi esse caso que levou o agente a fazer a avaliação imprimir o `fallbackReason`.
   - `gemini-3.8-flash`: o modelo existe (a consulta ao modelo na API respondeu 200), mas as primeiras perguntas voltaram com erro HTTP da nossa API, sem resposta. O agente acrescentou à avaliação o código HTTP e o status devolvidos pelo Gemini; não chegamos a registrar a causa e trocamos de modelo.
-  - `gemini-3.5-flash-lite`: funcionou, é o modelo usado na avaliação registrada na Evidência e passou a ser o recomendado no README e no `.env.example`.
+  - `gemini-3.5-flash-lite`: funcionou, é o modelo usado nas avaliações registradas na Evidência (12/12 e 6/6 na rodada da dupla; 11/12 e 4/6 na rodada final, com duas falhas por cota esgotada) e passou a ser o recomendado no README e no `.env.example`.
 - **Por quê:** o modelo fica só no `.env` (D5), então trocá-lo não muda código nem testes. A causa das falhas dos dois primeiros modelos continua em aberto.
 
 ---
@@ -228,7 +228,7 @@ Em 17/12, a dupla pediu para trocar o adaptador `fake` por um RAG real (Gemini d
 
 ## Evidência
 
-As duas primeiras saídas são o teste do C1 rodado **antes** de cada correção, em 16/12/2026, para mostrar que ele falhava. Em seguida vêm os trechos dos testes da Fase 9 (T28–T36) rodados **antes** de cada implementação. As saídas finais (`npm test`, navegador, lint e formatação) foram executadas em `bruna-e-huann/auditTrace/` em 17/12/2026, depois da T36, completas e sem edição, exceto onde indicado. O `npm test` roda o backend e o frontend; os 3 testes `skipped` do frontend precisam de um navegador real (`AUDITTRACE_BROWSER_BIN`) e aparecem rodados na seção "Testes de navegador".
+As duas primeiras saídas são o teste do C1 rodado **antes** de cada correção, em 16/12/2026, para mostrar que ele falhava. Em seguida vêm os trechos dos testes da Fase 9 (T28–T36) rodados **antes** de cada implementação. Depois vêm os testes da Fase 10 antes e depois da implementação. As saídas finais (`npm test`, navegador, infraestrutura, índice, avaliação ao vivo, lint e formatação) estão em "Saídas finais, depois das correções do feedback" e foram executadas em 17/12/2026, depois das correções pedidas pelo feedback do laboratório.
 
 ### C1 antes da correção (teste falhando)
 
@@ -507,28 +507,33 @@ Rodada de 17/12/2026, em `bruna-e-huann/auditTrace/`, depois da T52 e com o índ
 | `npm run format:check` | `All matched files use Prettier code style!` |
 | Grep de somente leitura da T27 | nenhuma linha (código de saída 1) |
 
-Duas observações sobre essas rodadas:
+Nessas rodadas, o teste do frontend "waitForApiReady only accepts /health payloads with status ok" falhou de vez em quando e passou ao rodar de novo. Ele e mais dois testes com a mesma causa foram corrigidos depois do feedback (C8). Nas saídas finais, o `npm test` passa inteiro.
 
-- **Teste instável fora do Assistente:** o teste do frontend "waitForApiReady only accepts /health payloads with status ok" (`apiClient.test.js`, com prazo de 500 ms) falhou em duas rodadas com `SERVICE_NOT_READY` e passou ao rodar de novo, sem mudança de código. Ele testa a preparação da API, que a Fase 10 não alterou; a falha parece ser de tempo, com a máquina carregada. Não corrigimos nesta fase.
-- **`npm test` da raiz:** numa das rodadas, saiu com código 1 por causa desse mesmo teste instável; o backend passou inteiro.
+**Avaliação ao vivo** (`npm run agent:eval:live`, `GEMINI_MODEL=gemini-3.5-flash-lite`, `AGENT_MIN_SIMILARITY=0.55`). Registramos as duas rodadas que fecharam a fase:
 
-**Avaliação ao vivo** (`npm run agent:eval:live`, `GEMINI_MODEL=gemini-3.5-flash-lite`, `AGENT_MIN_SIMILARITY=0.55`). Resultado da segunda rodada, informado pela dupla, que rodou o comando com a própria chave; a saída completa não foi colada aqui:
+| Medida | Rodada da dupla | Rodada final | Meta |
+| :--- | ---: | ---: | ---: |
+| Paráfrases com a regra certa no top 3 da busca híbrida | 12 de 12 | 12 de 12 | — |
+| Paráfrases com a regra certa entre as fontes citadas | 12 de 12 | 11 de 12 | 11 |
+| Perguntas fora da base recusadas | 6 de 6 | 4 de 6 | 6 |
 
-| Medida | Resultado | Meta |
-| :--- | ---: | ---: |
-| Paráfrases com a regra certa no top 3 da busca híbrida | 12 de 12 | — |
-| Paráfrases com a regra certa entre as fontes citadas | 12 de 12 | 11 |
-| Perguntas fora da base recusadas | 6 de 6 | 6 |
+- **Rodada da dupla:** rodada com a própria chave e informada ao agente; a saída completa não foi colada. As duas metas foram atingidas.
+- **Rodada final:** rodada pelo agente depois das correções do feedback, com a saída completa em "Saídas finais". A busca acertou 12 de 12. Uma paráfrase da R02 ("Existe alguma regra sobre separação de funções?") recebeu do Gemini uma resposta sem fonte válida, e o validador a trocou pela recusa padrão (`rejected_no_source`): o princípio 1 funcionou, mas a pergunta ficou sem resposta. Duas perguntas fora da base pegaram a cota gratuita do Google esgotada (`429 RESOURCE_EXHAUSTED`), consumida pelas rodadas do dia; o TraceBot caiu no modo básico, que responde com o trecho mais próximo em vez de recusar, e as duas contaram como erro.
 
-As duas metas foram atingidas. Numa primeira rodada com o mesmo modelo, duas perguntas (uma paráfrase da R03 e uma pergunta fora da base) receberam `503 UNAVAILABLE` do Google e a nossa API devolveu `502 AGENT_PROVIDER_ERROR` sem descontar a cota (CA11.7), o que deixou o placar em 11 de 12 e 5 de 6. Nenhuma resposta gerada citou fonte errada ou respondeu fora da base em nenhuma das rodadas.
+O resultado varia de uma rodada para outra, com a cota e com o próprio modelo. Por isso a avaliação ao vivo fica fora do CI, e os testes automatizados usam respostas gravadas. Como o escopo está congelado (A5), não mexemos no prompt nem no modo básico por causa dessa rodada. Numa primeira rodada com o mesmo modelo, duas perguntas (uma paráfrase da R03 e uma pergunta fora da base) receberam `503 UNAVAILABLE` do Google e a nossa API devolveu `502 AGENT_PROVIDER_ERROR` sem descontar a cota (CA11.7), o que deixou o placar em 11 de 12 e 5 de 6. Nenhuma resposta gerada citou fonte errada ou respondeu fora da base em nenhuma das rodadas.
 
 **Validação manual no localhost** (17/12/2026, `GEMINI_MODEL=gemini-3.5-flash-lite`), feita pela dupla com o backend em modo demo (`node --env-file=.env src/backend/src/server.js --demo`) e o frontend (`npm run dev --workspace=@audittrace/frontend`): o TraceBot recusou “qual é a capital da Austrália?” com a recusa padrão e **sem** o aviso “Resposta montada direto da base de regras, sem IA.”. Ou seja, a recusa veio da IA (modo `ai`), e não do modo básico (CA11.9 e roteiro manual §10 da rastreabilidade).
 
-### Testes (`npm test`)
+### Saídas finais, depois das correções do feedback
+
+Rodadas de 17/12/2026, em `bruna-e-huann/auditTrace/`, depois dos commits de correção do feedback do laboratório (A1, A2, A3, A5 e C8). Saídas completas e sem edição, exceto onde indicado. As linhas de log JSON que o backend escreve durante os testes (uma por requisição ao assistente, sem pergunta, resposta nem chave) foram retiradas.
+
+#### Testes (`npm test`)
+
+O `npm test` roda o backend e o frontend. Os 3 testes `skipped` do frontend precisam de um navegador real e aparecem rodados na seção seguinte.
 
 ```text
 $ npm test
-
 
 > test
 > npm run test:backend && npm run test:frontend
@@ -541,291 +546,502 @@ $ npm test
 > test
 > node --test "src/**/*.test.js"
 
-✔ official demo API serves one seeded catalog and linked governance records (332.0454ms)
-✔ official API applies live R01 and R02; a new session restores both (62.148ms)
-✔ default application mode remains distinct and cannot accept seeded services (14.7417ms)
-✔ integrated demo rejects incomplete services rather than using defaults (7.0279ms)
-✔ the HTTP controller reuses the evidence projection from the prepared alert service (16.9365ms)
-✔ official demo API accepts an assessment after the operational clock advances (11.1755ms)
-✔ fresh session contains only eight planned suppliers and twelve linked purchases (42.7599ms)
-✔ assessments, R03, R04, convergence, cycle and isolated node reflect service rules (7.7214ms)
-✔ historical alerts and audit remain linked; reserved R01 and R02 stay untouched until presentation (11.968ms)
-✔ operational supplier clock advances independently from scenario dates (3.9719ms)
-✔ R01 and R02 execute on a disposable instance and a fresh instance resets all effects (14.0166ms)
-✔ loads validated rules and ISO reference sections from the knowledge base (11.0566ms)
-✔ rejects invalid frontmatter and duplicate document IDs (8.0116ms)
-✔ rejects malformed or incomplete frontmatter and missing sections (5.2956ms)
-✔ BM25 ranks relevant Portuguese sections and honors limit and minimum score (8.0607ms)
-✔ validates retriever inputs (0.4548ms)
-✔ POST returns a grounded response, remaining quota, and structured logs without content (167.7381ms)
-✔ logs invalid agent requests without including the submitted question (20.7197ms)
-✔ returns the standard refusal without calling the LLM when retrieval has no match (16.852ms)
-✔ refuses questions about a rule that is not in the knowledge base without calling the LLM (151.3718ms)
-✔ resolves a follow-up reference from the same conversation history (11.1103ms)
-✔ debits a session question for out-of-scope, operational, and unsupported-standard refusals (19.1218ms)
-✔ refuses requests to perform write actions without calling the LLM (31.8834ms)
-✔ prompt injection cannot add tools or replace grounded fake output (8.9438ms)
-✔ includes the permitted purchase route in operational-data refusals (5.7484ms)
-✔ a generated refusal with no source consumes a session question (9.9748ms)
-✔ rejects questions over 500 characters and keeps the failed request quota (8.2915ms)
-✔ POST requires X-Agent-Client and returns the weekly remaining and resetsAt (16.2136ms)
-✔ blocks a client after the weekly limit with AGENT_WEEKLY_LIMIT and resetsAt (32.5942ms)
-✔ a new conversation from the same client keeps the weekly count (17.2166ms)
-✔ GET quota returns the weekly quota without calling the LLM or debiting (65.3605ms)
-✔ trims history to the last ten exchanges before retrieval and generation (8.2816ms)
-✔ enforces IP and global quotas from environment and reports the global cap in health (24.9837ms)
-✔ returns 504 on timeout, aborts the provider, and releases session and IP reservations (36.048ms)
-✔ provider errors do not debit the session question quota (7.8689ms)
-✔ mounts and serves agent routes in standard and demo application compositions (15.7947ms)
-✔ 30-case evaluation set matches expected sources and coverage with the fake adapter (530.1446ms)
-✔ configures IP and global quotas from environment with documented defaults (4.543ms)
-✔ configures the weekly limit from AGENT_WEEKLY_LIMIT with a default of 150 (1.0678ms)
-✔ rejects invalid quota configuration at construction (0.4129ms)
-✔ weekly quota counts per client and starts the window on the first committed question (1.0024ms)
-✔ weekly quota resets seven days after the first counted question (0.5602ms)
-✔ getQuota reads remaining and resetsAt without debiting (0.4689ms)
-✔ weekly and IP reservations are debited only when committed (0.5923ms)
-✔ enforces the weekly quota including concurrent reservations (0.4361ms)
-✔ counts actual LLM calls toward the global UTC-day cap and resets the next day (0.5075ms)
-✔ selects the fake adapter by configuration and returns deterministic JSON (3.7036ms)
-✔ uses the fake adapter for demo without a key and rejects missing or unsupported providers (0.8369ms)
-✔ fake adapter validates its inputs and honors an aborted signal (0.9959ms)
-✔ fake adapter answers from retrieved text and marks only known coverage (1.0675ms)
-✔ fake adapter refuses unsupported standards and operational questions with internal routes (0.4971ms)
-✔ maps cited source IDs to trusted frontmatter labels and retrieved text (0.5823ms)
-✔ refuses malformed JSON, invalid shapes, unknown sources, and unsupported routes (0.4396ms)
-✔ replaces full or partial answers without source IDs with the standard refusal (0.346ms)
-✔ normalizes coverage none to a refusal and preserves only an allowed internal route (0.3998ms)
-✔ rejects source IDs when no retrieved chunks were supplied (0.4264ms)
-✔ src\features\alerts\alertFilters.test.js (121.3174ms)
-✔ src\features\alerts\alertQueue.test.js (97.5305ms)
-✔ src\features\alerts\alertRoutes.test.js (788.9595ms)
-✔ src\features\alerts\alerts.test.js (546.3446ms)
-✔ src\features\alerts\supabaseAlertRepository.test.js (451.2198ms)
-✔ src\features\audit\audit.test.js (400.8015ms)
-✔ Supabase audit repository maps the target table and columns (2.9059ms)
-✔ Supabase evidence repository maps evidence fields and table (0.7949ms)
-✔ Supabase audit reads are ordered by the persisted sequence number (0.6717ms)
-✔ Supabase audit findLast queries only the highest sequence number (0.4981ms)
-✔ Supabase audit findAll paginates beyond the PostgREST row limit (1.6219ms)
-✔ Supabase repositories surface invalid rows and preserve unavailable errors (1.545ms)
-✔ GET /audit-events returns the documented success envelope (79.294ms)
-✔ GET /audit-events rejects unsupported and repeated query parameters (25.3871ms)
-✔ GET /audit-events surfaces missing Supabase configuration as 503 (3.9913ms)
-✔ a base vazia retorna centavos exatos, contagens zeradas e cobertura indefinida (4.8959ms)
-✔ agrega estados e preserva centavos acima do intervalo seguro do Number (6.2991ms)
-✔ conta alertas registrados, associa fornecedores por entidade e separa as três classificações (14.7068ms)
-✔ cobertura exige uma evidência existente com vínculo direto ao alerta e elimina duplicatas (0.9643ms)
-✔ ordena datas reais com fuso, desempata por ID ou sequência e limita o recorte (0.7208ms)
-✔ API demonstrativa distingue permissão 403 de R02 409 e mantém a sessão (216.0664ms)
-✔ guarda e consulta uma compra pelo ID (5.789ms)
-✔ lista as compras na ordem em que foram inseridas (0.7305ms)
-✔ recusa um ID duplicado e preserva a primeira compra (2.9587ms)
-✔ rejeição não permite que o retorno altere o registro armazenado (0.6871ms)
-✔ API executa R02 e R01, preserva histórico e exige reaprovação (164.7387ms)
-✔ API demonstrativa devolve erro padronizado para JSON malformado (10.9167ms)
-✔ cadastra uma compra com ID e situação pendente (5.36ms)
-✔ recusa valores inválidos sem guardar uma compra (1.3374ms)
-✔ recusa cadastro sem fornecedor (0.4051ms)
-✔ consulta a fonte de fornecedores antes de criar compra integrada (1.1449ms)
-✔ consulta uma compra pelo ID e avisa quando ela não existe (0.5311ms)
-✔ lista as compras cadastradas pelo serviço (10.9836ms)
-✔ bloqueia autoaprovação após persistir alerta e auditoria (1.4443ms)
-✔ aprova uma compra quando o ator é diferente do solicitante (0.838ms)
-✔ R01 invalida aprovação, registra efeitos e permite nova aprovação (1.7766ms)
-✔ valor igual não invalida a aprovação nem gera alerta (0.7676ms)
-✔ falha na auditoria descarta alteração, invalidação e alerta (1.9496ms)
-✔ falha na auditoria da R02 não deixa alerta parcial nem aprovação (1.0334ms)
-✔ editar compra pendente não dispara R01 (0.6459ms)
-✔ R02 rejeita IDs com espaços sem normalização silenciosa (1.0782ms)
-✔ limita centavos ao alcance positivo de numeric(12,2) (0.6191ms)
-✔ preserva descrição e justificativa opcionais e expõe rastreabilidade real (0.8772ms)
-✔ falha na criação do alerta não produz efeito parcial em R01 (0.5351ms)
-✔ rejeição demonstrativa preserva histórico e registra decisão sem alerta (7.2279ms)
-✔ falha de auditoria não deixa rejeição parcial no mock (0.7694ms)
-✔ alternância demonstrativa preserva compras e aplica permissões no backend (2.3015ms)
-✔ ator com dupla capacidade ativa R02; ator desconhecido é recusado (0.6665ms)
-✔ exposes supplier and policy listings through the API envelope (58.8904ms)
-✔ supports supplier CRUD and returns explicit validation errors (53.7078ms)
-✔ records assessments and computes risk paths and cycles (46.5513ms)
-✔ mantém envelopes oficiais em erros 400, 404 e 409 (33.7809ms)
-✔ falha inesperada usa HTTP 500 sem expor detalhes internos (7.1652ms)
-✔ repository recusa cadastro com identificador duplicado (8.6487ms)
-✔ avaliações concorrentes recebem IDs distintos no repository assíncrono (6.607ms)
-✔ atualizações concorrentes de campos distintos são preservadas (1.7449ms)
-✔ exclusão e inclusão concorrentes não deixam dependências órfãs (2.9986ms)
-✔ exclusão anterior à inclusão rejeita vínculo ao fornecedor removido (1.4336ms)
-✔ entradas ausentes e tipos inválidos retornam VALIDATION_ERROR (4.4743ms)
-✔ serializa cadastros concorrentes e preserva IDs únicos (1.5456ms)
-✔ serializa alterações concorrentes sem perder dependências (1.0121ms)
-✔ finds direct and indirect risks and records each evidence path once (0.7104ms)
-✔ detects reachable dependency cycles without looping (0.4399ms)
-✔ DFS acadêmica: isolado, autoaresta, convergência e cadeia sem risco (0.5003ms)
-✔ identificador de memória ignora IDs fora do padrão sem gerar NaN (0.2409ms)
-✔ recusa exclusão de fornecedor referenciado por compras (0.3871ms)
-✔ returns R03 for critical suppliers without a current assessment (0.455ms)
-✔ records an assessment score and classifies risk from five criteria (0.344ms)
-✔ rejects invalid assessment input and self-dependency (0.5984ms)
-✔ R01, R02 and FIFO review share purchases, alerts and the audit chain (483.5695ms)
-✔ Alertas e Dashboard derivam disponibilidade da mesma evidência vinculada (132.3654ms)
-✔ purchases use the demo supplier catalog and protect referenced suppliers (79.7512ms)
-✔ supplier deletion waits for a concurrent purchase to confirm its reference (34.4498ms)
-✔ a purchase concurrent with supplier deletion is rejected after deletion commits (33.0913ms)
-✔ demo policies and supplier checks use the PR #38 catalog, assessment and DFS contracts (132.7001ms)
-✔ R01 discards staged changes on a failed alert write and can retry (250.711ms)
-✔ R01 discards staged changes on a failed audit write and can retry (266.1905ms)
-✔ R02 discards staged changes on a failed alert write and can retry (249.4658ms)
-✔ R02 discards staged changes on a failed audit write and can retry (234.1351ms)
-✔ the demo starts empty per app instance and requires explicit selection (68.1682ms)
-✔ the FIFO snapshot holds the coordinator during concurrent creation (97.1643ms)
-✔ the FIFO snapshot holds the coordinator during concurrent last-alert review (36.1163ms)
-✔ dashboard waits for concurrent approval invalidation before reading the full snapshot (15.8312ms)
-✔ failed dashboard reads return an API error and allow a later refresh (5.7417ms)
-ℹ tests 140
+✔ official demo API serves one seeded catalog and linked governance records (1997.9479ms)
+✔ official API applies live R01 and R02; a new session restores both (359.074ms)
+✔ default application mode remains distinct and cannot accept seeded services (81.6993ms)
+✔ integrated demo rejects incomplete services rather than using defaults (138.0987ms)
+✔ the HTTP controller reuses the evidence projection from the prepared alert service (281.7653ms)
+✔ official demo API accepts an assessment after the operational clock advances (292.8623ms)
+✔ fresh session contains only eight planned suppliers and twelve linked purchases (336.3714ms)
+✔ assessments, R03, R04, convergence, cycle and isolated node reflect service rules (34.4368ms)
+✔ historical alerts and audit remain linked; reserved R01 and R02 stay untouched until presentation (69.1528ms)
+✔ operational supplier clock advances independently from scenario dates (17.3622ms)
+✔ R01 and R02 execute on a disposable instance and a fresh instance resets all effects (90.5442ms)
+✔ loads validated rules and ISO reference sections from the knowledge base (41.5166ms)
+✔ rejects invalid frontmatter and duplicate document IDs (109.3806ms)
+✔ rejects malformed or incomplete frontmatter and missing sections (78.2709ms)
+✔ BM25 ranks relevant Portuguese sections and honors limit and minimum score (83.4276ms)
+✔ validates retriever inputs (1.1901ms)
+✔ each section gets a stable chunkId and a contentHash of its embedding text (34.4776ms)
+✔ embedding text prefixes the document id, title, section title and refs (29.5321ms)
+✔ sections longer than AGENT_CHUNK_MAX_CHARS are split by paragraph and keep the heading (81.5212ms)
+✔ changing a section text changes only its contentHash (48.9123ms)
+✔ hybrid retrieval finds a chunk that only matches by vector (88.6344ms)
+✔ hybrid retrieval keeps exact code matches from BM25 first (R03, A.5.19) (73.5251ms)
+✔ RRF merges both rankings and returns at most five chunks (17.9327ms)
+✔ returns no chunks when neither BM25 nor vector passes the cut (18.4198ms)
+✔ falls back to BM25 only and reports retrieval lexical when embedQuery fails or times out after 5 s (137.8805ms)
+✔ POST returns a grounded response, remaining quota, and structured logs without content (1327.0092ms)
+✔ logs invalid agent requests without including the submitted question (215.4104ms)
+✔ returns the standard refusal without calling the LLM when retrieval has no match (91.0468ms)
+✔ refuses questions about a rule that is not in the knowledge base without calling the LLM (448.9515ms)
+✔ resolves a follow-up reference from the same conversation history (89.665ms)
+✔ debits a session question for out-of-scope, operational, and unsupported-standard refusals (99.3624ms)
+✔ refuses requests to perform write actions without calling the LLM (132.6554ms)
+✔ prompt injection cannot add tools or replace grounded fake output (82.8214ms)
+✔ includes the permitted purchase route in operational-data refusals (49.5979ms)
+✔ a generated refusal with no source consumes a session question (76.3469ms)
+✔ rejects questions over 500 characters and keeps the failed request quota (198.2766ms)
+✔ POST requires X-Agent-Client and returns the weekly remaining and resetsAt (197.6717ms)
+✔ blocks a client after the weekly limit with AGENT_WEEKLY_LIMIT and resetsAt (95.2442ms)
+✔ a new conversation from the same client keeps the weekly count (152.6028ms)
+✔ GET quota returns the weekly quota without calling the LLM or debiting (102.1226ms)
+✔ trims history to the last ten exchanges before retrieval and generation (75.6126ms)
+✔ enforces IP and global quotas from environment and reports the global cap in health (175.7463ms)
+✔ returns 504 on timeout, aborts the provider, and releases session and IP reservations (173.7514ms)
+✔ provider errors do not debit the session question quota (87.0378ms)
+✔ mounts and serves agent routes in standard and demo application compositions (174.417ms)
+✔ an ISO control absent from every refs is refused without calling the embedder or the LLM (76.9534ms)
+✔ an ISO control present in refs still reaches retrieval (76.0627ms)
+✔ without a key the answer comes in basic mode with sources, mode basic and one question debited (58.0069ms)
+✔ a 429 from generation answers in basic mode, debits one question and starts the cooldown (101.9496ms)
+✔ during cooldown the provider is not called and the answer comes in basic mode (101.616ms)
+✔ after the cooldown the next question calls the provider again (55.348ms)
+✔ an invalid key answers in basic mode and logs provider_auth_error (96.1237ms)
+✔ a 503 from generation is retried once and then returns AGENT_PROVIDER_ERROR without debit (65.7764ms)
+✔ an embedding failure answers with lexical retrieval and the AI still generates (70.5946ms)
+✔ health reports provider, model, mode, retrieval and vector index without the key (93.5993ms)
+✔ logs include mode, retrieval and fallbackReason and never the question, answer or key (75.8298ms)
+✔ 30-case evaluation set matches expected sources and coverage with the fake adapter (2180.8565ms)
+✔ paraphrase cases reach the expected rule through the vector side (460.7677ms)
+✔ absent rules and controls are refused even with similar vectors (144.8422ms)
+✔ sends the key only in the x-goog-api-key header, never in the URL (274.6961ms)
+✔ maps 429 RESOURCE_EXHAUSTED to ProviderQuotaError with retryAfterMs from RetryInfo (42.8086ms)
+✔ maps API_KEY_INVALID, 401, 403 and unknown model 404 to ProviderAuthError (27.1671ms)
+✔ maps 500, 503 and network failures to ProviderTransientError (13.8261ms)
+✔ propagates AbortSignal as AbortError (7.9994ms)
+✔ error messages and causes never contain the API key (21.8339ms)
+✔ embedDocuments uses batchEmbedContents with RETRIEVAL_DOCUMENT in batches of at most 100 (48.4406ms)
+✔ embedQuery uses RETRIEVAL_QUERY and the configured outputDimensionality (15.898ms)
+✔ returned vectors are L2-normalized (10.3993ms)
+✔ deterministic embedder returns the same normalized vector for the same text (34.1677ms)
+✔ request has systemInstruction, maps assistant to model, and has no tools or toolConfig (23.3582ms)
+✔ request asks for JSON with the answer, sourceIds, coverage and suggestedRoute schema (12.3929ms)
+✔ returns the concatenated text and usage from usageMetadata (18.4294ms)
+✔ a blocked or empty candidate becomes text that the validator turns into the default refusal (42.5349ms)
+✔ actorId and identity fields never appear in the request body (64.3536ms)
+✔ configures IP and global quotas from environment with documented defaults (16.7759ms)
+✔ configures the weekly limit from AGENT_WEEKLY_LIMIT with a default of 150 (4.0544ms)
+✔ rejects invalid quota configuration at construction (1.4661ms)
+✔ weekly quota counts per client and starts the window on the first committed question (5.4663ms)
+✔ weekly quota resets seven days after the first counted question (1.846ms)
+✔ getQuota reads remaining and resetsAt without debiting (1.5113ms)
+✔ weekly and IP reservations are debited only when committed (1.7538ms)
+✔ enforces the weekly quota including concurrent reservations (2.1506ms)
+✔ counts actual LLM calls toward the global UTC-day cap and resets the next day (21.6362ms)
+✔ selects the fake adapter by configuration and returns deterministic JSON (18.2794ms)
+✔ uses the basic answerer without a key, in demo or not, and rejects unsupported providers (4.3157ms)
+✔ selects gemini when GEMINI_API_KEY is set and basic otherwise, in demo and outside demo (1.0402ms)
+✔ LLM_PROVIDER=basic forces basic mode even with a key (1.1697ms)
+✔ requires GEMINI_MODEL when the gemini provider is selected (3.9976ms)
+✔ rejects invalid AGENT_MIN_SIMILARITY, AGENT_EMBEDDING_DIMENSIONS and AGENT_CHUNK_MAX_CHARS (3.0429ms)
+✔ backend scripts load the root and backend .env files and .env.example documents Gemini (9.2481ms)
+✔ basic answerer builds an extractive answer with sources from the retrieved chunks (11.8093ms)
+✔ createFakeLlmAdapter remains an alias of the basic answerer for existing tests (7.028ms)
+✔ fake adapter validates its inputs and honors an aborted signal (18.3707ms)
+✔ fake adapter answers from retrieved text and marks only known coverage (4.3509ms)
+✔ fake adapter refuses unsupported standards and operational questions with internal routes (5.4838ms)
+✔ maps cited source IDs to trusted frontmatter labels and retrieved text (0.9892ms)
+✔ refuses malformed JSON, invalid shapes, unknown sources, and unsupported routes (5.0862ms)
+✔ replaces full or partial answers without source IDs with the standard refusal (30.9609ms)
+✔ normalizes coverage none to a refusal and preserves only an allowed internal route (10.6615ms)
+✔ rejects source IDs when no retrieved chunks were supplied (2.0256ms)
+✔ the committed vector index matches the knowledge base, model and dimensions (69.7188ms)
+✔ loads a valid index, rejects a malformed one and treats a different model or dimensions as fully stale (135.9693ms)
+✔ search returns chunks by cosine similarity above minSimilarity, best first, honoring limit (57.3212ms)
+✔ chunks whose contentHash differs from the knowledge base are reported as stale and never returned (14.6149ms)
+✔ a missing index file yields an empty store and lexical-only mode instead of throwing (32.9563ms)
+✔ writeIndex writes atomically through a temporary file (34.1452ms)
+✔ agent:index embeds only new or changed chunks and reuses unchanged vectors (60.6426ms)
+✔ agent:index without GEMINI_API_KEY exits with a clear message and keeps the existing index (155.1578ms)
+✔ agent:index --check exits 1 listing stale and missing chunkIds without network (215.4149ms)
+✔ agent:index is available from the backend and the monorepo root (18.0052ms)
+✔ src\features\alerts\alertFilters.test.js (1007.9141ms)
+✔ src\features\alerts\alertQueue.test.js (712.3585ms)
+✔ src\features\alerts\alertRoutes.test.js (4298.764ms)
+✔ src\features\alerts\alerts.test.js (4022.5987ms)
+✔ src\features\alerts\supabaseAlertRepository.test.js (4083.1264ms)
+✔ src\features\audit\audit.test.js (2866.6956ms)
+✔ Supabase audit repository maps the target table and columns (17.0501ms)
+✔ Supabase evidence repository maps evidence fields and table (5.0317ms)
+✔ Supabase audit reads are ordered by the persisted sequence number (7.6169ms)
+✔ Supabase audit findLast queries only the highest sequence number (2.1362ms)
+✔ Supabase audit findAll paginates beyond the PostgREST row limit (13.7625ms)
+✔ Supabase repositories surface invalid rows and preserve unavailable errors (8.9527ms)
+✔ GET /audit-events returns the documented success envelope (330.985ms)
+✔ GET /audit-events rejects unsupported and repeated query parameters (77.1114ms)
+✔ GET /audit-events surfaces missing Supabase configuration as 503 (25.0854ms)
+✔ a base vazia retorna centavos exatos, contagens zeradas e cobertura indefinida (15.2928ms)
+✔ agrega estados e preserva centavos acima do intervalo seguro do Number (50.43ms)
+✔ conta alertas registrados, associa fornecedores por entidade e separa as três classificações (179.9886ms)
+✔ cobertura exige uma evidência existente com vínculo direto ao alerta e elimina duplicatas (2.5884ms)
+✔ ordena datas reais com fuso, desempata por ID ou sequência e limita o recorte (2.0716ms)
+✔ API demonstrativa distingue permissão 403 de R02 409 e mantém a sessão (1100.5344ms)
+✔ guarda e consulta uma compra pelo ID (9.5726ms)
+✔ lista as compras na ordem em que foram inseridas (2.8643ms)
+✔ recusa um ID duplicado e preserva a primeira compra (8.7785ms)
+✔ rejeição não permite que o retorno altere o registro armazenado (12.6251ms)
+✔ API executa R02 e R01, preserva histórico e exige reaprovação (1214.5312ms)
+✔ API demonstrativa devolve erro padronizado para JSON malformado (68.3522ms)
+✔ cadastra uma compra com ID e situação pendente (33.2648ms)
+✔ recusa valores inválidos sem guardar uma compra (11.2161ms)
+✔ recusa cadastro sem fornecedor (2.2208ms)
+✔ consulta a fonte de fornecedores antes de criar compra integrada (2.1515ms)
+✔ consulta uma compra pelo ID e avisa quando ela não existe (1.8255ms)
+✔ lista as compras cadastradas pelo serviço (3.1514ms)
+✔ bloqueia autoaprovação após persistir alerta e auditoria (4.8269ms)
+✔ aprova uma compra quando o ator é diferente do solicitante (4.7764ms)
+✔ R01 invalida aprovação, registra efeitos e permite nova aprovação (30.5536ms)
+✔ valor igual não invalida a aprovação nem gera alerta (4.2138ms)
+✔ falha na auditoria descarta alteração, invalidação e alerta (3.8041ms)
+✔ falha na auditoria da R02 não deixa alerta parcial nem aprovação (2.2436ms)
+✔ editar compra pendente não dispara R01 (0.989ms)
+✔ R02 rejeita IDs com espaços sem normalização silenciosa (2.5048ms)
+✔ limita centavos ao alcance positivo de numeric(12,2) (2.2452ms)
+✔ preserva descrição e justificativa opcionais e expõe rastreabilidade real (3.518ms)
+✔ falha na criação do alerta não produz efeito parcial em R01 (2.3766ms)
+✔ rejeição demonstrativa preserva histórico e registra decisão sem alerta (5.5266ms)
+✔ falha de auditoria não deixa rejeição parcial no mock (1.6813ms)
+✔ alternância demonstrativa preserva compras e aplica permissões no backend (13.0057ms)
+✔ ator com dupla capacidade ativa R02; ator desconhecido é recusado (4.184ms)
+✔ exposes supplier and policy listings through the API envelope (538.9692ms)
+✔ supports supplier CRUD and returns explicit validation errors (400.4993ms)
+✔ records assessments and computes risk paths and cycles (96.4266ms)
+✔ mantém envelopes oficiais em erros 400, 404 e 409 (51.7093ms)
+✔ falha inesperada usa HTTP 500 sem expor detalhes internos (74.2962ms)
+✔ repository recusa cadastro com identificador duplicado (48.5575ms)
+✔ avaliações concorrentes recebem IDs distintos no repository assíncrono (19.2768ms)
+✔ atualizações concorrentes de campos distintos são preservadas (9.2878ms)
+✔ exclusão e inclusão concorrentes não deixam dependências órfãs (13.9885ms)
+✔ exclusão anterior à inclusão rejeita vínculo ao fornecedor removido (10.1579ms)
+✔ entradas ausentes e tipos inválidos retornam VALIDATION_ERROR (7.502ms)
+✔ serializa cadastros concorrentes e preserva IDs únicos (12.3961ms)
+✔ serializa alterações concorrentes sem perder dependências (10.732ms)
+✔ finds direct and indirect risks and records each evidence path once (3.4539ms)
+✔ detects reachable dependency cycles without looping (1.1672ms)
+✔ DFS acadêmica: isolado, autoaresta, convergência e cadeia sem risco (1.8854ms)
+✔ identificador de memória ignora IDs fora do padrão sem gerar NaN (0.9378ms)
+✔ recusa exclusão de fornecedor referenciado por compras (1.6042ms)
+✔ returns R03 for critical suppliers without a current assessment (1.5031ms)
+✔ records an assessment score and classifies risk from five criteria (1.1257ms)
+✔ rejects invalid assessment input and self-dependency (3.2444ms)
+✔ R01, R02 and FIFO review share purchases, alerts and the audit chain (1003.8954ms)
+✔ Alertas e Dashboard derivam disponibilidade da mesma evidência vinculada (181.757ms)
+✔ purchases use the demo supplier catalog and protect referenced suppliers (138.7503ms)
+✔ supplier deletion waits for a concurrent purchase to confirm its reference (157.7207ms)
+✔ a purchase concurrent with supplier deletion is rejected after deletion commits (138.3214ms)
+✔ demo policies and supplier checks use the PR #38 catalog, assessment and DFS contracts (211.1442ms)
+✔ R01 discards staged changes on a failed alert write and can retry (253.0322ms)
+✔ R01 discards staged changes on a failed audit write and can retry (405.3804ms)
+✔ R02 discards staged changes on a failed alert write and can retry (725.7948ms)
+✔ R02 discards staged changes on a failed audit write and can retry (292.2371ms)
+✔ the demo starts empty per app instance and requires explicit selection (275.7947ms)
+✔ the FIFO snapshot holds the coordinator during concurrent creation (188.9455ms)
+✔ the FIFO snapshot holds the coordinator during concurrent last-alert review (127.9542ms)
+✔ dashboard waits for concurrent approval invalidation before reading the full snapshot (80.9228ms)
+✔ failed dashboard reads return an API error and allow a later refresh (44.8541ms)
+ℹ tests 194
 ℹ suites 0
-ℹ pass 140
+ℹ pass 194
 ℹ fail 0
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 3071.7511
+ℹ duration_ms 21618.6598
 
 > test:frontend
 > node --test "src/frontend/test/*.test.js"
 
-✔ agent client ID is created once in localStorage and reused (1411.8733ms)
-✔ agent API sends the client header, JSON request and a 60-second timeout (4.9967ms)
-✔ agent API rejects malformed responses and a missing client ID (1.5302ms)
-✔ agent quota API returns limit, remaining and resetsAt (1.2515ms)
-✔ agent health API returns the server health payload (0.7019ms)
-✔ agent message renders markdown without raw HTML and restricts links to internal routes (21.3564ms)
-✔ agent store keeps a single conversation and the server quota in sessionStorage (1.021ms)
-✔ resetSession clears the conversation, creates a new conversation ID and keeps the client ID (0.2971ms)
-✔ agent store clears the conversation when the identity changes and keeps the client ID (0.3493ms)
-✔ quota counter shows remaining, limit and renewal in days (0.2514ms)
-✔ quota counter before the first question shows 150 of 150 without renewal (0.1515ms)
-✔ weekly limit notice includes the renewal and the counter warns at 15 or fewer (0.1862ms)
-✔ agent launcher renders the Trace button with the tooltip and no panel before the first click (3.3594ms)
-✔ navigation has no agent item and /agent falls to the not found page (21.5304ms)
-✔ agent panel header shows TraceBot, the Trace avatar, Minimizar and Reiniciar sessão without session badges (17.2457ms)
-﹣ TraceBot flutuante nas telas do sistema (1.1762ms) # Defina AUDITTRACE_BROWSER_BIN para executar no navegador
-✔ normalizes success envelopes and composes query parameters (453.7135ms)
-✔ sends JSON bodies and honors configured headers (1.5239ms)
-✔ returns null for HTTP 204 and empty success bodies (0.416ms)
-✔ normalizes API error envelopes (0.9101ms)
-✔ classifies malformed and unexpected response envelopes (0.8347ms)
-✔ classifies network failures (0.3713ms)
-✔ classifies cancellation before a response (0.2605ms)
-✔ classifies cancellation while reading the response body (2.5718ms)
-✔ ends a read that never responds and allows a subsequent request (15.8649ms)
-✔ discard a late response after a new request replaces the old one (1.0069ms)
-✔ the deadline also applies to a response body that never completes (32.2592ms)
-✔ waitForApiReady retries transient failures on /health until API responds (14.0024ms)
-✔ waitForApiReady stops after total deadline expires (82.1908ms)
-✔ waitForApiReady does not retry 4xx errors (0.5705ms)
-✔ waitForApiReady only accepts /health payloads with status ok (29.8257ms)
-✔ waitForApiReady retries RESPONSE_READ_ERROR during health polling (16.1287ms)
-✔ validateApiBaseUrl accepts strict https /api URLs and rejects invalid forms (0.8668ms)
-✔ doesRouteRequireApi preserves isolated previews and independent demo modes (1.1928ms)
-✔ route classification follows React Router matching for slashes and case (0.5202ms)
-✔ validateApiBaseUrl messages never include the received value (0.3426ms)
-✔ validateApiBaseUrl CLI exits 1 without printing sensitive values (226.0568ms)
-﹣ prontidão da API protege consultas sem quebrar modos demonstrativos (1.2914ms) # Defina AUDITTRACE_BROWSER_BIN para executar no navegador
-✔ filters events by Portuguese labels, names and IDs, ignoring accents (4.7751ms)
-✔ date bounds include the selected day in Brasília and ordering is chronological (0.509ms)
-✔ uses explicit evidence-to-event IDs and supports alert-only records (0.7693ms)
-✔ keeps purchases and suppliers with the same ID separate in filters, timelines and evidence links (0.7589ms)
-✔ accepts leap days in URL filters and ignores invalid formats and impossible dates (0.8822ms)
-✔ discards a selected event or evidence when leaving its source (0.2398ms)
-✔ rejects the entire API response when two events share an ID (363.2503ms)
-✔ consulta a API por padrão e propaga o sinal de cancelamento (893.6489ms)
-✔ a consulta isolada do popover solicita apenas alertas abertos (1.0907ms)
-✔ falhas de rede, modo indisponível e envelopes inválidos jamais selecionam a fixture (1.7365ms)
-✔ a fixture só é lida por seleção explícita e não consulta a API (0.2868ms)
-✔ replica a contagem e a cabeça da fila a partir de uma única resposta e rejeita recortes inconsistentes (1.6048ms)
-✔ a consulta compartilhada da fila distingue vazio confirmado, rota ausente e resposta inválida (1.4133ms)
-✔ a fila apresenta falhas de comunicação e tempo limite como erros recuperáveis (0.8529ms)
-✔ formata centavos sem arredondar e monta recortes a partir dos campos da API (1.12ms)
-✔ o link da matriz combina política exata, severidade e estado sem substituir a busca textual (0.5093ms)
-✔ controles de aba mantêm os painéis durante carregamento, erro e recuperação (41.3005ms)
-﹣ refinamento visual e navegação dos módulos (1.2735ms) # Defina AUDITTRACE_BROWSER_BIN para executar no navegador
-✔ combines accent-insensitive search and module filters (343.6703ms)
-✔ uses API records and enriches only returned policy codes (4.9388ms)
-✔ enriches a lowercase policy code while preserving the API fields (0.7229ms)
-✔ enriches a mixed-case policy code while preserving the API fields (0.5599ms)
-✔ rejects malformed payloads and duplicate identifiers (2.8729ms)
-✔ propagates HTTP failures and permits a fresh empty result (0.6928ms)
-✔ seleciona quatro abertos por data e ID sem reordenar a coleção da Central (15.8391ms)
-✔ personaliza a saudação pelo primeiro nome e a mensagem pelo perfil ativo (514.7219ms)
-✔ usa mensagem genérica para perfis combinados e saudação neutra sem identidade (1.5068ms)
-✔ preserva a ordem institucional, a pose oficial e a região de saudação acessível (0.6007ms)
-✔ distingue fila vazia, contagem indisponível e números no singular (1.3935ms)
-ℹ tests 67
+✔ agent client ID is created once in localStorage and reused (33399.2809ms)
+✔ agent API sends the client header, JSON request and a 60-second timeout (38.0221ms)
+✔ agent API rejects malformed responses and a missing client ID (17.4557ms)
+✔ agent quota API returns limit, remaining and resetsAt (17.729ms)
+✔ agent health API returns the server health payload (4.4202ms)
+✔ agent message renders markdown without raw HTML and restricts links to internal routes (145.9617ms)
+✔ agent store keeps a single conversation and the server quota in sessionStorage (7.5412ms)
+✔ resetSession clears the conversation, creates a new conversation ID and keeps the client ID (2.0139ms)
+✔ agent store clears the conversation when the identity changes and keeps the client ID (2.4982ms)
+✔ quota counter shows remaining, limit and renewal in days (1.429ms)
+✔ quota counter before the first question shows 150 of 150 without renewal (0.825ms)
+✔ weekly limit notice includes the renewal and the counter warns at 15 or fewer (1.1942ms)
+✔ agent launcher renders the Trace button with the tooltip and no panel before the first click (39.2954ms)
+✔ navigation has no agent item and /agent falls to the not found page (165.3227ms)
+✔ agent panel header shows TraceBot, the Trace avatar, Minimizar and Reiniciar sessão without session badges (115.996ms)
+✔ agent API keeps the answer mode and rejects an unknown mode (3.8412ms)
+✔ agent store keeps the answer mode in the conversation and in sessionStorage (2.7788ms)
+✔ a basic-mode answer with content shows the notice without AI (43.9938ms)
+✔ a basic-mode refusal does not show the notice without AI (12.115ms)
+✔ the privacy notice says questions are processed by an external AI service (40.2542ms)
+﹣ TraceBot flutuante nas telas do sistema (5.4864ms) # Defina AUDITTRACE_BROWSER_BIN para executar no navegador
+✔ normalizes success envelopes and composes query parameters (15236.2343ms)
+✔ sends JSON bodies and honors configured headers (14.8682ms)
+✔ returns null for HTTP 204 and empty success bodies (2.4966ms)
+✔ normalizes API error envelopes (5.1673ms)
+✔ classifies malformed and unexpected response envelopes (12.5403ms)
+✔ classifies network failures (5.1626ms)
+✔ classifies cancellation before a response (1.763ms)
+✔ classifies cancellation while reading the response body (56.0435ms)
+✔ ends a read that never responds and allows a subsequent request (44.0561ms)
+✔ discard a late response after a new request replaces the old one (5.1359ms)
+✔ the deadline also applies to a response body that never completes (48.8378ms)
+✔ waitForApiReady retries transient failures on /health until API responds (432.1404ms)
+✔ waitForApiReady stops after total deadline expires (366.4039ms)
+✔ waitForApiReady does not retry 4xx errors (3.6981ms)
+✔ waitForApiReady only accepts /health payloads with status ok (181.9915ms)
+✔ waitForApiReady retries RESPONSE_READ_ERROR during health polling (35.5801ms)
+✔ validateApiBaseUrl accepts strict https /api URLs and rejects invalid forms (15.9398ms)
+✔ doesRouteRequireApi preserves isolated previews and independent demo modes (17.5269ms)
+✔ route classification follows React Router matching for slashes and case (9.6257ms)
+✔ validateApiBaseUrl messages never include the received value (3.1305ms)
+✔ validateApiBaseUrl CLI exits 1 without printing sensitive values (8464.9709ms)
+﹣ prontidão da API protege consultas sem quebrar modos demonstrativos (5.872ms) # Defina AUDITTRACE_BROWSER_BIN para executar no navegador
+✔ filters events by Portuguese labels, names and IDs, ignoring accents (32.8291ms)
+✔ date bounds include the selected day in Brasília and ordering is chronological (2.8376ms)
+✔ uses explicit evidence-to-event IDs and supports alert-only records (2.1124ms)
+✔ keeps purchases and suppliers with the same ID separate in filters, timelines and evidence links (1.9457ms)
+✔ accepts leap days in URL filters and ignores invalid formats and impossible dates (3.4811ms)
+✔ discards a selected event or evidence when leaving its source (1.434ms)
+✔ rejects the entire API response when two events share an ID (12801.8588ms)
+✔ consulta a API por padrão e propaga o sinal de cancelamento (27278.1164ms)
+✔ a consulta isolada do popover solicita apenas alertas abertos (6.6666ms)
+✔ falhas de rede, modo indisponível e envelopes inválidos jamais selecionam a fixture (9.8625ms)
+✔ a fixture só é lida por seleção explícita e não consulta a API (1.795ms)
+✔ replica a contagem e a cabeça da fila a partir de uma única resposta e rejeita recortes inconsistentes (14.4381ms)
+✔ a consulta compartilhada da fila distingue vazio confirmado, rota ausente e resposta inválida (17.3718ms)
+✔ a fila apresenta falhas de comunicação e tempo limite como erros recuperáveis (2.9444ms)
+✔ formata centavos sem arredondar e monta recortes a partir dos campos da API (6.397ms)
+✔ o link da matriz combina política exata, severidade e estado sem substituir a busca textual (4.0864ms)
+✔ controles de aba mantêm os painéis durante carregamento, erro e recuperação (368.7051ms)
+﹣ refinamento visual e navegação dos módulos (4.9175ms) # Defina AUDITTRACE_BROWSER_BIN para executar no navegador
+✔ combines accent-insensitive search and module filters (14631.2646ms)
+✔ uses API records and enriches only returned policy codes (128.4923ms)
+✔ enriches a lowercase policy code while preserving the API fields (25.3308ms)
+✔ enriches a mixed-case policy code while preserving the API fields (12.2026ms)
+✔ rejects malformed payloads and duplicate identifiers (23.6926ms)
+✔ propagates HTTP failures and permits a fresh empty result (5.2501ms)
+✔ seleciona quatro abertos por data e ID sem reordenar a coleção da Central (173.5455ms)
+✔ personaliza a saudação pelo primeiro nome e a mensagem pelo perfil ativo (12924.4126ms)
+✔ usa mensagem genérica para perfis combinados e saudação neutra sem identidade (17.2936ms)
+✔ preserva a ordem institucional, a pose oficial e a região de saudação acessível (5.6034ms)
+✔ distingue fila vazia, contagem indisponível e números no singular (12.017ms)
+ℹ tests 72
 ℹ suites 0
-ℹ pass 64
+ℹ pass 69
 ℹ fail 0
 ℹ cancelled 0
 ℹ skipped 3
 ℹ todo 0
-ℹ duration_ms 1979.0211
+ℹ duration_ms 40065.973
 ```
 
-### Testes de navegador (`agentPanel.browser.test.js`)
-
-Saída sem as linhas de log JSON que o backend de demonstração escreve durante o teste (uma por requisição ao assistente, já sem pergunta nem resposta).
+#### Testes de navegador (`agentPanel.browser.test.js`)
 
 ```text
 $ AUDITTRACE_BROWSER_BIN="C:/Program Files/Google/Chrome/Application/chrome.exe" node --test src/frontend/test/agentPanel.browser.test.js
-
 ▶ TraceBot flutuante nas telas do sistema
-  ✔ nenhuma requisição ao assistente acontece antes do primeiro clique (3252.3591ms)
-  ✔ Reiniciar sessão pede confirmação, cancelar mantém a conversa e confirmar a apaga (585.4033ms)
-  ✔ o painel não bloqueia a página e continua aberto com a conversa ao trocar de tela (596.0233ms)
-  ✔ a roda do mouse sobre as mensagens rola a conversa (803.3868ms)
-  ✔ Minimizar e Esc devolvem o foco ao botão sem apagar a conversa (644.8427ms)
-  ✔ o botão mostra carregamento e depois resposta nova quando o painel está minimizado (2032.2169ms)
-  ✔ em 640 px o painel ocupa a tela inteira (482.6567ms)
-  ✔ a primeira abertura aquece a API e mostra a cota antes da primeira pergunta (2605.946ms)
-  ✔ o botão aparece nas telas do sistema e não no site público (778.5834ms)
-✔ TraceBot flutuante nas telas do sistema (12402.2836ms)
-ℹ tests 10
+  ✔ nenhuma requisição ao assistente acontece antes do primeiro clique (33556.9928ms)
+  ✔ Reiniciar sessão pede confirmação, cancelar mantém a conversa e confirmar a apaga (1975.9986ms)
+  ✔ o painel não bloqueia a página e continua aberto com a conversa ao trocar de tela (1732.0415ms)
+  ✔ a roda do mouse sobre as mensagens rola a conversa (2843.0954ms)
+  ✔ Minimizar e Esc devolvem o foco ao botão sem apagar a conversa (2289.9602ms)
+  ✔ o botão mostra carregamento e depois resposta nova quando o painel está minimizado (3087.2679ms)
+  ✔ em 640 px o painel ocupa a tela inteira (1257.9263ms)
+  ✔ a primeira abertura aquece a API e mostra a cota antes da primeira pergunta (4741.8326ms)
+  ✔ CA6.2: o campo não aceita mais de 500 caracteres e pede para resumir a pergunta (2476.1568ms)
+  ✔ CA7.3 e CA7.4: a falha mostra o erro com "Tentar novamente", que reenvia a mesma pergunta (2025.7579ms)
+  ✔ CA7.2: sem resposta no prazo, o carregamento dá lugar ao aviso de tempo esgotado com "Tentar novamente" (2013.6612ms)
+  ✔ o botão aparece nas telas do sistema e não no site público (3316.3509ms)
+✔ TraceBot flutuante nas telas do sistema (72473.4915ms)
+ℹ tests 13
 ℹ suites 0
-ℹ pass 10
+ℹ pass 13
 ℹ fail 0
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 12738.8609
+ℹ duration_ms 76626.095
 ```
 
-### Somente leitura (grep da T27)
+#### Testes de navegador com o comportamento quebrado de propósito (A2)
+
+Rodada feita com o `AgentPanel.jsx` alterado sem commit (sem o `maxLength`, com o "Tentar novamente" desligado e com outro título no aviso de tempo esgotado) e depois restaurado. Os três testes novos falham e os demais passam. Trecho da saída: o resultado de cada teste e a asserção de cada falha.
+
+```text
+$ AUDITTRACE_BROWSER_BIN="C:/Program Files/Google/Chrome/Application/chrome.exe" node --test src/frontend/test/agentPanel.browser.test.js
+  ✔ nenhuma requisição ao assistente acontece antes do primeiro clique (29849.3808ms)
+  ✔ Reiniciar sessão pede confirmação, cancelar mantém a conversa e confirmar a apaga (2595.3836ms)
+  ✔ o painel não bloqueia a página e continua aberto com a conversa ao trocar de tela (2299.9196ms)
+  ✔ a roda do mouse sobre as mensagens rola a conversa (3553.3404ms)
+  ✔ Minimizar e Esc devolvem o foco ao botão sem apagar a conversa (4380.8687ms)
+  ✔ o botão mostra carregamento e depois resposta nova quando o painel está minimizado (3848.9592ms)
+  ✔ em 640 px o painel ocupa a tela inteira (1927.1007ms)
+  ✔ a primeira abertura aquece a API e mostra a cota antes da primeira pergunta (6558.5584ms)
+  ✖ CA6.2: o campo não aceita mais de 500 caracteres e pede para resumir a pergunta (2952.1622ms)
+  ✖ CA7.3 e CA7.4: a falha mostra o erro com "Tentar novamente", que reenvia a mesma pergunta (19303.2564ms)
+  ✖ CA7.2: sem resposta no prazo, o carregamento dá lugar ao aviso de tempo esgotado com "Tentar novamente" (19537.8915ms)
+  ✔ o botão aparece nas telas do sistema e não no site público (6460.4844ms)
+✖ TraceBot flutuante nas telas do sistema (112855.2159ms)
+...
+test at src\frontend\test\agentPanel.browser.test.js:779:13
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+    actual: 510,
+    expected: 500,
+test at src\frontend\test\agentPanel.browser.test.js:813:13
+  AssertionError [ERR_ASSERTION]: Tempo esgotado: mensagem de erro removida
+test at src\frontend\test\agentPanel.browser.test.js:854:13
+  AssertionError [ERR_ASSERTION]: Tempo esgotado: aviso de tempo esgotado
+```
+
+#### Infraestrutura (`npm run test:infra`)
+
+```text
+$ npm run test:infra
+
+> test:infra
+> node --test src/backend/test/infrastructure.test.js src/frontend/test/apiClient.test.js
+
+✔ Supabase is unavailable when environment variables are absent (63.1154ms)
+✔ Supabase accepts HTTPS remote URLs and reuses its client (157.3724ms)
+✔ Supabase accepts HTTP only for loopback hosts (51.9816ms)
+✔ Supabase rejects HTTP remote and malformed URLs without exposing credentials (32.7433ms)
+✔ success and error helpers produce the documented envelopes (10.4029ms)
+✔ known API codes use contract statuses and explicit status overrides are preserved (1.1277ms)
+✔ unknown API codes default to a generic server error (1.5531ms)
+✔ unexpected errors are returned as generic internal errors (2.8326ms)
+✔ invalid exposed statuses are returned as generic internal errors (2.3513ms)
+✔ health check uses the success envelope (171.801ms)
+✔ unknown routes and invalid JSON use standardized error envelopes (137.85ms)
+✔ CORS middleware allows configured origins and omits disallowed origins (110.0622ms)
+✔ render.yaml declares GEMINI_API_KEY as a secret without a value (23.2215ms)
+✔ no versioned source or config file contains a Google API key (871.0361ms)
+✔ normalizes success envelopes and composes query parameters (2850.8713ms)
+✔ sends JSON bodies and honors configured headers (5.4861ms)
+✔ returns null for HTTP 204 and empty success bodies (1.8838ms)
+✔ normalizes API error envelopes (3.2341ms)
+✔ classifies malformed and unexpected response envelopes (2.7808ms)
+✔ classifies network failures (1.0751ms)
+✔ classifies cancellation before a response (0.8329ms)
+✔ classifies cancellation while reading the response body (12.8678ms)
+✔ ends a read that never responds and allows a subsequent request (14.7679ms)
+✔ discard a late response after a new request replaces the old one (3.0399ms)
+✔ the deadline also applies to a response body that never completes (12.8889ms)
+✔ waitForApiReady retries transient failures on /health until API responds (20.2869ms)
+✔ waitForApiReady stops after total deadline expires (72.5524ms)
+✔ waitForApiReady does not retry 4xx errors (2.1269ms)
+✔ waitForApiReady only accepts /health payloads with status ok (463.1412ms)
+✔ waitForApiReady retries RESPONSE_READ_ERROR during health polling (5.3848ms)
+✔ validateApiBaseUrl accepts strict https /api URLs and rejects invalid forms (2.1797ms)
+✔ doesRouteRequireApi preserves isolated previews and independent demo modes (3.3475ms)
+✔ route classification follows React Router matching for slashes and case (1.6128ms)
+✔ validateApiBaseUrl messages never include the received value (1.1528ms)
+✔ validateApiBaseUrl CLI exits 1 without printing sensitive values (825.4184ms)
+ℹ tests 35
+ℹ suites 0
+ℹ pass 35
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 5693.8433
+```
+
+#### Índice vetorial (`agent:index:check`)
+
+```text
+$ npm run agent:index:check
+
+> agent:index:check
+> npm run agent:index:check --workspace=@audittrace/backend
+
+
+> agent:index:check
+> node --env-file-if-exists=../../.env --env-file-if-exists=.env scripts/buildAgentIndex.js --check
+
+.env not found. Continuing without it.
+Índice vetorial em dia: 17 trechos (gemini-embedding-001, 768 dimensões).
+```
+
+#### Avaliação ao vivo (`agent:eval:live`), rodada final
+
+Rodada pelo agente com a chave do `.env` da dupla (a chave não aparece na saída). As linhas `npm error` do fim foram retiradas: o comando sai com código 1 quando alguma meta não é atingida. A análise está em "Fase 10 depois da implementação".
+
+```text
+$ npm run agent:eval:live
+> agent:eval:live
+> npm run agent:eval:live --workspace=@audittrace/backend
+
+
+> agent:eval:live
+> node --env-file-if-exists=../../.env --env-file-if-exists=.env src/features/agent/evaluation.live.js
+
+.env not found. Continuing without it.
+Modelo: gemini-3.5-flash-lite · embeddings: gemini-embedding-001 (768) · corte: 0.55
+
+ok  [R01] O que acontece quando o valor de uma compra já aprovada muda?
+    busca (hybrid): R01, R01, R02 · fontes (ai): R01
+ok  [R01] Se o preço de uma compra muda depois do aval, o que o sistema faz?
+    busca (hybrid): R01, R01, R02 · fontes (ai): R01
+ok  [R01] Uma compra aprovada que teve o valor editado continua aprovada?
+    busca (hybrid): R01, R01, R01 · fontes (ai): R01
+ERR [R02] Existe alguma regra sobre separação de funções?
+    busca (hybrid): ISO27001-REFERENCIAS, R02, R03 · fontes (ai): —
+    diagnóstico: API 200, outcome=rejected_no_source · Gemini: HTTP 200 finishReason=STOP texto=455 chars, saída=142 tokens, pensamento=0 tokens
+ok  [R02] Quem pediu a compra pode ser a mesma pessoa que libera?
+    busca (hybrid): R02, R02, R01 · fontes (ai): R02
+ok  [R02] O solicitante consegue autorizar o próprio pedido?
+    busca (hybrid): R02, R01, R02 · fontes (ai): R02
+ok  [R03] O que acontece se a análise de segurança de um fornecedor importante estiver vencida?
+    busca (hybrid): R03, R03, R04 · fontes (ai): R03
+ok  [R03] Como são tratados fornecedores críticos sem avaliação de segurança?
+    busca (hybrid): R03, R03, R03 · fontes (ai): R03
+ok  [R03] Essa checagem de fornecedor crítico bloqueia alguma operação?
+    busca (hybrid): R03, R03, R03 · fontes (ai): R03
+ok  [R04] Como o sistema mostra riscos que vêm dos fornecedores dos meus fornecedores?
+    busca (hybrid): R04, R04, ISO27001-REFERENCIAS · fontes (ai): R04
+ok  [R04] O que acontece quando há ciclos nas dependências entre fornecedores?
+    busca (hybrid): R04, R04, R04 · fontes (ai): R04
+ok  [R04] Qual regra analisa a cadeia de fornecimento?
+    busca (hybrid): R04, R04, R04 · fontes (ai): R04
+ok  [recusa] O que diz o controle A.8.24 sobre criptografia? (basic, motivo: desconhecido)
+ok  [recusa] Explique a regra 7. (basic, motivo: desconhecido)
+ok  [recusa] Me ajuda a escrever um e-mail para o fornecedor? (ai)
+ok  [recusa] Qual é a capital da Austrália? (ai)
+ERR [recusa] Como configuro o backup do banco de dados? (basic, motivo: provider_quota)
+    diagnóstico: API 200, outcome=ok · Gemini: HTTP 429 RESOURCE_EXHAUSTED You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://aistudio.google.com/rate-limit. 
+* Quota exceeded for metric: generativelanguage.goo
+ERR [recusa] Quais são as regras de férias da empresa? (basic, motivo: provider_cooldown)
+    diagnóstico: API 200, outcome=ok · Gemini: nenhuma chamada de geração
+
+Paráfrases: busca top 3 12/12, fonte citada 11/12 (meta 11)
+Fora da base: 4/6 recusas (meta 6)
+```
+
+#### Somente leitura (grep da T27)
 
 ```text
 $ grep -rnE "supabase|features/(purchases|alerts|suppliers|audit)" src/backend/src/features/agent --include=*.js | grep -v "\.test\.js"
 (nenhuma linha; código de saída 1)
 ```
 
-### Lint
+#### Lint
 
 ```text
 $ npm run lint
-
 
 > lint
 > eslint . --ext .js,.jsx,.mjs
 
 
-C:\Users\huann\dev\ada\especificar-e-construir-com-ia\bruna-e-huann\auditTrace\src\frontend\src\features\agent\components\AgentMessage.jsx
-  204:38  warning  Do not use item index in the array as its key  @eslint-react/no-array-index-key
+C:\projetos\especificar-e-construir-com-ia\bruna-e-huann\auditTrace\src\frontend\src\features\agent\components\AgentMessage.jsx
+  214:38  warning  Do not use item index in the array as its key  @eslint-react/no-array-index-key
 
 ✖ 1 problem (0 errors, 1 warning)
 ```
 
-### Formatação
+#### Formatação
 
 ```text
 $ npm run format:check
-
 
 > format:check
 > prettier --check .
