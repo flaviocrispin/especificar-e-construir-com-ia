@@ -227,3 +227,14 @@ Os testes da Parte 1 não mudam.
 * **Confirmação** (em `cli.py`): `Entrega registrada: #id [Matéria] Título, DD/MM às HH:MM`. A data ganha `/AAAA` quando o ano é diferente do ano do "agora" (protótipo, seção 5). Os avisos vêm um por linha, depois da confirmação.
 * **CLI:** lê o arquivo, registra, grava com `salvar` e confirma. Um arquivo ilegível ou uma `EntradaInvalida` não gravam nada.
   * **CA40:** os testes trocam `armazenamento.CAMINHO_PADRAO` por um arquivo temporário (`monkeypatch`), para nunca tocar no `prazos.json` real.
+
+## 8. Etapa D: Modo interativo
+
+* **Reaproveitar o `main`:** cada linha do prompt vira uma chamada a `main(opções_de_abertura + palavras)`. Assim, `ver`, `concluir` e `registrar` têm, por construção, a mesma saída, as mesmas mensagens e a mesma gravação dos comandos avulsos (CA-I2), e nenhuma regra é duplicada. `ver` vira a lista vazia de palavras (a visão).
+* **Opções de abertura:** `--arquivo`, `--agora` e `--debug` são remontadas a partir do que foi lido ao abrir o modo e repetidas em cada chamada. Sem `--agora`, cada comando lê o relógio na hora em que é digitado.
+* **Separar as palavras:** `shlex.split` (biblioteca padrão), que respeita as aspas. Aspas sem fechar levantam `ValueError`, que vira a mensagem do CA-I6.
+* **Comando desconhecido:** a primeira palavra é conferida antes de chamar o `main` (CA-I4). `interativo` dentro do prompt também é desconhecido, para não abrir um modo dentro do outro.
+* **Entrada injetável:** `main(argv, relogio, entrada=input)`. Os testes passam uma função que devolve as linhas de uma lista e levanta `EOFError` no fim, como o `input` faz.
+* **Encerrar (CA-I5):** `sair`, `EOFError` e `KeyboardInterrupt` encerram com código 0. Um `-h` digitado no prompt faz o argparse levantar `SystemExit`, que é capturado para o prompt continuar.
+* **Tela de abertura:** uma constante de texto em `prazos/tela.py`, porque a aplicação não pode depender da pasta `demo/`. O `demo/abertura.txt` continua com o roteiro da apresentação.
+* **Erros no prompt** saem na saída de erros, como fora dele. O código de saída de cada comando é ignorado; o do modo é sempre 0.

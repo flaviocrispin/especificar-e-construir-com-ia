@@ -33,6 +33,9 @@ A funcionalidade é entregue em três etapas, nesta ordem. **Cada etapa termina 
 | **A. Ver** | Abrir a visão no terminal, com ou sem "agora" fixo e arquivo de roteiro | CA14, CA26, CA-A1 a CA-A3, CA35, CA38 (parte), CA39, CA41, CA42 |
 | **B. Concluir** | Marcar uma entrega como concluída pelo número | CA29, CA30, CA31 |
 | **C. Registrar** | Registrar uma entrega nova, com confirmação e avisos | CA1, CA12, CA13, CA15 a CA25, CA32 a CA34, CA36, CA38 (resto), CA40 |
+| **D. Modo interativo** | Abrir uma tela de abertura e usar ver, concluir e registrar num prompt, sem repetir as opções | CA-I1 a CA-I6 |
+
+A Etapa D foi acrescentada pela dupla em 17/12/2026, depois das etapas A a C prontas, para a demonstração: a apresentação começa na tela de abertura e segue no prompt.
 
 ## 4. Regras que Valem para Todas as Etapas
 
@@ -43,6 +46,7 @@ A funcionalidade é entregue em três etapas, nesta ordem. **Cada etapa termina 
 | `python -m prazos` | mostra a visão (comando padrão) |
 | `python -m prazos concluir N` | conclui a entrega de número N |
 | `python -m prazos registrar MATÉRIA TÍTULO DATA [--hora HH:MM]` | registra uma entrega |
+| `python -m prazos interativo` | abre a tela de abertura e o prompt do modo interativo (Etapa D) |
 
 **Opções que valem em qualquer comando (H5):**
 
@@ -118,6 +122,23 @@ Em todos os critérios, **agora = 08/12/2026 às 10:00** (horário da Bahia), sa
 * **CA40:** **Dado** que o arquivo padrão tem as entregas #1 e #2, **Quando** uma entrega é registrada com `--arquivo demo.json`, **Então** ela é guardada em `demo.json`, e o arquivo padrão não muda.
 * **CA38 (parte C):** **Dado** qualquer arquivo, **Quando** ela registra sem a data (`registrar "Cálculo II" "Lista 3"`), **Então** a mensagem é "Faltou informar a data. Exemplos no README.", e o código é 2.
 * **CA35 (parte C):** **Dado** um arquivo corrompido, **Quando** ela registra uma entrega, **Então** aparece a mensagem do CA35 e o arquivo não é sobrescrito.
+
+### Etapa D. Modo interativo
+
+**Regras:**
+- `interativo` mostra a tela de abertura (o letreiro PRAZOS, o nome da aplicação, a pergunta "O que eu preciso entregar agora?", os três grupos e os comandos do modo) e depois o prompt `prazos> `.
+- No prompt, os comandos são `ver`, `concluir N`, `registrar MATÉRIA TÍTULO DATA [--hora HH:MM]` e `sair`. Cada um se comporta exatamente como o comando de mesmo nome fora do prompt: a mesma saída, as mesmas mensagens e a mesma gravação. `ver` mostra a visão.
+- As opções `--agora`, `--arquivo` e `--debug` digitadas ao abrir o modo valem para todos os comandos do prompt.
+- Um erro mostra a mensagem, e o prompt continua. Uma linha vazia não faz nada.
+- `sair`, o fim da entrada (Ctrl+Z e Enter no Windows, Ctrl+D no macOS e no Linux) ou Ctrl+C encerram o modo, sem erro técnico, com código 0.
+- O `interativo` é um modo para a demonstração, como o `--agora`. Por isso, a mensagem do CA38 (parte A) continua citando só registrar e concluir.
+
+* **CA-I1:** **Dado** qualquer arquivo, **Quando** a estudante abre o modo interativo, **Então** aparece a tela de abertura e, depois dela, o prompt `prazos> `.
+* **CA-I2:** **Dado** uma cópia do arquivo de roteiro e `--agora "08/12/2026 10:00"`, **Quando** ela digita no prompt os passos 1 a 5 da jornada (`ver`, `concluir 1`, `ver`, `registrar "Cálculo II" "Prova 2" 20/12` e `registrar "Física I" "Lista 5" 30/02/2026`), **Então** cada passo mostra o mesmo que o comando avulso, e o arquivo termina com a #1 concluída e a #7 registrada.
+* **CA-I3:** **Dado** as entregas #1 a #3, **Quando** ela digita `concluir 9` e depois `concluir 3`, **Então** aparece a mensagem do CA30, o prompt continua, e a #3 é concluída.
+* **CA-I4:** **Dado** qualquer arquivo, **Quando** ela digita `apagar 3` no prompt, **Então** a mensagem é `Comando desconhecido: "apagar". No modo interativo, os comandos são ver, concluir, registrar e sair.`, e o prompt continua.
+* **CA-I5:** **Dado** o modo aberto, **Quando** ela digita `sair`, ou a entrada termina, ou ela aperta Ctrl+C, **Então** o modo encerra com código 0, sem erro técnico.
+* **CA-I6:** **Dado** o modo aberto, **Quando** ela digita `registrar "Cálculo II Lista 3 12/12` (aspas sem fechar), **Então** a mensagem é "Não entendi o comando: faltou fechar as aspas.", nada é guardado, e o prompt continua.
 
 ## 6. Fora do Escopo
 

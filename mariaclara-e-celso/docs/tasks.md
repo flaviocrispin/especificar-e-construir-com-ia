@@ -334,6 +334,24 @@
   - **Ação:** Testar os passos 4 e 5 da jornada da SPEC-002, numa cópia do roteiro: `registrar "Cálculo II" "Prova 2" 20/12` dá a #7 com o aviso de 12 dias, e `registrar "Física I" "Lista 5" 30/02/2026` dá o erro do CA12. Os gabaritos são escritos à mão antes. No README, tirar o "Em construção".
   - **Commit:** `test: completa a jornada da demonstração com o registro (T30)`
 
+### Etapa D: Modo interativo
+
+- [ ] **T31 — Prompt com os comandos (CA-I2 a CA-I6)**
+  - **Arquivos:** `tests/test_interativo.py`, `prazos/cli.py`
+  - **Ação:** Testes com `main(..., entrada=linhas(...))`:
+    - a jornada dos passos 1 a 5 numa cópia do roteiro, com a saída igual à dos comandos avulsos e a #7 no arquivo (CA-I2);
+    - `concluir 9` e depois `concluir 3` (CA-I3);
+    - `apagar 3` e `interativo` dão a mensagem do CA-I4;
+    - `sair`, o fim da entrada e Ctrl+C dão código 0, sem traceback (CA-I5);
+    - aspas sem fechar dão a mensagem do CA-I6;
+    - a linha vazia e o `-h` não encerram o modo.
+  - **Commit:** `feat: adiciona o modo interativo (T31)`
+
+- [ ] **T32 — Tela de abertura (CA-I1) e README**
+  - **Arquivos:** `tests/test_interativo.py`, `prazos/tela.py`, `prazos/cli.py`, `README.md`
+  - **Ação:** A saída começa com a tela (letreiro, nome, pergunta, grupos e comandos), e o primeiro prompt vem depois dela. README: o modo interativo na demonstração.
+  - **Commit:** `feat: mostra a tela de abertura no modo interativo (T32)`
+
 ## Matriz de Rastreabilidade da Etapa A (critério -> tarefa)
 
 | Critério | Tarefa |
