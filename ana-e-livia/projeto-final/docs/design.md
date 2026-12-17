@@ -1,18 +1,25 @@
 # Design: Calculadora de Frete por Faixa de CEP e Peso
 
-Requisitos e critérios de aceite: ver [prd.md](prd.md).
+Requisitos e critérios de aceite: ver [prd.md](prd.md) e [spec.md](spec.md).
+Plano de implementação: [plano.md](plano.md) (variação A, escolhida) e
+[tarefas.md](tarefas.md).
 
 ## Contexto e escopo
 
 O frete hoje é um valor fixo configurado na loja, sem modelo de dados próprio.
 Este documento descreve como armazenar as tabelas de frete com vigência e
-histórico, como calcular o frete a partir delas e como o reajuste em lote e a simulação usam esse mesmo núcleo. O cadastro e a
-alteração de faixas são feitos apenas pelo formulário do painel; não há
-importação de arquivos.
+histórico, como calcular o frete a partir delas e como o reajuste em lote e a
+simulação usam esse mesmo núcleo. O cadastro e a alteração de faixas são
+feitos apenas pelo formulário do painel; não há importação de arquivos.
 
-Escopo: modelo de dados, serviço de cálculo, reajuste em lote e trilha de
-auditoria. A tela em que o cliente final vê o frete fica fora; ela
-consome o serviço de cálculo descrito aqui.
+As tabelas ficam num **arquivo JSON**, sem banco de dados, e o código é Python 3
+só com a biblioteca padrão (direção técnica do [plano](plano.md)).
+
+Escopo: modelo de dados, armazenamento, serviço de cálculo, reajuste em lote e
+trilha de auditoria. A tela em que o cliente final vê o frete fica fora; ela
+consome o serviço de cálculo descrito aqui. A API HTTP que expõe esses
+serviços também fica para depois (etapa 9 do plano): hoje eles são funções
+Python, chamadas diretamente.
 
 ## Objetivos
 
@@ -22,7 +29,7 @@ consome o serviço de cálculo descrito aqui.
   reprocessar dados.
 - Histórico obtido como consequência do modelo, não como um log paralelo que
   pode ficar fora de sincronia.
-- Cálculo com p95 abaixo de 200 ms.
+- Cálculo com p95 abaixo de 200 ms. Ainda não medido.
 
 ## Não objetivos
 
@@ -37,36 +44,47 @@ consome o serviço de cálculo descrito aqui.
 
 ### Modelo de dados: versões imutáveis
 
-Uma faixa não é editada no lugar. Cada criação, alteração ou exclusão insere
-uma **versão** nova:
+Uma faixa não é editada no lugar. Cada criação, alteração, substituição ou
+exclusão acrescenta uma **versão** nova à lista `versoes` do arquivo:
 
 ```
-modalidade(id, nome, fator_cubagem, ativa)
-
-faixa_versao(
-  id, modalidade_id, faixa_chave,          -- chave estável da faixa
-  cep_ini INT, cep_fim INT,                -- CEP normalizado para 8 dígitos
-  peso_ini_g INT, peso_fim_g INT,          -- gramas, evita erro de ponto flutuante
-  valor_centavos INT, prazo_dias_uteis INT,
-  vigente_desde TIMESTAMP,                 -- "agora" se não informado
-  registrado_em TIMESTAMP, seq BIGINT,     -- ordem global de escrita
-  prioridade BIGINT,                       -- seq do cadastro da faixa: decide a sobreposição
-  excluida BOOL,                           -- versão de exclusão
-  operacao,                                -- CRIACAO|ALTERACAO|SUBSTITUICAO|EXCLUSAO, para o histórico
-  autor_id, lote_id NULL                   -- preenchido se veio de reajuste em lote
-)
-
-lote_reajuste(
-  id, autor_id, modalidade_id,
-  regra JSON,                              -- {tipo: PERCENTUAL|VALOR|PRAZO, quantidade}
-  filtro JSON,                             -- faixas de CEP/peso usadas na seleção
-  vigente_desde TIMESTAMP,
-  faixas_alteradas INT, criado_em TIMESTAMP
-)
+{
+  "versao_esquema": 1,                       -- formato do arquivo, para migrações
+  "proximo_seq": 3,                          -- próximo seq a usar
+  "modalidades": [
+    {"id", "nome", "fator_cubagem", "ativa"}
+  ],
+  "versoes": [{
+    "seq",                                   -- ordem global de escrita; identifica a versão
+    "faixa_chave",                           -- chave estável da faixa, como "f1"
+    "modalidade",                            -- id da modalidade
+    "cep_ini", "cep_fim",                    -- CEP como inteiro de 8 dígitos
+    "peso_ini_g", "peso_fim_g",              -- gramas, evita erro de ponto flutuante
+    "valor_centavos", "prazo_dias",          -- prazo em dias úteis
+    "vigente_desde",                         -- ISO 8601 com fuso; "agora" se não informado
+    "registrado_em",                         -- ISO 8601 com fuso
+    "prioridade",                            -- seq do cadastro da faixa: decide a sobreposição
+    "excluida",                              -- versão de exclusão
+    "operacao",                              -- CRIACAO|ALTERACAO|SUBSTITUICAO|EXCLUSAO
+    "autor_id",
+    "lote_id"                                -- preenchido se veio de reajuste em lote
+  }],
+  "lotes": [{
+    "id", "autor_id", "modalidade",
+    "regra",                                 -- {"tipo": PERCENTUAL|VALOR|PRAZO, "quantidade"}
+    "filtro",                                -- faixas de CEP/peso usadas na seleção, ou null
+    "vigente_desde", "faixas_alteradas", "criado_em"
+  }]
+}
 ```
+
+Todos os números são inteiros. As datas ficam em texto ISO 8601 com o fuso
+(`2026-12-10T09:00:00-03:00`) e são lidas no fuso `America/Sao_Paulo`. O
+`seq` faz o papel do id da versão: é por ele que o aviso de faixa igual, a
+prévia do reajuste e a cotação apontam uma versão.
 
 A `faixa_chave` identifica a faixa entre versões e é gerada na criação pelo
-formulário. Alterações posteriores, individuais ou em lote, inserem versões
+formulário. Alterações posteriores, individuais ou em lote, acrescentam versões
 novas com a mesma chave.
 
 **Faixa igual a uma existente.** Numa modalidade, nunca valem ao mesmo
@@ -87,17 +105,17 @@ pôr a nova no lugar, sem tratamento especial:
 O cadastro tem duas etapas, como o reajuste em lote. `cadastrar` verifica
 se existe faixa igual (comparando com a versão mais recente de cada
 `faixa_chave` da modalidade, incluídas as agendadas) e, se existir, não
-grava: devolve a faixa encontrada para o aviso. O cadastro só grava a
-substituição quando recebe a confirmação com o id dessa faixa. Se, entre o
-aviso e a confirmação, a faixa igual mudar, a confirmação é recusada e o
-aviso é mostrado de novo. Para que dois cadastros simultâneos não criem
-duas chaves para a mesma faixa, a transação trava antes a linha da
-`modalidade` (`SELECT ... FOR UPDATE`), o que serializa as escritas de uma
-mesma modalidade. Os valores comparados são os já normalizados (CEP com 8
-dígitos, peso em gramas), de modo que "01000000" e "01000-000" ou "1" e
-"1,0" kg contam como iguais. Uma faixa excluída não conta. Hoje nenhuma
-operação muda os limites de uma faixa existente; se uma passar a mudar, a
-mesma verificação vale para ela.
+grava: devolve a faixa encontrada para o aviso, com o `seq` dessa versão. O
+cadastro só grava a substituição quando recebe a confirmação com esse `seq`.
+Se, entre o aviso e a confirmação, a faixa igual mudar, a confirmação é
+recusada (`Conflito`) e o aviso é mostrado de novo. Para que dois cadastros
+simultâneos não criem duas chaves para a mesma faixa, toda escrita acontece
+dentro do lock do arquivo (ver [Armazenamento](#armazenamento-em-arquivo-json)),
+e a verificação é refeita lá dentro. Os valores comparados são os já
+normalizados (CEP com 8 dígitos, peso em gramas), de modo que "01000000" e
+"01000-000" ou "1" e "1,0" kg contam como iguais. Uma faixa excluída não
+conta. Hoje nenhuma operação muda os limites de uma faixa existente; se uma
+passar a mudar, a mesma verificação vale para ela.
 
 **Prioridade na sobreposição.** Vale a faixa cadastrada por último (decisão
 no PRD). Cada versão guarda a `prioridade` da faixa: na criação e na
@@ -111,26 +129,68 @@ faixas diferentes.
 **Faixa vigente na data D** = para cada `faixa_chave`, a versão de maior `seq`
 com `vigente_desde <= D`, descartada se `excluida`. Isso cobre ao mesmo tempo
 o agendamento (versão futura ainda não aparece), a simulação em data futura
-(basta passar D) e o histórico (as próprias versões, em ordem de `seq`).
+(basta passar D) e o histórico (as próprias versões, em ordem de `seq`). É a
+única regra de vigência do código (`frete/vigencia.py`).
+
+### Armazenamento em arquivo JSON
+
+O estado inteiro fica em `dados/frete.json`, fora do git. Escolhemos um
+arquivo, e não um banco, pela direção técnica do projeto (sem dependências
+novas); o volume esperado, alguns milhares de faixas, cabe com folga em
+memória.
+
+- **Leitura:** o arquivo é carregado inteiro. Se ele ainda não existe, o
+  estado começa vazio. Um `versao_esquema` diferente de 1 é recusado
+  (`EsquemaDesconhecido`), para uma migração futura não ser lida errado.
+- **Gravação atômica:** o estado é escrito em `frete.json.tmp`, forçado para o
+  disco (`fsync`) e só então troca de lugar com o arquivo final
+  (`os.replace`). Se algo falhar antes da troca, o arquivo final continua como
+  estava e o `.tmp` é apagado.
+- **Uma escrita por vez:** toda escrita roda numa transação que pega um lock
+  exclusivo (`fcntl.flock`) em `dados/frete.lock`, relê o arquivo, aplica a
+  operação e grava. Esse lock faz o papel do `SELECT ... FOR UPDATE` de um
+  banco. Ele serializa as escritas de todas as modalidades, e não só da mesma,
+  o que é mais restritivo, mas suficiente para o volume de escritas do painel.
+  Se a operação levanta um erro, nada é gravado; se o estado não mudou (um
+  aviso de faixa igual, por exemplo), o arquivo não é regravado.
+- **Limite:** o `fcntl.flock` só serializa processos da mesma máquina e não
+  existe no Windows. Basta enquanto o armazenamento for um arquivo local; com
+  mais de um servidor, o armazenamento precisa mudar (ver
+  [Alternativas](#alternativas-consideradas)).
+
+A base de CEPs existentes, usada para validar o CEP no cálculo, é outro
+arquivo JSON com faixas `[inicial, final]` (`ceps.json`). A origem dos dados
+reais ainda está em aberto (decisão 3 do plano).
 
 ### Serviço de cálculo
 
-`calcular(cep, itens | peso+dimensões, data = agora) -> [Cotacao] | erro`
+`calcular(repo, ceps, cep, peso_real_g, dimensoes_cm, data) -> ResultadoCalculo`
 
-1. Valida e normaliza o CEP. A existência do CEP é verificada numa base de
-   CEPs local (atualizada periodicamente), não em serviço externo por chamada.
+1. Valida o formato do CEP e procura o CEP na base local de CEPs, sem serviço
+   externo por chamada. Se um dos dois falhar, a resposta pede um CEP válido.
 2. Calcula o peso considerado por modalidade: `max(peso_real, peso_cubado)`,
    com `fator_cubagem` na modalidade — assim o design atende tanto a resposta
-   "fator único" quanto "um por modalidade".
-3. Uma consulta por modalidade busca as faixas vigentes
-   com `cep_ini <= cep <= cep_fim` e `peso_ini < peso <= peso_fim`; na
-   sobreposição vence a de maior `prioridade`. Índice em
-   `(modalidade_id, cep_ini, cep_fim)`.
-4. Retorna cada cotação com `faixa_versao_id` e o peso usado, que a simulação
-   exibe e o checkout grava no pedido (rastreabilidade do valor cobrado).
+   "fator único" quanto "um por modalidade". O peso cubado é
+   `c × l × a / fator`, em gramas, arredondado para cima. O peso e as
+   dimensões chegam já somados para o pedido: como somar os itens ainda está
+   em aberto no PRD.
+3. Para cada modalidade ativa, percorre as faixas vigentes na data e fica com
+   as que têm `cep_ini <= cep <= cep_fim` e `peso_ini < peso <= peso_fim`; na
+   sobreposição vence a de maior `prioridade`. A varredura é linear, em
+   memória: para milhares de faixas, custa milissegundos, e um índice só entra
+   se uma medição mostrar necessidade.
+4. Retorna cada cotação com a versão usada (`seq`) e o peso usado, que a
+   simulação exibe e o checkout grava no pedido (rastreabilidade do valor
+   cobrado). Se nenhuma modalidade atender, a resposta traz a mensagem "Não
+   entregamos nessa região".
 
-As faixas vigentes de cada modalidade ficam em cache em memória, invalidado
-a cada escrita e na virada de `vigente_desde` da próxima versão agendada.
+A simulação (`simular`) só chama `calcular` e acrescenta o texto da faixa e a
+origem do peso (real ou cubado), sem repetir nenhuma regra.
+
+Hoje cada cálculo relê o arquivo. Se a medição de latência pedir, o plano
+prevê manter a cópia em memória e relê-la só quando a data de modificação do
+arquivo mudar. Como a data entra na consulta, a virada de uma vigência
+agendada não exige invalidar essa cópia.
 
 ### Indicação de sobreposição
 
@@ -148,15 +208,20 @@ modalidade marca, para cada faixa, uma de três situações:
   faixas de maior `prioridade` que se cruzam com ela, e cada célula precisa estar
   coberta por alguma delas.
 
+Como no protótipo, uma faixa sem efeito recebe só essa etiqueta; as outras
+podem valer sobre umas e ser substituídas em parte por outras ao mesmo tempo.
+Uma faixa com substituição por faixa igual agendada recebe também "Substituída
+em" seguida da data.
+
 Duas faixas se sobrepõem quando os intervalos de CEP e os de peso se cruzam.
 Só entram as faixas vigentes na data da consulta: uma versão com
 `vigente_desde` futuro não substitui nenhuma faixa antes dessa data.
 
-A verificação é feita na leitura, sobre as faixas já em cache, e não é
-gravada: o resultado muda sozinho quando uma faixa é
-alterada, excluída ou quando uma versão agendada entra em vigor. Ao salvar
-uma faixa, a resposta traz as faixas com que ela se sobrepõe e quais delas
-ficam sem efeito, para o aviso nomeá-las (critérios 1.4 e 1.7). Como não há
+A verificação é feita na leitura, sobre as faixas carregadas do arquivo, e não
+é gravada: o resultado muda sozinho quando uma faixa é alterada, excluída ou
+quando uma versão agendada entra em vigor. Ao salvar uma faixa, a resposta
+traz as faixas com que ela se sobrepõe e quais delas ficam sem efeito, na data
+de início da nova, para o aviso nomeá-las (critérios 1.4 e 1.7). Como não há
 painel de revisão, não existe consulta separada de sobreposições.
 
 ### Reajuste em lote
@@ -176,11 +241,12 @@ O fluxo tem duas chamadas:
    resposta lista essas faixas e o reajuste não pode ser confirmado. A
    resposta inclui o maior `seq` da modalidade no momento da prévia.
 2. `aplicar(...)` recebe a mesma entrada e o `seq` da prévia. Se a modalidade
-   recebeu alguma escrita depois da prévia, o reajuste é recusado e o lojista
-   precisa gerar uma prévia nova; assim o que é gravado é sempre o que ele
-   viu. Caso contrário, o serviço grava um `lote_reajuste` e uma versão nova
-   por faixa, todas com o mesmo `lote_id` e `vigente_desde`, numa única
-   transação: ou todas as faixas mudam, ou nenhuma.
+   recebeu alguma escrita depois da prévia, o reajuste é recusado
+   (`Conflito`) e o lojista precisa gerar uma prévia nova; assim o que é
+   gravado é sempre o que ele viu. Caso contrário, o serviço acrescenta um
+   lote em `lotes` e uma versão nova por faixa, todas com o mesmo `lote_id` e
+   `vigente_desde`, numa única gravação atômica do arquivo, dentro do lock: ou
+   todas as faixas mudam, ou nenhuma.
 
 Os cálculos usam apenas inteiros. O percentual é guardado em centésimos de
 ponto percentual (10% = 1000) e o resultado é arredondado para o centavo
@@ -189,11 +255,11 @@ exclui faixas.
 
 ### Histórico
 
-Consulta direta sobre `faixa_versao` (diff entre versão e sua anterior na mesma
-`faixa_chave`) e `lote_reajuste`, com filtros por modalidade, faixa de CEP e
+Consulta direta sobre `versoes` (diferença entre cada versão e a anterior na
+mesma `faixa_chave`) e `lotes`, com filtros por modalidade, faixa de CEP e
 período. Um reajuste em lote aparece como uma única entrada (autor, data,
 modalidade, regra e número de faixas), que se expande nas versões com o mesmo
-`lote_id`. Não existe tabela de log separada.
+`lote_id`. Não existe log separado.
 
 ## Alternativas consideradas
 
@@ -223,25 +289,38 @@ Escolhemos versões imutáveis porque um único mecanismo resolve vigência,
 sobreposição, simulação e histórico, e o volume esperado (milhares de faixas)
 não justifica a pré-computação da alternativa B.
 
+**Armazenamento.** A primeira versão deste design previa um banco relacional,
+com uma tabela por estrutura, `SELECT ... FOR UPDATE` e índice por CEP. A
+direção técnica do projeto trocou o banco por um arquivo JSON. O
+[plano](plano.md) comparou duas formas de guardar o JSON: versões imutáveis
+(variação A, escolhida, que mantém este modelo) e estado atual com log de
+eventos (variação B, parecida com a alternativa A acima). O modelo de versões
+não depende do arquivo: se o volume ou o número de servidores crescer, a
+mesma estrutura volta para um banco sem mudar as regras.
+
 ## Preocupações transversais
 
-**Segurança.** Toda escrita exige usuário autenticado do painel e grava
-`autor_id`; o modelo comporta perfis e aprovação depois sem migração.
-O reajuste em lote valida no servidor a regra e a seleção (a modalidade e as
-faixas precisam existir), e não confia na prévia enviada pelo navegador: os
-valores novos são recalculados em `aplicar`. O endpoint público de cálculo
-tem *rate limit* para evitar raspagem da tabela de preços.
+**Segurança.** Toda escrita grava `autor_id`; o modelo comporta perfis e
+aprovação depois sem migração. Hoje as funções recebem o `autor_id` de quem as
+chama: a autenticação do usuário do painel fica com a camada que vai expô-las
+(a API da etapa 9). O reajuste em lote valida a regra e a seleção (a
+modalidade e as faixas precisam existir) e não confia na prévia: os valores
+novos são recalculados em `aplicar`. Quando houver um endpoint público de
+cálculo, ele terá *rate limit* para evitar raspagem da tabela de preços.
 
 **Privacidade.** O CEP do cliente, combinado ao pedido, é dado pessoal (LGPD).
 Logs e métricas guardam apenas os 5 primeiros dígitos; o CEP completo fica só
-no pedido. O histórico guarda o identificador do usuário do painel; a política de retenção fica pendente.
+no pedido. O histórico guarda o identificador do usuário do painel; a política
+de retenção fica pendente. Por isso nada é apagado do arquivo.
 
-**Observabilidade.**
+**Observabilidade.** Entra junto com a API, quando o cálculo passar a ser
+chamado de fora:
 - Métricas: latência do cálculo (p50/p95) por modalidade; taxa de "Não
   entregamos nessa região" por prefixo de CEP (aponta buracos na tabela);
   faixas alteradas por reajuste em lote e reajustes recusados por escrita
   concorrente.
-- Logs estruturados com `trace_id` por cálculo, listando as
-  `faixa_versao_id` escolhidas e o peso considerado.
-- Alertas: salto de "Não entregamos" logo após uma alteração de faixas ou na virada de uma vigência agendada; variação do frete médio
-  cobrado acima de um limiar logo após um reajuste em lote entrar em vigor.
+- Logs estruturados com `trace_id` por cálculo, listando o `seq` das versões
+  escolhidas e o peso considerado.
+- Alertas: salto de "Não entregamos" logo após uma alteração de faixas ou na
+  virada de uma vigência agendada; variação do frete médio cobrado acima de um
+  limiar logo após um reajuste em lote entrar em vigor.
