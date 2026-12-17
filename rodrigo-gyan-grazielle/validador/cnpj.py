@@ -16,8 +16,12 @@ def _digito_verificador(digitos: str, pesos: tuple[int, ...]) -> str:
 
 
 def eh_valido(digitos: str) -> bool:
-    """Só aceita dígitos de 0 a 9 e confere os dois dígitos verificadores."""
+    """Exige 14 dígitos de 0 a 9, recusa sequência repetida e confere os dois dígitos verificadores."""
     if any(c not in _DIGITOS for c in digitos):
+        return False
+    if len(digitos) != 14:
+        return False
+    if len(set(digitos)) == 1:
         return False
     base = digitos[:12]
     primeiro = _digito_verificador(base, _PESOS_PRIMEIRO)

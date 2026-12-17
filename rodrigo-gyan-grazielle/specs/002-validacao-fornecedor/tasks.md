@@ -37,7 +37,7 @@
   - **Critério Green:** Implementar `normalizar` (só dígitos), o cálculo dos dígitos verificadores e `formatar` (só quando há 14 dígitos; caso contrário, devolve os dígitos como estão).
   - **Verificação:** `python -m pytest tests/test_cnpj.py -v`
 
-- [ ] **T03 — Rejeitar CNPJs inválidos (CA-03.2, CA-03.3, CA-03.4)**
+- [x] **T03 — Rejeitar CNPJs inválidos (CA-03.2, CA-03.3, CA-03.4)**
   - **Arquivos:** `tests/test_cnpj.py`, `validador/cnpj.py`
   - **Ação:** Casos parametrizados em que `eh_valido` devolve `False`:
     * `"12345678000100"` (dígitos verificadores errados);

@@ -31,6 +31,7 @@ Cada item responde três perguntas:
 - **[F2] Texto da causa de data inconsistente**, proposto pelo agente: a tarefa ficou bloqueada até o trio aprovar o texto no PRD (Critério 4.4), porque a constituição não aceita texto fora do PRD.
 - **[F2] Comparação exata com `ATIVA`:** mantida, porque a API usa maiúsculas. Fica como risco no `plan.md`, para conferir nas consultas reais.
 - **[Trio] Dependência `tzdata`:** aceita, porque o trio usa Windows e o `zoneinfo` falha sem ela. A decisão está registrada no design (commit `b4af6be`).
+- **[F2] T03 · guarda de tamanho:** o agente apontou que 13 ou 15 dígitos já davam False sem a guarda, por efeito da comparação dos verificadores. Pusemos a guarda explícita de 14 dígitos mesmo sem um Red só dela, para a regra do CA-03.4 ficar visível no código e não depender de como a comparação foi escrita; os casos de 13 e 15 dígitos já cobrem o comportamento.
 
 ## Evidência
 
