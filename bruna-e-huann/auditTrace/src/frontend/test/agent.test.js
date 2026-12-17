@@ -48,6 +48,7 @@ const originalLocalStorageDescriptor = Object.getOwnPropertyDescriptor(
 let vite
 let agentApi
 let agentClientId
+let quotaPresentation
 let agentStore
 let agentStoreFactory
 let identityStore
@@ -79,6 +80,9 @@ before(async () => {
   )
   agentClientId = await vite.ssrLoadModule(
     '/src/features/agent/services/agentClientId.js',
+  )
+  quotaPresentation = await vite.ssrLoadModule(
+    '/src/features/agent/quotaPresentation.js',
   )
   agentStoreFactory = await vite.ssrLoadModule(
     '/src/features/agent/storeFactory.js',
@@ -519,4 +523,74 @@ test('agent store clears the conversation when the identity changes and keeps th
   assert.equal(agentClientId.getAgentClientId(), clientId)
 
   identityStore.getState().selectActor(currentActorId)
+})
+
+const QUOTA_NOW = new Date('2026-12-18T12:00:00.000Z')
+
+test('quota counter shows remaining, limit and renewal in days', () => {
+  const { formatQuotaCounter } = quotaPresentation
+
+  assert.equal(
+    formatQuotaCounter({
+      remaining: 138,
+      limit: 150,
+      resetsAt: '2026-12-23T12:00:00.000Z',
+      now: QUOTA_NOW,
+    }),
+    '138 de 150 perguntas restantes nesta semana · renova em 5 dias',
+  )
+  // Uma fração de dia conta como um dia inteiro, no singular.
+  assert.equal(
+    formatQuotaCounter({
+      remaining: 3,
+      limit: 150,
+      resetsAt: '2026-12-18T20:00:00.000Z',
+      now: QUOTA_NOW,
+    }),
+    '3 de 150 perguntas restantes nesta semana · renova em 1 dia',
+  )
+})
+
+test('quota counter before the first question shows 150 of 150 without renewal', () => {
+  const { formatQuotaCounter } = quotaPresentation
+
+  assert.equal(
+    formatQuotaCounter({
+      remaining: 150,
+      limit: 150,
+      resetsAt: null,
+      now: QUOTA_NOW,
+    }),
+    '150 de 150 perguntas restantes nesta semana',
+  )
+  // Antes de a cota chegar do servidor, o número fica em aberto.
+  assert.equal(
+    formatQuotaCounter({ remaining: null, limit: 150, resetsAt: null }),
+    '— de 150 perguntas restantes nesta semana',
+  )
+  assert.equal(quotaPresentation.DEFAULT_WEEKLY_LIMIT, 150)
+})
+
+test('weekly limit notice includes the renewal and the counter warns at 15 or fewer', () => {
+  const { formatWeeklyLimitNotice, isQuotaWarning, QUOTA_WARNING_THRESHOLD } =
+    quotaPresentation
+
+  assert.equal(
+    formatWeeklyLimitNotice({
+      limit: 150,
+      resetsAt: '2026-12-21T09:00:00.000Z',
+      now: QUOTA_NOW,
+    }),
+    'Limite semanal de 150 perguntas atingido. Renova em 3 dias.',
+  )
+  assert.equal(
+    formatWeeklyLimitNotice({ limit: 150, resetsAt: null, now: QUOTA_NOW }),
+    'Limite semanal de 150 perguntas atingido.',
+  )
+
+  assert.equal(QUOTA_WARNING_THRESHOLD, 15)
+  assert.equal(isQuotaWarning(16), false)
+  assert.equal(isQuotaWarning(15), true)
+  assert.equal(isQuotaWarning(0), true)
+  assert.equal(isQuotaWarning(null), false)
 })
