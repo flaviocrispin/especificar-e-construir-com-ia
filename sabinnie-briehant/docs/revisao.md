@@ -1,6 +1,6 @@
 # Revisão — Radar de Aderência de Prospects com IA
 
-**Dupla:** Sabinnie e Briehant · **Período:** 14/12 a 16/12/2026
+**Dupla:** Sabinnie e Briehant · **Período:** 14/12 a 17/12/2026
 
 Este relatório registra as decisões que tomamos sobre o que o agente (Claude Code) propôs, e também sobre o que nós mesmas propusemos. Cada item responde a três perguntas: **o que foi proposto**, **o que decidimos** e **por quê**. Quando há, citamos o teste ou o commit.
 
@@ -16,6 +16,7 @@ Este relatório registra as decisões que tomamos sobre o que o agente (Claude C
 | Desempate | Score objetivo → capital social → menor CNPJ |
 | Documentação | PRD (premissa 10 e H8) alinhado à spec; códigos de situação da Receita registrados no `design.md` |
 | Busca por filtros | Spec primeiro, depois TDD. Relaxa filtros com aviso e nunca altera dados da empresa. Lista ampliada para 30 empresas |
+| Redesenho do teste de usabilidade | Mantivemos o visual e os cenários do redesenho, mas a lista e a busca passaram a ser as do código, com teste que roda a tela inteira |
 | Protótipo com resultado vazio | O protótipo tinha uma busca própria, sem relaxamento, com 18 empresas e só 6 UFs. Passou a usar a mesma lista e a mesma busca do código, com teste de paridade |
 
 ## Rejeitado
@@ -194,6 +195,21 @@ Este relatório registra as decisões que tomamos sobre o que o agente (Claude C
   - **Decidimos:** a classificação de porte da Receita tem só ME, EPP e Demais; o MEI é uma ME optante do Simei. Aceitamos "MEI", "Micro", "Pequena", "Médio/Grande" e semelhantes como sinônimos (R11).
   - **Ressalva:** filtrar "MEI" traz todas as ME, não só as optantes pelo MEI, porque a lista não tem esse dado.
 
+- **Redesenho do teste de usabilidade com a lista e a busca do código.**
+  - **Proposto:** o agente propôs levar para o redesenho (`Redesenho.dc.html`, prancheta "Ranking com filtros" no Claude Design) a mesma lista e a mesma busca do protótipo corrigido. O redesenho tinha 41 empresas fictícias e um filtro estrito próprio.
+  - **Decidimos:**
+    - o visual, os cenários de simulação, o dossiê e a comparação ficaram como estavam;
+    - o bloco de lógica é copiado sem mudanças do `Main.dc.html`;
+    - empresas com cadastro incompleto saem do ranking e ganham uma seção própria;
+    - quando nada atende exatamente, a tela mostra os avisos da busca e os filtros usados.
+
+    O teste `tests/prototipo/redesenho.test.mjs` veio antes (commit `test`). Contra o redesenho original, 6 dos 7 testes falharam.
+  - **Ressalvas:**
+    - a lista do código não tem a "sugestão de abordagem" da IA, então o dossiê do redesenho mostra só a justificativa e os alertas;
+    - a varredura do redesenho cobre 1.728 combinações, menos que a do protótipo, porque cada uma renderiza a tela inteira. Com 10.800 combinações, o teste levava 97 s;
+    - as pranchetas "Teste DS" (literal e ajustado) foram removidas do Claude Design e não foram atualizadas.
+  - **Pendente:** o teste com pessoas. A principal pergunta é se a pessoa percebe o aviso de busca ampliada, por exemplo quando pede Saúde no Sudeste e recebe empresas do Nordeste.
+
 ## Evidência
 
 ### Saída dos testes
@@ -365,30 +381,37 @@ tests/test_score.py::test_ranking_filtro_por_faixa_mantem_ordem PASSED   [100%]
 ======================= 152 passed in 60.40s (0:01:00) ========================
 ```
 
-Testes da busca do protótipo, em JavaScript:
+Testes da busca do protótipo e do redesenho, em JavaScript:
 
 ```
 $ node --test tests/prototipo
-✔ a base do protótipo tem as 30 empresas da lista de demonstração (2.5366ms)
-✔ sem filtros: 25 no ranking, 1º Hospital Vida Plena com 97, faixas 7/12/6 (67.4101ms)
-✔ busca padrão da tela (Sudeste / SP · Manufatura · EPP e Demais) não volta vazia (3.3641ms)
-✔ macrorregião fora do Sudeste agora encontra empresas (Norte: 3) (0.9521ms)
-✔ comparação tolerante: acento, maiúsculas, espaços, máscara de CNAE e sinônimo de porte (4.85ms)
-✔ município exige o nome inteiro: "Paulo" não pega São Paulo (3.5751ms)
-✔ sem match exato: relaxa em ordem, avisa cada passo e não volta vazio (1.7877ms)
-✔ UF prevalece sobre macrorregião incoerente, com aviso (1.1292ms)
-✔ propriedade: nenhuma combinação da tela termina vazia e os dados das empresas não mudam (13934.1343ms)
-✔ nomes de propriedades do JavaScript não viram segmento, porte nem região (7.1575ms)
-✔ R7: empate de aderência desempata por objetivo, depois capital, depois menor CNPJ (1.6807ms)
-✔ R1: CNAE secundário vale metade, arredondada para baixo (0.9973ms)
-ℹ tests 12
+✔ a base do protótipo tem as 30 empresas da lista de demonstração (1.1243ms)
+✔ sem filtros: 25 no ranking, 1º Hospital Vida Plena com 97, faixas 7/12/6 (23.9303ms)
+✔ busca padrão da tela (Sudeste / SP · Manufatura · EPP e Demais) não volta vazia (1.5638ms)
+✔ macrorregião fora do Sudeste agora encontra empresas (Norte: 3) (0.3807ms)
+✔ comparação tolerante: acento, maiúsculas, espaços, máscara de CNAE e sinônimo de porte (1.8248ms)
+✔ município exige o nome inteiro: "Paulo" não pega São Paulo (2.1467ms)
+✔ sem match exato: relaxa em ordem, avisa cada passo e não volta vazio (0.9627ms)
+✔ UF prevalece sobre macrorregião incoerente, com aviso (0.4067ms)
+✔ propriedade: nenhuma combinação da tela termina vazia e os dados das empresas não mudam (5770.7123ms)
+✔ nomes de propriedades do JavaScript não viram segmento, porte nem região (3.1705ms)
+✔ R7: empate de aderência desempata por objetivo, depois capital, depois menor CNPJ (1.1749ms)
+✔ R1: CNAE secundário vale metade, arredondada para baixo (0.7554ms)
+✔ o redesenho usa o mesmo bloco de lógica e a mesma lista do protótipo principal (3.0606ms)
+✔ sem filtros: o ranking da tela é o do código, na mesma ordem e com os mesmos totais (58.0665ms)
+✔ filtros da tela dão o mesmo resultado e os mesmos avisos da busca do código, nunca vazio (16747.9157ms)
+✔ Hotelaria em Campinas: aviso de município removido e os dois hotéis da lista (43.397ms)
+✔ IA indisponível: notas iguais ao score objetivo do código (alternativa A) (18.8097ms)
+✔ dossiê abre para todas as empresas sem mostrar "undefined" (159.4371ms)
+✔ desmarcar o último porte volta a marcar todos, em vez de esvaziar a lista (49.1743ms)
+ℹ tests 19
 ℹ suites 0
-ℹ pass 12
+ℹ pass 19
 ℹ fail 0
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 14314.6634
+ℹ duration_ms 17224.7688
 ```
 
 ### Teste de mutação: os testes falham quando o código está errado?
