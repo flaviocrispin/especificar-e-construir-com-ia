@@ -1,7 +1,9 @@
 """Operações sobre a lista de entregas: funções puras, que devolvem uma lista nova."""
 
 import dataclasses
+from datetime import datetime
 
+from prazos.datas import FUSO, ler_data, ler_horario
 from prazos.modelo import EntradaInvalida, Entrega
 
 
@@ -18,3 +20,31 @@ def concluir(entregas: list[Entrega], id: int) -> tuple[list[Entrega], Entrega]:
     raise EntradaInvalida(
         f"Entrega #{id} não encontrada. Veja os números na visão: python -m prazos"
     )
+
+
+def registrar(
+    entregas: list[Entrega],
+    materia: str,
+    titulo: str,
+    data: str,
+    hora: str | None,
+    agora: datetime,
+) -> tuple[list[Entrega], Entrega, list[str]]:
+    """Registra uma entrega. Devolve a nova lista, a nova entrega e os avisos da confirmação.
+
+    Confere, nesta ordem, a matéria, o título, a data e o horário; o primeiro erro interrompe.
+    """
+    materia, titulo = materia.strip(), titulo.strip()
+    if not materia:
+        raise EntradaInvalida("A matéria não pode ficar em branco.")
+    if not titulo:
+        raise EntradaInvalida("O título não pode ficar em branco.")
+    prazo = datetime.combine(ler_data(data, agora), ler_horario(hora), tzinfo=FUSO)
+
+    nova = Entrega(
+        id=max((e.id for e in entregas), default=0) + 1,  # nunca reaproveita um número
+        title=titulo,
+        dueAt=prazo,
+        courseName=materia,
+    )
+    return [*entregas, nova], nova, []

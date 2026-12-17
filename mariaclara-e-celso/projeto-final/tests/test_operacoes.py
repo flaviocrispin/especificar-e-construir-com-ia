@@ -5,7 +5,7 @@ import pytest
 
 from prazos.datas import FUSO
 from prazos.modelo import EntradaInvalida, Entrega
-from prazos.operacoes import concluir
+from prazos.operacoes import concluir, registrar
 
 
 def _entrega(id, curso, titulo, done=False):
@@ -46,3 +46,79 @@ def test_ca31_entrega_ja_concluida_levanta_entrada_invalida():
         concluir(_tres_entregas(terceira_concluida=True), 3)
 
     assert erro.value.mensagem == "Entrega #3 já está concluída."
+
+
+AGORA = datetime(2026, 12, 8, 10, 0, tzinfo=FUSO)
+
+
+@pytest.mark.parametrize(
+    ("materia", "titulo", "mensagem"),
+    [
+        pytest.param("", "Lista 5", "A matéria não pode ficar em branco.", id="ca13_materia_vazia"),
+        pytest.param("   ", "Lista 5", "A matéria não pode ficar em branco.", id="ca13_materia_espacos"),
+        pytest.param("Física I", "", "O título não pode ficar em branco.", id="ca13_titulo_vazio"),
+        pytest.param("Física I", "  ", "O título não pode ficar em branco.", id="ca13_titulo_espacos"),
+    ],
+)
+def test_ca13_materia_ou_titulo_em_branco(materia, titulo, mensagem):
+    with pytest.raises(EntradaInvalida) as erro:
+        registrar([], materia, titulo, "12/12", None, AGORA)
+
+    assert erro.value.mensagem == mensagem
+
+
+def test_campos_sao_conferidos_antes_da_data():
+    with pytest.raises(EntradaInvalida) as erro:
+        registrar([], "  ", "Lista 5", "amanhã", None, AGORA)
+
+    assert erro.value.mensagem == "A matéria não pode ficar em branco."
+
+
+def test_data_invalida_chega_como_entrada_invalida():
+    with pytest.raises(EntradaInvalida) as erro:
+        registrar([], "Física I", "Lista 5", "30/02/2026", None, AGORA)
+
+    assert erro.value.mensagem.startswith('Data inválida: "30/02/2026"')
+
+
+def test_ca1_ca34_sem_entregas_a_nova_e_a_1_e_vale_ate_23h59():
+    novas, nova, avisos = registrar([], "Cálculo II", "Lista 3", "12/12/2026", None, AGORA)
+
+    assert nova == Entrega(
+        id=1,
+        title="Lista 3",
+        dueAt=datetime(2026, 12, 12, 23, 59, tzinfo=FUSO),
+        courseName="Cálculo II",
+    )
+    assert novas == [nova]
+    assert avisos == []
+
+
+def test_ca15_horario_informado_e_espacos_nas_pontas_removidos():
+    _, nova, _ = registrar([], "  Cálculo II ", " Lista 3  ", "12/12/2026", "18:00", AGORA)
+
+    assert nova.courseName == "Cálculo II"
+    assert nova.title == "Lista 3"
+    assert nova.dueAt == datetime(2026, 12, 12, 18, 0, tzinfo=FUSO)
+
+
+def test_ca32_numero_novo_depois_do_maior_e_os_outros_nao_mudam():
+    entregas = _tres_entregas()
+    entregas[1] = dataclasses.replace(entregas[1], done=True)
+    copia = list(entregas)
+
+    novas, nova, _ = registrar(entregas, "Química Geral", "Lista 4", "14/12", None, AGORA)
+
+    assert nova.id == 4
+    assert novas == [*copia, nova]
+    assert entregas == copia  # a lista recebida fica igual
+
+
+def test_numero_novo_nao_repete_quando_os_numeros_tem_buracos():
+    # Arquivo editado à mão, como nos exemplos do protótipo: #3, #5 e #7.
+    entregas = [_entrega(3, "Cálculo II", "Lista 3"), _entrega(5, "Física I", "Relatório 2"),
+                _entrega(7, "APA", "Trabalho 1")]
+
+    _, nova, _ = registrar(entregas, "Química Geral", "Lista 4", "14/12", None, AGORA)
+
+    assert nova.id == 8

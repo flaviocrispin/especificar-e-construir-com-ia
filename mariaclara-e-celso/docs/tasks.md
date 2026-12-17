@@ -289,7 +289,7 @@
   - **Ação:** `None` dá 23:59; `"09:00"`, `"00:00"` e `"23:59"` são lidos; `"24:00"`, `"18h"`, `"9:00"` e `"18:60"` dão a mensagem do CA23.
   - **Commit:** `feat: lê o horário da entrega (T25)`
 
-- [ ] **T26 — `operacoes.registrar`: campos e número (CA13, CA32, CA34, CA1, CA15)**
+- [x] **T26 — `operacoes.registrar`: campos e número (CA13, CA32, CA34, CA1, CA15)**
   - **Arquivos:** `tests/test_operacoes.py`, `prazos/operacoes.py`
   - **Ação:** Testes:
     - matéria ou título em branco (ou só espaços) dão as mensagens do CA13;
