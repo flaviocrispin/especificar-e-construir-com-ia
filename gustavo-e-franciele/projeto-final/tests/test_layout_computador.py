@@ -53,3 +53,23 @@ def test_celular_continua_igual():
     # Fora da regra de computador, o main segue com 560 px no centro (o layout do celular).
     antes_das_medias = CSS.split("@media")[0]
     assert re.search(r"main \{\s*max-width: 560px;\s*margin: 0 auto;", antes_das_medias)
+
+
+def test_salvar_e_remover_da_peca_lado_a_lado_e_centralizados():
+    # D27: na tela da peça, os dois formulários ficam dentro de um bloco só...
+    tela = (Path(__file__).resolve().parents[1] / "fechaturno" / "templates" / "manutencao_item.html").read_text(encoding="utf-8")
+    bloco = tela[tela.index('class="acoes-peca"'):]
+    assert bloco.index('class="formulario"') < bloco.index("Salvar") < bloco.index("Remover este item")
+    # ...e, no computador, viram uma grade: o cartão na linha toda e os botões no meio, lado a lado.
+    grade = _regra(".acoes-peca")
+    assert "display: grid" in grade
+    assert "grid-template-columns: 1fr auto auto 1fr" in grade
+    assert "display: contents" in _regra(".acoes-peca > .formulario")
+    assert "grid-column: 2" in _regra(".acoes-peca .barra-acao")
+    assert "grid-column: 3" in _regra(".acoes-peca > .gerenciar")
+
+
+def test_salvar_e_remover_no_celular_continuam_como_antes():
+    # Fora da regra de computador não existe nenhuma regra de .acoes-peca.
+    fora = re.sub(r"@media[^{]*\{(?:[^{}]*\{[^}]*\})*[^{}]*\}", "", CSS)
+    assert ".acoes-peca" not in fora
