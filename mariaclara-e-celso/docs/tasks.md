@@ -252,7 +252,7 @@
   - **Critério Red:** `ModuleNotFoundError` de `prazos.operacoes`.
   - **Commit:** `feat: conclui uma entrega pelo número (T21)`
 
-- [ ] **T22 — CLI: concluir (CA29, CA30, CA31, CA35 parte B, CA38 parte B)**
+- [x] **T22 — CLI: concluir (CA29, CA30, CA31, CA35 parte B, CA38 parte B)**
   - **Arquivos:** `tests/test_cli.py`, `tests/test_roteiro.py`, `prazos/cli.py`
   - **Ação:** Testes com `main`:
     - `concluir 3` mostra "Entrega #3 concluída: [Cálculo II] Lista 3", com código 0, e o arquivo passa a ter a #3 com `done: true` (CA29);

@@ -5,6 +5,7 @@ import sys
 from datetime import datetime, timezone
 from pathlib import Path
 
+from prazos import armazenamento
 from prazos.cli import main
 from prazos.datas import FUSO
 from prazos.modelo import Entrega, para_dict
@@ -158,3 +159,73 @@ def test_ca38_comando_desconhecido_mostra_mensagem_em_portugues(tmp_path, capsys
     )
     assert "usage:" not in saida.err
     assert "error:" not in saida.err
+
+
+def _tres_entregas(tmp_path, terceira_concluida=False):
+    lista_3 = em(12, 23, 59, 3, "Cálculo II", "Lista 3")
+    if terceira_concluida:
+        lista_3 = Entrega(**{**vars(lista_3), "done": True})
+    return gravar(
+        tmp_path / "prazos.json",
+        em(8, 9, 0, 1, "Física I", "Relatório 1"),
+        em(8, 18, 0, 2, "Português", "Resumo"),
+        lista_3,
+    )
+
+
+def test_ca29_concluir_mostra_confirmacao_e_grava_a_entrega_como_concluida(tmp_path, capsys):
+    arquivo = _tres_entregas(tmp_path)
+
+    codigo = main(["--arquivo", str(arquivo), "concluir", "3"])
+
+    saida = capsys.readouterr()
+    assert codigo == 0
+    assert saida.out == "Entrega #3 concluída: [Cálculo II] Lista 3\n"
+    entregas = armazenamento.ler(arquivo)
+    assert [e.id for e in entregas] == [1, 2, 3]  # concluir não apaga
+    assert [e.done for e in entregas] == [False, False, True]
+
+
+def test_ca30_concluir_numero_inexistente_nao_altera_nada(tmp_path, capsys):
+    arquivo = _tres_entregas(tmp_path)
+    antes = arquivo.read_bytes()
+
+    codigo = main(["--arquivo", str(arquivo), "concluir", "9"])
+
+    saida = capsys.readouterr()
+    assert codigo == 1
+    assert saida.out == ""
+    assert saida.err == "Entrega #9 não encontrada. Veja os números na visão: python -m prazos\n"
+    assert arquivo.read_bytes() == antes
+
+
+def test_ca31_concluir_de_novo_nao_altera_nada(tmp_path, capsys):
+    arquivo = _tres_entregas(tmp_path, terceira_concluida=True)
+    antes = arquivo.read_bytes()
+
+    codigo = main(["--arquivo", str(arquivo), "concluir", "3"])
+
+    saida = capsys.readouterr()
+    assert codigo == 1
+    assert saida.err == "Entrega #3 já está concluída.\n"
+    assert arquivo.read_bytes() == antes
+
+
+def test_ca35_concluir_com_arquivo_corrompido_nao_o_sobrescreve(tmp_path, capsys):
+    arquivo = tmp_path / "prazos.json"
+    arquivo.write_bytes(b'{"versao": 1, "entregas": [')
+
+    codigo = main(["--arquivo", str(arquivo), "concluir", "1"])
+
+    saida = capsys.readouterr()
+    assert codigo == 1
+    assert saida.err == MENSAGEM_ARQUIVO_ILEGIVEL.format(caminho=arquivo)
+    assert arquivo.read_bytes() == b'{"versao": 1, "entregas": ['
+
+
+def test_ca38_concluir_sem_numero_diz_o_que_faltou(tmp_path, capsys):
+    codigo = main(["--arquivo", str(tmp_path / "prazos.json"), "concluir"])
+
+    saida = capsys.readouterr()
+    assert codigo == 2
+    assert saida.err == "Faltou informar o número da entrega. Exemplos no README.\n"

@@ -62,3 +62,14 @@ def test_roteiro_depois_de_concluir_a_lista_3_bate_com_o_gabarito(tmp_path, caps
 
     assert codigo == 0
     assert capsys.readouterr().out == GABARITO_DEPOIS_DE_CONCLUIR_A_1
+
+
+def test_jornada_passos_2_e_3_concluir_a_lista_3_pelo_terminal(tmp_path, capsys):
+    copia = tmp_path / "roteiro.json"
+    copia.write_bytes(ROTEIRO.read_bytes())  # o roteiro original não muda
+
+    assert main([*ARGUMENTOS, "--arquivo", str(copia), "concluir", "1"]) == 0
+    assert capsys.readouterr().out == "Entrega #1 concluída: [Cálculo II] Lista 3\n"
+
+    assert main([*ARGUMENTOS, "--arquivo", str(copia)]) == 0
+    assert capsys.readouterr().out == GABARITO_DEPOIS_DE_CONCLUIR_A_1

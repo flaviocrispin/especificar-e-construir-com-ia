@@ -11,8 +11,17 @@ from prazos import armazenamento
 from prazos.agrupamento import agrupar, formatar
 from prazos.datas import ler_agora
 from prazos.modelo import ArquivoIlegivel, EntradaInvalida
+from prazos.operacoes import concluir
 
 COMANDOS = ("registrar", "concluir")
+
+# Nome do argumento no argparse -> como a mensagem de "Faltou informar ..." fala dele (CA38).
+O_QUE_FALTOU = {
+    "materia": "a matéria",
+    "titulo": "o título",
+    "data": "a data",
+    "numero": "o número da entrega",
+}
 
 MENSAGEM_ARQUIVO_ILEGIVEL = (
     "Não foi possível ler o arquivo de entregas:\n"
@@ -40,6 +49,9 @@ class ParserEmPortugues(argparse.ArgumentParser):
                 f'Comando desconhecido: "{comando.group(1)}". '
                 f"Os comandos são {' e '.join(COMANDOS)}. Exemplos no README."
             )
+        faltou = re.search(r"the following arguments are required: ([^,\s]+)", message)
+        if faltou and faltou.group(1) in O_QUE_FALTOU:
+            raise ErroDeUso(f"Faltou informar {O_QUE_FALTOU[faltou.group(1)]}. Exemplos no README.")
         raise ErroDeUso("Não entendi o comando. Exemplos no README.")
 
 
@@ -77,8 +89,12 @@ def _criar_parser() -> ParserEmPortugues:
     registrar.add_argument("titulo", help='nome da entrega; use aspas se tiver espaço, ex.: "Lista 3"')
     registrar.add_argument("data", help="DD/MM/AAAA ou DD/MM")
     registrar.add_argument("--hora", metavar="HH:MM", help="horário-limite; sem ele, vale até 23:59")
-    concluir = comandos.add_parser("concluir", help="marca uma entrega como concluída pelo número (#)")
-    concluir.add_argument("numero", help="o número da entrega, como aparece na visão")
+    parser_concluir = comandos.add_parser(
+        "concluir", help="marca uma entrega como concluída pelo número (#)"
+    )
+    parser_concluir.add_argument(
+        "numero", type=int, help="o número da entrega, como aparece na visão"
+    )
     return parser
 
 
@@ -90,14 +106,22 @@ def main(argv: list[str] | None = None, relogio=None) -> int:
     try:
         args = _criar_parser().parse_args(argumentos)
         agora = _agora(args.agora, relogio or _relogio_do_computador)
-        if args.comando is not None:  # Etapas B (concluir) e C (registrar) da SPEC-002
-            raise ErroDeUso(f'O comando "{args.comando}" ainda não está disponível nesta versão.')
-        entregas = armazenamento.ler(args.arquivo)
+        if args.comando == "registrar":  # Etapa C da SPEC-002
+            raise ErroDeUso('O comando "registrar" ainda não está disponível nesta versão.')
+        entregas = armazenamento.ler(args.arquivo)  # arquivo ilegível: nada é gravado
+        if args.comando == "concluir":
+            novas, concluida = concluir(entregas, args.numero)
+            armazenamento.salvar(args.arquivo, novas)
+            print(f"Entrega #{concluida.id} concluída: [{concluida.courseName}] {concluida.title}")
+            return 0
         print(formatar(agrupar(entregas, agora), agora))
         return 0
     except ErroDeUso as erro:
         _mostrar_erro(erro.mensagem, debug)
         return 2
+    except EntradaInvalida as erro:  # entrada que a regra de negócio recusa: nada é gravado
+        _mostrar_erro(erro.mensagem, debug)
+        return 1
     except ArquivoIlegivel as erro:
         _mostrar_erro(MENSAGEM_ARQUIVO_ILEGIVEL.format(caminho=erro.caminho), debug)
         return 1
