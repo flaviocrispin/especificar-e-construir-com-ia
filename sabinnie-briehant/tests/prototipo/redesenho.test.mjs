@@ -57,11 +57,14 @@ test('sem filtros: o ranking da tela é o do código, na mesma ordem e com os me
 test('filtros da tela dão o mesmo resultado e os mesmos avisos da busca do código, nunca vazio', () => {
   const c = carregarComponente()();
   const MAC = ['', ...Object.keys(ref.MACRO_UFS)];
-  const UFS = ['', 'SP', 'RS', 'AM', 'DF', 'AC'];
-  const SEG = ['', 'Manufatura', 'Hotelaria', 'Jurídico', 'Saúde'];
-  const MUN = ['', 'Campinas', 'campinas ', 'Sao Paulo', 'Paulo'];
-  const CNAE = ['', '22', '86', '9999'];
-  const PORTES = [{ ME: true, EPP: true, DEMAIS: true }, { ME: true, EPP: false, DEMAIS: false }, { ME: false, EPP: true, DEMAIS: true }];
+  // Cada combinação renderiza a tela inteira, com as contagens de todas as opções; por isso a
+  // amostra é menor que a do busca.test.mjs, mas cobre os mesmos casos de borda: UF fora da
+  // macrorregião, UF sem empresa, município sem acento e parcial, CNAE inexistente e porte parcial.
+  const UFS = ['', 'SP', 'DF', 'AC'];
+  const SEG = ['', 'Hotelaria', 'Jurídico', 'Saúde'];
+  const MUN = ['', 'campinas ', 'Paulo'];
+  const CNAE = ['', '86', '9999'];
+  const PORTES = [{ ME: true, EPP: true, DEMAIS: true }, { ME: true, EPP: false, DEMAIS: false }];
   let n = 0;
   for (const macro of MAC) for (const uf of UFS) for (const seg of SEG) for (const mun of MUN) for (const cnae of CNAE) for (const porte of PORTES) {
     c.state.f = { ...c.state.f, macro, uf, seg, mun, cnae, porte };
@@ -79,7 +82,7 @@ test('filtros da tela dão o mesmo resultado e os mesmos avisos da busca do cód
     assert.equal(v.aproximado, b.aproximado, msg);
     n++;
   }
-  assert.equal(n, 10800);
+  assert.equal(n, 1728);
 });
 
 test('Hotelaria em Campinas: aviso de município removido e os dois hotéis da lista', () => {

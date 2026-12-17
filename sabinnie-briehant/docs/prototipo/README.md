@@ -44,7 +44,7 @@ O `Redesenho.dc.html` (prancheta "Ranking com filtros" no Claude Design) tem vis
 - as empresas com cadastro incompleto ficam fora do ranking, numa seção com o motivo;
 - a ordem segue a regra R7 (aderência, objetivo, capital, menor CNPJ). Enquanto a IA responde, a lista fica parada até a pessoa clicar em "Reordenar agora".
 
-`tests/prototipo/redesenho.test.mjs` roda o componente inteiro em Node.js. Ele confere que o bloco de lógica é igual ao do `Main.dc.html`, que o ranking sem filtros tem a ordem e os totais do código, e que 10.800 combinações de filtros da tela dão o mesmo resultado e os mesmos avisos da busca do código, nenhuma vazia. Também cobre os cenários de IA indisponível, o dossiê de todas as empresas e o porte.
+`tests/prototipo/redesenho.test.mjs` roda o componente inteiro em Node.js. Ele confere que o bloco de lógica é igual ao do `Main.dc.html`, que o ranking sem filtros tem a ordem e os totais do código, e que 1.728 combinações de filtros da tela dão o mesmo resultado e os mesmos avisos da busca do código, nenhuma vazia. Também cobre os cenários de IA indisponível, o dossiê de todas as empresas e o porte.
 
 A lista do código não tem a "sugestão de abordagem" da IA, então o dossiê do redesenho só mostra justificativa e alertas.
 
