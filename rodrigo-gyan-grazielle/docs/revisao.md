@@ -11,9 +11,26 @@ Cada item responde três perguntas:
 
 <!-- Ex.: "O agente sugeriu a biblioteca `responses` para simular HTTP. Rejeitamos: o design proíbe dependência nova sem decisão registrada; usamos `unittest.mock`." -->
 
+- **[Trio] Os "8 motivos" do feedback:** o agente propôs desenhar 1 motivo e 3 motivos longos no lugar. Em vez disso, mostramos ao professor que as regras geram no máximo 3 motivos, e ele aceitou desconsiderar o pedido. Desenhar um estado impossível não testaria nada (PRD, "Decisões").
+- **[Protótipo] Prompt de estados extremos (3 motivos longos e 12 CNAEs na alternativa B):** não usamos. Seguimos a leitura da Grazielle: a analista nunca informa CNAEs, e o protótipo ganhou a nota "muitos dados" e uma prancheta APTO com 15 CNAEs secundários, que é o caso real da aplicação.
+- **[Trio] Abrir a ferramenta na rede para usar no celular:** rejeitado. O servidor fica só em `127.0.0.1`; o "celular" é só o layout responsivo, porque a ferramenta é local e sem publicação (design, Segurança).
+
 ## Corrigido
 
+- **[Protótipo] Seis correções do agente no PRD e no design:** antes de aplicá-las, pedimos para comparar com o protótipo. Apareceram nove divergências que as correções não cobriam, como a cor do NÃO VERIFICADO, os nomes dos tipos e os textos das causas. Alinhamos os documentos ao protótipo.
+- **[F2] Spec com decisões técnicas (TOML, injeção de dependência, fuso):** levamos o "como" para o `plan.md` e deixamos na spec só o "quê", conforme o feedback da Aula 07. O erro tinha passado pela nossa revisão.
+- **[Trio] Constituição com 8 princípios:** reduzimos a 5. Segurança e stack foram para o `design.md`, porque a aula pedia de 3 a 5 princípios de produto.
+- **[F2] Contrato diferente do código do Gyan:** o nosso plano previa `Empresa` com o campo `cnpj` e as exceções em `cliente_brasilapi.py`. Ajustamos o nosso lado ao que o Gyan já tinha commitado, porque o modelo compartilhado não muda depois de criado.
+- **[F2] "CNPJ não encontrado vira INAPTO" sem teste:** cada spec dizia que a conversão era da outra. Criamos a US-05 (CA-05.1 a CA-05.3) e as tarefas T14 e T15, porque a constituição exige um teste por critério.
+- **[F2] T02 · CNPJ:** o agente usou `str.isdigit()` no `normalizar`, que aceita "²", e `eh_valido("²2345678000195")` quebrava com `ValueError`. O nosso primeiro caso de teste não reproduzia a falha (o "²" estava fora dos 12 primeiros dígitos), então trocamos pelo caso que quebra. Agora só 0–9 são aceitos, e o CNPJ vira "CNPJ inválido" (CA-03.2), nunca um erro.
+
 ## Aceito com ressalva
+
+- **[Protótipo] Versão para celular**, desenhada mesmo com o prompt pedindo que não: entrou no escopo só como layout responsivo, com acesso local. App nativo continua fora.
+- **[Protótipo] Alternativa B da lista de tipos:** ficou no protótipo, marcada como descartada, só como registro do teste de clique. Os documentos descrevem apenas a A.
+- **[F2] Texto da causa de data inconsistente**, proposto pelo agente: a tarefa ficou bloqueada até o trio aprovar o texto no PRD (Critério 4.4), porque a constituição não aceita texto fora do PRD.
+- **[F2] Comparação exata com `ATIVA`:** mantida, porque a API usa maiúsculas. Fica como risco no `plan.md`, para conferir nas consultas reais.
+- **[Trio] Dependência `tzdata`:** aceita, porque o trio usa Windows e o `zoneinfo` falha sem ela. A decisão está registrada no design (commit `b4af6be`).
 
 ## Evidência
 
