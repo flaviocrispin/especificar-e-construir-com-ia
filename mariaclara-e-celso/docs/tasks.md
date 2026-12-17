@@ -299,7 +299,7 @@
     - a lista recebida não muda.
   - **Commit:** `feat: registra uma entrega com número novo (T26)`
 
-- [ ] **T27 — Duplicatas (CA24, CA36, CA25, CA33)**
+- [x] **T27 — Duplicatas (CA24, CA36, CA25, CA33)**
   - **Arquivos:** `tests/test_operacoes.py`, `prazos/operacoes.py`
   - **Ação:** Com a #3 [Cálculo II] Lista 3 em 12/12:
     - `"cálculo ii "` + `"Lista 3"` + 12/12/2026 23:59 e `"Calculo II"` + `"Lista 3"` + 12/12/2026 dão "Essa entrega já está registrada (#3)." (CA24, CA36);

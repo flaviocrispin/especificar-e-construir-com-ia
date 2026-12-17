@@ -122,3 +122,42 @@ def test_numero_novo_nao_repete_quando_os_numeros_tem_buracos():
     _, nova, _ = registrar(entregas, "Química Geral", "Lista 4", "14/12", None, AGORA)
 
     assert nova.id == 8
+
+
+LISTA_3 = _entrega(3, "Cálculo II", "Lista 3")  # 12/12/2026 às 23:59, pendente
+
+
+@pytest.mark.parametrize(
+    ("materia", "titulo", "data", "hora"),
+    [
+        pytest.param("cálculo ii ", "Lista 3", "12/12/2026", "23:59", id="ca24_caixa_e_espaco"),
+        pytest.param("Calculo II", "Lista 3", "12/12/2026", None, id="ca36_sem_acento"),
+        pytest.param("Cálculo II", " LISTA 3", "12/12", None, id="titulo_em_maiusculas"),
+    ],
+)
+def test_ca24_ca36_duplicata_pendente_e_recusada(materia, titulo, data, hora):
+    with pytest.raises(EntradaInvalida) as erro:
+        registrar([LISTA_3], materia, titulo, data, hora, AGORA)
+
+    assert erro.value.mensagem == "Essa entrega já está registrada (#3)."
+
+
+def test_ca25_mesmo_titulo_com_outro_prazo_e_entrega_nova():
+    novas, nova, _ = registrar([LISTA_3], "Cálculo II", "Lista 3", "15/12/2026", None, AGORA)
+
+    assert nova.id == 4
+    assert novas[0] == LISTA_3  # a #3 continua pendente
+
+
+def test_mesmo_dia_com_outro_horario_e_entrega_nova():
+    _, nova, _ = registrar([LISTA_3], "Cálculo II", "Lista 3", "12/12", "18:00", AGORA)
+
+    assert nova.id == 4
+
+
+def test_ca33_duplicata_so_conta_entre_pendentes():
+    concluida = dataclasses.replace(LISTA_3, done=True)
+
+    _, nova, _ = registrar([concluida], "Cálculo II", "Lista 3", "12/12/2026", None, AGORA)
+
+    assert nova.id == 4

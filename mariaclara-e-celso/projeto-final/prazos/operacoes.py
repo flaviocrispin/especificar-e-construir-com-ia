@@ -4,7 +4,7 @@ import dataclasses
 from datetime import datetime
 
 from prazos.datas import FUSO, ler_data, ler_horario
-from prazos.modelo import EntradaInvalida, Entrega
+from prazos.modelo import EntradaInvalida, Entrega, chave_texto
 
 
 def concluir(entregas: list[Entrega], id: int) -> tuple[list[Entrega], Entrega]:
@@ -40,6 +40,15 @@ def registrar(
     if not titulo:
         raise EntradaInvalida("O título não pode ficar em branco.")
     prazo = datetime.combine(ler_data(data, agora), ler_horario(hora), tzinfo=FUSO)
+
+    for e in entregas:
+        if (
+            not e.done  # duplicata só conta entre pendentes (CA33)
+            and chave_texto(e.courseName) == chave_texto(materia)
+            and chave_texto(e.title) == chave_texto(titulo)
+            and e.dueAt == prazo
+        ):
+            raise EntradaInvalida(f"Essa entrega já está registrada (#{e.id}).")
 
     nova = Entrega(
         id=max((e.id for e in entregas), default=0) + 1,  # nunca reaproveita um número
