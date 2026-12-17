@@ -1,8 +1,8 @@
-# Situação do laboratório
+# Situação do laboratório (atualização)
 
-**Dupla:** Maria Clara e Celso · **Projeto:** Organizador de Prazos da Faculdade · **Revisão:** 16/12/2026
+**Dupla:** Maria Clara e Celso · **Projeto:** Organizador de Prazos da Faculdade · **Revisão:** 17/12/2026
 
-Este feedback compara o que está no repositório com os 8 entregáveis do laboratório final (`10_Laboratorio_miniaplicacao.md`). Ainda faltam as Aulas 08 (plano), 09 (execução) e 10 (pendências, revisão final, README e apresentação).
+Este feedback atualiza o de 16/12 com o que entrou no repositório até 17/12. Ele compara o projeto com os 8 entregáveis do laboratório final (`10_Laboratorio_miniaplicacao.md`). **Concluído em 16/12: ~30%. Agora: ~30%.**
 
 **Os testes não foram executados nesta revisão.** Os números vêm do que vocês registraram no repositório. Na apresentação da Aula 10, a saída dos testes é mostrada ao vivo.
 
@@ -12,25 +12,25 @@ Legenda: ✅ atende · ⚠️ existe, com ressalvas · ❌ não existe.
 
 | \# | Entregável | Situação |
 | :---- | :---- | :---- |
-| 1 | Spec | ⚠️ SPEC-001 (visão de prazos), com bons critérios, mas cheia de decisões técnicas e sem por quê nem jornadas |
+| 1 | Spec | ✅ corrigida em 16/12 (por quê, jornada, sem `dueAt`, `ValueError` nem `datetime`) |
 | 2 | Design | ✅ |
-| 3 | Protótipo | ✅ exemplos de entrada e saída da CLI, com todos os estados |
+| 3 | Protótipo | ✅ |
 | 4 | Plano | ✅ `docs/plan.md` e `docs/tasks.md` (fora do caminho `docs/plano.md`) |
 | 5 | Código e testes | ❌ **nenhuma linha de código** (a pasta `projeto-final/` só tem configuração) |
 | 6 | README | ❌ |
-| 7 | Commits | ✅ 17 de 18 no padrão |
+| 7 | Commits | ✅ 15 de 16 no padrão |
 | 8 | Revisão | ❌ |
 
 ## Quanto falta
 
-Cerca de 70%. Toda a implementação.
+Cerca de 70%. **Nada novo desde a manhã de 16/12.** É a dupla mais atrasada.
 
 ## O que falta
 
-1. **Implementar com TDD** a visão de prazos (a lógica pura, que já tem tarefas). Depois, o registro e a conclusão de entregas, se der tempo.
-2. **Constituição** e ajustes na spec (tirar `dueAt`, `ValueError`, `datetime`).
-3. README (para CLI é simples: instalar, rodar, comandos) e `docs/revisao.md`.
-4. O projeto é pequeno e bem delimitado, então cabe nas Aulas 08 e 09 se começarem pelo núcleo.
+1. **Implementar com TDD a visão de prazos** (a lógica de agrupar em atrasado, vence hoje e próximos 7 dias), que já tem tarefas. Só isso já é uma entrega defensável.
+2. README curto (instalar, rodar, comandos) e `docs/revisao.md`.
+3. Renomear `docs/plan.md` para `docs/plano.md`.
+4. Se não houver código até a véspera da entrega, conversar com a dupla sobre o que apresentar.
 
 ## Como será a apresentação (Aula 10)
 
@@ -61,7 +61,7 @@ O relatório de revisão vale **20% da nota**. Ele mostra que vocês leram criti
    - caso de borda que o agente esqueceu (limite exato, lista vazia, erro).
 5. **Evidência:** colem a saída do comando de testes (`pytest -q` ou `npm test`), sem editar.
 
-**Exemplo** (vocês ainda não têm código, então os casos são hipotéticos, do tipo que costuma aparecer. Comecem o arquivo na primeira tarefa da Aula 09):
+**Exemplo** (os casos são ilustrativos; usem os reais de vocês):
 
 ```markdown
 # Revisão — Organizador de Prazos da Faculdade
