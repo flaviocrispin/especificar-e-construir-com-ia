@@ -11,6 +11,7 @@ TIPOS = {
     ".js": "text/javascript; charset=utf-8",
     ".svg": "image/svg+xml",
     ".jpg": "image/jpeg",
+    ".ttf": "font/ttf",
     ".png": "image/png",
 }
 

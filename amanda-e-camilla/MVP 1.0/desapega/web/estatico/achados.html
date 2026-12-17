@@ -9,18 +9,65 @@
   <link rel="stylesheet" href="/estatico/listagem.css">
 </head>
 <body>
+  <!--
+    Visual do protótipo logado (Fluxo 2), completo. Só a listagem funciona neste laboratório:
+    Favoritos, menu da conta (Meus pedidos e Meus anúncios), busca, filtros e o coração dos cards
+    são de outras specs (spec da listagem, seção 5). Aparecem com o visual final, mas não fazem nada.
+    A faixa "Imperdíveis pra você" (carrossel e régua do coração) e o título "Sugeridos pra você"
+    vêm do protótipo do MVP 2.0, por escolha da equipe; o menu da conta segue o protótipo do MVP 1.0.
+  -->
   <header class="topo">
-    <a class="marca" href="/">Desapega Aí</a>
-    <nav aria-label="Principal">
-      <a href="/achados" aria-current="page">Achados</a>
+    <a class="marca" href="/" aria-label="Desapega Aí — início"><img src="/estatico/marca.png" alt="Desapega Aí"></a>
+    <nav class="nav-logado" aria-label="Principal">
+      <a class="navb" href="/achados" aria-current="page">Achados</a>
+      <button type="button" class="navb" aria-disabled="true">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7-4.4-9-9a5 5 0 0 1 9-3 5 5 0 0 1 9 3c-2 4.6-9 9-9 9z"></path></svg>
+        Favoritos
+      </button>
+      <details class="pmenu">
+        <summary class="avbtn" aria-label="Menu da conta">C<span class="chev" aria-hidden="true"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"></path></svg></span></summary>
+        <div class="pdrop" aria-label="Minha conta">
+          <div class="phead"><p class="body-strong">Minha conta</p><p class="small">Você entrou no Desapega Aí</p></div>
+          <button type="button" class="pitem" aria-disabled="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 8l-9-5-9 5 9 5 9-5z"></path><path d="M3 8v8l9 5 9-5V8"></path><path d="M12 13v8"></path></svg>Meus pedidos</button>
+          <button type="button" class="pitem" aria-disabled="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12l-8 8-9-9V3h8z"></path><circle cx="7.5" cy="7.5" r="1.5"></circle></svg>Meus anúncios</button>
+        </div>
+      </details>
     </nav>
   </header>
 
   <main>
-    <section aria-labelledby="titulo-achados">
-      <p class="caption">Achados</p>
-      <h1 class="h1 titulo-secao" id="titulo-achados">Tudo o que está disponível</h1>
-      <p class="body chamada">Os anúncios mais recentes aparecem primeiro.</p>
+    <section class="faixa-achados" aria-labelledby="titulo-imperdiveis">
+      <div class="cabecalho-lista">
+        <div>
+          <p class="caption">Imperdíveis pra você</p>
+          <h1 class="h1" id="titulo-imperdiveis">Baixou o preço do que você salvou!</h1>
+        </div>
+        <button type="button" class="linkbtn" aria-disabled="true">Ver todos os favoritos</button>
+      </div>
+      <ul id="imperdiveis" class="row" aria-label="Imperdíveis — role para o lado" tabindex="0"></ul>
+      <div class="wscroll">
+        <button type="button" class="wbtn" data-rolar="-1" aria-label="Imperdíveis anteriores"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg></button>
+        <div class="wtrack" aria-hidden="true">
+          <div class="wwave"><div class="wfill"></div></div>
+          <span class="wknob"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 20s-7-4.4-9-9a5 5 0 0 1 9-3 5 5 0 0 1 9 3c-2 4.6-9 9-9 9z"></path></svg></span>
+        </div>
+        <button type="button" class="wbtn" data-rolar="1" aria-label="Próximos imperdíveis"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></button>
+      </div>
+    </section>
+    <div class="da-wave onda-achados" aria-hidden="true"></div>
+
+    <section class="catalogo" aria-labelledby="titulo-achados">
+      <p class="caption">Sugeridos pra você</p>
+      <h2 class="h1 titulo-secao" id="titulo-achados">Com base no que você viu e comprou</h2>
+      <div class="busca-previa">
+        <label for="q" class="da-sr">Buscar produtos</label>
+        <input id="q" placeholder="Busque por jaqueta, berço, livro…" readonly aria-disabled="true">
+        <button type="button" class="da-btn da-btn-brand" aria-disabled="true">Buscar</button>
+        <button type="button" class="fbtn" aria-disabled="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16 M7 12h10 M10 18h4"></path></svg>
+          Filtros
+        </button>
+      </div>
 
       <div id="aviso" class="aviso" role="status" aria-live="polite"></div>
       <ul id="lista" class="grade" data-modo="achados" aria-labelledby="titulo-achados"></ul>
