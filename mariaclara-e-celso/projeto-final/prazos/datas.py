@@ -6,6 +6,8 @@ from prazos.modelo import EntradaInvalida
 # Horário da Bahia: deslocamento fixo, sem zoneinfo (no Windows exigiria tzdata).
 FUSO = timezone(timedelta(hours=-3))
 
+JANELA_DIAS = 7  # Próximos 7 dias: de amanhã até hoje + 7, contando o 7º dia
+
 _FORMATO_AGORA = re.compile(r"(\d{2})/(\d{2})/(\d{4}) (\d{2}):(\d{2})")
 
 

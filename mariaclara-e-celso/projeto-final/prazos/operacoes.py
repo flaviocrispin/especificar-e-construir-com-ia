@@ -1,9 +1,9 @@
 """Operações sobre a lista de entregas: funções puras, que devolvem uma lista nova."""
 
 import dataclasses
-from datetime import datetime
+from datetime import datetime, timedelta
 
-from prazos.datas import FUSO, ler_data, ler_horario
+from prazos.datas import FUSO, JANELA_DIAS, ler_data, ler_horario
 from prazos.modelo import EntradaInvalida, Entrega, chave_texto
 
 
@@ -56,4 +56,17 @@ def registrar(
         dueAt=prazo,
         courseName=materia,
     )
-    return [*entregas, nova], nova, []
+    return [*entregas, nova], nova, _avisos(prazo, agora)
+
+
+def _avisos(prazo: datetime, agora: datetime) -> list[str]:
+    """Avisos da confirmação: prazo que já passou, ou prazo depois da janela de 7 dias."""
+    if prazo < agora:
+        return ["Atenção: este prazo já passou."]
+    hoje = agora.astimezone(FUSO).date()
+    dias = (prazo.date() - hoje).days  # dias de calendário, como na visão
+    if dias <= JANELA_DIAS:
+        return []
+    entrada = prazo.date() - timedelta(days=JANELA_DIAS)
+    quando = entrada.strftime("%d/%m") if entrada.year == hoje.year else entrada.strftime("%d/%m/%Y")
+    return [f"Vence daqui a {dias} dias; aparecerá na visão a partir de {quando}."]

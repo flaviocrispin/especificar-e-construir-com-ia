@@ -161,3 +161,33 @@ def test_ca33_duplicata_so_conta_entre_pendentes():
     _, nova, _ = registrar([concluida], "Cálculo II", "Lista 3", "12/12/2026", None, AGORA)
 
     assert nova.id == 4
+
+
+@pytest.mark.parametrize(
+    ("data", "hora", "avisos"),
+    [
+        pytest.param(
+            "20/12/2026", None,
+            ["Vence daqui a 12 dias; aparecerá na visão a partir de 13/12."],
+            id="ca16_fora_da_janela",
+        ),
+        pytest.param("01/12/2026", None, ["Atenção: este prazo já passou."], id="ca17_ja_passou"),
+        pytest.param(
+            "01/12", None,
+            ["Vence daqui a 358 dias; aparecerá na visão a partir de 24/11/2027."],
+            id="ca20_ano_seguinte_com_ano_no_aviso",
+        ),
+        pytest.param("08/12", "09:00", ["Atenção: este prazo já passou."], id="ca21_hoje_mais_cedo"),
+        pytest.param("08/12", "10:00", [], id="vence_agora_nao_passou"),
+        pytest.param("15/12", None, [], id="setimo_dia_esta_na_janela"),
+        pytest.param(
+            "16/12", None,
+            ["Vence daqui a 8 dias; aparecerá na visão a partir de 09/12."],
+            id="oitavo_dia_fora_da_janela",
+        ),
+    ],
+)
+def test_ca16_ca17_ca20_ca21_avisos_do_registro(data, hora, avisos):
+    _, _, recebidos = registrar([], "Cálculo II", "Prova 2", data, hora, AGORA)
+
+    assert recebidos == avisos

@@ -1,10 +1,8 @@
 from dataclasses import dataclass
 from datetime import datetime, timedelta
 
-from prazos.datas import FUSO
+from prazos.datas import FUSO, JANELA_DIAS
 from prazos.modelo import Entrega, chave_texto
-
-JANELA_DIAS = 7  # Próximos 7 dias: de amanhã até hoje + 7, contando o 7º dia
 
 ATRASADAS = "atrasadas"
 HOJE = "hoje"

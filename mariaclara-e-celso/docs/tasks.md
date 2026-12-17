@@ -307,7 +307,7 @@
     - com a #3 concluída, é a #4 (CA33).
   - **Commit:** `feat: recusa entregas duplicadas (T27)`
 
-- [ ] **T28 — Avisos (CA16, CA17, CA20, CA21)**
+- [x] **T28 — Avisos (CA16, CA17, CA20, CA21)**
   - **Arquivos:** `tests/test_operacoes.py`, `prazos/operacoes.py`, `prazos/datas.py`, `prazos/agrupamento.py`
   - **Ação:** Testes:
     - 20/12/2026 dá "Vence daqui a 12 dias; aparecerá na visão a partir de 13/12." (CA16);
