@@ -133,7 +133,7 @@ test('POST returns a grounded response, remaining quota, and structured logs wit
       },
     ],
     coverage: 'full',
-    remaining: 29,
+    remaining: 149,
   })
   assert.equal(logs.entries.length, 1)
   assert.equal(logs.entries[0].outcome, 'ok')
@@ -209,7 +209,7 @@ test('returns the standard refusal without calling the LLM when retrieval has no
     answer: DEFAULT_REFUSAL,
     sources: [],
     coverage: 'none',
-    remaining: 29,
+    remaining: 149,
   })
   assert.equal(adapterCalls.length, 0)
 })
@@ -249,7 +249,7 @@ test('refuses questions about a rule that is not in the knowledge base without c
     'e a regra de número 12?',
     'O que diz a regra número 9?',
   ]
-  let expectedRemaining = 30
+  let expectedRemaining = 150
   for (const [index, question] of missingRuleQuestions.entries()) {
     expectedRemaining -= 1
     const { response, payload } = await postMessage(server, {
@@ -352,7 +352,7 @@ test('debits a session question for out-of-scope, operational, and unsupported-s
 
     assert.equal(response.status, 200)
     assert.equal(payload.data.coverage, 'none')
-    assert.equal(payload.data.remaining, 29 - index)
+    assert.equal(payload.data.remaining, 149 - index)
   }
   assert.equal(adapterCalls.length, 0)
 })
@@ -404,7 +404,7 @@ test('refuses requests to perform write actions without calling the LLM', async 
     assert.equal(payload.data.coverage, 'none')
     assert.equal(payload.data.sources.length, 0)
     assert.equal(payload.data.suggestedRoute, action.route)
-    assert.equal(payload.data.remaining, 29 - index)
+    assert.equal(payload.data.remaining, 149 - index)
   }
   assert.equal(adapterCalls.length, 0)
 })
@@ -466,7 +466,7 @@ test('includes the permitted purchase route in operational-data refusals', async
   assert.equal(response.status, 200)
   assert.equal(payload.data.suggestedRoute, '/compras')
   assert.deepEqual(payload.data.sources, [])
-  assert.equal(payload.data.remaining, 29)
+  assert.equal(payload.data.remaining, 149)
 })
 
 test('a generated refusal with no source consumes a session question', async (t) => {
@@ -502,7 +502,7 @@ test('a generated refusal with no source consumes a session question', async (t)
   assert.equal(payload.data.answer, DEFAULT_REFUSAL)
   assert.equal(payload.data.coverage, 'none')
   assert.equal(payload.data.suggestedRoute, '/politicas-e-padroes')
-  assert.equal(payload.data.remaining, 29)
+  assert.equal(payload.data.remaining, 149)
 })
 
 test('rejects questions over 500 characters and keeps the failed request quota', async (t) => {
@@ -527,11 +527,15 @@ test('rejects questions over 500 characters and keeps the failed request quota',
     },
   })
   assert.equal(valid.response.status, 200)
-  assert.equal(valid.payload.data.remaining, 29)
+  assert.equal(valid.payload.data.remaining, 149)
 })
 
 test('blocks a session after 30 successful responses with a friendly 429', async (t) => {
-  const server = await listen(createIsolatedAgentApp())
+  const server = await listen(
+    createIsolatedAgentApp({
+      env: { LLM_PROVIDER: 'fake', AGENT_WEEKLY_LIMIT: '30' },
+    }),
+  )
   t.after(() => server.close())
 
   for (let index = 0; index < 30; index += 1) {
@@ -556,7 +560,7 @@ test('blocks a session after 30 successful responses with a friendly 429', async
     },
   })
   assert.equal(limited.response.status, 429)
-  assert.match(limited.payload.error.message, /limite de 30 perguntas/)
+  assert.match(limited.payload.error.message, /limite semanal de 30 perguntas/)
 })
 
 test('trims history to the last ten exchanges before retrieval and generation', async (t) => {
@@ -666,7 +670,7 @@ test('returns 504 on timeout, aborts the provider, and releases session and IP r
 
   const retried = await postMessage(server)
   assert.equal(retried.response.status, 200)
-  assert.equal(retried.payload.data.remaining, 29)
+  assert.equal(retried.payload.data.remaining, 149)
 })
 
 test('provider errors do not debit the session question quota', async (t) => {
@@ -690,7 +694,7 @@ test('provider errors do not debit the session question quota', async (t) => {
 
   const retried = await postMessage(server)
   assert.equal(retried.response.status, 200)
-  assert.equal(retried.payload.data.remaining, 29)
+  assert.equal(retried.payload.data.remaining, 149)
 })
 
 test('mounts and serves agent routes in standard and demo application compositions', async (t) => {
@@ -717,6 +721,6 @@ test('mounts and serves agent routes in standard and demo application compositio
     })
     assert.equal(message.response.status, 200)
     assert.equal(message.payload.data.coverage, 'full')
-    assert.equal(message.payload.data.remaining, 29)
+    assert.equal(message.payload.data.remaining, 149)
   }
 })

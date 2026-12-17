@@ -1,14 +1,22 @@
-const SESSION_LIMIT = 30
+const DEFAULT_WEEKLY_LIMIT = 150
+const WEEKLY_WINDOW_MS = 7 * 24 * 60 * 60 * 1000
 const IP_WINDOW_MS = 60 * 60 * 1000
 const DEFAULT_IP_LIMIT_PER_HOUR = 60
 const DEFAULT_GLOBAL_DAILY_LIMIT = 500
 
 class AgentRateLimitError extends Error {
-  constructor(scope, message) {
+  constructor(scope, message, { resetsAt = null } = {}) {
     super(message)
     this.name = 'AgentRateLimitError'
     this.scope = scope
     this.code = `AGENT_${scope.toUpperCase()}_LIMIT`
+    this.resetsAt = resetsAt
+  }
+}
+
+function assertClientId(clientId) {
+  if (typeof clientId !== 'string' || clientId.trim() === '') {
+    throw new TypeError('clientId must be a non-empty string')
   }
 }
 
@@ -34,7 +42,11 @@ function createAgentLimiter({ env = process.env, now = Date.now } = {}) {
     'AGENT_GLOBAL_DAILY_LIMIT',
     DEFAULT_GLOBAL_DAILY_LIMIT,
   )
-  const sessionUsage = new Map()
+  const weeklyLimit = readLimit(env, 'AGENT_WEEKLY_LIMIT', DEFAULT_WEEKLY_LIMIT)
+  // Weekly usage per anonymous browser ID. The window starts on the first
+  // committed question and lasts seven days (design.md §4.6). It lives in
+  // memory on purpose: the agent feature has no write path to a database.
+  const weeklyUsage = new Map()
   const ipUsage = new Map()
   let globalUsageDay = null
   let globalLlmCalls = 0
@@ -47,29 +59,68 @@ function createAgentLimiter({ env = process.env, now = Date.now } = {}) {
     }
   }
 
+  function getWeeklyBucket(clientId, timestamp) {
+    const bucket = weeklyUsage.get(clientId) ?? {
+      windowStart: null,
+      completed: 0,
+      pending: 0,
+    }
+    if (
+      bucket.windowStart !== null &&
+      timestamp >= bucket.windowStart + WEEKLY_WINDOW_MS
+    ) {
+      bucket.windowStart = null
+      bucket.completed = 0
+    }
+    return bucket
+  }
+
+  function getResetsAt(bucket) {
+    return bucket.windowStart === null
+      ? null
+      : new Date(bucket.windowStart + WEEKLY_WINDOW_MS).toISOString()
+  }
+
+  function getQuota(clientId) {
+    assertClientId(clientId)
+    const bucket = getWeeklyBucket(clientId, now())
+    if (
+      weeklyUsage.has(clientId) &&
+      bucket.windowStart === null &&
+      bucket.pending === 0
+    ) {
+      weeklyUsage.delete(clientId)
+    }
+    return {
+      limit: weeklyLimit,
+      remaining: Math.max(0, weeklyLimit - bucket.completed),
+      resetsAt: getResetsAt(bucket),
+    }
+  }
+
   function pruneIpEvents(bucket, timestamp) {
     bucket.completed = bucket.completed.filter(
       (completedAt) => completedAt > timestamp - IP_WINDOW_MS,
     )
   }
 
-  function reserveRequest({ sessionId, ip }) {
-    if (typeof sessionId !== 'string' || sessionId.trim() === '') {
-      throw new TypeError('sessionId must be a non-empty string')
-    }
+  function reserveRequest({ clientId, ip }) {
+    assertClientId(clientId)
     if (typeof ip !== 'string' || ip.trim() === '') {
       throw new TypeError('ip must be a non-empty string')
     }
 
-    const session = sessionUsage.get(sessionId) ?? { completed: 0, pending: 0 }
+    const timestamp = now()
+    const weekly = getWeeklyBucket(clientId, timestamp)
     const ipBucket = ipUsage.get(ip) ?? { completed: [], pending: 0 }
-    pruneIpEvents(ipBucket, now())
+    pruneIpEvents(ipBucket, timestamp)
     if (ipUsage.has(ip)) ipUsage.set(ip, ipBucket)
 
-    if (session.completed + session.pending >= SESSION_LIMIT) {
+    if (weekly.completed + weekly.pending >= weeklyLimit) {
       throw new AgentRateLimitError(
-        'session',
-        'Você atingiu o limite de 30 perguntas nesta sessão.',
+        'weekly',
+        `Você atingiu o limite semanal de ${weeklyLimit} perguntas.`,
+        { resetsAt: getResetsAt(weekly) },
       )
     }
     if (ipBucket.completed.length + ipBucket.pending >= ipLimitPerHour) {
@@ -79,9 +130,9 @@ function createAgentLimiter({ env = process.env, now = Date.now } = {}) {
       )
     }
 
-    session.pending += 1
+    weekly.pending += 1
     ipBucket.pending += 1
-    sessionUsage.set(sessionId, session)
+    weeklyUsage.set(clientId, weekly)
     ipUsage.set(ip, ipBucket)
 
     let settled = false
@@ -89,20 +140,22 @@ function createAgentLimiter({ env = process.env, now = Date.now } = {}) {
       commit() {
         if (settled) throw new Error('Request reservation is already settled')
         settled = true
-        session.pending -= 1
-        session.completed += 1
+        const committedAt = now()
+        weekly.pending -= 1
+        if (weekly.windowStart === null) weekly.windowStart = committedAt
+        weekly.completed += 1
         ipBucket.pending -= 1
-        pruneIpEvents(ipBucket, now())
-        ipBucket.completed.push(now())
-        return Math.max(0, SESSION_LIMIT - session.completed)
+        pruneIpEvents(ipBucket, committedAt)
+        ipBucket.completed.push(committedAt)
+        return Math.max(0, weeklyLimit - weekly.completed)
       },
       release() {
         if (settled) return
         settled = true
-        session.pending -= 1
+        weekly.pending -= 1
         ipBucket.pending -= 1
-        if (session.pending === 0 && session.completed === 0) {
-          sessionUsage.delete(sessionId)
+        if (weekly.pending === 0 && weekly.windowStart === null) {
+          weeklyUsage.delete(clientId)
         }
         pruneIpEvents(ipBucket, now())
         if (ipBucket.pending === 0 && ipBucket.completed.length === 0) {
@@ -132,6 +185,7 @@ function createAgentLimiter({ env = process.env, now = Date.now } = {}) {
 
   return {
     getHealth,
+    getQuota,
     recordLlmCall,
     reserveRequest,
   }
@@ -142,6 +196,7 @@ export {
   createAgentLimiter,
   DEFAULT_GLOBAL_DAILY_LIMIT,
   DEFAULT_IP_LIMIT_PER_HOUR,
+  DEFAULT_WEEKLY_LIMIT,
   IP_WINDOW_MS,
-  SESSION_LIMIT,
+  WEEKLY_WINDOW_MS,
 }

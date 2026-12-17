@@ -26,8 +26,9 @@ export {
   createAgentLimiter,
   DEFAULT_GLOBAL_DAILY_LIMIT,
   DEFAULT_IP_LIMIT_PER_HOUR,
+  DEFAULT_WEEKLY_LIMIT,
   IP_WINDOW_MS,
-  SESSION_LIMIT,
+  WEEKLY_WINDOW_MS,
 } from './limiter.js'
 export { createAgentRoutes } from './agentRoutes.js'
 export {

@@ -256,6 +256,6 @@ test('30-case evaluation set matches expected sources and coverage with the fake
       evaluationCase.suggestedRoute ?? null,
       evaluationCase.id,
     )
-    assert.equal(payload.data.remaining, 29 - index, evaluationCase.id)
+    assert.equal(payload.data.remaining, 149 - index, evaluationCase.id)
   }
 })

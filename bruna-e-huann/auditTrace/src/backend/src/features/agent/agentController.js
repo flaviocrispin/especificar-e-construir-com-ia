@@ -263,8 +263,10 @@ function createAgentController({
         headerSessionId,
       )
       sessionHash = hashSessionId(sessionId)
+      // Até a T29 trocar o cabeçalho, o ID de sessão faz o papel do código
+      // do navegador na cota semanal.
       reservation = limiter.reserveRequest({
-        sessionId,
+        clientId: sessionId,
         ip: request.ip ?? request.socket?.remoteAddress ?? 'unknown',
       })
 
