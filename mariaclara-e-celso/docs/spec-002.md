@@ -129,6 +129,7 @@ Em todos os critérios, **agora = 08/12/2026 às 10:00** (horário da Bahia), sa
 - `interativo` mostra a tela de abertura (o letreiro PRAZOS, o nome da aplicação, a pergunta "O que eu preciso entregar agora?", os três grupos e os comandos do modo) e depois o prompt `prazos> `.
 - No prompt, os comandos são `ver`, `concluir N`, `registrar MATÉRIA TÍTULO DATA [--hora HH:MM]` e `sair`. Cada um se comporta exatamente como o comando de mesmo nome fora do prompt: a mesma saída, as mesmas mensagens e a mesma gravação. `ver` mostra a visão.
 - As opções `--agora`, `--arquivo` e `--debug` digitadas ao abrir o modo valem para todos os comandos do prompt.
+- Depois de cada comando, uma linha em branco separa a saída do próximo prompt.
 - Um erro mostra a mensagem, e o prompt continua. Uma linha vazia não faz nada.
 - `sair`, o fim da entrada (Ctrl+Z e Enter no Windows, Ctrl+D no macOS e no Linux) ou Ctrl+C encerram o modo, sem erro técnico, com código 0.
 - O `interativo` é um modo para a demonstração, como o `--agora`. Por isso, a mensagem do CA38 (parte A) continua citando só registrar e concluir.

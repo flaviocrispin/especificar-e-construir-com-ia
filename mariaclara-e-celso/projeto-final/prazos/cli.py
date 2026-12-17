@@ -2,6 +2,7 @@
 
 import argparse
 import re
+import shlex
 import sys
 import traceback
 from datetime import datetime, timezone
@@ -14,6 +15,8 @@ from prazos.modelo import ArquivoIlegivel, EntradaInvalida
 from prazos.operacoes import concluir, registrar
 
 COMANDOS = ("registrar", "concluir")
+COMANDOS_DO_PROMPT = ("ver", "concluir", "registrar", "sair")
+PROMPT = "prazos> "
 
 # Nome do argumento no argparse -> como a mensagem de "Faltou informar ..." fala dele (CA38).
 O_QUE_FALTOU = {
@@ -124,10 +127,16 @@ def _criar_parser() -> ParserEmPortugues:
     parser_concluir.add_argument(
         "numero", type=int, help="o número da entrega, como aparece na visão"
     )
+    comandos.add_parser(
+        "interativo",
+        parents=[opcoes],
+        add_help=False,
+        help="abre a tela de abertura e um prompt para ver, concluir e registrar",
+    )
     return parser
 
 
-def main(argv: list[str] | None = None, relogio=None) -> int:
+def main(argv: list[str] | None = None, relogio=None, entrada=input) -> int:
     """Roda um comando e devolve o código de saída: 0 deu certo, 1 erro de entrada ou de
     arquivo, 2 erro de uso. Sem --debug, nenhum erro mostra traceback."""
     argumentos = sys.argv[1:] if argv is None else argv
@@ -136,6 +145,8 @@ def main(argv: list[str] | None = None, relogio=None) -> int:
         args = _criar_parser().parse_args(argumentos)
         arquivo = getattr(args, "arquivo", armazenamento.CAMINHO_PADRAO)
         agora = _agora(getattr(args, "agora", None), relogio or _relogio_do_computador)
+        if args.comando == "interativo":
+            return _modo_interativo(_opcoes_de_abertura(args, debug), relogio, entrada)
         entregas = armazenamento.ler(arquivo)  # arquivo ilegível: nada é gravado
         if args.comando == "registrar":
             novas, nova, avisos = registrar(
@@ -163,6 +174,53 @@ def main(argv: list[str] | None = None, relogio=None) -> int:
     except ArquivoIlegivel as erro:
         _mostrar_erro(MENSAGEM_ARQUIVO_ILEGIVEL.format(caminho=erro.caminho), debug)
         return 1
+
+
+def _opcoes_de_abertura(args: argparse.Namespace, debug: bool) -> list[str]:
+    """As opções digitadas ao abrir o modo interativo, para repetir em cada comando do prompt."""
+    opcoes = []
+    if hasattr(args, "arquivo"):
+        opcoes += ["--arquivo", str(args.arquivo)]
+    if hasattr(args, "agora"):
+        opcoes += ["--agora", args.agora]
+    if debug:
+        opcoes.append("--debug")
+    return opcoes
+
+
+def _modo_interativo(opcoes: list[str], relogio, entrada) -> int:
+    """Lê comandos no prompt até "sair". Cada linha roda pelo main, como um comando avulso."""
+    while True:
+        try:
+            linha = entrada(PROMPT)
+        except (EOFError, KeyboardInterrupt):  # Ctrl+Z/Ctrl+D ou Ctrl+C
+            print()
+            return 0
+        try:
+            palavras = shlex.split(linha)
+        except ValueError:  # aspas sem fechar
+            print("Não entendi o comando: faltou fechar as aspas.", file=sys.stderr)
+            print()
+            continue
+        if not palavras:
+            continue
+        comando = palavras[0].casefold()
+        if comando == "sair":
+            return 0
+        if comando not in COMANDOS_DO_PROMPT:
+            print(
+                f'Comando desconhecido: "{palavras[0]}". '
+                "No modo interativo, os comandos são ver, concluir, registrar e sair.",
+                file=sys.stderr,
+            )
+            print()
+            continue
+        palavras = [] if comando == "ver" else [comando, *palavras[1:]]
+        try:
+            main([*opcoes, *palavras], relogio)
+        except SystemExit:  # o -h do argparse encerra; no prompt, só mostra a ajuda
+            pass
+        print()  # linha em branco antes do próximo prompt
 
 
 def _data_da_confirmacao(prazo: datetime, agora: datetime) -> str:

@@ -336,7 +336,7 @@
 
 ### Etapa D: Modo interativo
 
-- [ ] **T31 — Prompt com os comandos (CA-I2 a CA-I6)**
+- [x] **T31 — Prompt com os comandos (CA-I2 a CA-I6)**
   - **Arquivos:** `tests/test_interativo.py`, `prazos/cli.py`
   - **Ação:** Testes com `main(..., entrada=linhas(...))`:
     - a jornada dos passos 1 a 5 numa cópia do roteiro, com a saída igual à dos comandos avulsos e a #7 no arquivo (CA-I2);
