@@ -1,6 +1,6 @@
 # Roteiro da apresentação: FechaTurno (18/12/2026)
 
-> Rascunho: Franciele (Pessoa A), 16/12/2026; refeito em 17/12 para as telas em lista (D25, D26) e a suíte de 522 testes. Revisão: Gustavo (Pessoa B), 17/12/2026, com o vídeo no lugar da demonstração ao vivo. Em 17/12, o Gustavo passou a disparar o `pytest` e a parte falada dos testes saiu: o vídeo já mostra o app funcionando, e a suíte roda ao vivo durante a apresentação.
+> Rascunho: Franciele (Pessoa A), 16/12/2026; refeito em 17/12 para as telas em lista (D25, D26) e a suíte de 522 testes. Revisão: Gustavo (Pessoa B), 17/12/2026, com o vídeo no lugar da demonstração ao vivo. Em 17/12, o Gustavo passou a disparar o `pytest` e a parte falada dos testes saiu: o vídeo já mostra o app funcionando, e a suíte roda ao vivo durante a apresentação. A dupla também tirou a parte da decisão em que discordou do agente, que é opcional no roteiro do professor; as decisões continuam registradas no `revisao.md`, em "Rejeitado", para as perguntas.
 > Formato do professor (`../feedback-laboratorio.md`): **4 minutos de apresentação e 1 de perguntas**, com cinco partes:
 > 1. problema e funcionalidade, com o protótipo (30 s);
 > 2. demonstração rápida;
@@ -8,7 +8,7 @@
 > 4. uma decisão em que a dupla discordou do agente;
 > 5. o que fariam diferente.
 >
-> **Como a dupla dividiu:** o Gustavo dispara o `pytest` no segundo 0 e fala 1 minuto (partes 1 e 4), um vídeo de 1min45s faz a demonstração (parte 2) e a Franciele fala 1 minuto (parte 5). Os testes (parte 3) não têm fala própria: a suíte inteira roda ao vivo desde o início, e o terminal com o resultado fica na tela enquanto a Franciele fala. A decisão (4) vem antes do vídeo para cada pessoa falar uma vez só.
+> **Como a dupla dividiu:** o Gustavo dispara o `pytest` no segundo 0 e fala 30 segundos (parte 1), um vídeo de 1min45s faz a demonstração (parte 2) e a Franciele fala 1 minuto (parte 5). Os testes (parte 3) não têm fala própria: a suíte inteira roda ao vivo desde o início, e o terminal com o resultado fica na tela enquanto a Franciele fala. A parte 4 (decisão em que a dupla discordou do agente) ficou de fora; se perguntarem, a resposta está no `revisao.md`, em "Rejeitado".
 
 ## Resumo
 
@@ -16,13 +16,12 @@
 |---|---|---|---|---|
 | 0 | Disparar o `pytest` no terminal 2 | 0:00 (2 s) | Gustavo | terminal 2 |
 | 1 | Problema e funcionalidade | 0:00–0:30 | Gustavo | protótipo: [`resultado.html`](prototipo/resultado.html) |
-| 4 | Decisão em que discordamos do agente | 0:30–1:00 | Gustavo | `revisao.md`, "Rejeitado" |
-| 2 | Demonstração: o vídeo | 1:00–2:45 | o vídeo (narração do Gustavo) | `FechaTurno-video-v3.mp4` em tela cheia |
-| 5 (+3) | O que faríamos diferente | 2:45–3:45 | Franciele | terminal 2, com o resultado dos testes (ex.: `522 passed`) |
-| | Folga | 3:45–4:00 | — | — |
+| 2 | Demonstração: o vídeo | 0:30–2:15 | o vídeo (narração do Gustavo) | `FechaTurno-video-v3.mp4` em tela cheia |
+| 5 (+3) | O que faríamos diferente | 2:15–3:15 | Franciele | terminal 2, com o resultado dos testes (ex.: `522 passed`) |
+| | Folga | 3:15–4:00 | — | — |
 | | Perguntas | 4:00–5:00 | os dois | app aberto, se precisar mostrar algo |
 
-**Por que o `pytest` começa no segundo 0:** a suíte inteira leva quase 2 minutos (513 testes levaram 1min41s no computador da Franciele em 17/12; cada teste de conta gera um hash de senha). Começando junto com a fala, em 2:45 a saída já está pronta, e continua sendo a suíte inteira, rodando ao vivo na frente da turma.
+**Por que o `pytest` começa no segundo 0:** a suíte inteira leva quase 2 minutos (513 testes levaram 1min41s no computador da Franciele em 17/12; cada teste de conta gera um hash de senha). Começando junto com a fala, em 2:15 a saída já está pronta, e continua sendo a suíte inteira, rodando ao vivo na frente da turma.
 
 **O que o vídeo mostra (o app de verdade, gravado com dados reais da moto do Gustavo):** o Gustavo na moto à noite e a pergunta "quanto sobrou de verdade?"; criar a conta escolhendo moto e cadastrar a Crosser 150; informar o combustível (38 km/l, R$ 5,99); cadastrar as peças (óleo Yamalube, R$ 119,90 a cada 1.000 km); fechar o turno das 18h às 23h (iFood R$ 160,00, km 4.854 → 4.900) e ver **R$ 139,79** de lucro real; o relatório por dia, semana e mês, a meta da semana e qual aplicativo rendeu mais.
 
@@ -51,7 +50,7 @@ python -c "from fechaturno.app import criar_app; from fechaturno import reposito
 
 **3. Abas e janelas, nesta ordem:**
 1. o protótipo, `docs/prototipo/resultado.html`;
-2. o `docs/revisao.md`, aberto em "Rejeitado";
+2. o `docs/revisao.md`, aberto em "Rejeitado" (só para as perguntas);
 3. o vídeo `FechaTurno-video-v3.mp4` (1min45s) aberto no player, em tela cheia, pausado no primeiro quadro e com o som do computador ligado e testado;
 4. o app, na tela Fechar turno, só como plano B do vídeo e para as perguntas.
 
@@ -78,15 +77,7 @@ Na tela: `prototipo/resultado.html`.
 
 *Fonte: spec, "Por quê", e os números da moto do Gustavo no vídeo (R$ 7,25 de gasolina e R$ 12,96 de manutenção num turno de 46 km).*
 
-### 4. Uma decisão em que discordamos do agente (0:30–1:00) — Gustavo
-
-Na tela: o `revisao.md`, em "Rejeitado", item 2.
-
-> "O agente propôs um 'avaliador de corrida': digitar valor e km quando a corrida aparece, para decidir se aceita. A gente rejeitou: no meio de uma entrega ninguém para e digita dois números. O produto virou o fechamento do turno, usado com calma no fim do dia. E o agente também queria deixar a manutenção de fora; rejeitamos, porque sem o desgaste o lucro fica inflado."
-
-*Fonte: `revisao.md`, "Rejeitado", itens 2 e 3. Se faltar tempo, contar só o item 2.*
-
-### 2. Demonstração (1:00–2:45): o vídeo
+### 2. Demonstração (0:30–2:15): o vídeo
 
 Gustavo dá o play e não fala por cima: a narração já está no vídeo, com legenda.
 
@@ -109,7 +100,7 @@ Na tela: o app, em Fechar turno.
 **Plano B:** se o app travar, mostrar o mesmo turno no protótipo (`prototipo/resultado.html`) e seguir. Não depurar na frente da turma.
 
 
-### 5. O que faríamos diferente (2:45–3:45) — Franciele
+### 5. O que faríamos diferente (2:15–3:15) — Franciele
 
 Na tela: o terminal 2, com o resultado dos testes. Assim a turma vê a suíte inteira que rodou ao vivo, sem uma fala só para ela. Se perguntarem, o número é o que estiver na tela, e toda regra nasceu de um teste que falhava antes.
 
