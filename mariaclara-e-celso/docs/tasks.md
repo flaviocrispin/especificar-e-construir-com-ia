@@ -271,6 +271,69 @@
   - **Critério Red:** "Não entendi o comando" e o texto em inglês.
   - **Commit:** `fix: aceita opções depois do comando e mostra a ajuda em português (T23)`
 
+### Etapa C: Registrar
+
+- [ ] **T24 — `ler_data` (CA18, CA19, CA20, CA12, CA22)**
+  - **Arquivos:** `tests/test_datas.py`, `prazos/datas.py`
+  - **Ação:** Casos parametrizados, com o `AGORA` em 08/12/2026 às 10:00:
+    - `"12/12/2026"` dá 12/12/2026, e `"12/12"` dá 12/12/2026 (CA18);
+    - `"08/12"` dá 08/12/2026, porque hoje conta como "não passou";
+    - `"01/12"` dá 01/12/2027 (CA20);
+    - com o "agora" em 30/12/2026, `"03/01"` dá 03/01/2027 (CA19);
+    - `"30/02/2026"`, `"amanhã"` e `"8/12"` dão a mensagem do CA12;
+    - `"29/02"` dá `Data inválida: "29/02" seria 29/02/2027, que não existe. Use DD/MM/AAAA ou DD/MM.` (CA22).
+  - **Commit:** `feat: lê a data da entrega e escolhe o ano (T24)`
+
+- [ ] **T25 — `ler_horario` (CA23)**
+  - **Arquivos:** `tests/test_datas.py`, `prazos/datas.py`
+  - **Ação:** `None` dá 23:59; `"09:00"`, `"00:00"` e `"23:59"` são lidos; `"24:00"`, `"18h"`, `"9:00"` e `"18:60"` dão a mensagem do CA23.
+  - **Commit:** `feat: lê o horário da entrega (T25)`
+
+- [ ] **T26 — `operacoes.registrar`: campos e número (CA13, CA32, CA34, CA1, CA15)**
+  - **Arquivos:** `tests/test_operacoes.py`, `prazos/operacoes.py`
+  - **Ação:** Testes:
+    - matéria ou título em branco (ou só espaços) dão as mensagens do CA13;
+    - espaços nas pontas são removidos;
+    - sem entregas, a nova é a #1 com o prazo às 23:59 (CA1, CA34) ou no horário dado (CA15);
+    - com #1, #2 e #3 (a #2 concluída), a nova é a #4, e as outras mantêm os números (CA32);
+    - a lista recebida não muda.
+  - **Commit:** `feat: registra uma entrega com número novo (T26)`
+
+- [ ] **T27 — Duplicatas (CA24, CA36, CA25, CA33)**
+  - **Arquivos:** `tests/test_operacoes.py`, `prazos/operacoes.py`
+  - **Ação:** Com a #3 [Cálculo II] Lista 3 em 12/12:
+    - `"cálculo ii "` + `"Lista 3"` + 12/12/2026 23:59 e `"Calculo II"` + `"Lista 3"` + 12/12/2026 dão "Essa entrega já está registrada (#3)." (CA24, CA36);
+    - o mesmo com 15/12 é a #4 (CA25);
+    - com a #3 concluída, é a #4 (CA33).
+  - **Commit:** `feat: recusa entregas duplicadas (T27)`
+
+- [ ] **T28 — Avisos (CA16, CA17, CA20, CA21)**
+  - **Arquivos:** `tests/test_operacoes.py`, `prazos/operacoes.py`, `prazos/datas.py`, `prazos/agrupamento.py`
+  - **Ação:** Testes:
+    - 20/12/2026 dá "Vence daqui a 12 dias; aparecerá na visão a partir de 13/12." (CA16);
+    - 01/12/2026 dá "Atenção: este prazo já passou." (CA17);
+    - "01/12" dá só o aviso de fora da janela, com "a partir de 24/11/2027" (CA20);
+    - "08/12" às 09:00 dá o aviso de prazo passado (CA21);
+    - 15/12 (o 7º dia) não dá aviso.
+  - **Green:** mover `JANELA_DIAS` para `datas.py`.
+  - **Commit:** `feat: avisa prazo passado e fora da janela no registro (T28)`
+
+- [ ] **T29 — CLI: registrar (CA1, CA15, CA34, CA40, CA35 parte C, CA38 parte C e os erros por terminal)**
+  - **Arquivos:** `tests/test_cli.py`, `prazos/cli.py`
+  - **Ação:** Testes com `main`:
+    - a confirmação do CA15, e a do CA20 com o ano (`01/12/2027 às 23:59`) e o aviso na linha seguinte;
+    - um arquivo inexistente é criado com a #1 (CA34), e a entrega aparece na visão em seguida (CA1);
+    - `--arquivo demo.json` grava em `demo.json` e não muda o arquivo padrão (CA40, com `monkeypatch`);
+    - uma data, um horário, uma matéria em branco ou uma duplicata inválidos saem com código 1, a mensagem no stderr e o arquivo com os mesmos bytes;
+    - um arquivo corrompido não é sobrescrito (CA35 parte C);
+    - `registrar "Cálculo II" "Lista 3"` dá "Faltou informar a data. Exemplos no README." (CA38 parte C).
+  - **Commit:** `feat: registra entregas pelo terminal (T29)`
+
+- [ ] **T30 — Jornada completa e README**
+  - **Arquivos:** `tests/test_roteiro.py`, `README.md`
+  - **Ação:** Testar os passos 4 e 5 da jornada da SPEC-002, numa cópia do roteiro: `registrar "Cálculo II" "Prova 2" 20/12` dá a #7 com o aviso de 12 dias, e `registrar "Física I" "Lista 5" 30/02/2026` dá o erro do CA12. Os gabaritos são escritos à mão antes. No README, tirar o "Em construção".
+  - **Commit:** `test: completa a jornada da demonstração com o registro (T30)`
+
 ## Matriz de Rastreabilidade da Etapa A (critério -> tarefa)
 
 | Critério | Tarefa |

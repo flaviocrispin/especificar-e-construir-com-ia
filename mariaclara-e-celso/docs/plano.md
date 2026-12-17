@@ -210,3 +210,20 @@ Os testes da Parte 1 não mudam.
 * **Argumento obrigatório que falta (CA38):** a `error()` reconhece `the following arguments are required: <nome>` e monta `Faltou informar <o que falta>. Exemplos no README.`. Os nomes são: `numero` → "o número da entrega", `materia` → "a matéria", `titulo` → "o título" e `data` → "a data".
 * **Opções antes ou depois do comando** (encontrado na T18): `--arquivo`, `--agora`, `--debug` e `-h` ficam num parser-pai (`parents=`), usado pelo parser principal e pelos subcomandos, com `default=argparse.SUPPRESS`. Assim, uma opção vale onde quer que seja digitada, e a de um subcomando não apaga a digitada antes dele. A `main` completa os padrões depois de ler os argumentos.
 * **Ajuda em português:** `add_help=False`, e o `-h` é declarado à mão com "mostra esta ajuda" (protótipo, seção 10). Os cabeçalhos do argparse continuam em inglês (`docs/design.md`).
+
+## 7. Etapa C: Registrar
+
+* **`datas.ler_data(texto, agora) -> date`:** aceita exatamente `DD/MM/AAAA` ou `DD/MM`, por expressão regular, com dois dígitos no dia e no mês, como o `--agora`.
+  * **Sem ano:** vale o ano do "agora" (no horário da Bahia). Se `(mês, dia)` já passou neste ano, vale o ano seguinte. Hoje conta como "não passou".
+  * O ano é escolhido **antes** de validar a data. Por isso, "29/02" em 2026 vira 29/02/2027, que não existe.
+  * Os erros levantam `EntradaInvalida` com os textos do CA12 e do CA22.
+* **`datas.ler_horario(texto | None) -> time`:** `None` vira 23:59. Aceita exatamente `HH:MM`, de 00:00 a 23:59. Um horário inválido levanta `EntradaInvalida` com o texto do CA23.
+* **`JANELA_DIAS` muda para `datas.py`.** O aviso de "fora da janela" precisa dela, e `operacoes.py` não pode importar `agrupamento.py` (Parte 1, seção 1). `agrupamento.py` passa a importá-la de `datas.py`, e a regra continua existindo uma vez só.
+* **`operacoes.registrar(entregas, materia, titulo, data, hora, agora) -> tuple[list[Entrega], Entrega, list[str]]`:** devolve a nova lista, a nova entrega e os avisos. É uma função pura. Os parâmetros são explícitos, no lugar do `campos` do `design.md`, porque são só quatro.
+  * **Validação, nesta ordem:** matéria e título (com `strip()`, e em branco é recusado, CA13), depois a data e depois o horário. O primeiro erro interrompe.
+  * **Duplicata:** uma entrega **pendente** com `chave_texto` igual na matéria e no título e o mesmo `dueAt` (CA24, CA36). As concluídas não contam (CA33).
+  * **Número:** `max(id) + 1`, ou 1 se não há entregas (CA32, CA34).
+  * **Avisos:** "Atenção: este prazo já passou." quando `dueAt < agora`. Quando a data passa de `hoje + JANELA_DIAS`, o aviso é "Vence daqui a N dias; aparecerá na visão a partir de DD/MM.", com N em dias de calendário e o dia de entrada igual a `data − JANELA_DIAS`. O ano aparece só se for diferente do ano do "agora".
+* **Confirmação** (em `cli.py`): `Entrega registrada: #id [Matéria] Título, DD/MM às HH:MM`. A data ganha `/AAAA` quando o ano é diferente do ano do "agora" (protótipo, seção 5). Os avisos vêm um por linha, depois da confirmação.
+* **CLI:** lê o arquivo, registra, grava com `salvar` e confirma. Um arquivo ilegível ou uma `EntradaInvalida` não gravam nada.
+  * **CA40:** os testes trocam `armazenamento.CAMINHO_PADRAO` por um arquivo temporário (`monkeypatch`), para nunca tocar no `prazos.json` real.
