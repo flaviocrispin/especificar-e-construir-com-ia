@@ -32,12 +32,13 @@ banco de dados nem ligação entre o protótipo e esse código.
 
 ```
 ana-e-livia/projeto-final/docs/
-├── constitution.md    constituição: invariantes, princípios, stack, testes e governança
+├── constitution.md    constituição: cinco princípios do projeto
 ├── prd.md             requisitos: histórias, critérios de aceite, decisões
 ├── spec.md            especificação: por quê, jornadas, critérios de sucesso, fora do escopo
 ├── plano.md           plano técnico: Python 3 + JSON + pytest, duas variações
 ├── tarefas.md         tarefas pequenas da variação A (T01 a T37), com teste e commit
 ├── design.md          design técnico: modelo de dados e serviços
+├── revisao.md         revisão: o que rejeitamos e corrigimos do agente, e a evidência dos testes
 └── prototipo/         protótipo navegável do painel (HTML/CSS/JS puro)
     ├── index.html     casca do painel (barra lateral + área principal)
     ├── script.js      estado, regras e telas do protótipo
@@ -46,15 +47,15 @@ ana-e-livia/projeto-final/docs/
 ```
 
 A [constitution.md](projeto-final/docs/constitution.md) vale acima
-dos outros documentos técnicos. Ela traz:
-- as regras de negócio que nunca podem ser violadas (invariantes I-1 a I-14);
-- os princípios de arquitetura;
-- a política de dependências;
-- o que uma tarefa precisa para estar concluída;
-- o caminho de uma funcionalidade nova, do PRD ao código.
+dos outros documentos técnicos. São cinco princípios:
+1. toda mudança de preço é rastreável e conferida antes de valer;
+2. cada regra existe em um só lugar;
+3. exatidão acima de conveniência;
+4. simples de operar;
+5. do PRD ao código, com o teste primeiro.
 
-Ela só muda por emenda, registrada no fim do próprio arquivo. Se uma mudança
-pedida contrariar a constituição, avise as autoras antes de fazê-la.
+Ela só muda com o acordo das duas autoras. Se uma mudança pedida contrariar a
+constituição, avise as autoras antes de fazê-la.
 
 O [prd.md](projeto-final/docs/prd.md) é a fonte de verdade dos
 requisitos. A [spec.md](projeto-final/docs/spec.md) organiza esses
@@ -78,7 +79,7 @@ em tarefas T01 a T37, em ordem. Cada tarefa traz os arquivos, o teste que deve
 falhar antes, como verificar e a mensagem de commit. **As 37 tarefas já foram
 implementadas**, em TDD.
 
-Uma funcionalidade nova ou uma mudança de regra segue o caminho do Artigo 6.1
+Uma funcionalidade nova ou uma mudança de regra segue o caminho do princípio 5
 da constituição:
 1. PRD;
 2. spec;
@@ -135,8 +136,9 @@ Tudo fica num arquivo JSON (`dados/frete.json`, fora do git), com as listas
 - Lote: um registro por reajuste em lote, com a regra, o filtro, a vigência e
   o número de faixas alteradas.
 
-Toda escrita é uma transação: pega um lock exclusivo (`fcntl.flock` em
-`dados/frete.lock`), relê o arquivo, aplica a operação e grava de forma atômica
+Toda escrita é uma transação: pega um lock exclusivo em `dados/frete.lock`
+(`fcntl.flock` no Linux e no macOS, `msvcrt.locking` no Windows, os dois só
+em `_lock_exclusivo`, no `repositorio.py`), relê o arquivo, aplica a operação e grava de forma atômica
 (arquivo `.tmp`, `fsync` e `os.replace`). Se a operação falha, nada é gravado.
 
 **Faixa vigente na data D:** para cada `faixa_chave`, a versão de maior `seq`
@@ -145,14 +147,16 @@ agendamento, simulação em data futura e histórico sem jobs agendados.
 
 ### Serviço de cálculo
 
-`calcular(repo, ceps, cep, peso_real_g, dimensoes_cm, data)`, em
+`calcular(repo, cep, peso_real_g, dimensoes_cm, data)`, em
 `frete/calculo.py`. O peso e as dimensões chegam já somados para o pedido, e a
 data é obrigatória (`relogio.agora()` para "agora"). A simulação,
 `simular(...)`, recebe os mesmos parâmetros, chama `calcular` e só acrescenta o
 texto da faixa e a origem do peso (real ou cubado). Assim, a simulação nunca
 diverge do valor cobrado.
 
-1. Valida e normaliza o CEP em uma base local de CEPs.
+1. Valida e normaliza o formato do CEP (8 dígitos, com ou sem hífen). Não há
+   base de CEPs: um CEP com formato válido que nenhuma faixa cobre recebe
+   "Não entregamos nessa região" (decisão 3 do plano).
 2. Calcula o peso considerado por modalidade, usando o `fator_cubagem` dela.
 3. Busca as faixas vigentes que contêm o CEP e o peso. Na sobreposição, vence
    a de maior `prioridade`.
@@ -214,14 +218,15 @@ lote aparece como uma única entrada, que se expande nas faixas alteradas.
 ## Código e testes
 
 O núcleo do back-end segue a variação A do plano: Python 3 só com a biblioteca
-padrão, testes com pytest.
+padrão, testes com pytest. A única exceção é o `tzdata` no Windows, que não tem
+a base de fusos de que o `zoneinfo` precisa.
 
 ```
 ana-e-livia/projeto-final/
 ├── pyproject.toml     só a configuração do pytest, sem dependências
 ├── frete/             código: um módulo por assunto do plano
 │                      (unidades, modelo, repositorio, vigencia, sobreposicao,
-│                      calculo, cadastro, reajuste, historico, ceps, relogio)
+│                      calculo, cadastro, reajuste, historico, relogio)
 └── tests/
     ├── conftest.py    fixtures: repo em pasta temporária, relógio fixo, modalidades
     ├── ajudantes.py   exemplos da spec e atalhos (formulario, cadastra, versao)
@@ -234,6 +239,15 @@ Para rodar os testes, a partir de `ana-e-livia/projeto-final/`:
 python3 -m venv .venv                     # só na primeira vez
 .venv/bin/python -m pip install pytest    # só na primeira vez
 .venv/bin/python -m pytest -q
+```
+
+No Windows, o ambiente fica em `.venv\Scripts\`, e o `tzdata` também precisa
+ser instalado:
+
+```bash
+python -m venv .venv                                  # só na primeira vez
+.venv\Scripts\python -m pip install pytest tzdata     # só na primeira vez
+.venv\Scripts\python -m pytest -q
 ```
 
 O `.venv/` é ignorado pelo git. Também é possível ativar o ambiente com
