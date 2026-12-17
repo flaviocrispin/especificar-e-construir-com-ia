@@ -18,7 +18,7 @@ Em caso de conflito, vale o documento que vem primeiro:
 3. [Spec da listagem](docs/spec.md): o quê e o porquê.
 4. [Plano](docs/plano.md) e [tarefas](docs/task.md): como construir a listagem, inclusive a stack.
 5. [TechDesign 1.0](docs/TechDesign.md): invariantes, padrões de código, testes, erros, logs, segurança e stack da visão.
-6. [Protótipo do MVP](prototipo/html/desapega-ai-prototipo-mvp1.html): referência visual e de textos. A vitrine "Achados da semana" do Fluxo 1 é da Fase 2 (PRD, seção 12.1) e NÃO DEVE ser implementada.
+6. [Protótipo do MVP](prototipo/html/desapega-ai-prototipo-mvp1.html): referência visual e de textos, igual à tela construída. A vitrine pública "Achados da semana" é da Fase 2 (PRD), saiu do protótipo em 17/12/2026 e NÃO DEVE ser implementada.
 
 Se a Constituição contradisser o PRD_v1.0, o trabalho no ponto em conflito DEVE parar até que a equipe corrija um dos dois. Ninguém DEVE resolver o conflito por conta própria no código.
 
@@ -44,7 +44,7 @@ A tela da listagem mostra partes de outras specs só como visual, sem funcioname
 | "1 produto" ou "N produtos" | Acima da lista | Sim (CS05) |
 | "Salvar nos favoritos" e "Tirar dos favoritos" | Rótulo do coração nos cards | Só muda na tela, nada é salvo (US16) |
 
-**Página "Achados", do protótipo completo (Fase 2, Fluxo 2, só no histórico do git), US17 (no MVP desde 17/12/2026):**
+**Página "Achados", do protótipo do MVP (Fluxo 2), US17 (no MVP desde 17/12/2026; a faixa veio do protótipo completo):**
 
 | Texto | Onde aparece | Funciona? |
 |---|---|---|

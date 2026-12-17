@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<title>Fluxo 2 — Login, achados, favoritos e pedidos (MVP 1.0)</title>
+<title>Fluxo 2 — Login, achados, favoritos e pedidos (MVP)</title>
 <script src="./support.js"></script>
 <link rel="stylesheet" href="ds/desapegaai/tokens.css">
 <link rel="stylesheet" href="ds/desapegaai/components/bundle.css">
@@ -23,13 +23,13 @@ a{color:var(--orange-deep);font-weight:800}a:hover{color:var(--ink)}
 .fld input{font:inherit;font-size:16px;min-height:48px;padding:0 16px;border:2px solid var(--line);border-radius:var(--radius-sm);background:var(--surface-raised);color:var(--ink);box-sizing:border-box}
 input:focus,.cardbtn:focus-visible,.navb:focus-visible,.fav:focus-visible{outline:none;box-shadow:0 0 0 2px var(--surface),0 0 0 5px var(--focus)}
 .err{color:var(--danger);font-size:14px;font-weight:700}
-.cardbtn{all:unset;cursor:pointer;display:block;border-radius:var(--radius-lg);transition:transform 160ms ease}.cardbtn:hover{transform:translateY(-3px)}
+.cardbtn{all:unset;cursor:pointer;display:block;border-radius:var(--radius-lg)}
 .linkbtn{background:none;border:0;padding:0;font:inherit;font-weight:800;color:var(--orange-deep);text-decoration:underline;cursor:pointer}
 .panel{background:var(--surface-raised);border:2px solid var(--line);border-radius:var(--radius-lg)}
 .navb{position:relative;display:inline-flex;align-items:center;gap:8px;background:none;border:0;font:inherit;font-weight:800;font-size:16px;color:var(--ink);cursor:pointer;padding:8px 0;text-decoration:none;border-radius:0}
 .badge{position:absolute;top:-2px;left:16px;min-width:20px;height:20px;padding:0 5px;box-sizing:border-box;border-radius:var(--radius-pill);background:var(--orange-deep);color:var(--on-orange-deep);font-size:12px;font-weight:900;display:flex;align-items:center;justify-content:center}
-.fav{position:absolute;top:22px;right:22px;width:44px;height:44px;border-radius:var(--radius-pill);border:2px solid var(--line);display:flex;align-items:center;justify-content:center;cursor:pointer;z-index:2}
-.pgrid{display:grid;grid-template-columns:repeat(auto-fill,min(264px,calc((100% - 72px) / 4)));gap:32px 24px;justify-content:start}.pgrid>div{min-width:0}.pgrid .cardbtn{width:100%;box-sizing:border-box}.pgrid x-import{display:block;width:100%}.pgrid .da-card{width:100%;box-sizing:border-box}
+.fav{position:absolute;top:22px;right:22px;width:44px;height:44px;border-radius:var(--radius-pill);border:2px solid var(--line);background:var(--surface-raised);color:var(--ink);display:flex;align-items:center;justify-content:center;cursor:pointer;z-index:2}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));gap:32px 24px}.pgrid>div{min-width:0}.pgrid .cardbtn{width:100%;box-sizing:border-box}.pgrid x-import{display:block;width:100%}.pgrid .da-card{width:100%;box-sizing:border-box}
 html,body{overflow-x:hidden}
 @keyframes da-spin{to{transform:rotate(360deg)}}
 @keyframes da-shimmer{0%{background-position:-280px 0}100%{background-position:280px 0}}
@@ -53,7 +53,7 @@ html,body{overflow-x:hidden}
 /* tag de condição no canto inferior direito da foto */
 .da-card .da-card-media .da-card-cond{top:auto!important;left:auto!important;right:var(--space-2)!important;bottom:var(--space-2)!important}
 .da-card.da-card-sold .da-card-media .da-card-soldmark{right:auto!important;left:var(--space-2)!important}
-/* menu do topo: menu da foto de perfil (MVP 1.0: só "Meus pedidos" e "Meus anúncios") */
+/* menu do topo: menu da foto de perfil (MVP: só "Meus pedidos" e "Meus anúncios") */
 .pmenu{position:relative}
 .avbtn{all:unset;box-sizing:border-box;width:44px;height:44px;border-radius:var(--radius-pill);border:2px solid var(--line);display:flex;align-items:center;justify-content:center;font-family:var(--font-display);font-size:20px;color:var(--ink);cursor:pointer;position:relative}
 .avbtn .chev{position:absolute;right:-6px;bottom:-4px;width:18px;height:18px;border-radius:var(--radius-pill);background:var(--surface-raised);border:2px solid var(--line);display:flex;align-items:center;justify-content:center;box-sizing:border-box}
@@ -65,6 +65,37 @@ html,body{overflow-x:hidden}
 .pdrop a,.pdrop button.pitem{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:var(--radius-sm);font-weight:800;font-size:16px;color:var(--ink);cursor:pointer;text-decoration:none}
 .pdrop a:hover,.pdrop button.pitem:hover,.pdrop [aria-current="page"]{background:var(--butter)}
 .avbtn:focus-visible,.pdrop a:focus-visible,.pdrop button.pitem:focus-visible{outline:none;box-shadow:0 0 0 2px var(--surface),0 0 0 5px var(--focus)}
+/* faixa "Imperdíveis pra você" (US17): carrossel com a régua de onda e o coração, como no app */
+.row{display:flex;gap:24px;overflow-x:auto;padding:24px 24px 20px;margin:0 -24px;scroll-snap-type:x proximity;scroll-padding-left:24px;scrollbar-width:none}.row::-webkit-scrollbar{display:none}.row>div{flex:0 0 264px;scroll-snap-align:start}
+.wscroll{display:flex;align-items:center;gap:16px;margin:0 0 8px}.wbtn{all:unset;box-sizing:border-box;flex:0 0 auto;width:44px;height:44px;border-radius:var(--radius-pill);border:2px solid var(--line);background:var(--surface-raised);color:var(--ink);display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:var(--shadow-pop);transition:transform 160ms ease,opacity 160ms ease}.wbtn:hover{transform:translateY(-2px) rotate(-6deg)}.wbtn:active{transform:translateY(1px)}.wbtn:focus-visible{outline:none;box-shadow:0 0 0 2px var(--surface),0 0 0 5px var(--focus)}.wtrack{position:relative;flex:1 1 auto;height:28px;cursor:grab;touch-action:none;user-select:none}.wtrack:active{cursor:grabbing}.row{cursor:grab}.row img{-webkit-user-drag:none;user-drag:none}.wwave{position:absolute;inset:5px 0;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 18'%3E%3Cpath d='M-24 9Q-12 16 0 9T24 9T48 9T72 9' fill='none' stroke='%23000' stroke-width='6'/%3E%3C/svg%3E") repeat-x 0 50% / 48px 18px;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 18'%3E%3Cpath d='M-24 9Q-12 16 0 9T24 9T48 9T72 9' fill='none' stroke='%23000' stroke-width='6'/%3E%3C/svg%3E") repeat-x 0 50% / 48px 18px}.wwave::before{content:"";position:absolute;inset:0;background:var(--line);opacity:.18}.wfill{position:absolute;top:0;bottom:0;border-radius:var(--radius-pill);background:linear-gradient(90deg,var(--orange-deep),var(--orange) 55%,var(--pink));will-change:left,width}.wknob{position:absolute;top:50%;width:28px;height:28px;margin:-14px 0 0 -14px;border-radius:var(--radius-pill);background:var(--pink);border:2px solid var(--line);box-shadow:var(--shadow-pop);display:flex;align-items:center;justify-content:center;color:var(--on-pink);will-change:left,transform;pointer-events:none}
+.row .dsticker{position:absolute;left:-6px;top:-10px;z-index:3}
+/* animações dos cards, iguais às do app (listagem.css): entrada, hover e etiqueta da condição */
+@keyframes da-card-in{from{opacity:0;transform:translateY(24px) scale(.96)}to{opacity:1;transform:none}}
+@keyframes da-cond-pop{0%{opacity:0;transform:scale(.3) rotate(-14deg)}60%{opacity:1;transform:scale(1.15) rotate(4deg)}80%{transform:scale(.95) rotate(-2deg)}100%{transform:none}}
+@keyframes da-cond-shine{0%,72%{left:-60%}100%{left:130%}}
+@keyframes da-cond-wiggle{0%,100%{transform:rotate(0)}25%{transform:rotate(-7deg) scale(1.08)}75%{transform:rotate(6deg) scale(1.08)}}
+@keyframes da-dot{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.6);opacity:.55}}
+.pgrid .da-card{animation:da-card-in .55s cubic-bezier(.2,.9,.3,1.25) both;animation-delay:var(--da-delay,0ms)}
+.da-card{transition:transform .25s cubic-bezier(.2,.9,.3,1.3),box-shadow .25s ease}
+.pgrid>div:hover .da-card,.row>div:hover .da-card,.cardbtn:focus-visible .da-card{transform:translateY(-6px) rotate(-1.2deg)}
+.pgrid>div:hover .da-card,.row>div:hover .da-card{box-shadow:0 10px 0 var(--line-soft)}
+.da-card-media img{transition:transform .45s ease}
+.pgrid>div:hover .da-card-media img,.row>div:hover .da-card-media img{transform:scale(1.07)}
+.pgrid .fav{transition:transform .25s cubic-bezier(.2,.9,.3,1.3),color .2s ease .1s}
+.pgrid>div:hover>.fav{transform:translateY(-6px)}
+.da-card-cond{overflow:hidden;display:inline-flex;align-items:center;gap:6px;animation:da-cond-pop .6s cubic-bezier(.2,.9,.3,1.4) both;animation-delay:calc(var(--da-delay,0ms) + 300ms)}
+.da-card-cond::after{content:"";position:absolute;top:0;bottom:0;left:-60%;width:40%;pointer-events:none;background:linear-gradient(100deg,transparent,rgba(255,255,255,.75),transparent);transform:skewX(-20deg);animation:da-cond-shine 3.8s ease-in-out infinite;animation-delay:calc(var(--da-delay,0ms) + 1.2s)}
+.da-card-cond::before{content:"";width:8px;height:8px;border-radius:50%;flex:0 0 auto;background:var(--da-cond-color,var(--orange));animation:da-dot 1.6s ease-in-out infinite}
+.da-card-cond[data-cond="seminovo"]{--da-cond-color:#2e9b4f}.da-card-cond[data-cond="usado"]{--da-cond-color:var(--orange)}.da-card-cond[data-cond="novo com etiqueta"]{--da-cond-color:#7b3fc4}.da-card-cond[data-cond="com marcas de uso"]{--da-cond-color:#c62828}
+.pgrid>div:hover .da-card-cond,.row>div:hover .da-card-cond{animation:da-cond-wiggle .5s ease-in-out}
+/* coração: ao marcar, o vermelho nasce no centro e cresce até preencher o círculo */
+.fav{overflow:hidden;isolation:isolate}
+.fav::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;background:var(--orange-deep);transform:scale(0);transition:transform .35s cubic-bezier(.2,.9,.3,1.2)}
+.fav[aria-pressed="true"]{color:var(--on-orange-deep)}.fav[aria-pressed="true"]::before{transform:scale(1)}
+.fav[aria-pressed="true"] svg{animation:fav-pulo .45s cubic-bezier(.2,.9,.3,1.4)}
+@keyframes fav-pulo{0%{transform:scale(.6)}60%{transform:scale(1.25)}100%{transform:none}}
+.dimg{width:100%;height:100%;object-fit:cover;border-radius:inherit;display:block}
+@media (prefers-reduced-motion:reduce){.pgrid .da-card,.da-card-cond,.da-card-cond::before,.da-card-cond::after,.fav[aria-pressed="true"] svg{animation:none!important}.da-card,.da-card-media img,.fav,.fav::before{transition:none!important}}
 </style>
 </helmet>
 <div style="min-height: 100vh; background: var(--surface); display: flex; flex-direction: column;">
@@ -87,7 +118,7 @@ Favoritos
 <sc-if value="{{menuOpen}}" hint-placeholder-val="{{ false }}">
 <button type="button" class="pdrop-bg" aria-label="Fechar menu" tabindex="-1" onClick="{{closeMenu}}"></button>
 <div class="pdrop" role="menu" aria-label="Minha conta">
-<div class="phead"><p class="body-strong" style="margin: 0;">Camilla Alves</p><p class="small" style="margin: 0; color: var(--ink-muted);">camilla@email.com</p></div>
+<div class="phead"><p class="body-strong" style="margin: 0;">Minha conta</p></div>
 <button type="button" role="menuitem" class="pitem" onClick="{{goOrders}}" aria-current="{{curOrders}}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 8l-9-5-9 5 9 5 9-5z"></path><path d="M3 8v8l9 5 9-5V8"></path><path d="M12 13v8"></path></svg>Meus pedidos</button>
 <a role="menuitem" href="Fluxo3.dc.html"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12l-8 8-9-9V3h8z"></path><circle cx="7.5" cy="7.5" r="1.5"></circle></svg>Meus anúncios</a>
 </div>
@@ -117,19 +148,49 @@ Favoritos
 <sc-if value="{{isHome}}" hint-placeholder-val="{{ true }}">
 <main style="flex-grow: 1;">
 <section style="background: var(--sun); color: var(--on-sun);">
-<div style="max-width: 1520px; margin: 0 auto; padding: 32px 32px 16px;">
-<span class="caption">Achados</span>
-<h1 class="h1" style="margin: 4px 0 4px;">Tudo o que está disponível</h1>
-<p class="body" style="margin: 0;">Os anúncios mais recentes aparecem primeiro.</p>
+<div style="max-width: 1520px; margin: 0 auto; padding: 32px 32px 8px;">
+<div style="display: flex; align-items: flex-end; justify-content: space-between; gap: 24px;">
+<div>
+<span class="caption">Imperdíveis pra você</span>
+<h1 class="h1" style="margin: 4px 0 4px;">Baixou o preço do que você salvou!</h1>
+</div>
+<button type="button" class="linkbtn" style="color: var(--on-sun);" onClick="{{goFavs}}">Ver todos os favoritos</button>
+</div>
+<!-- Como no app: os produtos que baixaram de preço (US17), com o selo do desconto. Repete produtos da lista principal, por isso fica fora do leitor de tela. -->
+<div class="row" style="margin-top: 4px;" aria-hidden="true" onScroll="{{dealScroll}}" onPointerDown="{{dealDrag}}">
+<sc-for list="{{deals}}" as="p" hint-placeholder-count="5">
+<div style="position: relative;">
+<button type="button" class="cardbtn" tabindex="-1" onClick="{{p.open}}">
+<x-import component-from-global-scope="DesapegaAi.ListingCard" title="{{p.title}}" price="{{p.priceLabel}}" was="{{p.wasLabel}}" condition="{{p.cond}}" location="{{p.loc}}" tone="{{p.tone}}" image="{{p.image}}"></x-import>
+</button>
+<button type="button" class="fav" tabindex="-1" onClick="{{p.toggleFav}}" aria-pressed="{{p.fav}}"><svg width="20" height="20" viewBox="0 0 24 24" fill="{{p.favFill}}" stroke="currentColor" stroke-width="2.25" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7-4.4-9-9a5 5 0 0 1 9-3 5 5 0 0 1 9 3c-2 4.6-9 9-9 9z"></path></svg></button>
+<div class="dsticker"><x-import component-from-global-scope="DesapegaAi.Sticker" tone="pink" size="sm" rotate="{{tilt}}">{{p.off}}</x-import></div>
+</div>
+</sc-for>
+</div>
+<div class="wscroll" aria-hidden="true">
+<button type="button" class="wbtn" tabindex="-1" onClick="{{dealPrev}}" aria-label="Imperdíveis anteriores" style="opacity: {{dealPrevOp}};"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg></button>
+<div class="wtrack" onPointerDown="{{dealGrab}}" aria-hidden="true">
+<div class="wwave" style="-webkit-mask-position: {{waveX}}px 50%; mask-position: {{waveX}}px 50%;"><div class="wfill" style="left: 0; width: {{knobPos}};"></div></div>
+<span class="wknob" style="left: {{knobPos}}; transform: scale({{knobScale}}); transition: transform 180ms ease-out;"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style="transform: rotate({{knobSpin}}deg);"><path d="M12 20s-7-4.4-9-9a5 5 0 0 1 9-3 5 5 0 0 1 9 3c-2 4.6-9 9-9 9z"></path></svg></span>
+</div>
+<button type="button" class="wbtn" tabindex="-1" onClick="{{dealNext}}" aria-label="Próximos imperdíveis" style="opacity: {{dealNextOp}};"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></button>
+</div>
 </div>
 </section>
 <x-import component-from-global-scope="DesapegaAi.WaveDivider" above="sun" below="surface"></x-import>
 
 <section style="max-width: 1520px; margin: 0 auto; padding: 24px 32px 72px; width: 100%; box-sizing: border-box; display: flex; flex-direction: column; gap: 20px;">
+<div>
+<span class="caption" style="color: var(--orange-deep);">Achados</span>
+<h2 class="h1" style="margin: 4px 0 4px; color: var(--orange);">Tudo o que está disponível</h2>
+<p class="body" style="margin: 0;">Os anúncios mais recentes aparecem primeiro.</p>
+</div>
+<!-- Busca (US10) é de outra spec: como no app, aparece só como visual, sem funcionamento. -->
 <form onSubmit="{{noSubmit}}" role="search" style="display: flex; gap: 12px; max-width: 1100px;">
 <label for="q" style="position: absolute; left: -9999px;">Buscar produtos</label>
-<input id="q" placeholder="Busque por jaqueta, berço, livro…" value="{{q}}" onChange="{{onQ}}" style="flex-grow: 1; font: inherit; font-size: 17px; height: 52px; padding: 0 24px; border: 2px solid var(--line); border-radius: var(--radius-pill); background: var(--surface-raised); color: var(--ink);">
-<x-import component-from-global-scope="DesapegaAi.Button" variant="brand" type="submit">Buscar</x-import>
+<input id="q" placeholder="Busque por jaqueta, berço, livro…" readonly aria-disabled="true" style="flex-grow: 1; font: inherit; font-size: 17px; height: 52px; padding: 0 24px; border: 2px solid var(--line); border-radius: var(--radius-pill); background: var(--surface-raised); color: var(--ink);">
+<button type="button" class="da-btn da-btn-brand da-btn-md" aria-disabled="true">Buscar</button>
 <button type="button" class="fbtn" onClick="{{openDrawer}}" aria-haspopup="dialog"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16 M7 12h10 M10 18h4"></path></svg><span>Filtros</span><sc-if value="{{hasActive}}" hint-placeholder-val="{{ false }}"><span class="fbadge">{{activeCount}}</span></sc-if></button>
 </form>
 <div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center; min-height: 36px;">
@@ -146,7 +207,7 @@ Favoritos
 <p class="body-strong" style="margin: 0;">Carregando produtos...</p>
 </div>
 <div class="pgrid" aria-hidden="true">
-<sc-for list="{{skeletons}}" as="k" hint-placeholder-count="4">
+<sc-for list="{{skeletons}}" as="k" hint-placeholder-count="8">
 <div class="skel"><i style="flex: 0 0 172px;"></i><i style="height: 18px; width: 85%;"></i><i style="height: 18px; width: 55%;"></i><div style="flex-grow: 1;"></div><i style="height: 32px; width: 45%;"></i></div>
 </sc-for>
 </div>
@@ -166,21 +227,19 @@ Favoritos
 <sc-if value="{{hasResults}}" hint-placeholder-val="{{ true }}">
 <div class="pgrid">
 <sc-for list="{{list}}" as="p" hint-placeholder-count="10">
-<div style="position: relative;">
+<div style="position: relative; --da-delay: {{p.delay}};">
 <button type="button" class="cardbtn" onClick="{{p.open}}" aria-label="Ver {{p.title}}">
-<x-import component-from-global-scope="DesapegaAi.ListingCard" title="{{p.title}}" price="{{p.priceLabel}}" was="{{p.wasLabel}}" condition="{{p.cond}}" location="{{p.loc}}" tone="{{p.tone}}"></x-import>
+<x-import component-from-global-scope="DesapegaAi.ListingCard" title="{{p.title}}" price="{{p.priceLabel}}" was="{{p.wasLabel}}" condition="{{p.cond}}" location="{{p.loc}}" tone="{{p.tone}}" image="{{p.image}}"></x-import>
 </button>
-<button type="button" class="fav" onClick="{{p.toggleFav}}" aria-pressed="{{p.fav}}" aria-label="{{p.favLabel}}" style="background: {{p.favBg}}; color: {{p.favFg}};"><svg width="20" height="20" viewBox="0 0 24 24" fill="{{p.favFill}}" stroke="currentColor" stroke-width="2.25" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7-4.4-9-9a5 5 0 0 1 9-3 5 5 0 0 1 9 3c-2 4.6-9 9-9 9z"></path></svg></button>
+<button type="button" class="fav" onClick="{{p.toggleFav}}" aria-pressed="{{p.fav}}" aria-label="{{p.favLabel}}"><svg width="20" height="20" viewBox="0 0 24 24" fill="{{p.favFill}}" stroke="currentColor" stroke-width="2.25" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7-4.4-9-9a5 5 0 0 1 9-3 5 5 0 0 1 9 3c-2 4.6-9 9-9 9z"></path></svg></button>
 </div>
 </sc-for>
 </div>
 </sc-if>
 <sc-if value="{{noResults}}" hint-placeholder-val="{{ false }}">
 <div class="panel" style="padding: 48px; display: flex; flex-direction: column; align-items: center; gap: 16px; text-align: center;">
-<x-import component-from-global-scope="DesapegaAi.Sticker" tone="lilac" rotate="{{tilt}}">Xi!</x-import>
 <h2 class="h2" style="margin: 0;">Nada por aqui com esses filtros</h2>
-<p class="body" style="margin: 0; color: var(--ink-muted);">Tente outra palavra ou tire algum filtro. Itens novos chegam todo dia.</p>
-<x-import component-from-global-scope="DesapegaAi.Button" on-click="{{clear}}">Limpar busca e filtros</x-import>
+<x-import component-from-global-scope="DesapegaAi.Button" variant="brand" on-click="{{clear}}">Limpar filtros</x-import>
 </div>
 </sc-if>
 </section>
@@ -215,11 +274,11 @@ Favoritos
 <sc-if value="{{hasFavs}}" hint-placeholder-val="{{ true }}">
 <div class="pgrid">
 <sc-for list="{{favShown}}" as="p" hint-placeholder-count="4">
-<div style="position: relative;">
+<div style="position: relative; --da-delay: {{p.delay}};">
 <button type="button" class="cardbtn" onClick="{{p.open}}" aria-label="Ver {{p.title}}">
-<x-import component-from-global-scope="DesapegaAi.ListingCard" title="{{p.title}}" price="{{p.priceLabel}}" was="{{p.wasLabel}}" condition="{{p.cond}}" location="{{p.loc}}" tone="{{p.tone}}"></x-import>
+<x-import component-from-global-scope="DesapegaAi.ListingCard" title="{{p.title}}" price="{{p.priceLabel}}" was="{{p.wasLabel}}" condition="{{p.cond}}" location="{{p.loc}}" tone="{{p.tone}}" image="{{p.image}}"></x-import>
 </button>
-<button type="button" class="fav" onClick="{{p.toggleFav}}" aria-pressed="{{p.fav}}" aria-label="{{p.favLabel}}" style="background: {{p.favBg}}; color: {{p.favFg}};"><svg width="20" height="20" viewBox="0 0 24 24" fill="{{p.favFill}}" stroke="currentColor" stroke-width="2.25" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7-4.4-9-9a5 5 0 0 1 9-3 5 5 0 0 1 9 3c-2 4.6-9 9-9 9z"></path></svg></button>
+<button type="button" class="fav" onClick="{{p.toggleFav}}" aria-pressed="{{p.fav}}" aria-label="{{p.favLabel}}"><svg width="20" height="20" viewBox="0 0 24 24" fill="{{p.favFill}}" stroke="currentColor" stroke-width="2.25" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7-4.4-9-9a5 5 0 0 1 9-3 5 5 0 0 1 9 3c-2 4.6-9 9-9 9z"></path></svg></button>
 </div>
 </sc-for>
 </div>
@@ -240,8 +299,8 @@ Favoritos
 <div style="display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 48px;">
 <div style="grid-column: span 7; display: flex; flex-direction: column; gap: 16px;">
 <div style="position: relative;">
-<div data-picture-slot style="width: 100%; aspect-ratio: 4 / 3; border-radius: var(--radius-xl); border: 2px solid var(--line); background: var(--{{cur.tone}}); display: flex; align-items: center; justify-content: center;"><span class="caption">Foto do produto</span></div>
-<button type="button" class="fav" onClick="{{cur.toggleFav}}" aria-pressed="{{cur.fav}}" aria-label="{{cur.favLabel}}" style="top: 20px; right: 20px; width: 56px; height: 56px; background: {{cur.favBg}}; color: {{cur.favFg}};"><svg width="26" height="26" viewBox="0 0 24 24" fill="{{cur.favFill}}" stroke="currentColor" stroke-width="2.25" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7-4.4-9-9a5 5 0 0 1 9-3 5 5 0 0 1 9 3c-2 4.6-9 9-9 9z"></path></svg></button>
+<div data-picture-slot style="width: 100%; aspect-ratio: 4 / 3; border-radius: var(--radius-xl); border: 2px solid var(--line); background: var(--{{cur.tone}}); overflow: hidden;"><img class="dimg" src="{{cur.image}}" alt="Foto do produto"></div>
+<button type="button" class="fav" onClick="{{cur.toggleFav}}" aria-pressed="{{cur.fav}}" aria-label="{{cur.favLabel}}" style="top: 20px; right: 20px; width: 56px; height: 56px;"><svg width="26" height="26" viewBox="0 0 24 24" fill="{{cur.favFill}}" stroke="currentColor" stroke-width="2.25" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7-4.4-9-9a5 5 0 0 1 9-3 5 5 0 0 1 9 3c-2 4.6-9 9-9 9z"></path></svg></button>
 </div>
 <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px;">
 <div style="aspect-ratio: 1; border-radius: var(--radius-md); border: 2px solid var(--line); background: var(--{{cur.tone}});"></div>
@@ -309,14 +368,9 @@ Favoritos
 <button type="button" class="xb" onClick="{{closeDrawer}}" aria-label="Fechar filtros" style="width: 40px; height: 40px; border: 2px solid var(--line); font-size: 20px;">×</button>
 </div>
 <div class="drawer-body">
+<!-- Neste laboratório, só o grupo "Tipo" (spec, CS06): "Condição" e "Venda ou doação" são de outra spec. -->
 <div class="fgroup"><h3>Tipo</h3><div class="opts">
-<sc-for list="{{dTipos}}" as="o" hint-placeholder-count="6"><button type="button" class="optb" aria-pressed="{{o.on}}" onClick="{{o.pick}}" style="background: {{o.bg}}; color: {{o.fg}};">{{o.label}}</button></sc-for>
-</div></div>
-<div class="fgroup"><h3>Condição</h3><div class="opts">
-<sc-for list="{{dConds}}" as="o" hint-placeholder-count="4"><button type="button" class="optb" aria-pressed="{{o.on}}" onClick="{{o.pick}}" style="background: {{o.bg}}; color: {{o.fg}};">{{o.label}}</button></sc-for>
-</div></div>
-<div class="fgroup"><h3>Venda ou doação</h3><div class="opts">
-<sc-for list="{{dMods}}" as="o" hint-placeholder-count="2"><button type="button" class="optb" aria-pressed="{{o.on}}" onClick="{{o.pick}}" style="background: {{o.bg}}; color: {{o.fg}};">{{o.label}}</button></sc-for>
+<sc-for list="{{dTipos}}" as="o" hint-placeholder-count="7"><button type="button" class="optb" aria-pressed="{{o.on}}" onClick="{{o.pick}}" style="background: {{o.bg}}; color: {{o.fg}};">{{o.label}}</button></sc-for>
 </div></div>
 </div>
 <div style="display: flex; gap: 12px; align-items: center; justify-content: space-between; padding: 16px 28px 24px; border-top: 2px solid var(--line-soft); background: var(--surface-raised);">
@@ -339,9 +393,10 @@ class Component extends DCLogic {
     var START = { pedidos: 'orders', favoritos: 'favs' };
     var hint = typeof window !== 'undefined' && window.DC_START;
     var first = START[hint] || (p && p.inicio) || 'login';
-    /* MVP 1.0: os pedidos são exemplos já cadastrados (PRD_v1.0, Q38). O status segue a RN27. */
+    /* MVP: os pedidos são exemplos já cadastrados (PRD_v1.0, Q38). O status segue a RN27. */
     this.state = { screen: first, email: '', pass: '', loginErr: '', q: '', cat: 'Tudo', cond: '', mod: '', sel: 0, drawer: false, draft: { cat: 'Tudo', cond: '', mod: '' },
-      favs: { 0: 1, 2: 1, 3: 1, 4: 1, 6: 1, 8: 1, 9: 1, 10: 1 },
+      /* como no app: os corações da lista começam vazios; os da faixa "Imperdíveis" começam marcados */
+      favs: {}, dealOff: {},
       orders: [
         { id: 1042, kind: 'Compra', date: '28/11/2026', total: 'R$ 130', status: 'Concluído', items: [{ title: 'Mochila de trilha 40 L', seller: 'Diego' }] },
         { id: 1038, kind: 'Compra', date: '20/11/2026', total: 'R$ 110', status: 'Enviado', items: [{ title: 'Tênis de corrida, nº 38', seller: 'Carol' }] },
@@ -354,11 +409,39 @@ class Component extends DCLogic {
   }
   /* Estado de carregamento simulado da listagem (sem backend) */
   startLoading() { var self = this; if (this._lt) clearTimeout(this._lt); this._lt = setTimeout(function () { self._lt = 0; var fail = self.state.listMode === 'falha' && !self._retried; self.setState({ loading: false, loadFail: fail }); }, 1800); }
-  go(s, extra) { if (s === 'home') this.startLoading(); this.setState(Object.assign({ screen: s, loading: s === 'home', loadFail: false, menuOpen: false, drawer: false }, extra || {})); if (typeof window !== 'undefined') window.scrollTo(0, 0); }
+  go(s, extra) { if (s === 'home') this.startLoading(); this.setState(Object.assign({ screen: s, loading: s === 'home', loadFail: false, menuOpen: false, drawer: false, dealV: 0, dealShift: 0, dealSpinV: 0 }, extra || {})); if (typeof window !== 'undefined') window.scrollTo(0, 0); }
+  /* Como no app: aplicar ou tirar a categoria busca a lista de novo, com "Carregando produtos..." (CS20) */
+  setCat(c) { this.setState({ cat: c, drawer: false, loading: true, loadFail: false }); this.startLoading(); }
+  /* Carrossel "Imperdíveis": a régua acompanha a rolagem, rola pelos botões e pode ser arrastada */
+  dealRow() { return typeof document !== 'undefined' ? document.querySelector('.row') : null; }
+  syncDeals(el) { if (!el || !el.scrollWidth) return; var max = el.scrollWidth - el.clientWidth; this._tp = max > 0 ? Math.min(1, Math.max(0, el.scrollLeft / max)) : 0; this._ts = -el.scrollLeft * 0.35; this.runDeals(); }
+  runDeals() { if (this._raf || typeof requestAnimationFrame === 'undefined') return; var self = this;
+    var step = function () { var s = self.state, v = s.dealV || 0, sh = s.dealShift || 0, tp = self._tp || 0, ts = self._ts || 0;
+      var nv = v + (tp - v) * 0.2, ns = sh + (ts - sh) * 0.2, sp = s.dealSpinV || 0, raw = -ns * 1.5;
+      var moving = self._grab || Math.abs(tp - nv) > 0.002, st = moving ? raw : Math.round(raw / 360) * 360, nsp = sp + (st - sp) * 0.18;
+      var done = Math.abs(tp - nv) < 0.0008 && Math.abs(ts - ns) < 0.3 && Math.abs(st - nsp) < 0.5 && !self._grab;
+      self.setState({ dealV: done ? tp : nv, dealShift: done ? ts : ns, dealSpinV: done ? st : nsp });
+      self._raf = done ? 0 : requestAnimationFrame(step); };
+    this._raf = requestAnimationFrame(step); }
+  setGrab(on) { this._grab = on; this.setState({ dealGrabbing: on }); if (!on) this.runDeals(); }
+  componentWillUnmount() { if (this._raf) cancelAnimationFrame(this._raf); this._raf = 0; }
+  dragRow(e) { if (e.button !== 0 || e.pointerType === 'touch') return; var self = this, el = e.currentTarget, x0 = e.clientX, s0 = el.scrollLeft, moved = false;
+    function mv(ev) { var dx = ev.clientX - x0; if (!moved && Math.abs(dx) > 4) { moved = true; el.style.scrollSnapType = 'none'; el.style.scrollBehavior = 'auto'; el.style.cursor = 'grabbing'; el.style.userSelect = 'none'; } if (moved) { ev.preventDefault(); el.scrollLeft = s0 - dx; if (!self._grab) self.setGrab(true); } }
+    function up() { window.removeEventListener('pointermove', mv); window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', up); el.style.cursor = ''; el.style.userSelect = ''; el.style.scrollBehavior = ''; el.style.scrollSnapType = ''; if (self._grab) self.setGrab(false);
+      if (moved) { var k = function (ev) { ev.stopPropagation(); ev.preventDefault(); window.removeEventListener('click', k, true); }; window.addEventListener('click', k, true); setTimeout(function () { window.removeEventListener('click', k, true); }, 0); } }
+    window.addEventListener('pointermove', mv); window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up); }
+  dragTrack(e) { if (e.button !== 0) return; var self = this, row = this.dealRow(); if (!row) return; e.preventDefault(); var r = e.currentTarget.getBoundingClientRect(); this.setGrab(true);
+    row.style.scrollSnapType = 'none'; row.style.scrollBehavior = 'auto';
+    function at(cx) { var f = Math.min(1, Math.max(0, (cx - r.left - 14) / Math.max(1, r.width - 28))); row.scrollLeft = f * (row.scrollWidth - row.clientWidth); }
+    function mv(ev) { ev.preventDefault(); at(ev.clientX); }
+    function up() { window.removeEventListener('pointermove', mv); window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', up); row.style.scrollSnapType = ''; row.style.scrollBehavior = ''; self.setGrab(false); }
+    at(e.clientX); window.addEventListener('pointermove', mv); window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up); }
+  moveDeals(dir) { var el = this.dealRow(); if (el) el.scrollBy({ left: dir * 576, behavior: 'smooth' }); }
   renderVals() {
     var s = this.state, self = this;
     var brl = function (n) { return 'R$ ' + n.toFixed(2).replace('.', ',').replace(',00', ''); };
-    /* days = dias desde a publicação. "Bairro e cidade" (loc) é o campo de texto do anúncio (RN43). */
+    /* Mesmo catálogo do app (dados/anuncios.json), com as mesmas fotos. days = dias desde a publicação.
+       "Bairro e cidade" (loc) é o campo de texto do anúncio (RN43). disp: false = indisponível, não aparece (INV-07, CS17). */
     var items = [
       { title: 'Jaqueta jeans oversized, tam. M', price: 89, was: 120, mod: 'venda', cond: 'Seminovo', loc: 'Pinheiros, SP', tone: 'lilac', cat: 'Moda', seller: 'Marina', days: 2, desc: 'Jaqueta jeans azul médio, modelagem oversized. Usei duas vezes, sem manchas nem rasgos. Cabe bem de P a M.' },
       { title: 'Berço de madeira com colchão', price: 0, mod: 'doacao', cond: 'Usado', loc: 'Tijuca, RJ', tone: 'lime', cat: 'Infantil', seller: 'Rafael', days: 5, desc: 'Berço de madeira maciça com colchão. Tem marcas de uso nas grades, mas está firme. Vai desmontado.' },
@@ -369,15 +452,16 @@ class Component extends DCLogic {
       { title: 'Fone bluetooth com case', price: 150, was: 199, mod: 'venda', cond: 'Seminovo', loc: 'Boa Viagem, PE', tone: 'lime', cat: 'Eletrônicos', seller: 'Ana', days: 4, desc: 'Fone sem fio, bateria segurando 5 horas. Acompanha case e cabo.' },
       { title: 'Kit de livros infantis', price: 0, mod: 'doacao', cond: 'Usado', loc: 'Pinheiros, SP', tone: 'pink', cat: 'Infantil', seller: 'Marina', days: 6, desc: '10 livros ilustrados para crianças de 3 a 6 anos. Alguns com cantos amassados.' },
       { title: 'Tênis de corrida, nº 38', price: 110, was: 180, mod: 'venda', cond: 'Seminovo', loc: 'Vila Mariana, SP', tone: 'lime', cat: 'Moda', seller: 'Carol', days: 9, desc: 'Usado em poucas corridas, solado inteiro. Acompanha a caixa.' },
-      { title: 'Cadeirinha de carro infantil', price: 140, was: 220, mod: 'venda', cond: 'Usado', loc: 'Barra, RJ', tone: 'lilac', cat: 'Infantil', seller: 'Rafael', days: 15, desc: 'Para crianças de 9 a 18 kg. Capa lavada, sem avarias.' },
+      { title: 'Cadeirinha de carro infantil', price: 140, was: 220, mod: 'venda', cond: 'Usado', loc: 'Barra, RJ', tone: 'lilac', cat: 'Infantil', seller: 'Rafael', days: 15, disp: false, desc: 'Para crianças de 9 a 18 kg. Capa lavada, sem avarias.' },
       { title: 'Bolsa de couro caramelo', price: 70, was: 110, mod: 'venda', cond: 'Seminovo', loc: 'Savassi, BH', tone: 'butter', cat: 'Moda', seller: 'Joana', days: 7, desc: 'Bolsa transversal de couro legítimo, alça regulável.' },
       { title: 'Bicicleta aro 26, 21 marchas', price: 320, mod: 'venda', cond: 'Com marcas de uso', loc: 'Lapa, SP', tone: 'pink', cat: 'Esporte e lazer', seller: 'Diego', days: 1, desc: 'Bicicleta revisada, pneus novos. Tem riscos no quadro, mas pedala que é uma beleza.' }
     ];
+    var foto = function (i) { return '../../dados/fotos/a-' + ('000' + (i + 1)).slice(-4) + '-1.jpg'; };
     var decorate = function (it, i) {
       var fav = !!s.favs[i], don = it.mod === 'doacao';
       return Object.assign({}, it, {
-        idx: i, fav: fav, priceLabel: don ? 'Doação' : brl(it.price), wasLabel: it.was ? brl(it.was) : undefined,
-        favLabel: fav ? 'Tirar dos favoritos' : 'Salvar nos favoritos', favBg: fav ? 'var(--orange-deep)' : 'var(--surface-raised)', favFg: fav ? 'var(--on-orange-deep)' : 'var(--ink)', favFill: fav ? 'currentColor' : 'none',
+        idx: i, fav: fav, priceLabel: don ? 'Doação' : brl(it.price), wasLabel: it.was ? brl(it.was) : undefined, image: foto(i),
+        favLabel: fav ? 'Tirar dos favoritos' : 'Salvar nos favoritos', favFill: fav ? 'currentColor' : 'none',
         toggleFav: function () { var f = Object.assign({}, self.state.favs); if (f[i]) delete f[i]; else f[i] = 1; self.setState({ favs: f }); },
         open: function () { self.go('detail', { sel: i }); }
       });
@@ -385,23 +469,31 @@ class Component extends DCLogic {
     /* RN44: sempre da publicação mais recente para a mais antiga, sem opção de mudar a ordem */
     var recent = function (a, b) { return a.days - b.days || a.idx - b.idx; };
     if (s.listMode === 'vazia') items = [];
-    var all = items.map(decorate), byRecent = all.slice().sort(recent);
+    var all = items.map(decorate).filter(function (it) { return it.disp !== false; }), byRecent = all.slice().sort(recent);
+    var cascade = function (list) { return list.map(function (it, n) { return Object.assign({}, it, { delay: Math.min(n, 11) * 50 + 'ms' }); }); };
+    /* Imperdíveis: os que baixaram de preço, de qualquer pessoa, com o selo do desconto (como no app) */
+    var ready = !s.loading && !s.loadFail;
+    var deals = (ready ? byRecent : []).filter(function (it) { return it.was; }).map(function (it) {
+      var on = !s.dealOff[it.idx];
+      return Object.assign({}, it, { fav: on, favFill: on ? 'currentColor' : 'none', off: it.was > it.price ? '-' + Math.round((1 - it.price / it.was) * 100) + '%' : 'Baixou!',
+        toggleFav: function () { var d = Object.assign({}, self.state.dealOff); if (d[it.idx]) delete d[it.idx]; else d[it.idx] = 1; self.setState({ dealOff: d }); } });
+    });
     var match = function (f, qq) { return function (it) {
       return (f.cat === 'Tudo' || it.cat === f.cat) && (!f.cond || it.cond === f.cond) && (!f.mod || it.mod === f.mod) && (!qq || it.title.toLowerCase().indexOf(qq) >= 0 || it.desc.toLowerCase().indexOf(qq) >= 0);
     }; };
-    var q = s.q.trim().toLowerCase();
-    var list = byRecent.filter(match({ cat: s.cat, cond: s.cond, mod: s.mod }, q));
+    var q = '';  /* a busca é só visual (US10, outra spec) */
+    var list = cascade(byRecent.filter(match({ cat: s.cat, cond: s.cond, mod: s.mod }, q)));
     var onFavs = s.screen === 'favs';
     var favList = byRecent.filter(function (it) { return it.fav; });
     var fq = (s.fq || '').trim().toLowerCase(), fF = { cat: s.fcat || 'Tudo', cond: s.fcond || '', mod: s.fmod || '' };
-    var favShown = favList.filter(match(fF, fq));
+    var favShown = cascade(favList.filter(match(fF, fq)));
     var draftN = onFavs ? favList.filter(match(s.draft, fq)).length : byRecent.filter(match(s.draft, q)).length;
-    var TIPOS = ['Moda', 'Casa', 'Infantil', 'Livros', 'Eletrônicos', 'Esporte e lazer'], CONDS = ['Novo com etiqueta', 'Seminovo', 'Usado', 'Com marcas de uso'];
+    var TIPOS = ['Moda', 'Casa', 'Infantil', 'Livros', 'Eletrônicos', 'Esporte e lazer'];
     var onOff = function (sel) { return { bg: sel ? 'var(--ink)' : 'var(--surface-raised)', fg: sel ? 'var(--sun)' : 'var(--ink)' }; };
-    var dPick = function (key, v, none) { var d = Object.assign({}, self.state.draft); d[key] = d[key] === v ? none : v; self.setState({ draft: d }); };
+    var dPick = function (key, v) { var d = Object.assign({}, self.state.draft); d[key] = v; self.setState({ draft: d }); };
     var modName = { venda: 'Só venda', doacao: 'Só doação' };
     var actives = [];
-    if (s.cat !== 'Tudo') actives.push({ label: s.cat, remove: function () { self.setState({ cat: 'Tudo' }); } });
+    if (s.cat !== 'Tudo') actives.push({ label: s.cat, remove: function () { self.setCat('Tudo'); } });
     if (s.cond) actives.push({ label: s.cond, remove: function () { self.setState({ cond: '' }); } });
     if (s.mod) actives.push({ label: modName[s.mod], remove: function () { self.setState({ mod: '' }); } });
     var fActives = [];
@@ -409,7 +501,7 @@ class Component extends DCLogic {
     if (fF.cond) fActives.push({ label: fF.cond, remove: function () { self.setState({ fcond: '' }); } });
     if (fF.mod) fActives.push({ label: modName[fF.mod], remove: function () { self.setState({ fmod: '' }); } });
     /* com o catálogo vazio (listagem = "vazia"), o detalhe usa um item neutro só para não quebrar a tela */
-    var c = all[s.sel] || { title: '', seller: '-', mod: 'venda', cat: '', cond: '', loc: '', desc: '', days: 0, priceLabel: '', tone: 'lilac' };
+    var c = all.filter(function (it) { return it.idx === s.sel; })[0] || { title: '', seller: '-', mod: 'venda', cat: '', cond: '', loc: '', desc: '', days: 0, priceLabel: '', tone: 'lilac' };
     var cur = Object.assign({}, c, {
       sellerInitial: c.seller.charAt(0), modLabel: c.mod === 'doacao' ? 'Doação' : 'Venda',
       priceLabel: c.mod === 'doacao' ? 'Grátis' : c.priceLabel,
@@ -427,20 +519,27 @@ class Component extends DCLogic {
       onEmail: function (e) { self.setState({ email: e.target.value, loginErr: '' }); },
       onPass: function (e) { self.setState({ pass: e.target.value, loginErr: '' }); },
       submitLogin: function (e) { e.preventDefault(); var st = self.state;
-        /* Protótipo do MVP 1.0: entra com qualquer e-mail e senha preenchidos; erro@email.com simula credenciais inválidas (US02) */
+        /* Protótipo do MVP: entra com qualquer e-mail e senha preenchidos; erro@email.com simula credenciais inválidas (US02) */
         if (!self.state.email.trim() || !self.state.pass) return self.setState({ loginErr: 'Preencha e-mail e senha para entrar.' });
         if (self.state.email.trim().toLowerCase() === 'erro@email.com') return self.setState({ loginErr: 'E-mail ou senha incorretos. Ainda não tem conta? Crie uma abaixo.' });
         self.go('home'); },
       goHome: function () { if (s.screen !== 'login') return self.go('home'); if (window.parent !== window && window.parent.dcOpen) window.parent.dcOpen('Main', true); else location.href = 'Main.dc.html'; },
       goFavs: function () { self.go('favs'); }, goOrders: function () { self.go('orders'); },
-      q: s.q, onQ: function (e) { self.setState({ q: e.target.value }); }, noSubmit: function (e) { e.preventDefault(); },
+      noSubmit: function (e) { e.preventDefault(); },
+      deals: deals,
+      knobPos: 'calc(14px + (100% - 28px) * ' + (s.dealV || 0).toFixed(4) + ')', waveX: (s.dealShift || 0).toFixed(1),
+      knobScale: s.dealGrabbing ? 1.25 : 1, knobSpin: Math.round(s.dealSpinV || 0),
+      dealPrevOp: (self._tp || 0) > 0.005 ? 1 : 0.4, dealNextOp: (self._tp || 0) < 0.995 ? 1 : 0.4,
+      dealScroll: function (e) { self.syncDeals(e.currentTarget || e.target); },
+      dealPrev: function () { self.moveDeals(-1); }, dealNext: function () { self.moveDeals(1); },
+      dealDrag: function (e) { self.dragRow(e); }, dealGrab: function (e) { self.dragTrack(e); },
       actives: actives, hasActive: actives.length > 0, activeCount: actives.length,
-      hasFilters: !!(q || s.cat !== 'Tudo' || s.cond || s.mod),
-      clear: function () { self.setState({ q: '', cat: 'Tudo', cond: '', mod: '', draft: { cat: 'Tudo', cond: '', mod: '' } }); },
-      list: list, loadingList: !!s.loading, skeletons: [1, 2, 3, 4], hasResults: !s.loading && !s.loadFail && list.length > 0, noResults: !s.loading && !s.loadFail && items.length > 0 && list.length === 0,
-      loadFail: !s.loading && !!s.loadFail, emptyAll: !s.loading && !s.loadFail && items.length === 0,
+      hasFilters: s.cat !== 'Tudo',
+      clear: function () { self.setState({ draft: { cat: 'Tudo', cond: '', mod: '' } }); self.setCat('Tudo'); },
+      list: list, loadingList: !!s.loading, skeletons: [1, 2, 3, 4, 5, 6, 7, 8], hasResults: !s.loading && !s.loadFail && list.length > 0, noResults: !s.loading && !s.loadFail && all.length > 0 && list.length === 0,
+      loadFail: !s.loading && !!s.loadFail, emptyAll: !s.loading && !s.loadFail && all.length === 0,
       retryLoad: function () { self._retried = true; self.setState({ loadFail: false, loading: true }); self.startLoading(); },
-      countLabel: (s.loading || s.loadFail || !items.length) ? '' : list.length === 1 ? '1 produto' : list.length + ' produtos',
+      countLabel: (s.loading || s.loadFail || !list.length) ? '' : list.length === 1 ? '1 produto' : list.length + ' produtos',
       fq: s.fq || '', onFq: function (e) { self.setState({ fq: e.target.value }); },
       fActives: fActives, fHasActive: fActives.length > 0, fActiveCount: fActives.length, fHasFilters: !!(fq || fActives.length),
       fClear: function () { self.setState({ fq: '', fcat: 'Tudo', fcond: '', fmod: '' }); },
@@ -449,11 +548,9 @@ class Component extends DCLogic {
       drawer: s.drawer,
       openDrawer: function () { var st = self.state, f = st.screen === 'favs'; self.setState({ drawer: true, draft: f ? { cat: st.fcat || 'Tudo', cond: st.fcond || '', mod: st.fmod || '' } : { cat: st.cat, cond: st.cond, mod: st.mod } }); },
       closeDrawer: function () { self.setState({ drawer: false }); },
-      dTipos: TIPOS.map(function (x) { var on = s.draft.cat === x; return Object.assign({ label: x, on: on, pick: function () { dPick('cat', x, 'Tudo'); } }, onOff(on)); }),
-      dConds: CONDS.map(function (x) { var on = s.draft.cond === x; return Object.assign({ label: x, on: on, pick: function () { dPick('cond', x, ''); } }, onOff(on)); }),
-      dMods: ['venda', 'doacao'].map(function (x) { var on = s.draft.mod === x; return Object.assign({ label: modName[x], on: on, pick: function () { dPick('mod', x, ''); } }, onOff(on)); }),
+      dTipos: ['Tudo'].concat(TIPOS).map(function (x) { var on = s.draft.cat === x; return Object.assign({ label: x, on: on, pick: function () { dPick('cat', x); } }, onOff(on)); }),
       clearDraft: function () { self.setState({ draft: { cat: 'Tudo', cond: '', mod: '' } }); },
-      applyDraft: function () { var d = self.state.draft; if (self.state.screen === 'favs') self.setState({ fcat: d.cat, fcond: d.cond, fmod: d.mod, drawer: false }); else self.setState({ cat: d.cat, cond: d.cond, mod: d.mod, drawer: false }); },
+      applyDraft: function () { var d = self.state.draft; if (self.state.screen === 'favs') self.setState({ fcat: d.cat, drawer: false }); else if (d.cat !== self.state.cat) self.setCat(d.cat); else self.setState({ drawer: false }); },
       draftLabel: draftN === 1 ? '1 resultado' : draftN + ' resultados',
       cur: cur,
       orders: orders, hasOrders: orders.length > 0, noOrders: orders.length === 0

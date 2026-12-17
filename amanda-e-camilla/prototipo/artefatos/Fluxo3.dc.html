@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<title>Fluxo 3 — Meus anúncios e novo anúncio (MVP 1.0)</title>
+<title>Fluxo 3 — Meus anúncios e novo anúncio (MVP)</title>
 <script src="./support.js"></script>
 <link rel="stylesheet" href="ds/desapegaai/tokens.css">
 <link rel="stylesheet" href="ds/desapegaai/components/bundle.css">
@@ -35,7 +35,7 @@ html,body{overflow-x:hidden}
 /* tag de condição no canto inferior direito da foto */
 .da-card .da-card-media .da-card-cond{top:auto!important;left:auto!important;right:var(--space-2)!important;bottom:var(--space-2)!important}
 .da-card.da-card-sold .da-card-media .da-card-soldmark{right:auto!important;left:var(--space-2)!important}
-/* menu do topo: menu da foto de perfil (MVP 1.0: só "Meus pedidos" e "Meus anúncios") */
+/* menu do topo: menu da foto de perfil (MVP: só "Meus pedidos" e "Meus anúncios") */
 .pmenu{position:relative}
 .avbtn{all:unset;box-sizing:border-box;width:44px;height:44px;border-radius:var(--radius-pill);border:2px solid var(--line);display:flex;align-items:center;justify-content:center;font-family:var(--font-display);font-size:20px;color:var(--ink);cursor:pointer;position:relative}
 .avbtn .chev{position:absolute;right:-6px;bottom:-4px;width:18px;height:18px;border-radius:var(--radius-pill);background:var(--surface-raised);border:2px solid var(--line);display:flex;align-items:center;justify-content:center;box-sizing:border-box}
@@ -57,12 +57,12 @@ html,body{overflow-x:hidden}
 
 <header style="border-bottom: 2px solid var(--line-soft);">
 <div style="max-width: 1520px; margin: 0 auto; padding: 16px 32px; display: flex; align-items: center; gap: 32px;">
-<button type="button" onClick="{{goHome}}" aria-label="Desapega Aí — página inicial" style="all: unset; cursor: pointer; display: block; width: 236px; height: 40px; overflow: hidden;">
+<button type="button" onClick="{{goHome}}" aria-label="Desapega Aí — Achados" style="all: unset; cursor: pointer; display: block; width: 236px; height: 40px; overflow: hidden;">
 <img src="/_blob/05eeac5748edb58ccf6fe61dd7849194" alt="Desapega Aí" style="height: 40px; margin-left: -24px; display: block;">
 </button>
 <nav style="display: flex; gap: 24px; flex-grow: 1; justify-content: flex-end; align-items: center;">
 <a class="navb" href="Achados.dc.html">Achados</a>
-<a class="navb" href="Achados.dc.html#favoritos" aria-label="Favoritos, 8"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7-4.4-9-9a5 5 0 0 1 9-3 5 5 0 0 1 9 3c-2 4.6-9 9-9 9z"></path></svg>Favoritos<span class="badge" aria-hidden="true">8</span></a>
+<a class="navb" href="Achados.dc.html#favoritos"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7-4.4-9-9a5 5 0 0 1 9-3 5 5 0 0 1 9 3c-2 4.6-9 9-9 9z"></path></svg>Favoritos</a>
 <div class="pmenu">
 <button type="button" class="avbtn" aria-haspopup="menu" aria-expanded="{{menuExp}}" aria-label="Menu da conta" onClick="{{toggleMenu}}" style="background: var(--lilac);">C<span class="chev"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></span></button>
 <sc-if value="{{menuOpen}}" hint-placeholder-val="{{ false }}">
@@ -207,7 +207,7 @@ html,body{overflow-x:hidden}
 <aside style="grid-column: span 4; display: flex; flex-direction: column; gap: 12px; position: sticky; top: 24px;">
 <span class="caption" style="color: var(--ink-muted);">Prévia do anúncio</span>
 <x-import component-from-global-scope="DesapegaAi.ListingCard" title="{{prev.title}}" price="{{prev.price}}" condition="{{prev.cond}}" location="{{prev.loc}}" tone="lilac" image="{{prev.image}}"></x-import>
-<p class="small" style="margin: 0; color: var(--ink-muted);">É assim que seu produto vai aparecer na página inicial.</p>
+<p class="small" style="margin: 0; color: var(--ink-muted);">É assim que seu produto vai aparecer em Achados.</p>
 </aside>
 </div>
 </main>
@@ -219,9 +219,9 @@ html,body{overflow-x:hidden}
 <div style="display: flex; flex-direction: column; gap: 20px;">
 <x-import component-from-global-scope="DesapegaAi.Sticker" tone="pink" size="lg" rotate="{{tilt}}">No ar!</x-import>
 <h1 class="display-l" style="margin: 0;">Produto publicado!</h1>
-<p class="lead" style="margin: 0;">“{{f.nome}}” já aparece na página inicial e em Meus anúncios.</p>
+<p class="lead" style="margin: 0;">“{{f.nome}}” já aparece em Achados e em Meus anúncios.</p>
 <div style="display: flex; gap: 12px; flex-wrap: wrap;">
-<x-import component-from-global-scope="DesapegaAi.Button" variant="brand" size="lg" on-click="{{goHome}}">Ver na página inicial</x-import>
+<x-import component-from-global-scope="DesapegaAi.Button" variant="brand" size="lg" on-click="{{goHome}}">Ver nos achados</x-import>
 <x-import component-from-global-scope="DesapegaAi.Button" variant="ghost" size="lg" on-click="{{goLoja}}">Ver meus anúncios</x-import>
 </div>
 </div>
@@ -230,17 +230,7 @@ html,body{overflow-x:hidden}
 </main>
 </sc-if>
 
-<sc-if value="{{isHome}}" hint-placeholder-val="{{ false }}">
-<main style="flex-grow: 1; max-width: 1520px; margin: 0 auto; padding: 40px 32px 80px; width: 100%; box-sizing: border-box;">
-<h1 class="h1" style="margin: 0 0 24px; color: var(--orange);">Achados da semana</h1>
-<div class="pgrid">
-<sc-for list="{{vitrine}}" as="p" hint-placeholder-count="4">
-<div style="position: relative;">
-<x-import component-from-global-scope="DesapegaAi.ListingCard" title="{{p.title}}" price="{{p.price}}" condition="{{p.cond}}" location="{{p.loc}}" tone="{{p.tone}}" image="{{p.image}}"></x-import>
-<sc-if value="{{p.mine}}" hint-placeholder-val="{{ false }}">
-<div style="position: absolute; top: -18px; right: 0;"><x-import component-from-global-scope="DesapegaAi.Sticker" tone="pink" size="sm" rotate="{{tilt}}">Novo</x-import></div>
-</sc-if>
-</div>
+/div>
 </sc-for>
 </div>
 </main>
@@ -268,7 +258,7 @@ html,body{overflow-x:hidden}
 <div style="position: fixed; inset: 0; background: rgba(58, 26, 11, 0.55); display: flex; align-items: center; justify-content: center; padding: 32px; z-index: 10;">
 <div role="alertdialog" aria-modal="true" aria-labelledby="dlt" class="panel" style="width: 480px; padding: 32px; display: flex; flex-direction: column; gap: 16px; box-shadow: var(--shadow-pop);">
 <h2 id="dlt" class="h2" style="margin: 0;">Excluir este anúncio?</h2>
-<p class="body" style="margin: 0;">Ele sai da página inicial e de Meus anúncios. Não dá para desfazer.</p>
+<p class="body" style="margin: 0;">Ele sai de Achados e de Meus anúncios. Não dá para desfazer.</p>
 <div style="display: flex; gap: 12px; justify-content: flex-end;">
 <x-import component-from-global-scope="DesapegaAi.Button" variant="ghost" on-click="{{cancelDelete}}">Manter anúncio</x-import>
 <x-import component-from-global-scope="DesapegaAi.Button" variant="brand" on-click="{{doDelete}}">Excluir</x-import>
@@ -331,22 +321,16 @@ class Component extends DCLogic {
     })] : [];
     meus = meus.concat(demoL);
     var nDisp = (s.published && s.available ? 1 : 0) + (s.demo && s.demo.available ? 1 : 0);
-    var base = [
-      { title: 'Jaqueta jeans oversized, tam. M', price: 'R$ 89', cond: 'Seminovo', loc: 'Pinheiros, SP', tone: 'lilac' },
-      { title: 'Luminária de mesa retrô', price: 'R$ 45', cond: 'Usado', loc: 'Centro, BH', tone: 'butter' },
-      { title: 'Berço de madeira com colchão', price: 'Doação', cond: 'Usado', loc: 'Tijuca, RJ', tone: 'lime' },
-      { title: 'Vestido midi floral, tam. P', price: 'R$ 60', cond: 'Novo com etiqueta', loc: 'Moema, SP', tone: 'pink' }
-    ];
-    var vitrine = (s.published && s.available ? [{ title: s.published.title, price: s.published.price, cond: s.published.cond, loc: s.published.loc, tone: 'lilac', mine: true, image: fotoSim(s.published.photos) }] : []).concat(base.map(function (b) { return Object.assign({ image: '' }, b); }));
     var venda = f.mod === 'venda', doacao = f.mod === 'doacao';
     var doPublish = function () { var sn = snap(); self.setState({ published: sn, available: true }); self.go('publicado'); };
     var snap = function () { var ff = self.state.f, v = ff.mod === 'venda'; return { title: ff.nome, price: v ? 'R$ ' + ff.preco : 'Grátis', cond: ff.cond, cat: ff.cat, tone: 'pink', modLabel: v ? 'Venda' : 'Doação', loc: ff.local.trim(), f: Object.assign({}, ff), photos: self.state.photos }; };
     return {
       menuOpen: !!s.menuOpen, menuExp: s.menuOpen ? 'true' : 'false', toggleMenu: function () { self.setState({ menuOpen: !self.state.menuOpen }); }, closeMenu: function () { self.setState({ menuOpen: false }); },
       curLoja: s.screen === 'loja' ? 'page' : 'false',
-      isLoja: s.screen === 'loja', isForm: s.screen === 'form', isPublicado: s.screen === 'publicado', isHome: s.screen === 'home',
+      isLoja: s.screen === 'loja', isForm: s.screen === 'form', isPublicado: s.screen === 'publicado',
       lojaLine: s.screen === 'loja' ? 'var(--orange)' : 'transparent', tilt: -8,
-      goHome: function () { self.go('home'); }, goLoja: function () { self.go('loja'); },
+      /* Como no app, quem fez login volta para "Achados" (a vitrine pública é da Fase 2) */
+      goHome: function () { if (window.parent !== window && window.parent.dcOpen) window.parent.dcOpen('Achados', true); else location.href = 'Achados.dc.html'; }, goLoja: function () { self.go('loja'); },
       goForm: function () { self.go('form', { f: { nome: '', desc: '', local: '', cat: '', cond: '', mod: '', preco: '' }, photos: 0, e: {}, tried: false, editing: false }); },
       saved: s.saved, formTitle: s.editing ? 'Editar anúncio' : 'Novo anúncio', submitLabel: s.editing ? 'Salvar alterações' : 'Publicar anúncio',
       catRing: s.e.cat ? '0 0 0 2px var(--danger)' : 'none',
@@ -387,8 +371,7 @@ class Component extends DCLogic {
       },
       publishErr: s.publishErr, retryPublish: function () { doPublish(); },
       deleteOpen: s.deleteOpen, cancelDelete: function () { self.setState({ deleteOpen: false, delDemo: false }); },
-      doDelete: function () { if (self.state.delDemo) { self.setState({ demo: null, delDemo: false, deleteOpen: false }); return; } self.setState({ published: null, deleteOpen: false, f: { nome: '', desc: '', local: '', cat: '', cond: '', mod: '', preco: '' }, photos: 0, tried: false, e: {}, failedOnce: false }); },
-      vitrine: vitrine
+      doDelete: function () { if (self.state.delDemo) { self.setState({ demo: null, delDemo: false, deleteOpen: false }); return; } self.setState({ published: null, deleteOpen: false, f: { nome: '', desc: '', local: '', cat: '', cond: '', mod: '', preco: '' }, photos: 0, tried: false, e: {}, failedOnce: false }); }
     };
   }
 }

@@ -225,7 +225,7 @@ Por decisão da dupla em 17/12/2026, a página "Achados" mostra o visual do prot
 | Topo com "Achados", "Favoritos" e menu da conta com "Meus pedidos" e "Meus anúncios" | Protótipo do MVP, Fluxo 2 | "Achados" funciona; os outros não abrem nada | Favoritos (US16), pedidos e anúncios |
 | Campo de busca e "Buscar" | Protótipo do MVP, Fluxo 2 | Não buscam | Busca (US10) |
 | Coração nos cards | Protótipo do MVP, Fluxo 2 | Muda de cor ao clicar, mas nada é salvo e some ao recarregar | Favoritos (US16) |
-| Faixa "Imperdíveis pra você", com carrossel e régua do coração | Protótipo completo (Fase 2), Fluxo 2 | Mostra os produtos que baixaram de preço, de qualquer pessoa, e não só os favoritos. Não muda com o filtro | Imperdíveis (US17), no MVP |
+| Faixa "Imperdíveis pra você", com carrossel e régua do coração | Protótipo do MVP, Fluxo 2 (trazida do protótipo completo) | Mostra os produtos que baixaram de preço, de qualquer pessoa, e não só os favoritos. Não muda com o filtro | Imperdíveis (US17), no MVP |
 
 O botão "Filtros" não é prévia: o grupo "Tipo" funciona (CS06 a CS11). Os grupos "Condição" e "Venda ou doação" não aparecem no menu, porque são de outra spec.
 
@@ -265,7 +265,7 @@ A listagem não coleta nenhum dado. A categoria escolhida não é guardada. Os c
 ## 9. Suposições
 
 - O preço anterior (CS14) é registrado pela funcionalidade de edição de anúncio quando o preço baixa. Se ela não registrar, o card mostra só o preço atual (CS15).
-- O protótipo não compartilha estado entre pranchetas. Por isso, a jornada J2 (ver o próprio anúncio em "Achados") só pode ser verificada no produto, não no protótipo.
+- O protótipo não compartilha estado entre pranchetas. Por isso, o CS04 (ver o próprio anúncio em "Achados") só pode ser verificado no produto, não no protótipo.
 - Quando a spec da busca (US10) e a dos outros grupos de filtros forem escritas, elas acrescentam grupos ao mesmo menu "Filtros" e combinam com a categoria. Esta spec não decide como.
 
 ## 10. Conformidade com o CLAUDE.md (seção 6.2)
@@ -281,7 +281,7 @@ O conteúdo de uma spec está no [CLAUDE.md](../CLAUDE.md), seção 6.2, que gua
 | 5. Critérios Dado/Quando/Então com as mensagens do PRD | Seção 4. As mensagens de CS21 a CS23 estão no PRD_v1.0 desde a revisão de 15/12/2026 (US09); a de CS11, na US10 |
 | 6. Telas e quem pode acessar cada uma | Seção 2. As rotas estão no [plano](plano.md), seção 3.2 |
 | 7. Dados pessoais envolvidos | Seção 7. O armazenamento está no [plano](plano.md), seção 1.1 |
-| 8. Erros e casos de borda | Jornada J3, CS18, CS21 a CS23, CS09 e CS11 |
+| 8. Erros e casos de borda | Jornada J2, CS18, CS21 a CS23, CS09 e CS11 |
 | 9. Invariantes afetadas | Seção 8. Como cada uma é garantida está no [plano](plano.md), seção 1 |
 | 12. Questões em aberto e suposições | Seções 6 e 9 |
 | 10 e 11 (no plano). Plano de testes e dependências novas | Seção 11 e [task.md](task.md); [plano](plano.md), seção 7: só `pytest`, de desenvolvimento |
@@ -336,7 +336,7 @@ Checklist preenchido por Camilla, que escreveu o texto atual. Quem aprova é Ama
 | Pergunta | Resposta |
 |---|---|
 | Tudo o que ela propõe está no PRD_v1.0? | Sim: US09 e US11 (grupo "Tipo"). Ressalva: a quantidade "N produtos" (CS05) vem do protótipo; no PRD, a quantidade de resultados aparece na US10 (seção 6) |
-| Nada da Fase 2 entrou no MVP? | Sim. A vitrine pública é da Fase 2 (seção 5). A faixa "Imperdíveis" é da US17, que está no MVP |
+| Nada da Fase 2 entrou no MVP? | Sim. A vitrine pública "Achados da semana" é da Fase 2 no PRD e não aparece na tela nem no protótipo. A faixa "Imperdíveis" é da US17, que está no MVP |
 | Nenhum princípio ou invariante é violado? | Sim, com a ressalva da prévia visual e do princípio 5, marcada como `[SUPOSIÇÃO - VALIDAR]` (seção 5.1) |
 | Cada critério pode ser verificado por um teste? | Sim. Os de tela, por enquanto, pelo roteiro manual (seção 11) |
 | Cada tela diz quem pode acessá-la? | Sim (seção 2) |

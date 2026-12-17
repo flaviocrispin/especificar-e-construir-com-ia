@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<title>Fluxo 1 — Início, entrar e criar conta (MVP 1.0)</title>
+<title>Fluxo 1 — Início, entrar e criar conta (MVP)</title>
 <script src="./support.js"></script>
 <link rel="stylesheet" href="ds/desapegaai/tokens.css">
 <link rel="stylesheet" href="ds/desapegaai/components/bundle.css">
@@ -11,17 +11,6 @@
 <body>
 <x-dc>
 <helmet>
-<style>/* carregamento, vazio e falha da vitrine (spec CS19 a CS22) */
-.panel{background:var(--surface-raised);border:2px solid var(--line);border-radius:var(--radius-lg)}
-.loading{display:flex;align-items:center;gap:16px;padding:20px 24px}
-@keyframes da-spin{to{transform:rotate(360deg)}}
-@keyframes da-shimmer{0%{background-position:-280px 0}100%{background-position:280px 0}}
-.loading{display:flex;align-items:center;gap:16px;padding:20px 24px}
-.spinner{width:36px;height:36px;flex:0 0 auto;box-sizing:border-box;border-radius:var(--radius-pill);border:5px solid var(--line-soft);border-top-color:var(--orange);animation:da-spin .8s linear infinite}
-.skel{height:320px;box-sizing:border-box;border:2px solid var(--line-soft);border-radius:var(--radius-lg);padding:12px;background:var(--surface-raised);display:flex;flex-direction:column;gap:12px}
-.skel i{display:block;border-radius:var(--radius-md);background:linear-gradient(90deg,var(--line-soft) 0,var(--butter) 50%,var(--line-soft) 100%) var(--line-soft);background-size:560px 100%;animation:da-shimmer 1.3s linear infinite}
-@media (prefers-reduced-motion:reduce){.spinner{animation-duration:2.4s}.skel i{animation:none}}
-</style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800;900&amp;family=Titan+One&amp;display=swap">
 <style>
 body{margin:0;background:var(--surface);color:var(--ink);font-family:var(--font-sans)}
@@ -52,7 +41,7 @@ html,body{overflow-x:hidden}
 <img src="/_blob/05eeac5748edb58ccf6fe61dd7849194" alt="Desapega Aí" style="height: 40px; margin-left: -24px; display: block;">
 </button>
 <nav style="display: flex; gap: 24px; flex-grow: 1;">
-<a class="navlink" href="#achados">Achados</a>
+<button type="button" class="navlink linkbtn" style="text-decoration: none; color: var(--ink);" onClick="{{goLogin}}">Achados</button>
 <a class="navlink" href="#como">Como funciona</a>
 <a class="navlink" href="#doar">Doações</a>
 </nav>
@@ -74,16 +63,16 @@ html,body{overflow-x:hidden}
 <p class="lead" style="margin: 0; max-width: 480px;">Anuncie o que parou de usar e encontre achados por um preço camarada ou de graça.</p>
 <div style="display: flex; gap: 16px; align-items: center; margin-top: 8px;">
 <x-import component-from-global-scope="DesapegaAi.Button" size="lg" on-click="{{goCadastro}}">Criar conta grátis</x-import>
-<a href="#achados" class="body-strong" style="color: var(--ink);">Ver achados</a>
+<button type="button" class="linkbtn" style="color: var(--ink);" onClick="{{goLogin}}">Ver achados</button>
 </div>
 </div>
 <div style="position: relative; height: 440px;">
 <div style="position: absolute; inset: 20px 0 0 40px; background: var(--lilac); border-radius: var(--radius-xl);"></div>
 <div style="position: absolute; left: 0; top: 60px; width: 264px; transform: rotate(-4deg);">
-<x-import component-from-global-scope="DesapegaAi.ListingCard" title="Jaqueta jeans oversized, tam. M" price="R$ 89" was="R$ 120" condition="Seminovo" location="Pinheiros, SP" tone="butter"></x-import>
+<x-import component-from-global-scope="DesapegaAi.ListingCard" title="Jaqueta jeans oversized, tam. M" price="R$ 89" was="R$ 120" condition="Seminovo" location="Pinheiros, SP" tone="butter" image="../../dados/fotos/a-0001-1.jpg"></x-import>
 </div>
 <div style="position: absolute; right: 24px; top: 0; width: 264px; transform: rotate(5deg);">
-<x-import component-from-global-scope="DesapegaAi.ListingCard" title="Berço de madeira com colchão" price="Doação" condition="Usado" location="Tijuca, RJ" tone="lime"></x-import>
+<x-import component-from-global-scope="DesapegaAi.ListingCard" title="Berço de madeira com colchão" price="Doação" condition="Usado" location="Tijuca, RJ" tone="lime" image="../../dados/fotos/a-0002-1.jpg"></x-import>
 </div>
 <div style="position: absolute; left: 50%; margin-left: -64px; bottom: 0;">
 <x-import component-from-global-scope="DesapegaAi.Sticker" size="lg" rotate="{{tilt}}">Baixou!</x-import>
@@ -114,51 +103,7 @@ html,body{overflow-x:hidden}
 </div>
 </div>
 </section>
-<x-import component-from-global-scope="DesapegaAi.WaveDivider" above="sun" below="surface"></x-import>
-
-<section id="achados" style="max-width: 1520px; margin: 0 auto; padding: 48px 32px 64px; width: 100%; box-sizing: border-box;">
-<div style="display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; margin-bottom: 24px;">
-<h2 class="h1" style="margin: 0; color: var(--orange);">Achados da semana</h2>
-</div>
-<div style="display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 32px;">
-<sc-for list="{{chips}}" as="c" hint-placeholder-count="6">
-<x-import component-from-global-scope="DesapegaAi.Chip" selected="{{c.on}}" on-click="{{c.pick}}">{{c.label}}</x-import>
-</sc-for>
-</div>
-<sc-if value="{{loadingList}}" hint-placeholder-val="{{ false }}">
-<div role="status" aria-live="polite" aria-busy="true" style="display: flex; flex-direction: column; gap: 24px;">
-<div class="panel loading">
-<span class="spinner" aria-hidden="true"></span>
-<p class="body-strong" style="margin: 0;">Carregando produtos...</p>
-</div>
-<div class="pgrid" aria-hidden="true">
-<sc-for list="{{skeletons}}" as="k" hint-placeholder-count="4">
-<div class="skel"><i style="flex: 0 0 172px;"></i><i style="height: 18px; width: 85%;"></i><i style="height: 18px; width: 55%;"></i><div style="flex-grow: 1;"></div><i style="height: 32px; width: 45%;"></i></div>
-</sc-for>
-</div>
-</div>
-</sc-if>
-<sc-if value="{{loadFail}}" hint-placeholder-val="{{ false }}">
-<div role="alert" class="panel" style="padding: 48px; display: flex; flex-direction: column; align-items: center; gap: 16px; text-align: center;">
-<h2 class="h2" style="margin: 0;">Não foi possível carregar os produtos.</h2>
-<x-import component-from-global-scope="DesapegaAi.Button" on-click="{{retryLoad}}">Tentar novamente</x-import>
-</div>
-</sc-if>
-<sc-if value="{{emptyList}}" hint-placeholder-val="{{ false }}">
-<div role="status" class="panel" style="padding: 48px; display: flex; flex-direction: column; align-items: center; gap: 16px; text-align: center;">
-<h2 class="h2" style="margin: 0;">Ainda não há produtos por aqui.</h2>
-</div>
-</sc-if>
-<sc-if value="{{hasCards}}" hint-placeholder-val="{{ true }}">
-<div class="pgrid">
-<sc-for list="{{cards}}" as="p" hint-placeholder-count="4">
-<x-import component-from-global-scope="DesapegaAi.ListingCard" title="{{p.title}}" price="{{p.price}}" was="{{p.was}}" condition="{{p.cond}}" location="{{p.loc}}" tone="{{p.tone}}"></x-import>
-</sc-for>
-</div>
-</sc-if>
-</section>
-
-<x-import component-from-global-scope="DesapegaAi.WaveDivider" above="surface" below="lilac"></x-import>
+<x-import component-from-global-scope="DesapegaAi.WaveDivider" above="sun" below="lilac"></x-import>
 <section id="doar" style="background: var(--lilac);">
 <div style="max-width: 1520px; margin: 0 auto; padding: 56px 32px 72px; display: flex; align-items: center; justify-content: space-between; gap: 32px;">
 <div style="display: flex; flex-direction: column; gap: 12px;">
@@ -227,59 +172,30 @@ html,body{overflow-x:hidden}
 
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"listagem":{"editor":"enum","options":["normal","vazia","falha"],"default":"normal"},"$preview":{"width":1680,"height":1900}}'>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1680,"height":1900}}'>
 class Component extends DCLogic {
   constructor(p) {
     super(p);
     /* "Main.dc.html#cadastro" abre direto em Criar conta (link do login do Fluxo 2) */
     var hint = typeof window !== 'undefined' && window.DC_START;
-    this.state = { screen: hint === 'cadastro' ? 'cadastro' : 'landing', cat: 'Tudo', loginEmail: '', loginPass: '', loginErr: '', f: { nome: '', email: '', senha: '' }, e: {},
-      /* Propriedade "listagem": "vazia" e "falha" mostram os estados da spec (CS20 a CS22) */
-      listMode: (p && p.listagem) || 'normal', loading: true, loadFail: false };
-    this.startLoading();
+    this.state = { screen: hint === 'cadastro' ? 'cadastro' : 'landing', loginEmail: '', loginPass: '', loginErr: '', f: { nome: '', email: '', senha: '' }, e: {} };
   }
-  /* Carregamento simulado da vitrine (sem backend) */
-  startLoading() { var self = this; setTimeout(function () { var fail = self.state.listMode === 'falha' && !self._retried; self.setState({ loading: false, loadFail: fail }); }, 1200); }
   go(s) { this.setState({ screen: s, loginErr: '', e: {} }); if (typeof window !== 'undefined') window.scrollTo(0, 0); }
   setF(k, v) { var f = Object.assign({}, this.state.f); f[k] = v; var e = Object.assign({}, this.state.e); e[k] = ''; this.setState({ f: f, e: e }); }
   renderVals() {
     var s = this.state, self = this;
-    /* Mesmo catálogo de "Achados" (Fluxo 2). days = dias desde a publicação. */
-    var all = [
-      { title: 'Jaqueta jeans oversized, tam. M', price: 'R$ 89', was: 'R$ 120', cond: 'Seminovo', loc: 'Pinheiros, SP', tone: 'lilac', cat: 'Moda', days: 2 },
-      { title: 'Berço de madeira com colchão', price: 'Doação', cond: 'Usado', loc: 'Tijuca, RJ', tone: 'lime', cat: 'Infantil', days: 5 },
-      { title: 'Luminária de mesa retrô', price: 'R$ 45', was: 'R$ 65', cond: 'Usado', loc: 'Centro, BH', tone: 'butter', cat: 'Casa', days: 1 },
-      { title: 'Box Harry Potter, 7 livros', price: 'R$ 95', was: 'R$ 120', cond: 'Seminovo', loc: 'Savassi, BH', tone: 'pink', cat: 'Livros', days: 8 },
-      { title: 'Vestido midi floral, tam. P', price: 'R$ 60', was: 'R$ 85', cond: 'Novo com etiqueta', loc: 'Moema, SP', tone: 'butter', cat: 'Moda', days: 3 },
-      { title: 'Cadeira de escritório', price: 'Doação', cond: 'Com marcas de uso', loc: 'Asa Norte, DF', tone: 'lilac', cat: 'Casa', days: 12 },
-      { title: 'Fone bluetooth com case', price: 'R$ 150', was: 'R$ 199', cond: 'Seminovo', loc: 'Boa Viagem, PE', tone: 'lime', cat: 'Eletrônicos', days: 4 },
-      { title: 'Kit de livros infantis', price: 'Doação', cond: 'Usado', loc: 'Pinheiros, SP', tone: 'pink', cat: 'Infantil', days: 6 },
-      { title: 'Tênis de corrida, nº 38', price: 'R$ 110', was: 'R$ 180', cond: 'Seminovo', loc: 'Vila Mariana, SP', tone: 'lime', cat: 'Moda', days: 9 },
-      { title: 'Cadeirinha de carro infantil', price: 'R$ 140', was: 'R$ 220', cond: 'Usado', loc: 'Barra, RJ', tone: 'lilac', cat: 'Infantil', days: 15 },
-      { title: 'Bolsa de couro caramelo', price: 'R$ 70', was: 'R$ 110', cond: 'Seminovo', loc: 'Savassi, BH', tone: 'butter', cat: 'Moda', days: 7 },
-      { title: 'Bicicleta aro 26, 21 marchas', price: 'R$ 320', cond: 'Com marcas de uso', loc: 'Lapa, SP', tone: 'pink', cat: 'Esporte e lazer', days: 1 }
-    ];
-    if (s.listMode === 'vazia') all = [];
-    /* Vitrine: os 8 produtos disponíveis mais recentes (RN44 e RN45). A categoria filtra o catálogo todo antes do corte (spec CS04). */
-    var byRecent = all.map(function (c, i) { return Object.assign({ idx: i }, c); }).sort(function (a, b) { return a.days - b.days || a.idx - b.idx; });
-    var cards = (s.cat === 'Tudo' ? byRecent : byRecent.filter(function (c) { return c.cat === s.cat; })).slice(0, 8);
-    var ready = !s.loading && !s.loadFail;
-    var chips = ['Tudo', 'Moda', 'Casa', 'Infantil', 'Livros', 'Eletrônicos', 'Esporte e lazer'].map(function (c) {
-      return { label: c, on: s.cat === c, pick: function () { self.setState({ cat: c }); } };
-    });
+    /* Sem login, não há listagem (spec CS02, INV-10): a página inicial não mostra produtos, e "Achados" leva para o login. */
     var red = 'var(--danger)', ok = 'var(--line)';
     return {
       isLanding: s.screen === 'landing', isLogin: s.screen === 'login', isCadastro: s.screen === 'cadastro', isSucesso: s.screen === 'sucesso',
-      tilt: -8, chips: chips, cards: cards, hasCards: ready && cards.length > 0, emptyList: ready && cards.length === 0,
-      loadingList: !!s.loading, skeletons: [1, 2, 3, 4], loadFail: !s.loading && !!s.loadFail,
-      retryLoad: function () { self._retried = true; self.setState({ loadFail: false, loading: true }); self.startLoading(); },
+      tilt: -8,
       goLanding: function () { self.go('landing'); }, goLogin: function () { self.go('login'); }, goCadastro: function () { self.go('cadastro'); },
       loginEmail: s.loginEmail, loginPass: s.loginPass, loginErr: s.loginErr, loginOk: !!s.loginOk,
       onLoginEmail: function (ev) { self.setState({ loginEmail: ev.target.value, loginErr: '' }); },
       onLoginPass: function (ev) { self.setState({ loginPass: ev.target.value, loginErr: '' }); },
       submitLogin: function (ev) {
         ev.preventDefault();
-        /* Protótipo do MVP 1.0: entra com qualquer e-mail e senha preenchidos; erro@email.com simula credenciais inválidas (US02) */
+        /* Protótipo do MVP: entra com qualquer e-mail e senha preenchidos; erro@email.com simula credenciais inválidas (US02) */
         if (!self.state.loginEmail.trim() || !self.state.loginPass) return self.setState({ loginErr: 'Preencha e-mail e senha para entrar.' });
         if (self.state.loginEmail.trim().toLowerCase() === 'erro@email.com') return self.setState({ loginErr: 'E-mail ou senha incorretos. Ainda não tem conta? Crie uma abaixo.' });
         self.setState({ loginErr: '', loginOk: true }, function () { var a = typeof document !== 'undefined' && document.getElementById('goAchados'); if (a) a.click(); });
