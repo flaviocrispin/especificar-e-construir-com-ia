@@ -195,12 +195,6 @@ Em 17/12, a dupla pediu para trocar o adaptador `fake` por um RAG real (Gemini d
   
   Numa versão comercial, a cota deveria ficar num armazenamento compartilhado e ligada a uma conta de verdade.
 
-### A5. Avaliação ao vivo com uma recusa abaixo da meta
-
-- **O que aconteceu:** na avaliação ao vivo com `gemini-3.5-flash-lite`, a fonte citada acertou 11 de 12 paráfrases (meta: 11) e as recusas ficaram em 5 de 6 (meta: 6). As duas perguntas que falharam (uma paráfrase da R03 e uma pergunta fora da base) receberam `503 UNAVAILABLE` do Google, mesmo depois da nova tentativa, e a nossa API devolveu `502 AGENT_PROVIDER_ERROR` sem descontar a cota (CA11.7).
-- **O que fizemos:** aceitamos o resultado sem mudar o código. Nenhuma resposta gerada citou fonte errada ou respondeu fora da base.
-- **Por quê, e a ressalva:** a falha foi de disponibilidade do provedor, não de alucinação, e o comportamento diante dela é o que a spec pede. A ressalva é que a meta de 6 de 6 não foi atingida nesta rodada, e uma nova rodada pode ter outro resultado, porque a avaliação ao vivo depende do modelo e da carga do Google.
-
 ---
 
 ## Evidência
@@ -489,15 +483,15 @@ Duas observações sobre essas rodadas:
 - **Teste instável fora do Assistente:** o teste do frontend "waitForApiReady only accepts /health payloads with status ok" (`apiClient.test.js`, com prazo de 500 ms) falhou em duas rodadas com `SERVICE_NOT_READY` e passou ao rodar de novo, sem mudança de código. Ele testa a preparação da API, que a Fase 10 não alterou; a falha parece ser de tempo, com a máquina carregada. Não corrigimos nesta fase.
 - **`npm test` da raiz:** numa das rodadas, saiu com código 1 por causa desse mesmo teste instável; o backend passou inteiro.
 
-**Avaliação ao vivo** (`npm run agent:eval:live`, `GEMINI_MODEL=gemini-3.5-flash-lite`, `AGENT_MIN_SIMILARITY=0.55`). Resultado informado pela dupla, que rodou o comando com a própria chave; a saída completa não foi colada aqui:
+**Avaliação ao vivo** (`npm run agent:eval:live`, `GEMINI_MODEL=gemini-3.5-flash-lite`, `AGENT_MIN_SIMILARITY=0.55`). Resultado da segunda rodada, informado pela dupla, que rodou o comando com a própria chave; a saída completa não foi colada aqui:
 
 | Medida | Resultado | Meta |
 | :--- | ---: | ---: |
 | Paráfrases com a regra certa no top 3 da busca híbrida | 12 de 12 | — |
-| Paráfrases com a regra certa entre as fontes citadas | 11 de 12 | 11 |
-| Perguntas fora da base recusadas | 5 de 6 | 6 |
+| Paráfrases com a regra certa entre as fontes citadas | 12 de 12 | 11 |
+| Perguntas fora da base recusadas | 6 de 6 | 6 |
 
-As duas falhas foram `503 UNAVAILABLE` do Google (ver A5).
+As duas metas foram atingidas. Numa primeira rodada com o mesmo modelo, duas perguntas (uma paráfrase da R03 e uma pergunta fora da base) receberam `503 UNAVAILABLE` do Google e a nossa API devolveu `502 AGENT_PROVIDER_ERROR` sem descontar a cota (CA11.7), o que deixou o placar em 11 de 12 e 5 de 6. Nenhuma resposta gerada citou fonte errada ou respondeu fora da base em nenhuma das rodadas.
 
 ### Testes (`npm test`)
 
