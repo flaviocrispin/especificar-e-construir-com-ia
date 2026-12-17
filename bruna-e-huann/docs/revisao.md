@@ -64,7 +64,7 @@ Em 17/12, a dupla pediu para trocar o adaptador `fake` por um RAG real (Gemini d
 - **O que fizemos:** mantivemos 0,55. Com ele, a busca híbrida pôs a regra certa entre os 3 primeiros trechos nas 12 paráfrases, então não houve motivo para mexer no corte. Para a geração, testamos três modelos em `GEMINI_MODEL`:
   - `gemini-2.5-flash`: a busca acertou 12 de 12, mas a geração caiu no modo básico, e o placar ficou em 10 de 12 e 3 de 6. Não registramos o motivo; foi esse caso que levou o agente a fazer a avaliação imprimir o `fallbackReason`.
   - `gemini-3.8-flash`: o modelo existe (a consulta ao modelo na API respondeu 200), mas as primeiras perguntas voltaram com erro HTTP da nossa API, sem resposta. O agente acrescentou à avaliação o código HTTP e o status devolvidos pelo Gemini; não chegamos a registrar a causa e trocamos de modelo.
-  - `gemini-3.5-flash-lite`: funcionou e é o modelo usado na avaliação registrada na Evidência.
+  - `gemini-3.5-flash-lite`: funcionou, é o modelo usado na avaliação registrada na Evidência e passou a ser o recomendado no README e no `.env.example`.
 - **Por quê:** o modelo fica só no `.env` (D5), então trocá-lo não muda código nem testes. A causa das falhas dos dois primeiros modelos continua em aberto.
 
 ---
@@ -492,6 +492,8 @@ Duas observações sobre essas rodadas:
 | Perguntas fora da base recusadas | 6 de 6 | 6 |
 
 As duas metas foram atingidas. Numa primeira rodada com o mesmo modelo, duas perguntas (uma paráfrase da R03 e uma pergunta fora da base) receberam `503 UNAVAILABLE` do Google e a nossa API devolveu `502 AGENT_PROVIDER_ERROR` sem descontar a cota (CA11.7), o que deixou o placar em 11 de 12 e 5 de 6. Nenhuma resposta gerada citou fonte errada ou respondeu fora da base em nenhuma das rodadas.
+
+**Validação manual no localhost** (17/12/2026, `GEMINI_MODEL=gemini-3.5-flash-lite`), feita pela dupla com o backend em modo demo (`node --env-file=.env src/backend/src/server.js --demo`) e o frontend (`npm run dev --workspace=@audittrace/frontend`): o TraceBot recusou “qual é a capital da Austrália?” com a recusa padrão e **sem** o aviso “Resposta montada direto da base de regras, sem IA.”. Ou seja, a recusa veio da IA (modo `ai`), e não do modo básico (CA11.9 e roteiro manual §10 da rastreabilidade).
 
 ### Testes (`npm test`)
 

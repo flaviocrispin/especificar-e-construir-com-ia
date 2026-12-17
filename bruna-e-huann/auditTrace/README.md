@@ -331,20 +331,37 @@ Abra [http://localhost:5173/dashboard](http://localhost:5173/dashboard) (se nece
 
 #### TraceBot com Gemini (RAG)
 
-1. Crie uma chave no Google AI Studio e coloque no `auditTrace/.env` (ou em `src/backend/.env`), que nunca é versionado:
+O modelo recomendado para `GEMINI_MODEL` é **`gemini-3.5-flash-lite`**: foi com ele que o TraceBot foi validado no localhost e acertou todas as perguntas da avaliação ao vivo (12 de 12 paráfrases com a fonte certa e 6 de 6 recusas). Com outros modelos que testamos, a geração caiu no modo básico ou devolveu erro.
+
+1. Crie uma chave no Google AI Studio e crie o arquivo `auditTrace/.env` (na raiz da aplicação, ao lado deste README). Ele nunca é versionado:
 
    ```bash
    GEMINI_API_KEY=sua-chave
-   GEMINI_MODEL=gemini-2.5-flash
+   GEMINI_MODEL=gemini-3.5-flash-lite
    ```
 
-2. Gere o índice vetorial da base de regras (só envia trechos novos ou alterados; o resultado, `src/backend/src/features/agent/knowledge-index/vectors.json`, é versionado):
+2. Na raiz `auditTrace/`, confira o índice vetorial da base de regras. Ele já vem versionado em `src/backend/src/features/agent/knowledge-index/vectors.json`; só é preciso gerá-lo de novo quando a base mudar (o comando só envia ao Google os trechos novos ou alterados):
 
    ```bash
-   npm run agent:index
+   npm run agent:index:check   # confere sem rede
+   npm run agent:index         # gera ou atualiza, se o check acusar diferença
    ```
 
-3. Suba o backend normalmente. `GET /api/agent/health` mostra `mode` (`ai`, `basic` ou `cooldown`) e `retrieval` (`hybrid` ou `lexical`).
+3. Inicie os serviços em dois terminais, ambos na raiz `auditTrace/`:
+
+   ```bash
+   # Terminal 1 — backend em modo demo, carregando o .env da raiz do auditTrace
+   node --env-file=.env src/backend/src/server.js --demo
+   ```
+
+   ```bash
+   # Terminal 2 — frontend
+   npm run dev --workspace=@audittrace/frontend
+   ```
+
+   O `--env-file=.env` faz o Node parar com erro se o arquivo não existir; nesse caso, confira se o `.env` está na raiz `auditTrace/`. O índice é lido quando o backend sobe: se rodar `npm run agent:index` com o backend ligado, reinicie-o.
+
+4. Abra [http://localhost:5173/dashboard](http://localhost:5173/dashboard) e o TraceBot. Para conferir que a IA está ativa, abra [http://localhost:3000/api/agent/health](http://localhost:3000/api/agent/health): `mode` deve ser `ai` (`basic` sem chave, `cooldown` com a cota do Google esgotada) e `retrieval` deve ser `hybrid`. No painel, as respostas da IA não mostram o aviso “Resposta montada direto da base de regras, sem IA.”. Pergunte, por exemplo, **“qual é a capital da Austrália?”** e confira a recusa padrão, sem esse aviso.
 
 Outros comandos: `npm run agent:index:check` confere o índice sem rede (útil no CI); `npm run agent:eval:live` roda a avaliação com o Gemini de verdade e gasta cota. Se a cota gratuita acabar (429), o assistente entra em modo básico até o tempo indicado pelo Google. A camada gratuita pode usar as perguntas para melhorar os produtos do Google: por isso o painel pede para não digitar dados pessoais.
 
