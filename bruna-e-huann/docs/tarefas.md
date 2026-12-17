@@ -1,10 +1,10 @@
-# Tarefas — Assistente de regras (`/agent`)
+# Tarefas — TraceBot, o Assistente de regras
 
 | Campo   | Valor                                                     |
 | :------ | :-------------------------------------------------------- |
 | Produto | AuditTrace                                                |
 | Feature | Assistente de regras                                      |
-| Data    | 2026-12-16                                                |
+| Data    | 2026-12-16 · Fase 9 acrescentada no mesmo dia (painel flutuante) |
 | Autores | Bruna e Huann                                             |
 | Origem  | [`plano.md`](./plano.md) · [`spec.md`](./spec.md)          |
 
@@ -27,6 +27,7 @@
 | 6 | T19–T22 | Dados e componentes do frontend |
 | 7 | T23–T26 | Tela `/agent` |
 | 8 | T27 | Rastreabilidade e revisão de somente leitura |
+| 9 | T28–T37 | TraceBot flutuante, conversa única e cota semanal (revisão de 16/12) |
 
 ---
 
@@ -87,6 +88,8 @@
 - **Pronto quando:** valores não inteiros ou menores que 1 falham na criação do `limiter`.
 
 ### T05 — Reserva de cota por sessão e por IP
+
+> **Alterada pela Fase 9:** a cota por sessão vira cota semanal por navegador em T28.
 
 - **CA:** CA6.4, CA6.5, CA6.7
 - **Depende de:** T04
@@ -288,6 +291,8 @@
 
 ### T20 — Store de sessão e limite de conversas
 
+> **Substituída pela Fase 9 (T31):** o TraceBot tem uma única conversa por sessão.
+
 - **CA:** CA4.1, CA4.3, CA4.4, CA5.1, CA5.2, CA6.3
 - **Depende de:** T19
 - **Arquivos:** `FE/storeFactory.js`, `FE/agentStore.js`, `src/frontend/test/agent.test.js`
@@ -300,6 +305,8 @@
 - **Pronto quando:** a store guarda `sessionId` (UUID), até 5 conversas, a conversa ativa e o `remaining` vindo do servidor, e "nova conversa" reaproveita uma conversa vazia.
 
 ### T21 — Isolamento por conversa e limpeza por identidade
+
+> **Substituída pela Fase 9 (T31):** sem várias conversas, o isolamento entre elas deixa de existir; a limpeza por identidade continua em T31.
 
 - **CA:** CA2.2, CA5.3
 - **Depende de:** T20
@@ -329,6 +336,8 @@ As tarefas desta fase são de interface. Os testes automatizados indicados prote
 
 ### T23 — Rota, navegação e lista de conversas
 
+> **Substituída pela Fase 9 (T33 e T34):** não há rota, item de menu nem lista de conversas.
+
 - **CA:** CA4.1, CA4.2, CA4.3, CA4.4
 - **Depende de:** T20, T22
 - **Arquivos:** `FE/pages/AgentPage.jsx` (painel de conversas, "Nova conversa", aviso de limite), `FE/index.js`, `src/frontend/src/app/App.jsx`, `src/frontend/src/app/layouts/navigation.js`
@@ -340,6 +349,8 @@ As tarefas desta fase são de interface. Os testes automatizados indicados prote
 - **Pronto quando:** os três passos acima funcionam no navegador.
 
 ### T24 — Campo de pergunta, contadores e aviso de privacidade
+
+> **Alterada pela Fase 9 (T32 e T34):** o contador passa a ser semanal e o campo vai para o painel.
 
 - **CA:** CA6.1, CA6.2, CA6.3, CA6.4, CA9.1
 - **Depende de:** T23
@@ -354,6 +365,8 @@ As tarefas desta fase são de interface. Os testes automatizados indicados prote
 
 ### T25 — Envio, carregamento, erro e nova tentativa
 
+> **Alterada pela Fase 9 (T34):** o mesmo comportamento passa para o painel.
+
 - **CA:** CA3.1, CA6.5, CA7.1, CA7.2, CA7.3, CA7.4
 - **Depende de:** T24
 - **Arquivos:** `FE/pages/AgentPage.jsx` (`submitQuestion`, skeleton, estado de erro, "Tentar novamente", envio por sugestão, `getRefusalKind`)
@@ -366,6 +379,8 @@ As tarefas desta fase são de interface. Os testes automatizados indicados prote
 - **Pronto quando:** nenhuma falha é silenciosa (Constituição 4.5) e o reenvio usa o mesmo payload.
 
 ### T26 — Aquecimento da API ao abrir a página
+
+> **Substituída pela Fase 9 (T36):** o aquecimento acontece na primeira abertura do painel.
 
 - **CA:** CA7.5
 - **Depende de:** T23
@@ -392,6 +407,135 @@ As tarefas desta fase são de interface. Os testes automatizados indicados prote
 
 ---
 
+## Fase 9 — TraceBot flutuante, conversa única e cota semanal
+
+Revisão de 16/12 ([`spec.md`](./spec.md) §5, [`plano.md`](./plano.md) §5 e [`design.md`](./design.md) §4.6). As tarefas seguem as mesmas regras: o teste listado é escrito primeiro, roda e falha, e só depois vem a implementação. Os testes `*.browser.test.js` rodam com `AUDITTRACE_BROWSER_BIN` apontando para o Chrome; sem a variável, eles são pulados e o roteiro manual cobre os mesmos passos.
+
+### T28 — Cota semanal no `limiter`
+
+- **CA:** CA6.4, CA6.9, CA6.10
+- **Depende de:** T05
+- **Arquivos:** `BE/limiter.js`, `BE/limiter.test.js`, `src/backend/.env.example`
+- **Teste que deve falhar antes** (`BE/limiter.test.js`):
+  - "weekly quota counts per client and starts the window on the first committed question"
+  - "weekly quota resets seven days after the first counted question"
+  - "getQuota reads remaining and resetsAt without debiting"
+  - "configures the weekly limit from AGENT_WEEKLY_LIMIT with a default of 150"
+- **Como verificar:** `cd src/backend && node --test --test-name-pattern="weekly|getQuota" src/features/agent/limiter.test.js`
+- **Pronto quando:** a cota por sessão de 30 não existe mais; a cota semanal é contada por `clientId`, só no `commit()`, com janela de 7 dias a partir do primeiro débito; IP e teto global continuam iguais.
+
+### T29 — Contrato HTTP da cota semanal
+
+- **CA:** CA6.3, CA6.4, CA6.7, CA6.10
+- **Depende de:** T28
+- **Arquivos:** `BE/agentController.js`, `BE/agentRoutes.js`, `BE/index.js`, `BE/agentRoutes.test.js`, `BE/evaluation.test.js` (cabeçalho), `src/backend/src/shared/http/apiResponses.js` (se o código novo precisar de status)
+- **Teste que deve falhar antes** (`BE/agentRoutes.test.js`):
+  - "POST requires X-Agent-Client and returns the weekly remaining and resetsAt"
+  - "blocks a client after the weekly limit with AGENT_WEEKLY_LIMIT and resetsAt" (substitui "blocks a session after 30 successful responses")
+  - "a new conversation from the same client keeps the weekly count"
+  - "GET quota returns the weekly quota without calling the LLM or debiting"
+- **Como verificar:** `cd src/backend && node --test src/features/agent/agentRoutes.test.js src/features/agent/evaluation.test.js`
+- **Pronto quando:** `X-Agent-Session` foi trocado por `X-Agent-Client` em todo o backend, o log usa o hash do código do navegador e os 30 casos da avaliação continuam passando.
+
+### T30 — Código anônimo do navegador e cliente da API
+
+- **CA:** CA6.3, CA6.10, CA9.3
+- **Depende de:** T29 (contrato)
+- **Arquivos:** `FE/services/agentClientId.js` (novo), `FE/services/agentApi.js`, `FE/contracts.js`, `src/frontend/test/agent.test.js`
+- **Teste que deve falhar antes** (`src/frontend/test/agent.test.js`):
+  - "agent client ID is created once in localStorage and reused"
+  - "agent API sends the client header, JSON request and a 60-second timeout" (substitui a versão com o cabeçalho de sessão)
+  - "agent quota API returns limit, remaining and resetsAt"
+- **Como verificar:** `node --test --test-name-pattern="agent (client ID|API|quota API)" src/frontend/test/agent.test.js`
+- **Pronto quando:** o código fica em `localStorage` (`audittrace-agent-client`), não carrega `actorId` e é enviado como `X-Agent-Client`.
+
+### T31 — Store com conversa única e "Reiniciar sessão"
+
+- **CA:** CA5.1, CA5.2, CA5.3, CA5.4, CA6.10
+- **Depende de:** T30
+- **Arquivos:** `FE/storeFactory.js`, `FE/agentStore.js`, `src/frontend/test/agent.test.js`
+- **Teste que deve falhar antes** (`src/frontend/test/agent.test.js`):
+  - "agent store keeps a single conversation and the server quota in sessionStorage"
+  - "resetSession clears the conversation, creates a new conversation ID and keeps the client ID"
+  - "agent store clears the conversation when the identity changes and keeps the client ID"
+  - Saem "agent store caps conversations at five and reuses an empty conversation" e "a question in conversation B only receives conversation B history".
+- **Como verificar:** `node --test --test-name-pattern="agent store|resetSession" src/frontend/test/agent.test.js`
+- **Pronto quando:** não há lista de conversas nem limite de 5; `isOpen` e `activity` existem no store e não são persistidos.
+
+### T32 — Apresentação da cota semanal
+
+- **CA:** CA6.3, CA6.4, CA6.11
+- **Depende de:** T30
+- **Arquivos:** `FE/quotaPresentation.js` (novo), `src/frontend/test/agent.test.js`
+- **Teste que deve falhar antes** (`src/frontend/test/agent.test.js`):
+  - "quota counter shows remaining, limit and renewal in days"
+  - "quota counter before the first question shows 150 of 150 without renewal"
+  - "weekly limit notice includes the renewal and the counter warns at 15 or fewer"
+- **Como verificar:** `node --test --test-name-pattern="quota counter|weekly limit notice" src/frontend/test/agent.test.js`
+- **Pronto quando:** as funções são puras, recebem `now` e cobrem singular ("1 dia") e plural.
+
+### T33 — Botão flutuante, carregamento sob demanda e fim da rota `/agent`
+
+- **CA:** CA10.1, CA10.9, CA10.10
+- **Depende de:** T31
+- **Arquivos:** `FE/components/AgentLauncher.jsx` (novo), `FE/index.js`, `src/frontend/src/app/layouts/SharedLayout.jsx`, `src/frontend/src/app/App.jsx`, `src/frontend/src/app/layouts/navigation.js`, `FE/pages/AgentPage.jsx` (removido), `src/frontend/test/agent.test.js`, `src/frontend/test/agentPanel.browser.test.js` (novo)
+- **Teste que deve falhar antes:**
+  - `agent.test.js` → "agent launcher renders the Trace button with the tooltip and no panel before the first click"
+  - `agent.test.js` → "navigation has no agent item and /agent falls to the not found page"
+  - `agentPanel.browser.test.js` → "nenhuma requisição ao assistente acontece antes do primeiro clique"
+  - `agentPanel.browser.test.js` → "o botão aparece nas telas do sistema e não no site público"
+- **Como verificar:** `node --test src/frontend/test/agent.test.js` e, com o Chrome, `AUDITTRACE_BROWSER_BIN=<chrome> node --test src/frontend/test/agentPanel.browser.test.js`
+- **Pronto quando:** o botão não importa `agentApi` nem o painel; o painel é carregado com `React.lazy` no primeiro clique.
+
+### T34 — Painel: cabeçalho, conversa e "Reiniciar sessão"
+
+- **CA:** CA5.4, CA5.5, CA6.1–CA6.4, CA7.1–CA7.4, CA9.1, CA10.2
+- **Depende de:** T32, T33
+- **Arquivos:** `FE/components/AgentPanel.jsx` (novo, a partir de `AgentPage.jsx`), `FE/components/AgentMessage.jsx` (avatar), `src/frontend/test/agent.test.js`, `src/frontend/test/agentPanel.browser.test.js`
+- **Teste que deve falhar antes:**
+  - `agent.test.js` → "agent panel header shows TraceBot, the Trace avatar, Minimizar and Reiniciar sessão without session badges"
+  - `agentPanel.browser.test.js` → "Reiniciar sessão pede confirmação, cancelar mantém a conversa e confirmar a apaga"
+- **Como verificar:** os dois arquivos acima e o roteiro manual (envio, skeleton, erro, "Tentar novamente", sugestões).
+- **Pronto quando:** o painel reaproveita envio, erro e nova tentativa da página antiga, sem os selos "Somente leitura" e "Sessão".
+
+### T35 — Painel não modal, rolagem, Minimizar e celular
+
+- **CA:** CA5.1, CA10.3, CA10.4, CA10.5, CA10.6, CA10.7, CA10.8
+- **Depende de:** T34
+- **Arquivos:** `FE/components/AgentPanel.jsx`, `FE/components/AgentLauncher.jsx`, `src/frontend/test/agentPanel.browser.test.js`
+- **Teste que deve falhar antes** (`agentPanel.browser.test.js`):
+  - "o painel não bloqueia a página e continua aberto com a conversa ao trocar de tela"
+  - "a roda do mouse sobre as mensagens rola a conversa" (o bug que originou a mudança)
+  - "Minimizar e Esc devolvem o foco ao botão sem apagar a conversa"
+  - "o botão mostra carregamento e depois resposta nova quando o painel está minimizado"
+  - "em 640 px o painel ocupa a tela inteira"
+- **Como verificar:** `AUDITTRACE_BROWSER_BIN=<chrome> node --test src/frontend/test/agentPanel.browser.test.js`
+- **Pronto quando:** os cinco testes passam no Chrome e o roteiro manual confirma o visual.
+
+### T36 — Aquecimento da API e leitura da cota na primeira abertura
+
+- **CA:** CA6.3, CA7.5
+- **Depende de:** T34
+- **Arquivos:** `FE/components/AgentPanel.jsx` (uso de `shared/api/apiReadiness.js` e `getAgentQuota`), `src/frontend/test/agentPanel.browser.test.js`
+- **Teste que deve falhar antes:** `agentPanel.browser.test.js` → "a primeira abertura aquece a API e mostra a cota antes da primeira pergunta"
+- **Como verificar:** o teste acima; no roteiro manual, com o backend frio, "Preparando o assistente…" aparece e o campo fica desabilitado até a API responder.
+- **Pronto quando:** a checagem roda uma vez por sessão, na primeira abertura, e não ao carregar as telas.
+
+### T37 — Rastreabilidade, revisão e evidência da Fase 9
+
+- **CA:** todos os alterados ou novos da revisão de 16/12
+- **Depende de:** T28–T36
+- **Arquivos:** `../docs/agent-acceptance-traceability.md`, `../docs/revisao.md`, `README.md`
+- **Teste que deve falhar antes:** — (tarefa de documentação e revisão)
+- **Como verificar:**
+  1. Todo CA novo ou alterado da spec aparece na tabela com teste ou passo do roteiro, e CA2.2 e H4 aparecem como removidos.
+  2. `revisao.md` registra a conversa única (5 conversas sem justificativa no PRD), a cota semanal e a ressalva da contagem em memória.
+  3. `npm test`, o teste de navegador com `AUDITTRACE_BROWSER_BIN`, `npm run lint` e `npm run format:check` passam, com as saídas na Evidência.
+  4. O grep de T27 continua vazio.
+- **Pronto quando:** os quatro itens estão feitos.
+
+---
+
 ## Ordem e dependências
 
 ```mermaid
@@ -413,6 +557,14 @@ flowchart LR
     T23 --> T24 & T26
     T24 --> T25
     T18 & T21 & T25 & T26 --> T27
+    T05 --> T28 --> T29 --> T30
+    T30 --> T31 & T32
+    T31 --> T33
+    T32 & T33 --> T34
+    T34 --> T35 & T36
+    T27 & T35 & T36 --> T37
 ```
+
+Na Fase 9, o backend (T28–T29) vem primeiro porque define o contrato; T31 e T32 podem ser feitas em paralelo.
 
 As fases 1 a 3 podem ser feitas em paralelo. O frontend (T19 em diante) depende só do contrato definido em T10.
