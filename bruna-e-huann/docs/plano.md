@@ -99,6 +99,8 @@ O contador de perguntas exibido vem sempre do `remaining` e do `resetsAt` devolv
 
 ### 1.6 Configuração
 
+> **Substituída em 2026-12-17 pela §6.8.** `LLM_API_KEY` saiu e deu lugar a `GEMINI_API_KEY`, `GEMINI_MODEL` e às variáveis da busca; sem chave, o provedor é `basic`, e não `fake`. A tabela abaixo fica como registro da versão anterior; os três limites continuam valendo.
+
 | Variável | Onde | Padrão | Uso |
 | :--- | :--- | :--- | :--- |
 | `LLM_PROVIDER` | backend | `fake` (`.env.example`) | Implementação do adaptador |
@@ -111,11 +113,15 @@ Valores inválidos (não inteiros ou menores que 1) falham na criação do `limi
 
 ### 1.7 Dependências
 
+> **Revisão de 2026-12-17 (§6.8):** continua sem dependência npm nova. O Gemini é o único serviço externo, chamado por código próprio (`geminiClient.js`), e a busca vetorial também é código próprio.
+
 Nenhuma dependência nova no backend. No frontend, `react-markdown` já era dependência do projeto antes do Assistente (princípio 5 da [constituição](./constituicao.md)). O BM25 é implementado em código próprio (menos de 100 linhas), sem biblioteca de busca.
 
 ---
 
 ## 2. Ordem de execução
+
+> **Revisão de 2026-12-17:** as etapas 1 a 14 descrevem a construção com o adaptador `fake`. As etapas 15 a 20 (RAG com Gemini) estão na §6.10; nelas, o `fake` vira o modo básico.
 
 | # | Etapa | Entregáveis | CA |
 | :- | :--- | :--- | :--- |
@@ -143,6 +149,8 @@ As etapas 1 a 7 (backend) não dependem do frontend; as etapas 8 e 9 dependem ap
 ### 3.1 Testes automatizados
 
 Todos rodam com `node:test`, sem rede, usando o adaptador `fake` e dependências injetadas (`now`, `logger`, `timeoutMs`).
+
+> **Revisão de 2026-12-17 (§6.11):** o `fake` virou o modo básico (`basicAnswerer.js`). O Gemini é simulado com respostas gravadas e um `fetch` falso, e os testes de rota recebem um `fetch` que falha se for chamado. Continua não havendo rede nos testes.
 
 | Arquivo | Cobertura |
 | :--- | :--- |
