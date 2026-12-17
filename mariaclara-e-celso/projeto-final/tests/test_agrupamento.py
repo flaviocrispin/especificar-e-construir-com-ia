@@ -271,3 +271,42 @@ def test_ca02_ca04_ca37_tempo_relativo_de_atrasada(dia, hora, esperado):
     e = entrega(1, "Cálculo II", "Lista 3", dia, hora)
 
     assert tempo_relativo(e, AGORA) == esperado
+
+
+@pytest.mark.parametrize(
+    ("dia", "hora", "esperado"),
+    [
+        pytest.param(date(2026, 12, 8), time(18, 0), "até 18:00", id="ca05_hoje_18h00"),
+        pytest.param(date(2026, 12, 8), None, "até 23:59", id="hoje_sem_horario"),
+        pytest.param(date(2026, 12, 8), time(10, 0), "até 10:00", id="prazo_igual_ao_agora"),
+        pytest.param(date(2026, 12, 9), None, "em 1 dia", id="ca06_amanha"),
+        pytest.param(date(2026, 12, 12), None, "em 4 dias", id="quatro_dias"),
+        pytest.param(date(2026, 12, 15), None, "em 7 dias", id="ca06_setimo_dia"),
+    ],
+)
+def test_ca05_ca06_tempo_relativo_de_hoje_e_dos_proximos(dia, hora, esperado):
+    e = entrega(1, "Português", "Resumo", dia, hora)
+
+    assert tempo_relativo(e, AGORA) == esperado
+
+
+def test_texto_do_tempo_relativo_combina_com_o_grupo():
+    entregas = [
+        entrega(1, "Cálculo II", "Lista 3", date(2026, 12, 7)),
+        entrega(2, "Física I", "Relatório", date(2026, 12, 8), time(9, 0)),
+        entrega(3, "Química", "Exercícios", date(2026, 12, 8), time(9, 40)),
+        entrega(4, "Português", "Resumo", date(2026, 12, 8), time(18, 0)),
+        entrega(5, "Inglês", "Redação", date(2026, 12, 8), time(10, 0)),
+        entrega(6, "Algoritmos", "Seminário", date(2026, 12, 12)),
+        entrega(7, "Álgebra", "Lista 1", date(2026, 12, 15)),
+    ]
+
+    visao = agrupar(entregas, AGORA)
+
+    assert len(visao.atrasadas) + len(visao.hoje) + len(visao.proximos) == 7
+    for e in visao.atrasadas:
+        assert tempo_relativo(e, AGORA).startswith("venceu há ")
+    for e in visao.hoje:
+        assert tempo_relativo(e, AGORA).startswith("até ")
+    for e in visao.proximos:
+        assert tempo_relativo(e, AGORA).startswith("em ")

@@ -105,7 +105,7 @@
   - **Verificação:** `python -m pytest tests/test_agrupamento.py -v`
   - **Commit:** `Descreve tempo relativo de entregas atrasadas`
 
-- [ ] **T10 — Implementar `tempo_relativo` para Hoje e Próximos 7 dias (CA5, CA6)**
+- [x] **T10 — Implementar `tempo_relativo` para Hoje e Próximos 7 dias (CA5, CA6)**
   - **Arquivos:** `tests/test_agrupamento.py`, `prazos/agrupamento.py`
   - **Ação:** Adicionar casos parametrizados: 08/12 18:00 -> `"até 18:00"` (CA5), 08/12 sem horário -> `"até 23:59"`, 08/12 10:00 (igual ao agora) -> `"até 10:00"`, 09/12 -> `"em 1 dia"` (CA6), 12/12 -> `"em 4 dias"`, 15/12 -> `"em 7 dias"`. Adicionar a regra 6 da seção 5 da spec (texto coerente com o grupo): para cada entrega de `agrupar`, o texto começa com `venceu há` em `atrasadas`, `até` em `hoje` e `em` em `proximos`.
   - **Critério Red:** Confirmar falha nos novos casos.

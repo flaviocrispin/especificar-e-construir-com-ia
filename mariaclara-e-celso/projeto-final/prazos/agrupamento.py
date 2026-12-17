@@ -58,7 +58,11 @@ def tempo_relativo(entrega: Entrega, agora: datetime) -> str:
         minutos = decorrido // timedelta(minutes=1)
         return f"venceu há {minutos} {'minuto' if minutos == 1 else 'minutos'}"
 
-    raise NotImplementedError("tempo relativo de Hoje e Próximos 7 dias: T10")
+    if prazo.date() == agora.date():  # Hoje: horário-limite
+        return f"até {prazo:%H:%M}"
+
+    dias = (prazo.date() - agora.date()).days  # Próximos: dias de calendário
+    return f"em {dias} {'dia' if dias == 1 else 'dias'}"
 
 
 def _resumo(qtd_atrasadas: int, qtd_hoje: int) -> str:
