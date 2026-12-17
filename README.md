@@ -328,29 +328,66 @@ amanda-e-camilla/
 
 ---
 
-## Spec selecionada
+## 4. Explicação
 
-O PRD do MVP 1.0 tem dez funcionalidades, e o laboratório só comporta uma. Selecionamos a **funcionalidade 5, Listagem de produtos** (US09), descrita na [spec da listagem](amanda-e-camilla/MVP%201.0/docs/spec.md).
+### Por que a listagem de produtos
 
-Escolhemos a listagem porque:
+O PRD do MVP 1.0 tem dez funcionalidades, e o laboratório só comporta uma. Selecionamos a **funcionalidade 5, Listagem de produtos** (US09), descrita na [spec da listagem](amanda-e-camilla/MVP%201.0/docs/spec.md), porque:
 
 - **É o centro do produto.** É onde quem anuncia e quem procura se encontram: sem ela, um anúncio publicado não é visto por ninguém.
 - **Era a mais adiantada.** Já tinha spec, plano e tarefas, o que permitia começar os testes logo.
 - **Cabe no prazo.** As regras (preço, ordem, limite de oito, filtro por categoria, dados protegidos) podem ser testadas como lógica pura, sem depender de login, banco de dados ou tela.
 - **Seguiu a orientação do professor.** O [feedback do laboratório](amanda-e-camilla/feedback-laboratorio.md) recomendou cortar o escopo para essa funcionalidade.
 
-As outras nove funcionalidades do MVP 1.0 continuam no PRD e no protótipo, mas ficam fora do laboratório.
+As outras nove funcionalidades, como cadastro, publicação, busca e favoritos, continuam no PRD e no protótipo, mas ficam fora do laboratório.
 
-## O que fica para depois
+### Por que um arquivo JSON, e não um banco de dados
 
-Por questão de tempo, os testes automáticos ficaram só na **lógica da listagem** (seção [Testes](#testes)), como recomendou o professor. As outras partes da aplicação foram construídas, mas ainda não têm testes automáticos. Ficam como trabalho futuro:
+A visão do produto ([TechDesign](amanda-e-camilla/MVP%201.0/docs/TechDesign_1.0.md)) usa React, Node.js com Express e PostgreSQL. Para as duas aulas do laboratório, isso era infraestrutura demais para uma funcionalidade só: três tecnologias para instalar, configurar e testar, além de um banco para subir. Trocamos por Python 3 com a biblioteca padrão, um arquivo JSON como armazenamento e pytest. Assim, o tempo foi para as regras da listagem e para os testes, não para a configuração.
+
+O JSON também combina com o que a listagem precisa:
+
+- **A listagem só lê.** Não há escrita concorrente para controlar, que é onde um banco faria diferença.
+- **Zero instalação.** Quem corrige roda a aplicação sem subir banco nem instalar biblioteca.
+- **Dados fáceis de conferir e de trocar.** Os 12 anúncios de exemplo são os mesmos do protótipo, e qualquer pessoa pode editá-los num editor de texto.
+- **Sempre atual.** O arquivo é lido a cada requisição, sem cache, então uma mudança aparece ao atualizar a página (CS16 a CS18).
+
+A troca não abandona a arquitetura da visão: o núcleo de regras fica separado da leitura de dados, e a API continua sendo REST com JSON. Uma migração futura para PostgreSQL troca só o arquivo [`repositorio_json.py`](amanda-e-camilla/MVP%201.0/desapega/dados/repositorio_json.py). A justificativa completa está no [plano](amanda-e-camilla/MVP%201.0/docs/plano.md), no início e na seção 1.
+
+### Por que a variação A
+
+O [plano](amanda-e-camilla/MVP%201.0/docs/plano.md) ofereceu duas formas de levar a lista até a tela, com o mesmo núcleo de regras:
+
+- **Variação A:** uma API JSON e páginas com JavaScript puro, que buscam a lista com `fetch`.
+- **Variação B:** o Python monta o HTML completo no servidor, sem JavaScript.
+
+Escolhemos a **A** em 16/12/2026 porque:
+
+- **É a única que cumpre a spec aprovada sem mudá-la.** A spec pede um estado de "carregando" real (CS19) e um botão "Tentar novamente" que não recarrega a página (CS22). Na variação B, isso exigiria reabrir a spec.
+- **Segue a arquitetura da Constituição** (API REST + página no navegador). Numa migração para Express e React, o contrato da API e os testes dela são reaproveitados; na B, a tela seria refeita.
+- **A API serve às próximas funcionalidades**, como busca, filtros e favoritos, que vão precisar de JavaScript de qualquer jeito.
+- **Protege os dados no ponto certo.** A API monta cada produto a partir de uma lista fechada de campos, então e-mail, WhatsApp e CEP não aparecem nem nas respostas da API (INV-09).
+
+O custo dessa escolha é que a tela depende de JavaScript, e o pytest não roda JavaScript. Por isso, 7 dos 24 critérios da spec são verificados pelo [roteiro manual](amanda-e-camilla/MVP%201.0/tests/roteiro-tela.md), e não por teste automático. Aceitamos esse desvio com ressalva e o registramos no plano (seção 5) e na [revisão](amanda-e-camilla/MVP%201.0/docs/revisao.md).
+
+### Por que só os testes da lógica
+
+Os testes foram escritos antes do código (TDD), a partir dos critérios de sucesso (CS) da spec e das invariantes (INV) da Constituição. O `task.md` previa cerca de 40 testes; para caber no prazo, a dupla escolheu os **12 testes de lógica** mais importantes, que cobrem as regras de negócio sem depender de servidor, arquivo ou navegador. A justificativa e as decisões em que discordamos do agente estão em [`revisao.md`](amanda-e-camilla/MVP%201.0/docs/revisao.md).
+
+#### O que fica para depois
+
+As outras partes da aplicação foram construídas, mas ainda não têm testes automáticos. Ficam como trabalho futuro:
 
 - **Leitura do arquivo de anúncios:** um anúncio excluído some na próxima consulta (CS18), e um arquivo ausente ou corrompido vira uma falha controlada (CS21).
 - **API:** a vitrine é pública e "Achados" exige login (CS07 e CS08); a falha de leitura mostra só "Não foi possível carregar os produtos." (CS21); nenhuma resposta traz e-mail, WhatsApp ou CEP (INV-09); uma categoria que não existe responde "Categoria inválida.".
 - **Páginas e arquivos:** o servidor não deixa ler arquivos fora das pastas públicas.
 - **Tela no navegador:** carregando, lista vazia, falha, "Tentar novamente", leitor de tela e teclado (CS19 a CS24). Enquanto não houver teste automático, esses critérios são verificados pelo [roteiro manual](amanda-e-camilla/MVP%201.0/tests/roteiro-tela.md).
 
-## Sobre a pasta MVP 2.0
+### Por que o login é simulado
+
+O login é de outra funcionalidade do PRD. Para que o fluxo completo da listagem funcionasse, decidimos (spec, seção 6) que, no MVP, a aplicação considera a pessoa logada. A opção `--sem-login` existe para mostrar o comportamento de um visitante (CS08).
+
+### Por que existe a pasta MVP 2.0
 
 > **Atenção: a pasta [`MVP 2.0/`](amanda-e-camilla/MVP%202.0/) não deve ser usada para verificação nem para correção.**
 
