@@ -4,9 +4,25 @@ Aplicação web para anunciar e encontrar produtos usados, para venda ou doaçã
 
 Projeto acadêmico de **Amanda e Camilla** para o módulo **Especificar e Construir com IA**, desenvolvido com especificação antes do código (SDD, *Spec-Driven Development*).
 
-**Versão atual: MVP 1.0.** Os arquivos estão em [`amanda-e-camilla/`](amanda-e-camilla/), no branch `aluno/amanda-e-camilla`.
+**Versão atual: MVP 1.0.** Os arquivos estão em [`amanda-e-camilla/`](amanda-e-camilla/), no branch `aluno/amanda-e-camilla`. O laboratório implementa **somente a listagem de produtos**:
 
-> **Para verificação e correção, use somente a pasta `MVP 1.0/`.** A pasta `MVP 2.0/` é só o registro da nossa primeira etapa ([saiba mais](#sobre-a-pasta-mvp-20)).
+- **"Achados da semana"**, na página inicial: sem login, mostra os 8 produtos disponíveis mais recentes, com filtro por categoria.
+- **"Achados"**: com login, mostra todos os produtos disponíveis, do mais recente para o mais antigo.
+
+Cada card mostra foto, nome, preço ou "Doação", condição, bairro e cidade. E-mail, WhatsApp e CEP de quem anuncia nunca aparecem.
+
+> **Para verificação e correção, use somente a pasta `MVP 1.0/`.** A pasta `MVP 2.0/` é só o registro da nossa primeira etapa ([saiba mais](#por-que-existe-a-pasta-mvp-20)).
+
+## Como este README está organizado
+
+O README segue as quatro formas de documentação do [Diátaxis](https://diataxis.fr/):
+
+| Forma | Para quê | Seção |
+|---|---|---|
+| **Tutorial** | Aprender: do zero até ver a vitrine funcionando | [1. Tutorial](#1-tutorial-da-instalação-à-vitrine) |
+| **Guias** | Resolver uma tarefa específica | [2. Guias](#2-guias) |
+| **Referência** | Consultar comandos, rotas e o arquivo JSON | [3. Referência](#3-referência) |
+| **Explicação** | Entender as decisões | [4. Explicação](#4-explicação) |
 
 ## Situação atual
 
@@ -22,18 +38,7 @@ Atualizado em 17/12/2026.
 | Código da listagem | Implementado em `MVP 1.0/desapega/`: regras, leitura do arquivo JSON, API e páginas |
 | Testes das outras camadas | Trabalho futuro (ver [O que fica para depois](#o-que-fica-para-depois)) |
 
-## O que será construído
-
-O laboratório final implementa **somente a listagem de produtos**:
-
-- **"Achados da semana"**, na página inicial: sem login, mostra os 8 produtos disponíveis mais recentes, com filtro por categoria.
-- **"Achados"**: com login, mostra todos os produtos disponíveis, do mais recente para o mais antigo.
-
-Cada card mostra foto, nome, preço ou "Doação", condição, bairro e cidade. E-mail, WhatsApp e CEP de quem anuncia nunca aparecem.
-
-O MVP 1.0 descreve dez funcionalidades. As outras nove, como cadastro, publicação, busca e favoritos, estão no PRD e no protótipo, mas não serão implementadas no laboratório.
-
-**Direção técnica do plano:** Python 3, dados em arquivo JSON e testes com pytest, sem dependências de produção.
+---
 
 ## Spec selecionada
 
