@@ -1,0 +1,24 @@
+"""Testes do CNPJ (SPEC-002 T02 e T03)."""
+import pytest
+
+from validador.cnpj import eh_valido, formatar, normalizar
+
+
+@pytest.mark.parametrize(
+    ("texto", "esperado"),
+    [
+        ("12.345.678/0001-95", "12345678000195"),
+        ("12345678000195", "12345678000195"),
+    ],
+)
+def test_normalizar_mantem_so_os_digitos(texto, esperado):
+    assert normalizar(texto) == esperado
+
+
+@pytest.mark.parametrize("digitos", ["12345678000195", "11222333000181"])
+def test_eh_valido_aceita_cnpj_com_digitos_verificadores_corretos(digitos):
+    assert eh_valido(digitos) is True
+
+
+def test_formatar_cnpj_com_14_digitos():
+    assert formatar("12345678000195") == "12.345.678/0001-95"
