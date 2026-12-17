@@ -13,8 +13,8 @@
     Visual do protótipo logado (Fluxo 2), completo. Só a listagem funciona neste laboratório:
     Favoritos, menu da conta (Meus pedidos e Meus anúncios), busca, filtros e o coração dos cards
     são de outras specs (spec da listagem, seção 5). Aparecem com o visual final, mas não fazem nada.
-    A faixa "Imperdíveis pra você" (carrossel e régua do coração) e o título "Sugeridos pra você"
-    vêm do protótipo do MVP 2.0, por escolha da equipe; o menu da conta segue o protótipo do MVP 1.0.
+    A faixa "Imperdíveis pra você" (US17, no MVP desde a revisão do PRD de 17/12/2026) vem do protótipo
+    completo e ainda é só visual: mostra os produtos que baixaram de preço, não só os favoritos.
   -->
   <header class="topo">
     <a class="marca" href="/" aria-label="Desapega Aí — início"><img src="/estatico/marca.png" alt="Desapega Aí"></a>
@@ -58,8 +58,9 @@
     <div class="da-wave onda-achados" aria-hidden="true"></div>
 
     <section class="catalogo" aria-labelledby="titulo-achados">
-      <p class="caption">Sugeridos pra você</p>
-      <h2 class="h1 titulo-secao" id="titulo-achados">Com base no que você viu e comprou</h2>
+      <p class="caption">Achados</p>
+      <h2 class="h1 titulo-secao" id="titulo-achados">Tudo o que está disponível</h2>
+      <p class="body descricao">Os anúncios mais recentes aparecem primeiro.</p>
       <div class="busca-previa">
         <label for="q" class="da-sr">Buscar produtos</label>
         <input id="q" placeholder="Busque por jaqueta, berço, livro…" readonly aria-disabled="true">

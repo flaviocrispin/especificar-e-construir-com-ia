@@ -13,7 +13,7 @@ A página "Achados" também mostra, **só como visual**, partes que ainda não f
 
 Cada card mostra foto, nome, preço ou "Doação", condição, bairro e cidade. E-mail, WhatsApp e CEP de quem anuncia nunca aparecem.
 
-> **Para verificação e correção, use somente a pasta `MVP 1.0/`.** A primeira etapa, o MVP 2.0, saiu do repositório e ficou só no histórico do git ([saiba mais](#onde-ficou-o-mvp-20)).
+> **Tudo o que vale para verificação e correção está em [`amanda-e-camilla/`](amanda-e-camilla/).** A primeira etapa, o MVP 2.0, saiu do repositório e ficou só no histórico do git ([saiba mais](#onde-ficou-o-mvp-20)).
 
 ## Como este README está organizado
 
@@ -44,12 +44,10 @@ cd especificar-e-construir-com-ia
 git checkout aluno/amanda-e-camilla
 ```
 
-### Passo 2. Entre na pasta do MVP 1.0
-
-O nome da pasta tem um espaço, por isso as aspas são necessárias:
+### Passo 2. Entre na pasta do projeto
 
 ```bash
-cd "amanda-e-camilla/MVP 1.0"
+cd amanda-e-camilla
 ```
 
 ### Passo 3. Suba a aplicação
@@ -94,7 +92,7 @@ Pronto: você rodou a listagem de produtos. Para rodar os testes, siga o guia [C
 
 ## 2. Guias
 
-Cada guia parte do princípio de que você já está em `amanda-e-camilla/MVP 1.0/` (ver [Tutorial, passo 2](#passo-2-entre-na-pasta-do-mvp-10)).
+Cada guia parte do princípio de que você já está em `amanda-e-camilla/` (ver [Tutorial, passo 2](#passo-2-entre-na-pasta-do-projeto)).
 
 ### Como executar os testes
 
@@ -118,7 +116,7 @@ Nas próximas vezes, basta ativar o ambiente (`source .venv/bin/activate`) e rod
 
 ### Como alterar os dados de exemplo
 
-Os produtos mostrados vêm de [`MVP 1.0/dados/anuncios.json`](amanda-e-camilla/MVP%201.0/dados/anuncios.json).
+Os produtos mostrados vêm de [`dados/anuncios.json`](amanda-e-camilla/dados/anuncios.json).
 
 1. Abra o arquivo num editor.
 2. Altere um anúncio existente ou copie um bloco `{ ... }` para criar outro. Use um `id` que ainda não exista, como `a-0013`.
@@ -131,7 +129,7 @@ Os produtos mostrados vêm de [`MVP 1.0/dados/anuncios.json`](amanda-e-camilla/M
 
 Para **remover** um produto da listagem sem apagá-lo, troque `"disponivel": true` por `false`.
 
-Para **trocar uma foto**, coloque a imagem em `MVP 1.0/dados/fotos/` e aponte o campo `fotos` para ela, por exemplo `["fotos/minha-foto.svg"]`.
+Para **trocar uma foto**, coloque a imagem em `dados/fotos/` e aponte o campo `fotos` para ela, por exemplo `["fotos/minha-foto.svg"]`.
 
 Se o arquivo ficar com algum erro (vírgula faltando, campo ausente, data inválida), a página mostra "Não foi possível carregar os produtos." e o detalhe aparece no terminal. Corrija o arquivo e clique em **Tentar novamente**.
 
@@ -161,17 +159,17 @@ E abra `http://localhost:8080/`.
 
 ### Como conferir a tela manualmente
 
-> **Cobertura da tela aceita com ressalva.** A cobertura da interface é feita por um roteiro de testes manuais. Essa abordagem foi aceita com ressalva, porque ainda não há testes automatizados para a tela. O registro está em [`revisao.md`](amanda-e-camilla/MVP%201.0/docs/revisao.md), seção "Aceito com ressalva".
+> **Cobertura da tela aceita com ressalva.** A cobertura da interface é feita por um roteiro de testes manuais. Essa abordagem foi aceita com ressalva, porque ainda não há testes automatizados para a tela. O registro está em [`revisao.md`](amanda-e-camilla/docs/revisao.md), seção "Aceito com ressalva".
 
-A tela (carregando, lista vazia, falha, "Tentar novamente", leitor de tela e teclado) é conferida à mão. Siga o [roteiro manual](amanda-e-camilla/MVP%201.0/tests/roteiro-tela.md), que lista cada passo e o resultado esperado, e repita-o sempre que a tela mudar.
+A tela (carregando, lista vazia, falha, "Tentar novamente", leitor de tela e teclado) é conferida à mão. Siga o [roteiro manual](amanda-e-camilla/tests/roteiro-tela.md), que lista cada passo e o resultado esperado, e repita-o sempre que a tela mudar.
 
 ### Como abrir o protótipo
 
 O protótipo navegável não precisa de servidor. Abra este arquivo direto no navegador:
 
-`amanda-e-camilla/MVP 1.0/prototipo/html/desapega-ai-prototipo-mvp1.html`
+`amanda-e-camilla/prototipo/html/desapega-ai-prototipo-mvp1.html`
 
-Para entrar, use qualquer e-mail e senha fictícios. O [README do protótipo](amanda-e-camilla/MVP%201.0/prototipo/README.md) traz outras dicas.
+Para entrar, use qualquer e-mail e senha fictícios.
 
 ---
 
@@ -179,7 +177,7 @@ Para entrar, use qualquer e-mail e senha fictícios. O [README do protótipo](am
 
 ### Comandos
 
-Todos rodam dentro de `amanda-e-camilla/MVP 1.0/`.
+Todos rodam dentro de `amanda-e-camilla/`.
 
 | Comando                          | O que faz                                     |
 | -------------------------------- | --------------------------------------------- |
@@ -221,7 +219,7 @@ As rotas da API devolvem `{"produtos": [...]}`. Cada produto tem só estes campo
 
 ### Arquivo de anúncios (JSON)
 
-**Local:** [`amanda-e-camilla/MVP 1.0/dados/anuncios.json`](amanda-e-camilla/MVP%201.0/dados/anuncios.json), com 12 anúncios de exemplo iguais aos do protótipo. As fotos ficam em `dados/fotos/`. Um arquivo vazio, usado no roteiro manual, fica em `tests/dados/vazio.json`.
+**Local:** [`amanda-e-camilla/dados/anuncios.json`](amanda-e-camilla/dados/anuncios.json), com 12 anúncios de exemplo iguais aos do protótipo. As fotos ficam em `dados/fotos/`. Um arquivo vazio, usado no roteiro manual, fica em `tests/dados/vazio.json`.
 
 **Formato:**
 
@@ -272,11 +270,11 @@ Todos os campos são obrigatórios. Se faltar algum, a API responde `503`, sem l
 - **Categorias:** Moda, Casa, Infantil, Livros, Eletrônicos, Esporte e lazer.
 - **Condições:** Novo com etiqueta, Seminovo, Usado, Com marcas de uso.
 
-As duas listas ficam em [`desapega/dominio/catalogo.py`](amanda-e-camilla/MVP%201.0/desapega/dominio/catalogo.py).
+As duas listas ficam em [`desapega/dominio/catalogo.py`](amanda-e-camilla/desapega/dominio/catalogo.py).
 
 ### Testes automáticos
 
-Os testes ficam em [`tests/test_listagem.py`](amanda-e-camilla/MVP%201.0/tests/test_listagem.py).
+Os testes ficam em [`tests/test_listagem.py`](amanda-e-camilla/tests/test_listagem.py).
 
 | Teste                                 | Situação considerada                                                                                            | Resultado esperado                                                                                                                              |
 | ------------------------------------- | --------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -297,12 +295,12 @@ Os testes ficam em [`tests/test_listagem.py`](amanda-e-camilla/MVP%201.0/tests/t
 
 | Documento                                                                                              | Para que serve                                     |
 | ------------------------------------------------------------------------------------------------------ | -------------------------------------------------- |
-| [Constituição](amanda-e-camilla/MVP%201.0/docs/constitution.md)                                        | Os cinco princípios do projeto                     |
-| [PRD](amanda-e-camilla/MVP%201.0/docs/PRD_v1.0.md)                                                     | O que o produto faz e para quem                    |
-| [Spec da listagem](amanda-e-camilla/MVP%201.0/docs/spec.md)                                            | O quê e o porquê, com 24 critérios de sucesso. Versão 1.4 em revisão |
-| [Plano](amanda-e-camilla/MVP%201.0/docs/plano.md) e [tarefas](amanda-e-camilla/MVP%201.0/docs/task.md) | Como construir e testar a listagem                 |
-| [TechDesign](amanda-e-camilla/MVP%201.0/docs/TechDesign_1.0.md)                                        | Regras de negócio, padrões técnicos e segurança    |
-| [Revisão](amanda-e-camilla/MVP%201.0/docs/revisao.md)                                                  | O que rejeitamos, corrigimos e aceitamos do agente |
+| [Constituição](amanda-e-camilla/docs/constituicao.md)                                        | Os cinco princípios do projeto                     |
+| [PRD](amanda-e-camilla/docs/PRD_v1.0.md)                                                     | O que o produto faz e para quem                    |
+| [Spec da listagem](amanda-e-camilla/docs/spec.md)                                            | O quê e o porquê, com 24 critérios de sucesso. Versão 1.4 em revisão |
+| [Plano](amanda-e-camilla/docs/plano.md) e [tarefas](amanda-e-camilla/docs/task.md) | Como construir e testar a listagem                 |
+| [TechDesign](amanda-e-camilla/docs/TechDesign_1.0.md)                                        | Regras de negócio, padrões técnicos e segurança    |
+| [Revisão](amanda-e-camilla/docs/revisao.md)                                                  | O que rejeitamos, corrigimos e aceitamos do agente |
 | [CLAUDE.md](amanda-e-camilla/CLAUDE.md)                                                                | Processo de trabalho e regras para agentes de IA   |
 
 ### Estrutura de pastas
@@ -310,13 +308,12 @@ Os testes ficam em [`tests/test_listagem.py`](amanda-e-camilla/MVP%201.0/tests/t
 ```text
 amanda-e-camilla/
 ├── CLAUDE.md               processo e regras para agentes de IA
-├── MVP 1.0/                versão atual
-│   ├── docs/               Constituição, PRD, TechDesign, spec, plano, tarefas e revisão
-│   ├── desapega/           código Python: dominio/ (regras), dados/ (leitura do JSON) e web/ (API e páginas)
-│   ├── dados/              anúncios de exemplo (anuncios.json) e fotos
-│   ├── tests/              testes pytest da listagem e roteiro manual da tela
-│   ├── prototipo/          protótipo navegável
-│   └── pyproject.toml      configuração do projeto e do pytest
+├── docs/                   Constituição, PRD, TechDesign, spec, plano, tarefas e revisão
+├── desapega/               código Python: dominio/ (regras), dados/ (leitura do JSON) e web/ (API e páginas)
+├── dados/                  anúncios de exemplo (anuncios.json) e fotos
+├── tests/                  testes pytest da listagem e roteiro manual da tela
+├── prototipo/              protótipo navegável
+├── pyproject.toml          configuração do projeto e do pytest
 ├── anotacoes-aula.ipynb    anotações e prompts das aulas
 └── feedback-*.md           feedbacks do professor
 ```
@@ -327,7 +324,7 @@ amanda-e-camilla/
 
 ### Por que a listagem de produtos
 
-O PRD do MVP 1.0 tem dez funcionalidades, e o laboratório só comporta uma. Selecionamos a **funcionalidade 5, Listagem de produtos** (US09), descrita na [spec da listagem](amanda-e-camilla/MVP%201.0/docs/spec.md), porque:
+O PRD do MVP 1.0 tem dez funcionalidades, e o laboratório só comporta uma. Selecionamos a **funcionalidade 5, Listagem de produtos** (US09), descrita na [spec da listagem](amanda-e-camilla/docs/spec.md), porque:
 
 - **É o centro do produto.** É onde quem anuncia e quem procura se encontram: sem ela, um anúncio publicado não é visto por ninguém.
 - **Era a mais adiantada.** Já tinha spec, plano e tarefas, o que permitia começar os testes logo.
@@ -338,7 +335,7 @@ As outras nove funcionalidades, como cadastro, publicação, busca e favoritos, 
 
 ### Por que um arquivo JSON, e não um banco de dados
 
-A visão do produto ([TechDesign](amanda-e-camilla/MVP%201.0/docs/TechDesign_1.0.md)) usa React, Node.js com Express e PostgreSQL. Para as duas aulas do laboratório, isso era infraestrutura demais para uma funcionalidade só: três tecnologias para instalar, configurar e testar, além de um banco para subir. Trocamos por Python 3 com a biblioteca padrão, um arquivo JSON como armazenamento e pytest. Assim, o tempo foi para as regras da listagem e para os testes, não para a configuração.
+A visão do produto ([TechDesign](amanda-e-camilla/docs/TechDesign_1.0.md)) usa React, Node.js com Express e PostgreSQL. Para as duas aulas do laboratório, isso era infraestrutura demais para uma funcionalidade só: três tecnologias para instalar, configurar e testar, além de um banco para subir. Trocamos por Python 3 com a biblioteca padrão, um arquivo JSON como armazenamento e pytest. Assim, o tempo foi para as regras da listagem e para os testes, não para a configuração.
 
 O JSON também combina com o que a listagem precisa:
 
@@ -347,11 +344,11 @@ O JSON também combina com o que a listagem precisa:
 - **Dados fáceis de conferir e de trocar.** Os 12 anúncios de exemplo são os mesmos do protótipo, e qualquer pessoa pode editá-los num editor de texto.
 - **Sempre atual.** O arquivo é lido a cada requisição, sem cache, então uma mudança aparece ao atualizar a página (CS16 a CS18).
 
-A troca não abandona a arquitetura da visão: o núcleo de regras fica separado da leitura de dados, e a API continua sendo REST com JSON. Uma migração futura para PostgreSQL troca só o arquivo [`repositorio_json.py`](amanda-e-camilla/MVP%201.0/desapega/dados/repositorio_json.py). A justificativa completa está no [plano](amanda-e-camilla/MVP%201.0/docs/plano.md), no início e na seção 1.
+A troca não abandona a arquitetura da visão: o núcleo de regras fica separado da leitura de dados, e a API continua sendo REST com JSON. Uma migração futura para PostgreSQL troca só o arquivo [`repositorio_json.py`](amanda-e-camilla/desapega/dados/repositorio_json.py). A justificativa completa está no [plano](amanda-e-camilla/docs/plano.md), no início e na seção 1.
 
 ### Por que a variação A
 
-O [plano](amanda-e-camilla/MVP%201.0/docs/plano.md) ofereceu duas formas de levar a lista até a tela, com o mesmo núcleo de regras:
+O [plano](amanda-e-camilla/docs/plano.md) ofereceu duas formas de levar a lista até a tela, com o mesmo núcleo de regras:
 
 - **Variação A:** uma API JSON e páginas com JavaScript puro, que buscam a lista com `fetch`.
 - **Variação B:** o Python monta o HTML completo no servidor, sem JavaScript.
@@ -363,11 +360,11 @@ Escolhemos a **A** em 16/12/2026 porque:
 - **A API serve às próximas funcionalidades**, como busca, filtros e favoritos, que vão precisar de JavaScript de qualquer jeito.
 - **Protege os dados no ponto certo.** A API monta cada produto a partir de uma lista fechada de campos, então e-mail, WhatsApp e CEP não aparecem nem nas respostas da API (INV-09).
 
-O custo dessa escolha é que a tela depende de JavaScript, e o pytest não roda JavaScript. Por isso, 7 dos 24 critérios da spec são verificados pelo [roteiro manual](amanda-e-camilla/MVP%201.0/tests/roteiro-tela.md), e não por teste automático. Aceitamos esse desvio com ressalva e o registramos no plano (seção 5) e na [revisão](amanda-e-camilla/MVP%201.0/docs/revisao.md).
+O custo dessa escolha é que a tela depende de JavaScript, e o pytest não roda JavaScript. Por isso, 7 dos 24 critérios da spec são verificados pelo [roteiro manual](amanda-e-camilla/tests/roteiro-tela.md), e não por teste automático. Aceitamos esse desvio com ressalva e o registramos no plano (seção 5) e na [revisão](amanda-e-camilla/docs/revisao.md).
 
 ### Por que só os testes da lógica
 
-Os testes foram escritos antes do código (TDD), a partir dos critérios de sucesso (CS) da spec e das invariantes (INV) da Constituição. O `task.md` previa cerca de 40 testes; para caber no prazo, a dupla escolheu os **12 testes de lógica** mais importantes, que cobrem as regras de negócio sem depender de servidor, arquivo ou navegador. A justificativa e as decisões em que discordamos do agente estão em [`revisao.md`](amanda-e-camilla/MVP%201.0/docs/revisao.md).
+Os testes foram escritos antes do código (TDD), a partir dos critérios de sucesso (CS) da spec e das invariantes (INV) da Constituição. O `task.md` previa cerca de 40 testes; para caber no prazo, a dupla escolheu os **12 testes de lógica** mais importantes, que cobrem as regras de negócio sem depender de servidor, arquivo ou navegador. A justificativa e as decisões em que discordamos do agente estão em [`revisao.md`](amanda-e-camilla/docs/revisao.md).
 
 #### O que fica para depois
 
@@ -376,7 +373,7 @@ As outras partes da aplicação foram construídas, mas ainda não têm testes a
 - **Leitura do arquivo de anúncios:** um anúncio excluído some na próxima consulta (CS18), e um arquivo ausente ou corrompido vira uma falha controlada (CS21).
 - **API:** a vitrine é pública e "Achados" exige login (CS07 e CS08); a falha de leitura mostra só "Não foi possível carregar os produtos." (CS21); nenhuma resposta traz e-mail, WhatsApp ou CEP (INV-09); uma categoria que não existe responde "Categoria inválida.".
 - **Páginas e arquivos:** o servidor não deixa ler arquivos fora das pastas públicas.
-- **Tela no navegador:** carregando, lista vazia, falha, "Tentar novamente", leitor de tela e teclado (CS19 a CS24). Enquanto não houver teste automático, esses critérios são verificados pelo [roteiro manual](amanda-e-camilla/MVP%201.0/tests/roteiro-tela.md).
+- **Tela no navegador:** carregando, lista vazia, falha, "Tentar novamente", leitor de tela e teclado (CS19 a CS24). Enquanto não houver teste automático, esses critérios são verificados pelo [roteiro manual](amanda-e-camilla/tests/roteiro-tela.md).
 
 ### Por que o login é simulado
 
@@ -387,9 +384,9 @@ O login é de outra funcionalidade do PRD. Para que o fluxo completo da listagem
 A dupla quis que a página "Achados" já tivesse a cara do protótipo, mesmo com só a listagem funcionando. Por isso, ela mostra partes de outras funcionalidades **sem comportamento**: nada salva, busca ou filtra.
 
 - **Do protótipo do MVP 1.0:** "Favoritos", o menu da conta ("Meus pedidos" e "Meus anúncios"), a busca, os filtros e o coração dos cards. O coração muda de cor ao clicar, mas nada é salvo.
-- **Do protótipo do MVP 2.0 (hoje só no histórico do git), Fase 2:** a faixa "Imperdíveis pra você" e o título "Sugeridos pra você". A faixa mostra os produtos que baixaram de preço, e não só os favoritos (US17). A lista embaixo de "Sugeridos" continua sendo a lista completa (US18).
+- **Do protótipo completo (MVP 2.0, hoje só no histórico do git):** a faixa "Imperdíveis pra você" (US17). A faixa mostra os produtos que baixaram de preço, e não só os favoritos.
 
-O que é prévia, de onde vem cada texto e o que falta para funcionar estão na [spec, seção 5.1](amanda-e-camilla/MVP%201.0/docs/spec.md), e os textos permitidos, no [CLAUDE.md](amanda-e-camilla/CLAUDE.md) ("Textos da prévia visual"). Para "Imperdíveis" e "Sugeridos" funcionarem de verdade, o PRD precisa trazê-los da Fase 2 para o MVP, e "Imperdíveis" depende da funcionalidade de favoritos.
+O que é prévia, de onde vem cada texto e o que falta para funcionar estão na [spec, seção 5.1](amanda-e-camilla/docs/spec.md), e os textos permitidos, no [CLAUDE.md](amanda-e-camilla/CLAUDE.md) ("Textos da prévia visual"). Em 17/12/2026, a dupla trouxe a US17 ("Imperdíveis") da Fase 2 para o MVP no PRD, seguindo o feedback da Aula 04, que permite incluir no máximo uma história da Fase 2. Para funcionar de verdade, ela depende da funcionalidade de favoritos (US16). "Sugeridos pra você" (US18) continua na Fase 2 e não aparece na tela.
 
 ### Onde ficou o MVP 2.0
 
@@ -397,4 +394,4 @@ O que é prévia, de onde vem cada texto e o que falta para funcionar estão na 
 
 Ela é só um registro da nossa primeira etapa. No início, planejamos um produto maior, com carrinho, pagamento simulado, cálculo de frete, chat do pedido e perfil. Percebemos que esse escopo não cabia no módulo e decidimos dar um passo para trás: voltamos ao MVP 1.0 e, dentro dele, à listagem de produtos.
 
-Primeiro guardamos a pasta para mostrar esse caminho e como ideia para o futuro. Depois a tiramos do repositório, para que a entrega tenha só o MVP 1.0. Nada dela faz parte da entrega atual: o que vale para avaliação está em `MVP 1.0/`. A única exceção é visual: a faixa "Imperdíveis pra você" e o título "Sugeridos pra você" da página "Achados" foram copiados do protótipo do MVP 2.0, sem funcionamento ([saiba mais](#por-que-achados-tem-uma-prévia-visual)).
+Primeiro guardamos a pasta para mostrar esse caminho e como ideia para o futuro. Depois a tiramos do repositório, para que a entrega tenha só o MVP 1.0. Nada dela faz parte da entrega atual: o que vale para avaliação está em `amanda-e-camilla/`. A única exceção é visual: a faixa "Imperdíveis pra você" da página "Achados" foi copiada do protótipo do MVP 2.0, sem funcionamento ([saiba mais](#por-que-achados-tem-uma-prévia-visual)).

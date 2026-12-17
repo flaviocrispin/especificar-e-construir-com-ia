@@ -1,4 +1,4 @@
-"""Testes da listagem de produtos (spec: MVP 1.0/docs/spec.md).
+"""Testes da listagem de produtos (spec: docs/spec.md).
 
 Escritos ANTES do código (TDD). Enquanto `desapega/dominio/` não existir,
 todos falham com ImportError: essa é a fase vermelha.
@@ -7,7 +7,7 @@ Cada teste cobre um erro de lógica que pode acontecer de verdade. Os valores
 esperados foram calculados à mão a partir da spec, e não copiados da saída
 da função. A docstring de cada teste diz o que a dupla deve conferir.
 
-Como rodar, dentro de `MVP 1.0/`:  python -m pytest -q
+Como rodar, dentro de `amanda-e-camilla/`:  python -m pytest -q
 """
 
 from dataclasses import fields

@@ -1,17 +1,17 @@
 # Desapega Aí — instruções para agentes e equipe
 
-**Escopo do laboratório: somente a listagem de produtos.** O restante do MVP 1.0 e todo o MVP 2.0 são visão futura. Não implemente nada deles.
+**Escopo do laboratório: somente a listagem de produtos.** O restante do MVP 1.0 e todo o MVP 2.0 são visão futura. Não implemente nada deles, exceto como prévia visual, sem funcionamento, com os textos da seção "Textos da prévia visual".
 
 ## Leia antes de gerar código
 
 Em caso de conflito, vale o documento que vem primeiro:
 
-1. [Constituição](MVP%201.0/docs/constitution.md): os cinco princípios.
-2. [PRD_v1.0](MVP%201.0/docs/PRD_v1.0.md): o que o produto faz e em qual fase.
-3. [Spec da listagem](MVP%201.0/docs/spec.md): o quê e o porquê.
-4. [Plano](MVP%201.0/docs/plano.md) e [tarefas](MVP%201.0/docs/task.md): como construir a listagem, inclusive a stack.
-5. [TechDesign 1.0](MVP%201.0/docs/TechDesign_1.0.md): invariantes, padrões de código, testes, erros, logs, segurança e stack da visão.
-6. [Protótipo do MVP 1.0](MVP%201.0/prototipo/README.md): referência visual e de textos.
+1. [Constituição](docs/constituicao.md): os cinco princípios.
+2. [PRD_v1.0](docs/PRD_v1.0.md): o que o produto faz e em qual fase.
+3. [Spec da listagem](docs/spec.md): o quê e o porquê.
+4. [Plano](docs/plano.md) e [tarefas](docs/task.md): como construir a listagem, inclusive a stack.
+5. [TechDesign 1.0](docs/TechDesign_1.0.md): invariantes, padrões de código, testes, erros, logs, segurança e stack da visão.
+6. [Protótipo do MVP 1.0](prototipo/html/desapega-ai-prototipo-mvp1.html): referência visual e de textos.
 
 Se a Constituição contradisser o PRD_v1.0, o trabalho no ponto em conflito DEVE parar até que a equipe corrija um dos dois. Ninguém DEVE resolver o conflito por conta própria no código.
 
@@ -19,7 +19,7 @@ O PRD v2.1 e o PRD 2.0 (os dois só no histórico do git; o PRD 2.0 até o commi
 
 ## Textos da prévia visual
 
-A tela da listagem mostra partes de outras specs e da Fase 2 só como visual, sem funcionamento ([spec, seção 5.1](MVP%201.0/docs/spec.md)). Os textos abaixo são os únicos permitidos nessa prévia. Eles vêm dos protótipos e NÃO DEVEM ganhar comportamento sem a spec da funcionalidade. Texto novo na prévia DEVE entrar nesta lista antes de ir para o código.
+A tela da listagem mostra partes de outras specs só como visual, sem funcionamento ([spec, seção 5.1](docs/spec.md)). Os textos abaixo são os únicos permitidos nessa prévia. Eles vêm dos protótipos e NÃO DEVEM ganhar comportamento sem a spec da funcionalidade. Texto novo na prévia DEVE entrar nesta lista antes de ir para o código.
 
 **Página inicial (vitrine), do protótipo do MVP 1.0 (`Main`):**
 
@@ -38,10 +38,11 @@ A tela da listagem mostra partes de outras specs e da Fase 2 só como visual, se
 | "Favoritos" | Menu do topo | Não (US16) |
 | "Menu da conta" e "Minha conta" | Botão do avatar e título do menu | O menu abre; os itens não |
 | "Meus pedidos" e "Meus anúncios" | Itens do menu da conta | Não |
+| "Achados", "Tudo o que está disponível" e "Os anúncios mais recentes aparecem primeiro." | Título da lista | Sim |
 | "Busque por jaqueta, berço, livro…", "Buscar" e "Filtros" | Barra de busca | Não (US10 e US11) |
 | "Salvar nos favoritos" e "Tirar dos favoritos" | Rótulo do coração nos cards | Só muda na tela, nada é salvo (US16) |
 
-**Página "Achados", do protótipo do MVP 2.0 (Fluxo 2, só no histórico do git), Fase 2:**
+**Página "Achados", do protótipo completo (MVP 2.0, Fluxo 2, só no histórico do git), US17 (no MVP desde 17/12/2026):**
 
 | Texto | Onde aparece | Funciona? |
 |---|---|---|
@@ -49,7 +50,6 @@ A tela da listagem mostra partes de outras specs e da Fase 2 só como visual, se
 | "Ver todos os favoritos" | Link da faixa | Não |
 | "Imperdíveis anteriores" e "Próximos imperdíveis" | Setas do carrossel | Sim, rolam a faixa |
 | Selo de desconto ("-31%", ou "Baixou!" se não der para calcular) | Canto do card na faixa | Sim, calculado do preço anterior |
-| "Sugeridos pra você" e "Com base no que você viu e comprou" | Título da lista | Só título: a lista mostra todos os produtos (US18) |
 
 ## Palavras normativas
 

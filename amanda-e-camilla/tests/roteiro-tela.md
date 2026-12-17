@@ -6,7 +6,7 @@ O pytest não roda JavaScript, e uma ferramenta de navegador seria dependência 
 
 ## Preparação
 
-Dentro de `MVP 1.0/`:
+Dentro de ``:
 
 | Situação | Comando |
 |---|---|

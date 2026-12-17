@@ -33,7 +33,7 @@
 | Tipo       | Aplicação web (projeto acadêmico)                              |
 | Equipe     | Amanda e Camilla                                               |
 | Situação   | Em especificação, com protótipo navegável atualizado           |
-| Protótipo  | `MVP 1.0/prototipo/` (ver seção 12)                            |
+| Protótipo  | `prototipo/` (ver seção 12)                            |
 | Versão     | MVP 1.0                                                        |
 | Escopo     | MVP com dez funcionalidades; demais itens na Fase 2 (seção 2.1), detalhada no PRD do MVP 2.0 |
 
@@ -67,11 +67,11 @@ Cada item deste documento está em uma destas situações:
 | 2      | Publicação de anúncios                         | US03                         | RF-ANU-01, 04, 05, 10 e 12                  | Textos sobre frete (US15)                                             |
 | 3      | Publicação para venda ou doação                | US04, US05                   | RF-ANU-01, 02 e 03 (parcial)                | Textos sobre frete (US15)                                             |
 | 4      | Meus anúncios                                  | US14, US06, US07, US08       | RF-ANU-06 a 09                              | Perguntas sobre os anúncios (US30)                                    |
-| 5      | Listagem de produtos                           | US09                         | RF-DES-01, 02 e 13                          | Ordenação (US31), Imperdíveis (US17) e sugestões (US18)               |
+| 5      | Listagem de produtos                           | US09                         | RF-DES-01, 02 e 13                          | Ordenação (US31) e sugestões (US18)                                   |
 | 6      | Busca                                          | US10                         | RF-DES-03 e 05                              | —                                                                     |
 | 7      | Filtros                                        | US11                         | RF-DES-04 e 05                              | Combinação com a ordenação (US31)                                     |
 | 8      | Detalhes dos produtos                          | US12                         | RF-DES-06 (parcial), RF-COM-03 (parcial)    | Frete, carrinho, pedido de doação e perguntas                         |
-| 9      | Favoritos                                      | US16                         | RF-DES-07 e 12 (parcial)                    | Ordenação dos favoritos (US31) e aviso de baixa de preço (US17)       |
+| 9      | Favoritos                                      | US16, US17                   | RF-DES-07, 08 e 12 (parcial)                | Ordenação dos favoritos (US31)                                        |
 | 10     | Lista de pedidos                               | US24 (parcial)               | RF-PED-11                                   | Detalhe, linha do tempo e rastreio (US24); criação do pedido (US19 a US23) |
 
 **Apoio à navegação:** o menu do topo (US33, RF-CON-09) entra no MVP somente com os atalhos para as telas acima. Ele não é uma funcionalidade adicional.
@@ -513,7 +513,7 @@ Como interessado, quero salvar produtos nos favoritos, para encontrá-los depois
 
 #### US17 — Imperdíveis: aviso de baixa de preço nos favoritos
 
-**Fase:** Fase 2
+**Fase:** MVP (desde a revisão de 17/12/2026)
 
 Como interessado, quero ser avisado quando um produto favorito baixar de preço, para aproveitar a oportunidade.
 
@@ -794,7 +794,7 @@ Como usuário, quero excluir minha conta, para deixar de usar a plataforma.
 | RF-DES-05 | Exibir estado vazio quando a busca ou os filtros não tiverem resultados.                              | US10   | Sim           | MVP |
 | RF-DES-06 | Exibir a página de detalhes do produto com todas as informações previstas na US12.                    | US12   | Sim           | MVP (parcial): ver marcações da US12 |
 | RF-DES-07 | Permitir adicionar e remover favoritos e listar os favoritos, com contador no menu.                   | US16   | Sim           | MVP |
-| RF-DES-08 | Exibir a seção "Imperdíveis" com favoritos que baixaram de preço, mostrando preço anterior e desconto. | US17   | Sim           | Fase 2 |
+| RF-DES-08 | Exibir a seção "Imperdíveis" com favoritos que baixaram de preço, mostrando preço anterior e desconto. | US17   | Sim           | MVP    |
 | RF-DES-09 | Exibir a seção "Sugeridos pra você" com produtos sugeridos.                                           | US18   | Sim           | Fase 2 |
 | RF-DES-10 | Ordenar por relevância, distância, data de publicação e preço (menor e maior).                        | US31   | Sim           | Fase 2 |
 | RF-DES-11 | Exibir a distância aproximada nos cards ao ordenar por "Mais perto de você".                          | US31   | Sim (distâncias simuladas) | Fase 2 |
@@ -846,7 +846,7 @@ Como usuário, quero excluir minha conta, para deixar de usar a plataforma.
 | RNF05 | **Estados de tela:** listagens e áreas pessoais têm estado vazio com orientação e atalho (carrinho, favoritos, meus anúncios, perguntas, mensagens, notificações, meus pedidos e busca sem resultado). A listagem tem estado de carregamento e a publicação tem estado de erro com "Tentar novamente". | MVP: favoritos, meus anúncios, meus pedidos, busca sem resultado, carregamento e erro ao publicar. Fase 2: carrinho, perguntas, mensagens e notificações |
 | RNF06 | **Privacidade:** e-mail, WhatsApp e CEP nunca aparecem publicamente. O WhatsApp só é visto pelas partes de um pedido. As conversas são visíveis só para os participantes. | MVP: e-mail, WhatsApp e CEP não aparecem publicamente. Fase 2: WhatsApp entre as partes e conversas |
 | RNF07 | **Segurança de acesso:** áreas pessoais (favoritos, carrinho, pedidos, mensagens, notificações, meus anúncios e perfil) exigem autenticação. A senha é sempre exibida mascarada. | MVP: favoritos, pedidos, meus anúncios e senha mascarada. Fase 2: carrinho, mensagens, notificações e perfil |
-| RNF08 | **Identidade visual:** a interface segue o design system "Desapega Aí" (`MVP 1.0/prototipo/artefatos/ds/desapegaai/tokens.css`).                           | MVP e Fase 2 |
+| RNF08 | **Identidade visual:** a interface segue o design system "Desapega Aí" (`prototipo/artefatos/ds/desapegaai/tokens.css`).                           | MVP e Fase 2 |
 | RNF09 | **Atualização das notificações e mensagens:** novas mensagens e notificações aparecem em até alguns segundos com a página aberta, sem recarregar. Não é necessário tempo real. | Fase 2 |
 
 ---
@@ -913,7 +913,6 @@ Estar fora do MVP não é o mesmo que estar fora do escopo. A seção 10.1 lista
 | Perfil, troca de senha e exclusão de conta                | US26, US27, US28       | RF-CON-05 a 08                                 |
 | Frete calculado pela distância                            | US15                   | RF-ANU-03 (aviso), RF-PED-12                   |
 | Ordenação e distância nos cards                           | US31                   | RF-DES-10, RF-DES-11, RF-DES-12 (ordenação)    |
-| Imperdíveis (baixa de preço)                              | US17                   | RF-DES-08                                      |
 | Sugeridos pra você                                        | US18                   | RF-DES-09                                      |
 | Perguntas públicas e perguntas pendentes do anunciante    | US13, US30             | RF-COM-01, RF-COM-02, RF-ANU-11                |
 | Carrinho e escolha entre entrega e retirada               | US19, US20             | RF-PED-01 a 03                                 |
@@ -1024,7 +1023,7 @@ Há dois protótipos, os dois produzidos no Claude Design. Os caminhos partem da
 
 | **Protótipo**          | **Pasta**              | **Para quê**                                                                                                                                  |
 | ---------------------- | ---------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
-| **MVP 1.0** (este PRD) | `MVP 1.0/prototipo/`   | Só as telas do MVP: é o que será construído e avaliado. `html/desapega-ai-prototipo-mvp1.html` abre como um app, da página inicial até Meus pedidos, sem passar por nenhuma tela da Fase 2. |
+| **MVP 1.0** (este PRD) | `prototipo/`   | Só as telas do MVP: é o que será construído e avaliado. `html/desapega-ai-prototipo-mvp1.html` abre como um app, da página inicial até Meus pedidos, sem passar por nenhuma tela da Fase 2. A seção "Imperdíveis" (US17), que entrou no MVP na revisão de 17/12/2026, não está nele: está no protótipo completo. |
 | Completo (visão)       | `MVP 2.0/prototipo/`, só no histórico do git (até o commit `1a6935f`) | Todas as telas, das duas fases: é a visão do produto. O que fica para o MVP 2.0 está descrito no PRD 2.0. Abre em `html/desapega-ai-prototipo.html`. |
 
 Pranchetas do protótipo do MVP 1.0:
@@ -1077,7 +1076,7 @@ As telas citadas são as do protótipo completo (`MVP 2.0/prototipo/`, só no hi
 | Ordenação e distância                      | Fluxo 2 — Ordenar                           | US31         | RF-DES-10, RF-DES-11             | Presente                  | Fase 2 |
 | Detalhe do produto                         | Fluxo 2 — Produto                           | US12         | RF-DES-06                        | Presente                  | MVP (parcial) |
 | Favoritos com busca, filtros e ordenação   | Fluxo 2 — Meus favoritos                    | US16         | RF-DES-07, RF-DES-12             | Presente                  | MVP (parcial) |
-| Imperdíveis (baixa de preço)               | Fluxo 2 — Achados                           | US17         | RF-DES-08                        | Presente                  | Fase 2 |
+| Imperdíveis (baixa de preço)               | Fluxo 2 — Achados                           | US17         | RF-DES-08                        | Presente                  | MVP    |
 | Sugeridos pra você                         | Fluxo 2 — Achados                           | US18         | RF-DES-09                        | Presente                  | Fase 2 |
 | Perguntas e respostas no anúncio           | Fluxo 2 — Produto                           | US13         | RF-COM-01, RF-COM-02, RF-COM-03  | Presente                  | Fase 2 |
 | Perguntas pendentes do anunciante          | Fluxo 3 — Meus anúncios                     | US30         | RF-ANU-11                        | Presente                  | Fase 2 |
@@ -1132,3 +1131,4 @@ As telas citadas são as do protótipo completo (`MVP 2.0/prototipo/`, só no hi
   - **Recuperação de senha:** na Fase 2 (RF-CON-10). Q31 resolvida.
   - **Listagem:** vitrine com os 8 mais recentes, mensagens de lista vazia e de falha ao carregar (US09), vindas da spec da listagem. Localização do anunciante no detalhe vem do anúncio (US12, RN38).
   - **Protótipo:** protótipo próprio do MVP 1.0, só com as telas do MVP. O protótipo completo passou para `MVP 2.0/prototipo/` (seção 12.1).
+- **PRD_v1.0, revisão de 17/12/2026:** a US17 ("Imperdíveis", RF-DES-08) passa da Fase 2 para o MVP, dentro da funcionalidade 9 (Favoritos), por decisão da dupla. O feedback da Aula 04 permite incluir no máximo uma história da Fase 2. A US18 ("Sugeridos pra você") continua na Fase 2. Passam a ser 17 histórias no MVP e 17 só na Fase 2.

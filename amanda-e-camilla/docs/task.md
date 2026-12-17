@@ -17,7 +17,7 @@ As tarefas abaixo são o plano original. O que foi feito de diferente:
 - **T09 a T20:** o código foi construído (leitura do JSON, seed com 12 anúncios, servidor, API e páginas). Os testes listados nessas tarefas chegaram a ser escritos, mas, por questão de tempo e por recomendação do professor, foram retirados. Ficam como trabalho futuro (README, "O que fica para depois").
 - **Extra:** o comando `python -m desapega.web`. No MVP, ele considera a pessoa logada (spec, seção 6); `--sem-login` mostra o CS08.
 - **T21:** o roteiro `tests/roteiro-tela.md` foi executado por Amanda, que não escreveu o código, em 17/12/2026, no Chrome 149. As 11 linhas passaram. O CS23 foi conferido no painel de acessibilidade do Chrome, e não com um leitor de tela (ver `revisao.md`, "Aceito com ressalva").
-- **T22:** concluída em 17/12/2026. A tabela de rastreabilidade foi para a [spec, seção 11](spec.md#11-rastreabilidade), e a spec passou a "Concluída".
+- **T22:** concluída em 17/12/2026. A tabela de rastreabilidade foi para a [spec, seção 11](spec.md#11-rastreabilidade), e a spec passou a "Concluída". Depois, a spec 1.4 (17/12/2026) voltou a "Em revisão", com a prévia visual e a página inicial com login, e aguarda a aprovação de Amanda.
 
 ## Como usar esta lista
 
@@ -30,7 +30,7 @@ As tarefas abaixo são o plano original. O que foi feito de diferente:
   4. Rode `pytest` de novo: tudo verde.
   5. Faça o commit com a mensagem indicada.
 - O nome do teste começa pelo ID do critério ou da invariante, por exemplo `test_cs04_...`. Assim, `pytest -k cs04` encontra a verificação de cada critério.
-- Comando padrão para verificar, rodado dentro de `MVP 1.0/`: `python -m pytest -q`.
+- Comando padrão para verificar, rodado dentro de `amanda-e-camilla/`: `python -m pytest -q`.
 - Os testes de T03 a T08 ficam juntos em `tests/test_listagem.py`. A dupla escolheu 12 testes de lógica em vez de todos os listados abaixo (ver [revisao.md](revisao.md), seção Corrigido). Os nomes de teste de cada tarefa são a referência original, não a lista do que existe.
 - Se a equipe escolher a **variação B**, veja a seção "Se a escolha for a variação B" no fim.
 
@@ -42,7 +42,7 @@ As tarefas abaixo são o plano original. O que foi feito de diferente:
 
 > **Dispensada.** A stack saiu da Constituição na revisão de 16/12/2026 e é decidida no [plano](plano.md). Esta tarefa fica só como registro.
 
-- **Arquivos:** `MVP 1.0/docs/constitution.md` (Art. 3.1, Art. 4.4 e Histórico).
+- **Arquivos:** `docs/constituicao.md` (Art. 3.1, Art. 4.4 e Histórico).
 - **Teste que deve falhar antes:** nenhum, porque é uma mudança só de documento. É ela que libera as tarefas seguintes (Art. 6: "Não há exceção informal").
 - **Como verificar:** a Art. 3.1 lista Python 3.11+, arquivo JSON e pytest. O texto registra que os critérios de tela vão para roteiro manual até haver ferramenta de navegador. A versão sobe para 1.1.0 e o histórico tem a data. A outra pessoa da dupla aprova.
 - **Commit:** `docs: emenda a constituição para a stack Python + JSON do MVP`
@@ -53,14 +53,14 @@ As tarefas abaixo são o plano original. O que foi feito de diferente:
 
 ### T01 — Esqueleto do projeto com pytest
 
-- **Arquivos:** `MVP 1.0/.python-version`, `MVP 1.0/requirements-dev.txt`, `MVP 1.0/pyproject.toml` (só `[tool.pytest.ini_options]`), `MVP 1.0/desapega/__init__.py`, `MVP 1.0/tests/test_esqueleto.py`.
+- **Arquivos:** `.python-version`, `requirements-dev.txt`, `pyproject.toml` (só `[tool.pytest.ini_options]`), `desapega/__init__.py`, `tests/test_esqueleto.py`.
 - **Teste que deve falhar antes:** `test_pacote_desapega_importa`, que faz `import desapega` e confere `desapega.__version__ == "0.1.0"`. Antes da tarefa falha com `ModuleNotFoundError`.
 - **Como verificar:** `python -m pytest -q` mostra `1 passed`. `pip install -r requirements-dev.txt` instala só o pytest.
 - **Commit:** `chore: cria o esqueleto do app Python com pytest`
 
 ### T02 — Catálogo de categorias e mensagens da spec
 
-- **Arquivos:** `MVP 1.0/desapega/dominio/__init__.py`, `dominio/catalogo.py`, `dominio/mensagens.py`, `tests/test_catalogo.py`.
+- **Arquivos:** `desapega/dominio/__init__.py`, `dominio/catalogo.py`, `dominio/mensagens.py`, `tests/test_catalogo.py`.
 - **Teste que deve falhar antes:**
   - `test_inv05_categorias_do_prd`: a tupla é exatamente `("Moda", "Casa", "Infantil", "Livros", "Eletrônicos", "Esporte e lazer")`.
   - `test_mensagens_com_texto_exato_da_spec`: compara `CARREGANDO`, `LISTA_VAZIA`, `FALHA` e `TENTAR_NOVAMENTE` com os textos de CS19 a CS21.
@@ -146,7 +146,7 @@ As tarefas abaixo são o plano original. O que foi feito de diferente:
 
 ### T09 — Repositório JSON: leitura
 
-- **Arquivos:** `MVP 1.0/desapega/dados/__init__.py`, `dados/repositorio_json.py`, `tests/test_repositorio.py`. A fixture `arquivo_anuncios(tmp_path, anuncios)` vai em `conftest.py`.
+- **Arquivos:** `desapega/dados/__init__.py`, `dados/repositorio_json.py`, `tests/test_repositorio.py`. A fixture `arquivo_anuncios(tmp_path, anuncios)` vai em `conftest.py`.
 - **Teste que deve falhar antes** (os dois falham com `ImportError`):
   - `test_lista_anuncios_do_arquivo`: preço em centavos, data com fuso e `fotos` como lista.
   - `test_cs18_excluido_nao_aparece`: depois de regravar o arquivo sem o anúncio, a próxima chamada de `listar()` não o traz. Isso prova que não há cache.
@@ -166,7 +166,7 @@ As tarefas abaixo são o plano original. O que foi feito de diferente:
 
 ### T11 — Seed com dados de teste
 
-- **Arquivos:** `MVP 1.0/dados/anuncios.json`, `MVP 1.0/dados/fotos/.gitkeep`, `tests/test_repositorio.py`.
+- **Arquivos:** `dados/anuncios.json`, `dados/fotos/.gitkeep`, `tests/test_repositorio.py`.
 - **Teste que deve falhar antes** (todos falham porque o arquivo não existe):
   - `test_seed_carrega`: 12 anúncios.
   - `test_seed_cobre_os_casos`: ao menos 1 indisponível, 2 doações e 1 com preço anterior maior.
@@ -182,7 +182,7 @@ As tarefas abaixo são o plano original. O que foi feito de diferente:
 
 ### T12 — Servidor HTTP e roteador mínimo
 
-- **Arquivos:** `MVP 1.0/desapega/web/__init__.py`, `web/servidor.py`, `tests/test_web.py`. A fixture `servidor` em `conftest.py` sobe o servidor numa porta livre, numa *thread*, e o derruba no fim.
+- **Arquivos:** `desapega/web/__init__.py`, `web/servidor.py`, `tests/test_web.py`. A fixture `servidor` em `conftest.py` sobe o servidor numa porta livre, numa *thread*, e o derruba no fim.
 - **Teste que deve falhar antes** (os dois falham com `ImportError`):
   - `test_health_responde_200`: `GET /health` retorna `{"ok": true}`.
   - `test_rota_desconhecida_404_em_json`: resposta 404 com `{"erro": "Não encontrado."}`.
@@ -232,7 +232,7 @@ As tarefas abaixo são o plano original. O que foi feito de diferente:
 
 - **Arquivos:** `web/servidor.py`, `web/estatico/index.html`, `estatico/achados.html` (esqueletos vazios), `tests/test_web.py`.
 - **Teste que deve falhar antes** (todos falham com 404):
-  - `test_inv10_pagina_inicial_publica`: `GET /` responde 200 com `text/html`.
+  - `test_inv10_pagina_inicial_publica`: sem login, `GET /` responde 200 com `text/html`; com login, `303` para `/achados` (spec 1.4, seção 6).
   - `test_cs08_pagina_achados_redireciona_sem_login`: resposta 303 para `/entrar`.
   - `test_estatico_bloqueia_caminho_com_ponto_ponto`: `GET /estatico/../dados/anuncios.json` responde 404.
 - **Como verificar:** o caminho é resolvido com `Path.resolve()` e precisa estar dentro de `estatico/`. As fotos seguem a mesma regra, dentro de `dados/fotos/`.
@@ -272,7 +272,7 @@ As tarefas abaixo são o plano original. O que foi feito de diferente:
 
 ### T21 — Roteiro manual dos critérios de tela
 
-- **Arquivos:** `MVP 1.0/tests/roteiro-tela.md`.
+- **Arquivos:** `tests/roteiro-tela.md`.
 - **Teste que deve falhar antes:** nenhum automático. O roteiro existe porque esses critérios não têm ferramenta de navegador (desvio registrado na T00). Ele cobre CS06, CS09, CS19, CS20, CS22, CS23 e CS24, com passos, resultado esperado e resultado observado.
 - **Como verificar:** a pessoa que **não** escreveu o código executa o roteiro, conferindo o CS23 no painel de acessibilidade do navegador. Ela marca data e resultado de cada linha. Todas as linhas precisam passar.
 - **Commit:** `test(tela): adiciona e executa o roteiro manual da listagem`

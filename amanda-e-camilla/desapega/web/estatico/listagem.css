@@ -134,7 +134,7 @@ button.navb:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--surface),
 .faixa-achados .cabecalho-lista { align-items: flex-end; margin-bottom: 0; }
 .linkbtn { background: none; border: 0; padding: 0; font: inherit; font-weight: 800; color: var(--on-sun); text-decoration: underline; cursor: pointer; }
 .catalogo > .caption { margin: 0; }
-.catalogo > .titulo-secao { margin: var(--space-1) 0 var(--space-6); color: var(--orange); }
+.catalogo > .titulo-secao { margin: var(--space-1) 0 0; color: var(--orange); }
 
 /* Carrossel "Imperdíveis" com a régua de onda e o coração (protótipo, Fluxo 2). */
 .row { list-style: none; display: flex; gap: var(--space-6); overflow-x: auto; padding: var(--space-6) var(--space-6) 20px; margin: var(--space-1) calc(-1 * var(--space-6)) 0;

@@ -6,9 +6,9 @@
 | Situação | Aprovado por Camilla em 17/12/2026 |
 | Autoria | Amanda |
 | Data | 16/12/2026 |
-| Origem | Conteúdo técnico e de produto que estava na Constituição até 15/12/2026, separado conforme o [feedback da Aula 07](../../feedback-aula-07.md) |
-| Princípios | [Constituição](constitution.md) |
-| Processo e agentes | [CLAUDE.md](../../CLAUDE.md) |
+| Origem | Conteúdo técnico e de produto que estava na Constituição até 15/12/2026, separado conforme o [feedback da Aula 07](../feedback-aula-07.md) |
+| Princípios | [Constituição](constituicao.md) |
+| Processo e agentes | [CLAUDE.md](../CLAUDE.md) |
 | Produto | [PRD_v1.0](PRD_v1.0.md) |
 | Visão técnica completa | TechDesign 2.0, citado abaixo como "TechDesign". Saiu do repositório e ficou só no histórico do git (até o commit `1a6935f`) |
 
@@ -27,7 +27,7 @@ A stack deixou de fazer parte da Constituição. Por isso, o aviso "Conflito com
 
 ## Como ler
 
-- **A numeração das seções 1 a 5 é a dos antigos artigos da Constituição.** "Art. 4.4", por exemplo, é a seção 4.4 daqui. O antigo Artigo 6 está no [CLAUDE.md](../../CLAUDE.md).
+- **A numeração das seções 1 a 5 é a dos antigos artigos da Constituição.** "Art. 4.4", por exemplo, é a seção 4.4 daqui. O antigo Artigo 6 está no [CLAUDE.md](../CLAUDE.md).
 - As palavras DEVE, NÃO DEVE, PREFERENCIALMENTE e PODE estão definidas no CLAUDE.md.
 - Códigos como `RN07`, `RNF06`, `US12`, `FS01` e `Q39` apontam para o PRD_v1.0. `Anexo A` aponta para uma decisão da equipe. Regras sem origem são normas criadas pela equipe na Constituição 1.0.
 
@@ -93,7 +93,7 @@ O menu do topo (US33) entra apenas com os atalhos para essas telas.
 - notificações push, por e-mail ou por WhatsApp, nem alertas sobre produtos novos (FS14);
 - relatórios e indicadores avançados (FS15).
 
-A proibição de IA vale para as funcionalidades do produto. Agentes de IA PODEM ser usados no desenvolvimento, seguindo a [Constituição](constitution.md) e o [CLAUDE.md](../../CLAUDE.md).
+A proibição de IA vale para as funcionalidades do produto. Agentes de IA PODEM ser usados no desenvolvimento, seguindo a [Constituição](constituicao.md) e o [CLAUDE.md](../CLAUDE.md).
 
 **Previsto para a Fase 2, e portanto fora do MVP** (PRD, seção 10.1):
 
@@ -238,22 +238,21 @@ Uma dependência nova só PODE entrar se atender a **todos** os critérios:
 
 ### 4.1 Organização de diretórios
 
-Os artefatos e o código ficam na pasta da equipe, conforme o [README](../../../README.md) da equipe. Assim como a stack (seção 3.1), a estrutura do laboratório é a do [plano da listagem](plano.md), seção 2:
+Os artefatos e o código ficam na pasta da equipe, conforme o [README](../../README.md) da equipe. Assim como a stack (seção 3.1), a estrutura do laboratório é a do [plano da listagem](plano.md), seção 2:
 
 ```text
 amanda-e-camilla/
-├── README.md
-├── MVP 1.0/             escopo construído e avaliado
-│   ├── docs/            Constituição, PRD_v1.0, TechDesign, spec, plano, tarefas e revisão
-│   ├── prototipo/       protótipo só com as telas do MVP
-│   ├── desapega/        código Python: dominio/ (regras puras), dados/ e web/
-│   ├── dados/           anuncios.json e fotos (só dados de teste)
-│   └── tests/           testes pytest, rodados dentro de MVP 1.0/
+├── CLAUDE.md         processo e regras para agentes de IA
+├── docs/             Constituição, PRD_v1.0, TechDesign, spec, plano, tarefas e revisão
+├── prototipo/        protótipo só com as telas do MVP
+├── desapega/         código Python: dominio/ (regras puras), dados/ e web/
+├── dados/            anuncios.json e fotos (só dados de teste)
+└── tests/            testes pytest, rodados dentro de amanda-e-camilla/
 ```
 
 **Organização dos testes:**
 
-- Os testes ficam em `MVP 1.0/tests/`, em arquivos `test_*.py`, para que o pytest os encontre sozinho.
+- Os testes ficam em `tests/`, em arquivos `test_*.py`, para que o pytest os encontre sozinho.
 - PREFERENCIALMENTE, um arquivo por área: as regras puras da listagem ficam todas em `test_listagem.py`. A leitura do JSON, o servidor e a tela foram construídos, mas, por questão de tempo, ainda não têm testes automáticos: quando tiverem, ganham arquivos próprios. Até lá, a tela é verificada pelo roteiro manual (`tests/roteiro-tela.md`).
 - O nome de cada teste começa pelo ID do critério ou da invariante (`test_cs04_...`, `test_inv09_...`), para cumprir a seção 4.4 ("o teste cita o critério").
 
@@ -391,7 +390,7 @@ Pontos que os outros documentos não definiam, resolvidos da forma mais simples 
 | 11 | Fotos de anúncio | Até 5 MB cada. | 5.4 |
 | 12 | Pedidos de exemplo | Carregados por *seed*, com cópia do nome e do preço. | 5.5 |
 | 13 | Exclusão de anúncio | Apaga do banco na hora, sem rotina de retenção. | 5.5 |
-| 14 | Aprovações | Quem não escreveu revisa. Emendas precisam da aprovação de Amanda e Camilla. | [CLAUDE.md](../../CLAUDE.md), 6.1, 6.4 e 6.5 |
+| 14 | Aprovações | Quem não escreveu revisa. Emendas precisam da aprovação de Amanda e Camilla. | [CLAUDE.md](../CLAUDE.md), 6.1, 6.4 e 6.5 |
 
 ## Anexo B: Como usar os documentos ainda não atualizados
 
@@ -403,7 +402,7 @@ O TechDesign e o protótipo completo (`MVP 2.0/prototipo/`, os dois só no hist�
 | TechDesign e Spec | Q04, Q31 e Q33 aparecem como pendentes, mas valem as decisões do PRD_v1.0: "Bairro e cidade" no anúncio, recuperação de senha na Fase 2 e detalhe só com login. |
 | TechDesign | A localização vem do formulário de anúncio (RN43), não do perfil, e não há coordenadas. |
 | TechDesign | A exclusão de anúncio segue a seção 5.5. O aceite de termos não se aplica ao MVP. |
-| Protótipo | Para o MVP, vale o protótipo de `MVP 1.0/prototipo/`, que já segue o PRD_v1.0. O protótipo completo (`MVP 2.0/prototipo/`) é só visão. |
+| Protótipo | Para o MVP, vale o protótipo de `prototipo/`, que já segue o PRD_v1.0. O protótipo completo (`MVP 2.0/prototipo/`) é só visão. |
 
 ## Histórico
 

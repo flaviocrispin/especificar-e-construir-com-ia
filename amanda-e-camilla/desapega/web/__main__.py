@@ -1,4 +1,4 @@
-"""Roda a listagem: `python -m desapega.web`, dentro de MVP 1.0/.
+"""Roda a listagem: `python -m desapega.web`, dentro de amanda-e-camilla/.
 
 Abra http://localhost:8000/ no navegador. Ctrl+C encerra.
 

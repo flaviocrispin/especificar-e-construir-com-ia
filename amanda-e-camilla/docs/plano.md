@@ -7,7 +7,7 @@
 | Data | 15/12/2026 |
 | Fase | MVP 1.0 |
 | Spec | [spec.md](spec.md), critérios CS01 a CS24 |
-| Regras invioláveis | [Constituição](constitution.md): INV-07, INV-08, INV-09, INV-10 e INV-14 |
+| Regras invioláveis | [Constituição](constituicao.md), princípios 3 e 4; invariantes INV-07, INV-08, INV-09, INV-10 e INV-14 no [TechDesign 1.0](TechDesign_1.0.md#14-invariantes-de-domínio) |
 | Direção técnica | Python 3, armazenamento em arquivo JSON, sem novas dependências, testes com pytest |
 
 A spec diz **o que** a listagem faz. Este plano diz **como** construí-la e oferece duas variações para a equipe escolher. As duas usam o mesmo núcleo, descrito na seção 2. Elas diferem na forma de entregar a lista à tela.
@@ -79,7 +79,7 @@ As categorias saem de uma constante única em `dominio/catalogo.py`: Moda, Casa,
 ## 2. Núcleo comum: regras e acesso aos dados
 
 ```
-MVP 1.0/
+amanda-e-camilla/
 ├── desapega/
 │   ├── dominio/
 │   │   ├── catalogo.py        categorias e condições do PRD
@@ -128,7 +128,7 @@ A tela é uma página estática que busca a lista na API com `fetch` e monta os 
 ### 3.1 Estrutura
 
 ```
-MVP 1.0/desapega/web/
+amanda-e-camilla/desapega/web/
 ├── __main__.py      comando `python -m desapega.web` (porta, arquivo de dados, --sem-login)
 ├── servidor.py      http.server.ThreadingHTTPServer + roteador simples
 ├── api.py           handlers das rotas abaixo (chamam o núcleo)
@@ -197,7 +197,7 @@ O próprio Python monta a página completa com `string.Template` e `html.escape`
 ### 4.1 Estrutura
 
 ```
-MVP 1.0/desapega/web/
+amanda-e-camilla/desapega/web/
 ├── servidor.py      http.server.ThreadingHTTPServer + roteador simples
 ├── paginas.py       monta o HTML de "/" e "/achados" a partir dos cards
 └── modelos/

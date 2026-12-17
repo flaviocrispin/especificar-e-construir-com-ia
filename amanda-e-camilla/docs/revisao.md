@@ -6,7 +6,7 @@ Testes: [`tests/test_listagem.py`](../tests/test_listagem.py)
 
 ## Rejeitado
 
-- **Organização do MVP proposta no feedback da Aula 04** ([feedback-aula-04.md](../../feedback-aula-04.md),
+- **Organização do MVP proposta no feedback da Aula 04** ([feedback-aula-04.md](../feedback-aula-04.md),
   atualização de 15/12/2026). A sugestão era manter um único PRD (v2.2) em duas camadas, MVP
   (US01 a US14) e visão (Fase 2), e marcar as telas da Fase 2 com um selo no mesmo protótipo,
   criando uma prancheta "Fluxo MVP". Rejeitamos: separamos cada versão em pastas próprias,
@@ -29,6 +29,11 @@ Testes: [`tests/test_listagem.py`](../tests/test_listagem.py)
   [TechDesign](TechDesign_1.0.md) diz que doação não tem preço, e o plano (seção 1.1) guarda os
   dois campos de preço como `null` na doação. Então, com dados válidos, esse caso não acontece.
   Além disso, o código só mostra o preço anterior quando existe um preço atual.
+- **Menu da conta do MVP 2.0 na tela do MVP 1.0 (17/12/2026).** Pedimos que a página "Achados"
+  mostrasse o visual do protótipo. O agente copiou o topo do protótipo completo, com sino de
+  notificações, carrinho e um menu com "Meu perfil", "Mensagens" e "Sair". Nada disso existe no
+  MVP 1.0. Rejeitamos: o topo voltou a ser o do protótipo do MVP 1.0, só com "Achados",
+  "Favoritos" e o menu com "Meus pedidos" e "Meus anúncios".
 
 ### Do protótipo e dos documentos (antes do código)
 
@@ -83,6 +88,37 @@ Testes: [`tests/test_listagem.py`](../tests/test_listagem.py)
   sido retirados. Atualizamos os dois para o estado real, com uma seção "Situação da
   implementação" e a rastreabilidade critério → teste → roteiro → futuro no `task.md` (commit
   `c910d9f`).
+- **Textos criados pelo agente na prévia visual (17/12/2026).** No menu da conta, o agente
+  escreveu "Você entrou no Desapega Aí", texto que não está no PRD nem nos protótipos. O
+  `CLAUDE.md` (6.4) proíbe isso. Removemos o texto e ficou só "Minha conta", o rótulo do menu no
+  protótipo. O selo "Baixou!", que aparece quando o desconto não pode ser calculado, também foi
+  criado pelo agente. Mantivemos, mas o registramos na lista "Textos da prévia visual" do
+  `CLAUDE.md`, que passou a ser a lista dos únicos textos permitidos na prévia.
+- **"Sugeridos pra você" acima da lista completa (17/12/2026).** O agente pôs o título "Sugeridos
+  pra você — Com base no que você viu e comprou" em cima da lista de "Achados". O título era
+  falso: a lista mostra todos os produtos (CS07), e a US18 está na Fase 2, sem critério de sugestão
+  definido (Q27). Corrigimos: voltou o título do protótipo do MVP 1.0, "Tudo o que está
+  disponível", e a US18 continua na Fase 2.
+- **Medidas escritas à mão no CSS (17/12/2026).** Ao copiar o visual do protótipo, o agente
+  escreveu espaços e raios em pixels (`12px`, `24px`), embora existam tokens para eles. O
+  TechDesign proíbe escrever direto o que os tokens cobrem. Trocamos 19 valores pelos tokens
+  (`--space-*` e `--radius-*`).
+- **Produtos lidos duas vezes pelo leitor de tela (17/12/2026).** A faixa "Imperdíveis" repete
+  produtos que já estão na lista principal. Corrigimos: a faixa ficou fora do leitor de tela e
+  do Tab (`aria-hidden`), e continua funcionando com o mouse.
+- **Links para a pasta `MVP 2.0/` (17/12/2026).** Tiramos a pasta do repositório, para que a
+  entrega tenha só o MVP 1.0. README, `CLAUDE.md`, PRD_v1.0, TechDesign 1.0 e o README do
+  protótipo ainda apontavam para arquivos dela. Corrigimos os links: eles dizem que o MVP 2.0
+  está só no histórico do git, até o commit `1a6935f`.
+- **Link "Ver todos" na vitrine (17/12/2026).** Ao aplicar o visual do protótipo, entrou na
+  vitrine o link "Ver todos", que a spec (seção 5) tinha retirado do MVP 1.0. A vitrine só aparece
+  para quem não fez login, e o link levaria essa pessoa ao login, que não faz parte do MVP.
+  "Achados" é a página principal de quem está dentro. Removemos o link.
+- **Pasta `MVP 1.0/` desfeita (17/12/2026).** Sem o MVP 2.0, a pasta `MVP 1.0/` deixou de
+  separar versões, e o espaço no nome obrigava a usar aspas nos comandos, como o professor
+  apontou. Subimos o conteúdo para `amanda-e-camilla/` e apagamos o README interno do protótipo.
+  Os caminhos atuais foram corrigidos nos documentos. As entradas mais antigas deste arquivo
+  citam `MVP 1.0/` porque descrevem como era na época.
 
 ### Do protótipo e dos documentos (antes do código)
 
@@ -150,6 +186,25 @@ Testes: [`tests/test_listagem.py`](../tests/test_listagem.py)
   viva (`role="status"`, `aria-live="polite"`) e que as três mensagens aparecem nele. Ressalva:
   isso prova que a página avisa o leitor de tela, mas não que ele leu a mensagem em voz alta. O
   teste com um leitor de verdade fica como trabalho futuro.
+- **Prévia visual na página "Achados" (17/12/2026).** Quisemos que "Achados" já tivesse a cara
+  do protótipo: "Favoritos", o menu da conta, a busca, os filtros e o coração dos cards aparecem,
+  mas não funcionam. O coração muda de cor e nada é salvo. Aceitamos com ressalva: a Constituição
+  (princípio 5) diz que o que está fora do escopo da spec não deve ser implementado. Por isso,
+  nada disso tem regra de negócio, e cada parte está listada na spec 1.4 (seção 5.1), com a spec
+  em que será construída.
+- **"Imperdíveis" (US17) trazida para o MVP (17/12/2026).** A faixa "Imperdíveis pra você", com
+  carrossel e régua do coração, veio do protótipo completo. O feedback da Aula 04 permite incluir
+  no máximo uma história da Fase 2. Escolhemos a US17, porque a faixa já estava quase pronta e
+  depende só dos favoritos (US16, que já é MVP). Revisamos o PRD_v1.0: a US17 entrou na
+  funcionalidade 9 (Favoritos). Ressalvas: a faixa mostra os produtos que baixaram de preço, e
+  não só os favoritos, porque os favoritos ainda não existem; e ela só funciona de verdade depois
+  da spec de favoritos e da sua própria spec.
+- **Página inicial com login leva para "Achados" (17/12/2026).** Pedimos que, ao abrir o
+  `localhost`, a aplicação já entrasse em "Achados". O agente fez `GET /` responder `303` para
+  `/achados` quando há pessoa logada. Aceitamos e registramos na spec 1.4 (seções 2 e 6) e no
+  plano (seção 3.2). Ressalva: no modo padrão, que considera a pessoa logada, a vitrine só
+  aparece com `--sem-login`. A tela mudou depois da execução do roteiro manual, então ele
+  precisa ser executado de novo, e a spec 1.4 aguarda a aprovação de Amanda.
 
 ### O que ficou sem teste automático
 
@@ -181,6 +236,17 @@ Comando rodado dentro de `MVP 1.0/`, com o pacote `desapega` implementado.
 $ python -m pytest -q
 ...................                                                      [100%]
 19 passed in 0.03s
+```
+
+### Depois das mudanças na tela (17/12/2026)
+
+Comando rodado dentro de `MVP 1.0/`, depois da prévia visual, da revisão do PRD e do
+redirecionamento da página inicial. Nenhuma regra da listagem mudou.
+
+```
+$ python -m pytest -q
+...................                                                      [100%]
+19 passed in 0.04s
 ```
 
 ### Conferência dos valores esperados (17/12/2026)

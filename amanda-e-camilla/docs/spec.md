@@ -8,11 +8,11 @@
 | Data | 15/12/2026 |
 | Fase | MVP |
 | Origem | [PRD_v1.0](PRD_v1.0.md): US09; RN08, RN31, RN44 e RN45; RF-DES-01, RF-DES-02 e RF-DES-13 |
-| Regras invioláveis | [Constituição](constitution.md): INV-07, INV-08, INV-09, INV-10 e INV-14 |
-| Protótipo | `MVP 1.0/prototipo/`: vitrine no Fluxo 1, "Achados" no Fluxo 2 |
+| Regras invioláveis | [Constituição](constituicao.md), princípios 3 e 4; invariantes INV-07, INV-08, INV-09, INV-10 e INV-14 no [TechDesign 1.0](TechDesign_1.0.md#14-invariantes-de-domínio) |
+| Protótipo | `prototipo/`: vitrine no Fluxo 1, "Achados" no Fluxo 2 |
 | Plano e tarefas | [plano.md](plano.md) e [task.md](task.md) |
 
-Esta especificação diz **o que** a listagem faz e **por quê**. Ela não traz decisões técnicas: rotas, dados, testes e dependências estão no [plano](plano.md). A seção 10 mostra onde cada item exigido pela Constituição está respondido.
+Esta especificação diz **o que** a listagem faz e **por quê**. Ela não traz decisões técnicas: rotas, dados, testes e dependências estão no [plano](plano.md). A seção 10 mostra onde cada item exigido pelo CLAUDE.md (seção 6.2) está respondido.
 
 **Objetivo:** mostrar os produtos disponíveis, do mais recente para o mais antigo, para que as pessoas encontrem o que querem. Sem login, a pessoa vê uma amostra de 8 produtos por categoria; com login, vê todos.
 
@@ -209,12 +209,12 @@ O nome "Achados da semana" não limita a data: a vitrine mostra os 8 mais recent
 - busca por palavras (US10) e filtros da página "Achados" (US11), com as mensagens de "nenhum resultado";
 - página de detalhes do produto (US12);
 - favoritar e página "Meus favoritos" (US16);
+- "Imperdíveis pra você" (US17), no MVP desde a revisão do PRD de 17/12/2026, que depende dos favoritos;
 - publicar, editar, excluir e mudar a disponibilidade (US03 a US08 e US14).
 
 **Fase 2:**
 
 - ordenar a lista e mostrar a distância até o produto (US31);
-- "Imperdíveis pra você" (US17);
 - "Sugeridos pra você" (US18).
 
 **Não incluído nesta versão:**
@@ -225,17 +225,16 @@ O nome "Achados da semana" não limita a data: a vitrine mostra os 8 mais recent
 
 ### 5.1 Prévia visual na página "Achados"
 
-Por decisão da dupla em 17/12/2026, a página "Achados" mostra o visual completo do protótipo, **sem funcionamento**. Nada abaixo salva, busca ou filtra; os critérios destas partes continuam nas specs de cada funcionalidade.
+Por decisão da dupla em 17/12/2026, a página "Achados" mostra o visual do protótipo, inclusive partes de outras specs, **sem funcionamento**. Nada abaixo salva, busca ou filtra; os critérios destas partes continuam nas specs de cada funcionalidade.
 
 | Parte da tela | Origem no protótipo | O que acontece hoje | Onde será especificada |
 |---|---|---|---|
 | Topo com "Achados", "Favoritos" e menu da conta com "Meus pedidos" e "Meus anúncios" | MVP 1.0, Fluxo 2 | "Achados" funciona; os outros não abrem nada | Favoritos (US16), pedidos e anúncios |
 | Busca e "Filtros" | MVP 1.0, Fluxo 2 | Não buscam nem filtram | Busca (US10) e filtros (US11) |
 | Coração nos cards | MVP 1.0, Fluxo 2 | Muda de cor ao clicar, mas nada é salvo e some ao recarregar | Favoritos (US16) |
-| Faixa "Imperdíveis pra você", com carrossel e régua do coração | MVP 2.0, Fluxo 2 | Mostra os produtos que baixaram de preço, de qualquer pessoa, e não só os favoritos | Imperdíveis (US17), **Fase 2** |
-| Título "Sugeridos pra você" acima da lista | MVP 2.0, Fluxo 2 | É só o título: a lista embaixo continua sendo **todos** os produtos disponíveis (CS07) | Sugestões (US18), **Fase 2** |
+| Faixa "Imperdíveis pra você", com carrossel e régua do coração | Protótipo completo (MVP 2.0), Fluxo 2 | Mostra os produtos que baixaram de preço, de qualquer pessoa, e não só os favoritos | Imperdíveis (US17), no MVP |
 
-`[SUPOSIÇÃO - VALIDAR]` A Constituição (princípio 5) diz que o que está fora do escopo da spec não deve ser implementado, e o PRD_v1.0 deixa US17 e US18 na Fase 2. A dupla tratou estas partes como prévia visual, sem regra de negócio. Para que "Imperdíveis" e "Sugeridos" funcionem de verdade no MVP, a mudança começa pelo PRD (CLAUDE.md, seção 6.1), e "Imperdíveis" depende da spec de favoritos (US16). Os textos da prévia estão no [CLAUDE.md](../../CLAUDE.md), seção "Textos da prévia visual".
+`[SUPOSIÇÃO - VALIDAR]` A Constituição (princípio 5) diz que o que está fora do escopo da spec não deve ser implementado. A dupla tratou estas partes como prévia visual, sem regra de negócio. Na revisão de 17/12/2026, o PRD_v1.0 trouxe a US17 ("Imperdíveis") da Fase 2 para o MVP; ela só funciona de verdade depois da spec de favoritos (US16) e da sua própria spec. A US18 ("Sugeridos pra você") continua na Fase 2 e não aparece na tela. Os textos da prévia estão no [CLAUDE.md](../CLAUDE.md), seção "Textos da prévia visual".
 
 ## 6. Decisões tomadas nesta especificação
 
@@ -248,7 +247,7 @@ O PRD não definia estes pontos. A equipe decidiu em 15/12/2026:
 | Lista vazia e falha ao carregar | Mensagens dos critérios CS20 a CS22 |
 | Login no MVP (decidido em 16/12/2026) | O login é de outra funcionalidade. Até ela existir, a aplicação considera a pessoa logada, para que a vitrine e "Achados" possam ser usadas e demonstradas. O CS08 continua valendo: sem login, "Achados" não mostra a lista |
 | Página inicial com login (decidido em 17/12/2026) | Quem fez login e abre a página inicial vai direto para "Achados". Com `--sem-login`, a página inicial continua sendo a vitrine (CS01 a CS06) |
-| Prévia visual (decidido em 17/12/2026) | A página "Achados" mostra partes de outras specs e da Fase 2 só como visual, sem funcionamento (seção 5.1) |
+| Prévia visual (decidido em 17/12/2026) | A página "Achados" mostra partes de outras specs só como visual, sem funcionamento (seção 5.1) |
 | Mensagens de erro que não aparecem na tela (decidido em 16/12/2026) | "Não autorizado." quando alguém sem login pede a lista de "Achados" (CS08); "Categoria inválida." quando a categoria pedida não é uma das 6 do PRD; "Erro interno." quando acontece uma falha inesperada. Na tela, a pessoa vê só as mensagens dos critérios CS20 a CS22 |
 
 Estes pontos seguem o comportamento atual do protótipo:
@@ -277,24 +276,23 @@ A listagem não coleta nenhum dado. Os cards mostram só dados do anúncio: foto
 - O preço anterior (CS13) é registrado pela funcionalidade de edição de anúncio quando o preço baixa. Se ela não registrar, o card mostra só o preço atual (CS14).
 - O protótipo não compartilha estado entre pranchetas. Por isso, a jornada J3 (ver o próprio anúncio em "Achados") só pode ser verificada no produto, não no protótipo.
 
-## 10. Conformidade com a Constituição (Art. 6.2)
+## 10. Conformidade com o CLAUDE.md (seção 6.2)
 
-A Constituição pede 12 itens em cada spec. Os que são decisões técnicas ficam no plano, para que esta spec continue dizendo só o quê e o porquê.
+O conteúdo de uma spec está no [CLAUDE.md](../CLAUDE.md), seção 6.2, que guarda a numeração do antigo Art. 6.2 da Constituição. Os itens 10 e 11 ficam no plano, para que esta spec continue dizendo só o quê e o porquê.
 
-| Item do Art. 6.2 | Onde está |
+| Item da seção 6.2 | Onde está |
 |---|---|
 | 1. Identificação | Cabeçalho |
 | 2. Objetivo | Abertura |
 | 3. Histórias, regras, requisitos e fase | Cabeçalho ("Origem" e "Fase") |
 | 4. Fora do escopo, inclusive Fase 2 | Seção 5 |
 | 5. Critérios Dado/Quando/Então com as mensagens do PRD | Seção 4. As mensagens de CS20 a CS22 estão no PRD_v1.0 desde a revisão de 15/12/2026 (US09). |
-| 6. Telas e rotas, com regra de acesso | Telas e acesso: seção 2. Rotas: [plano](plano.md), seções 3.2 e 4.2 |
-| 7. Dados e dados pessoais | Dados pessoais: seção 7. Armazenamento: [plano](plano.md), seção 1.1 |
+| 6. Telas e quem pode acessar cada uma | Seção 2. As rotas estão no [plano](plano.md), seções 3.2 e 4.2 |
+| 7. Dados pessoais envolvidos | Seção 7. O armazenamento está no [plano](plano.md), seção 1.1 |
 | 8. Erros e casos de borda | Jornada J4, CS02, CS03, CS17, CS20 a CS22 |
-| 9. Invariantes e como são garantidas | Seção 8 e [plano](plano.md), seção 1 |
-| 10. Plano de testes, um por critério | Seção 11 e [task.md](task.md) |
-| 11. Dependências novas | [plano](plano.md), seção 7: só `pytest`, de desenvolvimento |
+| 9. Invariantes afetadas | Seção 8. Como cada uma é garantida está no [plano](plano.md), seção 1 |
 | 12. Questões em aberto e suposições | Seções 6 e 9 |
+| 10 e 11 (no plano). Plano de testes e dependências novas | Seção 11 e [task.md](task.md); [plano](plano.md), seção 7: só `pytest`, de desenvolvimento |
 
 ## 11. Rastreabilidade
 
@@ -344,4 +342,4 @@ Situação em 17/12/2026. Mostra como cada critério e cada invariante foi verif
 - **1.1 (15/12/2026):** autoria, objetivo, INV-08, dados pessoais, invariantes, suposições e conformidade com o Art. 6.2. Links do PRD e da Constituição corrigidos. Os critérios não mudaram.
 - **1.2 (16/12/2026):** seção 6 registra que, no MVP, a pessoa é considerada logada, e as mensagens de erro que não aparecem na tela. Os critérios não mudaram.
 - **1.3 (17/12/2026):** seção 11, com a rastreabilidade de cada critério (teste automático, roteiro manual ou trabalho futuro). A spec passa a "Concluída". Os critérios não mudaram.
-- **1.4 (17/12/2026):** quem fez login vai da página inicial direto para "Achados" (seções 2 e 6); nova seção 5.1, com a prévia visual da página "Achados". Os critérios não mudaram. O roteiro manual precisa ser executado de novo. Aguarda aprovação de Amanda.
+- **1.4 (17/12/2026):** seção 10 alinhada ao CLAUDE.md (seção 6.2) e invariantes apontadas para o TechDesign 1.0. Quem fez login vai da página inicial direto para "Achados" (seções 2 e 6); nova seção 5.1, com a prévia visual da página "Achados". "Imperdíveis" (US17) sai da Fase 2 e vai para o MVP, em outra spec, acompanhando a revisão do PRD. Os critérios não mudaram. O roteiro manual precisa ser executado de novo. Aguarda aprovação de Amanda.
