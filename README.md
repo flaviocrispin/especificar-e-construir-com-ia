@@ -4,7 +4,7 @@ Aplicação web para anunciar e encontrar produtos usados, para venda ou doaçã
 
 Projeto acadêmico de **Amanda e Camilla** para o módulo **Especificar e Construir com IA**, desenvolvido com especificação antes do código (SDD, _Spec-Driven Development_).
 
-**Versão atual: MVP 1.0.** Os arquivos estão em [`amanda-e-camilla/`](amanda-e-camilla/), no branch `aluno/amanda-e-camilla`. O laboratório implementa **somente a listagem de produtos**:
+**Versão atual: MVP.** Os arquivos estão em [`amanda-e-camilla/`](amanda-e-camilla/), no branch `aluno/amanda-e-camilla`. O laboratório implementa **somente a listagem de produtos**:
 
 - **"Achados"**, a página principal de quem entrou na conta: mostra todos os produtos disponíveis, do mais recente para o mais antigo. A página inicial leva direto para cá.
 - **Filtro por categoria**, no botão "Filtros" de "Achados": um menu lateral com o grupo "Tipo" mostra só os produtos da categoria escolhida.
@@ -14,7 +14,7 @@ A página "Achados" também mostra, **só como visual**, partes que ainda não f
 
 Cada card mostra foto, nome, preço ou "Doação", condição, bairro e cidade. E-mail, WhatsApp e CEP de quem anuncia nunca aparecem.
 
-> **Tudo o que vale para verificação e correção está em [`amanda-e-camilla/`](amanda-e-camilla/).** A primeira etapa, o MVP 2.0, saiu do repositório e ficou só no histórico do git ([saiba mais](#onde-ficou-o-mvp-20)).
+> **Tudo o que vale para verificação e correção está em [`amanda-e-camilla/`](amanda-e-camilla/).** O protótipo completo, com as telas da Fase 2, saiu do repositório e ficou só no histórico do git ([saiba mais](#onde-ficou-a-fase-2)).
 
 ## Como este README está organizado
 
@@ -289,7 +289,7 @@ Os testes ficam em [`tests/test_listagem.py`](amanda-e-camilla/tests/test_listag
 | 9. Categoria inválida                 | A função recebe "Carros", categoria que não existe no projeto.                                                  | O teste espera um `ValueError`. A regra veio do plano e foi aceita quando a spec definiu a mensagem "Categoria inválida.".                 |
 | 10. Lista vazia                       | Não há anúncios, todos estão indisponíveis ou a categoria escolhida existe, mas não tem produtos.               | A função devolve `[]`, uma lista vazia, sem gerar erro.                                                                                        |
 
-### Documentos do MVP 1.0
+### Documentos do MVP
 
 | Documento                                                                                              | Para que serve                                     |
 | ------------------------------------------------------------------------------------------------------ | -------------------------------------------------- |
@@ -322,7 +322,7 @@ amanda-e-camilla/
 
 ### Por que a listagem de produtos
 
-O PRD do MVP 1.0 tem dez funcionalidades, e o laboratório só comporta uma. Selecionamos a **funcionalidade 5, Listagem de produtos** (US09), descrita na [spec da listagem](amanda-e-camilla/docs/spec.md), porque:
+O PRD do MVP tem dez funcionalidades, e o laboratório só comporta uma. Selecionamos a **funcionalidade 5, Listagem de produtos** (US09), descrita na [spec da listagem](amanda-e-camilla/docs/spec.md), porque:
 
 - **É o centro do produto.** É onde quem anuncia e quem procura se encontram: sem ela, um anúncio publicado não é visto por ninguém.
 - **Era a mais adiantada.** Já tinha spec, plano e tarefas, o que permitia começar os testes logo.
@@ -387,15 +387,15 @@ O filtro por categoria fica no botão **"Filtros"** de "Achados", só com o grup
 
 A dupla quis que a página "Achados" já tivesse a cara do protótipo, mesmo com só a listagem funcionando. Por isso, ela mostra partes de outras funcionalidades **sem comportamento**: nada salva nem busca. O botão "Filtros" é a exceção: o grupo "Tipo" funciona, porque o filtro por categoria faz parte da spec da listagem desde a versão 1.5.
 
-- **Do protótipo do MVP 1.0:** "Favoritos", o menu da conta ("Meus pedidos" e "Meus anúncios"), a busca e o coração dos cards. O coração muda de cor ao clicar, mas nada é salvo.
-- **Do protótipo completo (MVP 2.0, hoje só no histórico do git):** a faixa "Imperdíveis pra você" (US17). A faixa mostra os produtos que baixaram de preço, e não só os favoritos.
+- **Do protótipo do MVP:** "Favoritos", o menu da conta ("Meus pedidos" e "Meus anúncios"), a busca e o coração dos cards. O coração muda de cor ao clicar, mas nada é salvo.
+- **Do protótipo completo (Fase 2, hoje só no histórico do git):** a faixa "Imperdíveis pra você" (US17). A faixa mostra os produtos que baixaram de preço, e não só os favoritos.
 
 O que é prévia, de onde vem cada texto e o que falta para funcionar estão na [spec, seção 5.1](amanda-e-camilla/docs/spec.md), e os textos permitidos, no [CLAUDE.md](amanda-e-camilla/CLAUDE.md) ("Textos da prévia visual"). Em 17/12/2026, a dupla trouxe a US17 ("Imperdíveis") da Fase 2 para o MVP no PRD, seguindo o feedback da Aula 04, que permite incluir no máximo uma história da Fase 2. Para funcionar de verdade, ela depende da funcionalidade de favoritos (US16). "Sugeridos pra você" (US18) continua na Fase 2 e não aparece na tela.
 
-### Onde ficou o MVP 2.0
+### Onde ficou a Fase 2
 
-> **A pasta `MVP 2.0/` foi removida do repositório em 17/12/2026.** Ela continua no histórico do git (até o commit `1a6935f`), mas não faz parte da entrega.
+> **O repositório tem só o MVP.** O que é da Fase 2 está marcado no [PRD](amanda-e-camilla/docs/PRD.md). O protótipo completo, com as telas da Fase 2, continua no histórico do git, mas não faz parte da entrega.
 
-Ela é só um registro da nossa primeira etapa. No início, planejamos um produto maior, com carrinho, pagamento simulado, cálculo de frete, chat do pedido e perfil. Percebemos que esse escopo não cabia no módulo e decidimos dar um passo para trás: voltamos ao MVP 1.0 e, dentro dele, à listagem de produtos.
+No início, planejamos um produto maior, com carrinho, pagamento simulado, cálculo de frete, chat do pedido e perfil. Percebemos que esse escopo não cabia no módulo e decidimos dar um passo para trás: ficamos com o MVP e, dentro dele, com a listagem de produtos. O resto virou Fase 2.
 
-Primeiro guardamos a pasta para mostrar esse caminho e como ideia para o futuro. Depois a tiramos do repositório, para que a entrega tenha só o MVP 1.0. Nada dela faz parte da entrega atual: o que vale para avaliação está em `amanda-e-camilla/`. A única exceção é visual: a faixa "Imperdíveis pra você" da página "Achados" foi copiada do protótipo do MVP 2.0, sem funcionamento ([saiba mais](#por-que-achados-tem-uma-prévia-visual)).
+O que vale para avaliação está em `amanda-e-camilla/`. A única parte da Fase 2 na tela é visual: a faixa "Imperdíveis pra você" da página "Achados" veio do protótipo completo ([saiba mais](#por-que-achados-tem-uma-prévia-visual)).

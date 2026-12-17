@@ -1,4 +1,4 @@
-# Constituição do Projeto — Desapega Aí MVP 1.0
+# Constituição do Projeto — Desapega Aí MVP
 
 Versão 1.0, revisada em 16/12/2026.
 

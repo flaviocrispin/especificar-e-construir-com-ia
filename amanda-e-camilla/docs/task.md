@@ -168,7 +168,7 @@ As tarefas abaixo são o plano original. O que foi feito de diferente:
   - `test_seed_carrega`: 12 anúncios.
   - `test_seed_cobre_os_casos`: ao menos 1 indisponível, 2 doações e 1 com preço anterior maior.
   - `test_inv03_inv04_inv05_seed_valido`: 1 a 5 fotos e campos obrigatórios; doação sem preço e venda com preço maior que zero; categoria e condição das listas.
-- **Como verificar:** os nomes, preços e locais são os do protótipo do MVP 1.0. Nenhum e-mail ou telefone real aparece (Art. 5: só dados de teste).
+- **Como verificar:** os nomes, preços e locais são os do protótipo do MVP. Nenhum e-mail ou telefone real aparece (Art. 5: só dados de teste).
 - **Commit:** `chore(dados): adiciona seed de anúncios de teste`
 
 ---

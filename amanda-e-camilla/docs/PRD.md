@@ -1,10 +1,10 @@
 # PRD — Desapega Aí
 
-> **PRD_v1.0: PRD do MVP 1.0, a primeira versão do produto (15/12/2026).** Este documento define o escopo do **MVP 1.0** e é a base dos próximos incrementos. Ele partiu do PRD v2.1, que continua no histórico do git em `docs/PRD.md`. Até a separação das pastas, este arquivo se chamava "PRD_v2.0". O nome mudou para indicar a versão do produto, e não a revisão do documento.
+> **PRD_v1.0: PRD do MVP, a primeira versão do produto (15/12/2026).** Este documento define o escopo do **MVP** e é a base dos próximos incrementos. Ele partiu do PRD v2.1, que continua no histórico do git. Antes, este arquivo se chamava "PRD_v2.0". O nome mudou para indicar a versão do produto, e não a revisão do documento.
 >
-> **O que fica para depois:** os itens marcados como **Fase 2** neste documento formam o **MVP 2.0**. O que o MVP 2.0 acrescenta a este documento e o que muda nele está no PRD 2.0, que saiu do repositório e ficou só no histórico do git (até o commit `1a6935f`). Em caso de dúvida sobre o MVP 1.0, vale este documento.
+> **O que fica para depois:** os itens marcados como **Fase 2** neste documento ficam para depois do MVP. O protótipo completo, com as telas da Fase 2, está só no histórico do git. Em caso de dúvida sobre o MVP, vale este documento.
 >
-> **Sobre o nome:** "PRD_v1.0" indica a versão do **produto** (MVP 1.0). Não é a revisão v1.0 do documento, de 14 histórias, citada no histórico (seção 14). Para a avaliação do módulo, vale este documento.
+> **Sobre o nome:** "PRD_v1.0" indica a primeira versão do **produto**, o MVP. Não é a revisão v1.0 do documento, de 14 histórias, citada no histórico (seção 14). Para a avaliação do módulo, vale este documento.
 >
 > O que muda aqui é principalmente a **prioridade**. As histórias, as numerações e os critérios de aceitação da v2.1 foram mantidos, e cada item indica a que fase pertence. Os poucos acréscimos para o MVP funcionar estão na seção 2.3. A divisão está na seção 2.1.
 
@@ -34,8 +34,8 @@
 | Equipe     | Amanda e Camilla                                               |
 | Situação   | Em especificação, com protótipo navegável atualizado           |
 | Protótipo  | `prototipo/` (ver seção 12)                            |
-| Versão     | MVP 1.0                                                        |
-| Escopo     | MVP com dez funcionalidades; demais itens na Fase 2 (seção 2.1), detalhada no PRD do MVP 2.0 |
+| Versão     | MVP                                                            |
+| Escopo     | MVP com dez funcionalidades; demais itens na Fase 2 (seção 2.1) |
 
 ---
 
@@ -782,7 +782,7 @@ Como usuário, quero excluir minha conta, para deixar de usar a plataforma.
 | RF-ANU-09 | Permitir alternar entre "Disponível" e "Indisponível", retirando o anúncio indisponível da listagem pública.          | US08         | Sim           | MVP |
 | RF-ANU-10 | Em caso de erro ao publicar, manter os dados e oferecer "Tentar novamente".                                            | US03         | Sim (simulado) | MVP |
 | RF-ANU-11 | Listar as perguntas pendentes dos anúncios do usuário, com resumo do anúncio, e permitir respondê-las.                 | US30         | Sim           | Fase 2 |
-| RF-ANU-12 | Exigir bairro e cidade no formulário de anúncio e exibi-los no card e no detalhe do produto.                          | US03         | Sim, no protótipo do MVP 1.0 | MVP |
+| RF-ANU-12 | Exigir bairro e cidade no formulário de anúncio e exibi-los no card e no detalhe do produto.                          | US03         | Sim, no protótipo do MVP | MVP |
 
 ### 7.3 Descoberta (RF-DES)
 
@@ -903,7 +903,7 @@ Avatar → "Meu perfil" → "Editar perfil" → salvar → "Perfil atualizado!" 
 
 ## 10. Fase 2 e funcionalidades fora do escopo
 
-Estar fora do MVP não é o mesmo que estar fora do escopo. A seção 10.1 lista o que está **previsto para a Fase 2**. A seção 10.2 lista o que **não está previsto em nenhuma fase**. A Fase 2 corresponde ao MVP 2.0, descrito no PRD 2.0 (só no histórico do git (até o commit `1a6935f`)).
+Estar fora do MVP não é o mesmo que estar fora do escopo. A seção 10.1 lista o que está **previsto para a Fase 2**. A seção 10.2 lista o que **não está previsto em nenhuma fase**.
 
 ### 10.1 Previstas para a Fase 2
 
@@ -1025,10 +1025,10 @@ Há dois protótipos, os dois produzidos no Claude Design. Os caminhos partem da
 
 | **Protótipo**          | **Pasta**              | **Para quê**                                                                                                                                  |
 | ---------------------- | ---------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
-| **MVP 1.0** (este PRD) | `prototipo/`   | Só as telas do MVP: é o que será construído e avaliado. `html/desapega-ai-prototipo-mvp1.html` abre como um app, da página inicial até Meus pedidos, sem passar por nenhuma tela da Fase 2, com uma exceção: a vitrine "Achados da semana" da página inicial (Fluxo 1), que foi para a Fase 2 na revisão de 17/12/2026 e ficou no protótipo como visão. A seção "Imperdíveis" (US17), que entrou no MVP na revisão de 17/12/2026, não está nele: está no protótipo completo. |
-| Completo (visão)       | `MVP 2.0/prototipo/`, só no histórico do git (até o commit `1a6935f`) | Todas as telas, das duas fases: é a visão do produto. O que fica para o MVP 2.0 está descrito no PRD 2.0. Abre em `html/desapega-ai-prototipo.html`. |
+| **MVP** (este PRD) | `prototipo/`   | Só as telas do MVP: é o que será construído e avaliado. `html/desapega-ai-prototipo-mvp1.html` abre como um app, da página inicial até Meus pedidos, sem passar por nenhuma tela da Fase 2, com uma exceção: a vitrine "Achados da semana" da página inicial (Fluxo 1), que foi para a Fase 2 na revisão de 17/12/2026 e ficou no protótipo como visão. A seção "Imperdíveis" (US17), que entrou no MVP na revisão de 17/12/2026, não está nele: está no protótipo completo. |
+| Completo (visão)       | Só no histórico do git | Todas as telas, do MVP e da Fase 2: é a visão do produto. Abre em `html/desapega-ai-prototipo.html`. |
 
-Pranchetas do protótipo do MVP 1.0:
+Pranchetas do protótipo do MVP:
 
 | **Prancheta**                                    | **Arquivo**                 | **Conteúdo**                                                                                                              |
 | ------------------------------------------------ | --------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
@@ -1040,7 +1040,7 @@ Pranchetas do protótipo do MVP 1.0:
 
 O protótipo completo tem, além disso, o Fluxo 4 (perfil) e as variantes de região. O `README.md` de cada pasta `prototipo/` explica como abrir, testar e gerar o HTML de novo.
 
-**Limitações conhecidas do protótipo do MVP 1.0** (não são regras do produto):
+**Limitações conhecidas do protótipo do MVP** (não são regras do produto):
 
 - Os dados são de exemplo, e Meus pedidos sempre mostra os mesmos 3 pedidos (Q38).
 - Cada prancheta guarda o próprio estado: um anúncio publicado no Fluxo 3 não aparece em Achados.
@@ -1056,13 +1056,13 @@ O protótipo completo tem, além disso, o Fluxo 4 (perfil) e as variantes de reg
 | Região (Q17)                           | Sem filtro de local                        | "Perto de mim" com raio                      | Cidade no primeiro acesso                | **B, adaptada** — distância nos cards e "Mais perto de você" no Ordenar, sem o raio (RN42) |
 | Busca em "Com base no que você viu e comprou" | Botão "Filtros" com menu lateral    | Filtros junto com a busca                    | Controle (como estava)                   | **A** — usada em Achados e Favoritos (US11) |
 
-Os arquivos ficavam em `MVP 2.0/prototipo/artefatos/comparacoes/`, hoje só no histórico do git (até o commit `1a6935f`), (`AnuncioA/B/C`, `RegiaoA/B/C` e `BuscaA/B/C`). O protótipo do MVP 1.0 traz só as de categoria e de busca.
+As comparações completas (`AnuncioA/B/C`, `RegiaoA/B/C` e `BuscaA/B/C`) ficavam no protótipo completo, hoje só no histórico do git. O protótipo do MVP traz só as de categoria e de busca.
 
 ---
 
 ## 13. Rastreabilidade: protótipo × histórias × requisitos
 
-As telas citadas são as do protótipo completo (`MVP 2.0/prototipo/`, só no histórico do git (até o commit `1a6935f`)). A coluna "MVP / Fase 2" mostra o que vai para a construção e os testes do MVP. Em "MVP (parcial)", os trechos da Fase 2 estão marcados nos critérios da história (seção 6). Alguns requisitos de linhas da Fase 2 também têm uma parte no MVP: RF-COM-03 (não exibir o WhatsApp) e RF-ANU-03 (formulário sem campo de frete).
+As telas citadas são as do protótipo completo (só no histórico do git). A coluna "MVP / Fase 2" mostra o que vai para a construção e os testes do MVP. Em "MVP (parcial)", os trechos da Fase 2 estão marcados nos critérios da história (seção 6). Alguns requisitos de linhas da Fase 2 também têm uma parte no MVP: RF-COM-03 (não exibir o WhatsApp) e RF-ANU-03 (formulário sem campo de frete).
 
 | **Funcionalidade**                         | **Tela no protótipo**                       | **História** | **Requisitos**                   | **Situação no protótipo** | **MVP / Fase 2** |
 | ------------------------------------------ | ------------------------------------------- | ------------ | -------------------------------- | ------------------------- | --- |
@@ -1134,4 +1134,4 @@ As telas citadas são as do protótipo completo (`MVP 2.0/prototipo/`, só no hi
   - **Listagem:** mensagens de lista vazia e de falha ao carregar (US09), vindas da spec da listagem. Localização do anunciante no detalhe vem do anúncio (US12, RN38).
   - **Protótipo:** protótipo próprio do MVP 1.0, só com as telas do MVP. O protótipo completo passou para `MVP 2.0/prototipo/` (seção 12.1).
 - **PRD_v1.0, revisão de 17/12/2026:** a US17 ("Imperdíveis", RF-DES-08) passa da Fase 2 para o MVP, dentro da funcionalidade 9 (Favoritos), por decisão da dupla. O feedback da Aula 04 permite incluir no máximo uma história da Fase 2. A US18 ("Sugeridos pra você") continua na Fase 2. Passam a ser 17 histórias no MVP e 17 só na Fase 2.
-- **PRD_v1.0, revisão de 17/12/2026 (listagem só com login):** a vitrine pública "Achados da semana" (primeiro critério e vitrine de 8 da US09, RF-DES-01 e RN45) passa para a Fase 2, por decisão da dupla. No MVP, sem login não há listagem: a página inicial e "Achados" levam para o login. O filtro por categoria passa a ficar em "Achados", no botão "Filtros" (grupo "Tipo" da US11). Seções 2.2, 5.2, 5.3, 6.3, 7.3, 10.1, 12.1, Q33 e 13 atualizadas. No protótipo do MVP 1.0, a vitrine do Fluxo 1 fica como visão da Fase 2, sem mudar o protótipo. O número de histórias não muda.
+- **PRD_v1.0, revisão de 17/12/2026 (listagem só com login):** a vitrine pública "Achados da semana" (primeiro critério e vitrine de 8 da US09, RF-DES-01 e RN45) passa para a Fase 2, por decisão da dupla. No MVP, sem login não há listagem: a página inicial e "Achados" levam para o login. O filtro por categoria passa a ficar em "Achados", no botão "Filtros" (grupo "Tipo" da US11). Seções 2.2, 5.2, 5.3, 6.3, 7.3, 10.1, 12.1, Q33 e 13 atualizadas. No protótipo do MVP, a vitrine do Fluxo 1 fica como visão da Fase 2, sem mudar o protótipo. O número de histórias não muda.

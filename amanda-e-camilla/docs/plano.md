@@ -5,7 +5,7 @@
 | Versão | 1.0 |
 | Situação | Variação A escolhida e construída em 16 e 17/12/2026. Testes automáticos só do núcleo (seção 3.4) |
 | Data | 15/12/2026 |
-| Fase | MVP 1.0 |
+| Fase | MVP |
 | Spec | [spec.md](spec.md), critérios CS01 a CS25 |
 | Regras invioláveis | [Constituição](constituicao.md), princípios 3 e 4; invariantes INV-07, INV-08, INV-09, INV-10 e INV-14 no [TechDesign 1.0](TechDesign.md#14-invariantes-de-domínio) |
 | Direção técnica | Python 3, armazenamento em arquivo JSON, sem novas dependências, testes com pytest |

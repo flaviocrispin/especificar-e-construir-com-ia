@@ -229,10 +229,10 @@ Por decisão da dupla em 17/12/2026, a página "Achados" mostra o visual do prot
 
 | Parte da tela | Origem no protótipo | O que acontece hoje | Onde será especificada |
 |---|---|---|---|
-| Topo com "Achados", "Favoritos" e menu da conta com "Meus pedidos" e "Meus anúncios" | MVP 1.0, Fluxo 2 | "Achados" funciona; os outros não abrem nada | Favoritos (US16), pedidos e anúncios |
-| Campo de busca e "Buscar" | MVP 1.0, Fluxo 2 | Não buscam | Busca (US10) |
-| Coração nos cards | MVP 1.0, Fluxo 2 | Muda de cor ao clicar, mas nada é salvo e some ao recarregar | Favoritos (US16) |
-| Faixa "Imperdíveis pra você", com carrossel e régua do coração | Protótipo completo (MVP 2.0), Fluxo 2 | Mostra os produtos que baixaram de preço, de qualquer pessoa, e não só os favoritos. Não muda com o filtro | Imperdíveis (US17), no MVP |
+| Topo com "Achados", "Favoritos" e menu da conta com "Meus pedidos" e "Meus anúncios" | Protótipo do MVP, Fluxo 2 | "Achados" funciona; os outros não abrem nada | Favoritos (US16), pedidos e anúncios |
+| Campo de busca e "Buscar" | Protótipo do MVP, Fluxo 2 | Não buscam | Busca (US10) |
+| Coração nos cards | Protótipo do MVP, Fluxo 2 | Muda de cor ao clicar, mas nada é salvo e some ao recarregar | Favoritos (US16) |
+| Faixa "Imperdíveis pra você", com carrossel e régua do coração | Protótipo completo (Fase 2), Fluxo 2 | Mostra os produtos que baixaram de preço, de qualquer pessoa, e não só os favoritos. Não muda com o filtro | Imperdíveis (US17), no MVP |
 
 O botão "Filtros" não é prévia: o grupo "Tipo" funciona (CS06 a CS11). Os grupos "Condição" e "Venda ou doação" não aparecem no menu, porque são de outra spec.
 

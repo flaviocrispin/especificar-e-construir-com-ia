@@ -1,6 +1,6 @@
 # Desapega Aí — instruções para agentes e equipe
 
-**Escopo do laboratório: somente a listagem de produtos.** O restante do MVP 1.0 e todo o MVP 2.0 são visão futura. Não implemente nada deles, exceto como prévia visual, sem funcionamento, com os textos da seção "Textos da prévia visual".
+**Escopo do laboratório: somente a listagem de produtos.** O restante do MVP e toda a Fase 2 são visão futura. Não implemente nada deles, exceto como prévia visual, sem funcionamento, com os textos da seção "Textos da prévia visual".
 
 Como a listagem funciona ([spec](docs/spec.md)):
 
@@ -18,17 +18,17 @@ Em caso de conflito, vale o documento que vem primeiro:
 3. [Spec da listagem](docs/spec.md): o quê e o porquê.
 4. [Plano](docs/plano.md) e [tarefas](docs/task.md): como construir a listagem, inclusive a stack.
 5. [TechDesign 1.0](docs/TechDesign.md): invariantes, padrões de código, testes, erros, logs, segurança e stack da visão.
-6. [Protótipo do MVP 1.0](prototipo/html/desapega-ai-prototipo-mvp1.html): referência visual e de textos. A vitrine "Achados da semana" do Fluxo 1 é da Fase 2 (PRD, seção 12.1) e NÃO DEVE ser implementada.
+6. [Protótipo do MVP](prototipo/html/desapega-ai-prototipo-mvp1.html): referência visual e de textos. A vitrine "Achados da semana" do Fluxo 1 é da Fase 2 (PRD, seção 12.1) e NÃO DEVE ser implementada.
 
 Se a Constituição contradisser o PRD_v1.0, o trabalho no ponto em conflito DEVE parar até que a equipe corrija um dos dois. Ninguém DEVE resolver o conflito por conta própria no código.
 
-O PRD v2.1 e o PRD 2.0 (os dois só no histórico do git; o PRD 2.0 até o commit `1a6935f`) NÃO DEVEM ser usados como fonte de escopo do MVP.
+O PRD v2.1 e o protótipo completo (os dois só no histórico do git) NÃO DEVEM ser usados como fonte de escopo do MVP.
 
 ## Textos da prévia visual
 
 A tela da listagem mostra partes de outras specs só como visual, sem funcionamento ([spec, seção 5.1](docs/spec.md)). Os textos abaixo são os únicos permitidos nessa prévia. Eles vêm dos protótipos e NÃO DEVEM ganhar comportamento sem a spec da funcionalidade. Texto novo na prévia DEVE entrar nesta lista antes de ir para o código. As tabelas também listam os textos da página que já funcionam (coluna "Funciona?"), para que a tela inteira fique num só lugar.
 
-**Página "Achados", do protótipo do MVP 1.0 (Fluxo 2):**
+**Página "Achados", do protótipo do MVP (Fluxo 2):**
 
 | Texto | Onde aparece | Funciona? |
 |---|---|---|
@@ -44,7 +44,7 @@ A tela da listagem mostra partes de outras specs só como visual, sem funcioname
 | "1 produto" ou "N produtos" | Acima da lista | Sim (CS05) |
 | "Salvar nos favoritos" e "Tirar dos favoritos" | Rótulo do coração nos cards | Só muda na tela, nada é salvo (US16) |
 
-**Página "Achados", do protótipo completo (MVP 2.0, Fluxo 2, só no histórico do git), US17 (no MVP desde 17/12/2026):**
+**Página "Achados", do protótipo completo (Fase 2, Fluxo 2, só no histórico do git), US17 (no MVP desde 17/12/2026):**
 
 | Texto | Onde aparece | Funciona? |
 |---|---|---|
@@ -136,7 +136,7 @@ A spec diz o quê e o porquê, sem decisão técnica. Os números são os da lis
 4. **Registrar:** atualizar a data da revisão e o histórico abaixo em um commit exclusivo.
 5. **Adequar:** listar e ajustar os documentos afetados antes de continuar a construção.
 
-**Versão:** a Constituição fica na versão 1.0 durante o MVP 1.0, e cada mudança é registrada pela data. Não há exceção informal: um desvio temporário DEVE ser uma emenda com data de término.
+**Versão:** a Constituição fica na versão 1.0 durante o MVP, e cada mudança é registrada pela data. Não há exceção informal: um desvio temporário DEVE ser uma emenda com data de término.
 
 **Histórico da Constituição:**
 

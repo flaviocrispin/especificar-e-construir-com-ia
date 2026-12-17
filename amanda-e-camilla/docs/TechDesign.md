@@ -1,4 +1,4 @@
-# TechDesign — Desapega Aí MVP 1.0
+# TechDesign — Desapega Aí MVP
 
 | Campo | Valor |
 |---|---|
@@ -10,11 +10,11 @@
 | Princípios | [Constituição](constituicao.md) |
 | Processo e agentes | [CLAUDE.md](../CLAUDE.md) |
 | Produto | [PRD_v1.0](PRD.md) |
-| Visão técnica completa | TechDesign 2.0, citado abaixo como "TechDesign". Saiu do repositório e ficou só no histórico do git (até o commit `1a6935f`) |
+| Visão técnica completa | TechDesign completo, com a Fase 2, citado abaixo como "TechDesign". Saiu do repositório e ficou só no histórico do git |
 
 ## Escopo do laboratório
 
-O laboratório final implementa **somente a [listagem de produtos](spec.md)** (US09). As outras nove funcionalidades do MVP 1.0 e todo o MVP 2.0 são visão futura: continuam documentados, mas não são construídos no laboratório.
+O laboratório final implementa **somente a [listagem de produtos](spec.md)** (US09). As outras nove funcionalidades do MVP e toda a Fase 2 são visão futura: continuam documentados, mas não são construídos no laboratório.
 
 | Tema | O que vale no laboratório |
 |---|---|
@@ -394,7 +394,7 @@ Pontos que os outros documentos não definiam, resolvidos da forma mais simples 
 
 ## Anexo B: Como usar os documentos ainda não atualizados
 
-O TechDesign e o protótipo completo (`MVP 2.0/prototipo/`, os dois só no histórico do git (até o commit `1a6935f`)) seguem o PRD v2.1. Eles não precisam ser reescritos para o MVP começar: continuam como referência, com estas regras.
+O TechDesign completo e o protótipo completo (os dois só no histórico do git) seguem o PRD v2.1. Eles não precisam ser reescritos para o MVP começar: continuam como referência, com estas regras.
 
 | Documento | Regra de uso no MVP |
 |---|---|
@@ -402,7 +402,7 @@ O TechDesign e o protótipo completo (`MVP 2.0/prototipo/`, os dois só no hist�
 | TechDesign e Spec | Q04, Q31 e Q33 aparecem como pendentes, mas valem as decisões do PRD_v1.0: "Bairro e cidade" no anúncio, recuperação de senha na Fase 2 e detalhe só com login. |
 | TechDesign | A localização vem do formulário de anúncio (RN43), não do perfil, e não há coordenadas. |
 | TechDesign | A exclusão de anúncio segue a seção 5.5. O aceite de termos não se aplica ao MVP. |
-| Protótipo | Para o MVP, vale o protótipo de `prototipo/`, que já segue o PRD_v1.0. O protótipo completo (`MVP 2.0/prototipo/`) é só visão. |
+| Protótipo | Para o MVP, vale o protótipo de `prototipo/`, que já segue o PRD_v1.0. O protótipo completo (só no histórico do git) é só visão. |
 
 ## Histórico
 
