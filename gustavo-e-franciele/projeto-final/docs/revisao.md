@@ -209,7 +209,7 @@ Usando o app no celular e no computador, o Gustavo pediu sete mudanças. Fizemos
 - **Decisão (Gustavo, 16/12):** **B**, com o total do dia. Usando o app no celular, o Gustavo fez o almoço na Keeta e a janta no iFood, em dois turnos, e não achou em lugar nenhum quanto sobrou no dia. Para quem trabalha em vários turnos, o total do dia é a pergunta mais comum, e a semana vem logo depois. Por isso a recomendação de esperar não foi seguida.
 - **Regras:** semana de segunda a domingo, a do turno mais recente; médias ponderadas (líquido somado ÷ km somados e ÷ horas somadas); o turno conta no dia em que começou; o total do dia só aparece quando o dia tem dois turnos ou mais.
 - **Como respeitamos o "nada novo sem estar na spec":** os critérios CA6.5 a CA6.7 e a jornada J6 entraram no PRD e na spec num commit `docs` antes de qualquer teste. Depois veio o TDD de sempre: `test(historico)` vermelho e `feat(historico)` verde.
-- **Franciele:** *a confirmar.*
+- **Aceita pela Franciele** em 17/12/2026: fica a alternativa B, com o total do dia. A recomendação do Claude (A até a apresentação) perdeu o sentido depois que B foi especificada, testada e usada no celular.
 - **Atualização (Gustavo, 16/12):** depois de ver no celular, o Gustavo pediu a conta inteira no dia e na semana, e não só o líquido: "fiz R$ 100,00 em 10h, R$ 8,00 líquido por hora com R$ 2,00 de custo; quero ver também os R$ 80,00 de líquido total". O painel da semana passou a mostrar bruto − combustível − manutenção = líquido e o R$/hora e o R$/km brutos ao lado dos líquidos. O total do dia ganhou o bruto e uma página própria (CA6.10).
 
 #### D24 — Editar e apagar turnos
@@ -224,7 +224,7 @@ Usando o app no celular e no computador, o Gustavo pediu sete mudanças. Fizemos
 
 - **Apagar:** o turno sai de vez, com as corridas e os aplicativos dele, e o dia inteiro também pode ser apagado. Os dois pedem uma tela de confirmação, sem JavaScript, que mostra o que vai sumir. Não há lixeira: se apagar por engano, é preciso fechar o turno de novo.
 - **Decisão (Gustavo, 16/12):** perfil da época; apagar o turno e o dia inteiro, sempre com confirmação. Critérios CA6.8 a CA6.11.
-- **Franciele:** *a confirmar.*
+- **Aceita pela Franciele** em 17/12/2026: perfil da época na edição, e apagar o turno ou o dia sempre com confirmação. O princípio 3 da constituição foi reescrito para combinar com esta decisão (`dccb8d9`).
 
 #### D25 — Telas em lista, meta da semana e relatório (16/12)
 
@@ -238,7 +238,7 @@ Usando o app no celular e no computador, o Gustavo pediu sete mudanças. Fizemos
 - **Regras novas:** a meta é opcional e fica na conta (não no perfil copiado para o turno, porque não muda a conta de um turno); o "cerca de N horas" divide o que falta pelo R$/hora líquido da semana e arredonda para cima; a semana mostrada continua sendo a do turno mais recente (D23), e as outras se escolhem pelas setas ou pela lista.
 - **Critérios:** CA11.1 a CA11.5 e CA12.1 a CA12.4.
 - **Testes mudados de propósito:** os que enviavam o perfil inteiro num só formulário passaram a usar a tela de cada parte; os que editavam a lista inteira de manutenção numa só tela passaram a usar a tela do item; o histórico só lista a semana escolhida.
-- **Franciele:** *a confirmar.*
+- **Aceita pela Franciele** em 17/12/2026. O roteiro da apresentação e o teste de clique foram refeitos para as telas em lista (`71f5965`).
 
 #### D26 — Ajustes do redesenho depois de usar (16/12)
 
@@ -251,7 +251,7 @@ Usando o app no celular e no computador, o Gustavo pediu sete mudanças. Fizemos
 - **O que o Claude acrescentou, para não perder função:** a lista de turnos era o caminho para abrir um turno (editar e apagar, D24) e a página do dia (apagar o dia). Ela foi para o relatório, embaixo do detalhe, em Dia, Semana e Mês, com o total do dia como antes. O CA6.1 e o CA6.5 passaram a falar do relatório.
 - **O botão do topo** continua com o nome "Como usar" para leitor de tela (`aria-label`), só sem o texto visível.
 - **Testes mudados de propósito:** os que procuravam a lista de turnos e o total do dia no histórico passaram a procurá-los no relatório; os que procuravam o custo de cada peça na lista da manutenção passaram a procurá-lo na tela da peça.
-- **Franciele:** *a confirmar.*
+- **Aceita pela Franciele** em 17/12/2026.
 
 ### O que a IA errou e como corrigimos
 
