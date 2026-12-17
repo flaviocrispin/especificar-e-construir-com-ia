@@ -253,6 +253,14 @@ Usando o app no celular e no computador, o Gustavo pediu sete mudanças. Fizemos
 - **Testes mudados de propósito:** os que procuravam a lista de turnos e o total do dia no histórico passaram a procurá-los no relatório; os que procuravam o custo de cada peça na lista da manutenção passaram a procurá-lo na tela da peça.
 - **Aceita pela Franciele** em 17/12/2026.
 
+#### D27 — Telas centralizadas no computador (17/12)
+
+- **Pedido (Gustavo, 17/12):** no celular está bom e não muda; no computador, as informações ficavam descentralizadas.
+- **Causa:** acima de 900 px, o menu ficava colado à esquerda e o conteúdo parava em 760 px, então numa tela de 1440 px sobrava um vazio de uns 440 px só à direita.
+- **Correção:** o menu (240 px) e o conteúdo (até 760 px) viraram um bloco só, centralizado, com a mesma sobra dos dois lados; o topo alinha a marca e o "?" com esse bloco. Só CSS dentro da regra de computador (`min-width: 900px`); nada muda no celular.
+- **Escopo:** não é função nova. É o mesmo critério da navegação (CA1.10, S6.1), agora dizendo como o computador deve ficar. Veio com spec e teste antes, como pede o "nada novo sem estar na spec".
+- **Franciele:** *a confirmar.*
+
 ### O que a IA errou e como corrigimos
 
 1. **Dublê diferente da função real.** Enquanto `para_horario` não existia, os testes de rota usavam um dublê com a mensagem "Início: informe um horário, como 18:00". A função real diz "Início: informe o horário como 18:30". Como nenhum teste conferia essa mensagem, a diferença passaria despercebida. Corrigido no `refactor(rotas)` (`e57e0f8`): o dublê saiu e o teste de turno inválido ganhou os casos de horário e data com as mensagens reais, conferidos por mutação.
