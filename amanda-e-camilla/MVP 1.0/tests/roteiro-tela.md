@@ -1,5 +1,7 @@
 # Roteiro manual — tela da listagem
 
+> **Aceito com ressalva.** A cobertura da interface é feita por este roteiro de testes manuais, porque ainda não há testes automatizados para a tela. O registro está em [`docs/revisao.md`](../docs/revisao.md), seção "Aceito com ressalva".
+
 O pytest não roda JavaScript, e uma ferramenta de navegador seria dependência nova (plano, seção 3.4). Por isso, os critérios abaixo são verificados à mão. Pelo `task.md` (T21), quem executa é a pessoa da dupla que **não** escreveu o código, e todas as linhas precisam passar.
 
 ## Preparação

@@ -121,6 +121,12 @@ Testes: [`tests/test_listagem.py`](../tests/test_listagem.py)
   a spec sem mudá-la (CS19 e CS22). Aceitamos. Ressalva: o pytest não roda JavaScript, então os
   critérios de tela (CS06, CS09, CS19, CS22 a CS24) não têm teste automático e são verificados
   pelo roteiro manual. A variação B teria mais testes automáticos, mas exigiria mudar a spec.
+- **Cobertura da tela só por roteiro manual** (`tests/roteiro-tela.md`). A cobertura da
+  interface é feita por um roteiro de testes manuais, executado em 17/12/2026 pela pessoa da
+  dupla que não escreveu o código (`task.md`, T21). Aceitamos com ressalva: ainda não há testes
+  automatizados para a tela, porque o pytest não roda JavaScript e uma ferramenta de navegador
+  seria uma dependência nova. O roteiro precisa ser repetido a cada mudança na tela. Quando uma
+  ferramenta de navegador for aceita, cada linha do roteiro deve virar um teste automático.
 - **Páginas que ainda não existem.** "Achados" sem login redireciona para `/entrar`, e o card de
   "Achados" leva a `/produto/<id>`, como pedem o plano e o CS09. As duas páginas são de outras
   specs e, por enquanto, respondem "Não encontrado". Aceitamos, porque construí-las sairia do

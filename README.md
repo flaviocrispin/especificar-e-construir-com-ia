@@ -153,7 +153,9 @@ E abra `http://localhost:8080/`.
 
 ### Como conferir a tela manualmente
 
-A tela (carregando, lista vazia, falha, "Tentar novamente", leitor de tela e teclado) ainda não tem teste automático. Siga o [roteiro manual](amanda-e-camilla/MVP%201.0/tests/roteiro-tela.md), que lista cada passo e o resultado esperado.
+> **Cobertura da tela aceita com ressalva.** A cobertura da interface é feita por um roteiro de testes manuais. Essa abordagem foi aceita com ressalva, porque ainda não há testes automatizados para a tela. O registro está em [`revisao.md`](amanda-e-camilla/MVP%201.0/docs/revisao.md), seção "Aceito com ressalva".
+
+A tela (carregando, lista vazia, falha, "Tentar novamente", leitor de tela e teclado) é conferida à mão. Siga o [roteiro manual](amanda-e-camilla/MVP%201.0/tests/roteiro-tela.md), que lista cada passo e o resultado esperado, e repita-o sempre que a tela mudar.
 
 ### Como abrir o protótipo
 
