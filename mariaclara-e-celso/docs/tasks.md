@@ -13,7 +13,7 @@
 
 ### Fase 1: Preparação e Modelo
 
-- [ ] **T01 — Criar estrutura inicial, `Entrega` e `FUSO`**
+- [x] **T01 — Criar estrutura inicial, `Entrega` e `FUSO`**
   - **Arquivos:** `pyproject.toml`, `prazos/__init__.py`, `prazos/modelo.py`, `prazos/datas.py`, `tests/test_modelo.py`
   - **Ação:** Escrever testes verificando que: `FUSO.utcoffset(None) == timedelta(hours=-3)`; `Entrega` aceita os campos `id`, `title`, `dueAt`, `courseName`; `type`, `url` e `done` têm padrão `None`, `None` e `False`; alterar um campo de `Entrega` lança `dataclasses.FrozenInstanceError`.
   - **Critério Red:** Rodar `python -m pytest tests/test_modelo.py -v` e confirmar falha esperada (`ModuleNotFoundError: prazos`) antes da implementação.
