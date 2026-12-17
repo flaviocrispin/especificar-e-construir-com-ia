@@ -16,6 +16,9 @@ __pycache__/
 prazos.json
 # Arquivo temporário da gravação atômica: se a gravação for interrompida, sobra com os dados reais
 prazos.json.tmp
+# Cópia do demo/roteiro.json usada na demonstração (o concluir grava nela)
+demo.json
+demo.json.tmp
 
 # Configurações pessoais do Claude Code (o settings.json da dupla vai para o Git)
 .claude/settings.local.json
