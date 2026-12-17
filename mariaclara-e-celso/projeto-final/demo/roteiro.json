@@ -1,0 +1,11 @@
+{
+  "versao": 1,
+  "entregas": [
+    {"id": 1, "courseName": "Cálculo II", "title": "Lista 3", "dueAt": "2026-12-07T23:59:00-03:00", "done": false},
+    {"id": 2, "courseName": "Física I", "title": "Relatório 1", "dueAt": "2026-12-08T09:00:00-03:00", "done": false},
+    {"id": 3, "courseName": "Português", "title": "Resumo", "dueAt": "2026-12-08T18:00:00-03:00", "done": false},
+    {"id": 4, "courseName": "Algoritmos", "title": "Seminário", "dueAt": "2026-12-12T23:59:00-03:00", "done": false},
+    {"id": 5, "courseName": "Química Geral", "title": "Lista 4", "dueAt": "2026-12-06T23:59:00-03:00", "done": true},
+    {"id": 6, "courseName": "História", "title": "Fichamento", "dueAt": "2026-12-18T23:59:00-03:00", "done": false}
+  ]
+}

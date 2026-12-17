@@ -224,7 +224,7 @@
   - **Critério Green:** `ErroDeUso`, `ParserEmPortugues.error()` e o tratamento de `EntradaInvalida` e `ArquivoIlegivel` na `main`, com `traceback.print_exc()` só com `--debug`.
   - **Commit:** `feat: mostra erros da visão em português (T18)`
 
-- [ ] **T19 — Roteiro da demonstração (objetivo O1 do PRD)**
+- [x] **T19 — Roteiro da demonstração (objetivo O1 do PRD)**
   - **Arquivos:** `demo/roteiro.json`, `tests/test_roteiro.py`
   - **Ação:** Montar o `roteiro.json` da jornada da SPEC-002 (resumo "2 atrasadas, 1 para hoje", os três grupos, uma concluída e uma fora da janela). Escrever **à mão, antes de rodar**, o gabarito da saída com `--agora "08/12/2026 10:00"`, e testar `main` contra ele.
   - **Critério Red:** o arquivo ainda não existe.
