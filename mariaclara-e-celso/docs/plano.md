@@ -201,3 +201,12 @@ Os testes da Parte 1 não mudam.
 * **Acentos no terminal do Windows:** o PowerShell 5.1 pode mostrar "Física" com caracteres trocados, dependendo da página de código. Conferir no computador da apresentação, e não só nos testes.
 * **Texto do argparse:** o CA38 depende do formato `invalid choice: '...'`. Se o Python da aula for outro, o teste mostra o problema na hora.
 * **Python no PATH:** neste computador, `python` às vezes abre a Microsoft Store. O README precisa do comando que funciona.
+
+## 6. Etapa B: Concluir
+
+* **`armazenamento.salvar(caminho, entregas)`:** grava `{"versao": 1, "entregas": [...]}` em `<nome>.tmp`, na mesma pasta, com UTF-8, `ensure_ascii=False` e `indent=2`. Depois troca o arquivo com `os.replace`. Se a gravação falhar no meio, o arquivo original continua inteiro.
+* **`operacoes.concluir(entregas, id) -> tuple[list[Entrega], Entrega]`:** é uma função pura e devolve uma lista nova (com `dataclasses.replace(e, done=True)`) e a entrega concluída. Um número inexistente (CA30) ou uma entrega já concluída (CA31) levantam `EntradaInvalida` com o texto do protótipo, e não `EntregaNaoEncontrada` como no `design.md`. Os dois casos são tratados igual pela CLI (mensagem e código 1), então uma exceção só basta.
+* **Número da entrega:** o argparse recebe `type=int`. Um número que não é número vira erro de uso, com código 2 e sem traceback.
+* **Argumento obrigatório que falta (CA38):** a `error()` reconhece `the following arguments are required: <nome>` e monta `Faltou informar <o que falta>. Exemplos no README.`. Os nomes são: `numero` → "o número da entrega", `materia` → "a matéria", `titulo` → "o título" e `data` → "a data".
+* **Opções antes ou depois do comando** (encontrado na T18): `--arquivo`, `--agora`, `--debug` e `-h` ficam num parser-pai (`parents=`), usado pelo parser principal e pelos subcomandos, com `default=argparse.SUPPRESS`. Assim, uma opção vale onde quer que seja digitada, e a de um subcomando não apaga a digitada antes dele. A `main` completa os padrões depois de ler os argumentos.
+* **Ajuda em português:** `add_help=False`, e o `-h` é declarado à mão com "mostra esta ajuda" (protótipo, seção 10). Os cabeçalhos do argparse continuam em inglês (`docs/design.md`).

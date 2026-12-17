@@ -231,6 +231,46 @@
   - **Verificação:** `python -m prazos --agora "08/12/2026 10:00" --arquivo demo/roteiro.json` no terminal, conferindo os acentos.
   - **Commit:** `test: adiciona o roteiro da demonstração com gabarito (T19)`
 
+### Etapa B: Concluir
+
+- [ ] **T20 — `armazenamento.salvar` com gravação atômica**
+  - **Arquivos:** `tests/test_armazenamento.py`, `prazos/armazenamento.py`
+  - **Ação:** Testes:
+    - `ler(salvar(...))` devolve as mesmas entregas;
+    - o arquivo gravado tem `"versao": 1`, acentos legíveis (sem `\u00e1`) e nenhum `.tmp` sobrando;
+    - um `.tmp` que sobrou de uma gravação anterior não atrapalha;
+    - se a troca (`os.replace`) falhar, o arquivo original continua com os mesmos bytes.
+  - **Critério Red:** `ImportError` de `salvar`.
+  - **Commit:** `feat: grava o arquivo de entregas sem deixá-lo pela metade (T20)`
+
+- [ ] **T21 — `operacoes.concluir` (CA29, CA30, CA31)**
+  - **Arquivos:** `tests/test_operacoes.py`, `prazos/operacoes.py`
+  - **Ação:** Testes:
+    - concluir a #3 devolve uma lista nova com a #3 `done=True`, as outras iguais e a lista original intacta (CA29);
+    - a #9 levanta `EntradaInvalida("Entrega #9 não encontrada. Veja os números na visão: python -m prazos")` (CA30);
+    - a #3 já concluída levanta `EntradaInvalida("Entrega #3 já está concluída.")` (CA31).
+  - **Critério Red:** `ModuleNotFoundError` de `prazos.operacoes`.
+  - **Commit:** `feat: conclui uma entrega pelo número (T21)`
+
+- [ ] **T22 — CLI: concluir (CA29, CA30, CA31, CA35 parte B, CA38 parte B)**
+  - **Arquivos:** `tests/test_cli.py`, `tests/test_roteiro.py`, `prazos/cli.py`
+  - **Ação:** Testes com `main`:
+    - `concluir 3` mostra "Entrega #3 concluída: [Cálculo II] Lista 3", com código 0, e o arquivo passa a ter a #3 com `done: true` (CA29);
+    - `concluir 9` e `concluir 3` (de novo) mostram as mensagens do CA30 e do CA31 no stderr, com código 1 e o arquivo com os mesmos bytes;
+    - um arquivo corrompido não é alterado (CA35 parte B);
+    - `concluir` sem número mostra "Faltou informar o número da entrega. Exemplos no README.", com código 2 (CA38 parte B);
+    - jornada da SPEC-002, passos 2 e 3: numa cópia do roteiro, `concluir 1` seguido da visão dá o segundo gabarito da T19.
+  - **Critério Red:** a mensagem "ainda não está disponível" da T18.
+  - **Commit:** `feat: conclui entregas pelo terminal (T22)`
+
+- [ ] **T23 — Opções em qualquer posição e ajuda em português (encontrado na T18)**
+  - **Arquivos:** `tests/test_cli.py`, `prazos/cli.py`
+  - **Ação:** Testes:
+    - `concluir 3 --arquivo X --agora "..."` funciona igual a `--arquivo X --agora "..." concluir 3`;
+    - `--help` e `concluir --help` mostram "mostra esta ajuda", e não "show this help message".
+  - **Critério Red:** "Não entendi o comando" e o texto em inglês.
+  - **Commit:** `fix: aceita opções depois do comando e mostra a ajuda em português (T23)`
+
 ## Matriz de Rastreabilidade da Etapa A (critério -> tarefa)
 
 | Critério | Tarefa |
