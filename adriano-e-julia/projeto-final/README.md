@@ -10,6 +10,8 @@ No ar, só com dados fictícios: https://bid-shield-cotacoes.vercel.app
 
 Roda em menos de 5 minutos, sem conta em nenhum serviço e sem chaves. Precisa do Node.js 20.9 ou mais novo.
 
+Todos os comandos deste README rodam dentro da pasta do projeto, `adriano-e-julia/projeto-final/`, onde fica o `package.json`. Na raiz do repositório, o `npm` não encontra os scripts.
+
 1. Instale as dependências:
    ```bash
    npm install
@@ -53,7 +55,7 @@ Os testes do motor de regras precisam do Python 3.12 ou mais novo:
 
 ```bash
 python3 -m venv .venv && .venv/bin/pip install -r requirements-dev.txt
-.venv/bin/python -m pytest -q
+.venv/bin/python -m pytest      # já roda em modo resumido; -q a mais esconde a contagem
 ```
 
 Os testes de integração (RLS, ações reais e encerramento) rodam contra um Supabase local no Docker:

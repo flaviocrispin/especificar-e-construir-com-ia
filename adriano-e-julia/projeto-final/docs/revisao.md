@@ -98,7 +98,7 @@ Conferido item a item em 16/12/2026:
 ## Evidência
 
 ```
-$ .venv/bin/python -m pytest -q
+$ .venv/bin/python -m pytest
 152 passed in 1.69s
 
 $ npm test            # servidor + telas

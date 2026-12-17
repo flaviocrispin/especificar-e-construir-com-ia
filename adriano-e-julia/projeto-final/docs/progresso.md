@@ -93,6 +93,13 @@ Status possíveis: `pendente`, `em andamento`, `validada`.
 
 ## Registro: backend (Adriano)
 
+### 2026-12-17 · Correção · Cliente do Supabase fora da pré-renderização de validação
+- **Quem:** Adriano com Claude Code
+- **O que mudou:** no `npm run dev`, a validação de navegação instantânea do Next 16.3 pré-renderiza as telas. O cliente do Supabase lia o relógio ao conferir a sessão, e as consultas interrompidas viravam `acao_falhou` (visto em "Nova cotação"). `clienteDoUsuario` passou a chamar `await io()` antes de abrir o cliente. O README diz em que pasta rodar os comandos e tira o `-q` que escondia a contagem do `pytest`.
+- **Arquivos principais:** `lib/servidor/supabase.ts`, `tests/servidor/cliente-io.test.ts`, `README.md`, `docs/revisao.md`
+- **Testes:** `npm test` → 204 passed, 1 skipped; `npm run test:integracao` → 102 passed; build sem erros. No `next dev` contra o Supabase local, "Nova cotação" carregou sem `Date.now` nem `acao_falhou` no log.
+- **Impacto na outra trilha:** nenhum. O `analise_falhou: fetch failed` no modo real local só indica o motor local desligado.
+
 ### 2026-12-16 · Feedback da aula 07 · Spec autossuficiente e constituição com 5 princípios
 - **Quem:** Adriano com Claude Code, conferido por um revisor independente contra o PRD e o código
 - **O que mudou:**
