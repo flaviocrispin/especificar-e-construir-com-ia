@@ -9,6 +9,7 @@ Protótipo navegável feito a partir do [`prd.md`](../prd.md) e do [`design.md`]
 | Arquivo | O que é |
 |---|---|
 | `Main.dc.html` | Código-fonte da tela no Claude Design (2 telas; busca e score iguais aos do código, com a lista de 30 empresas) |
+| `Redesenho.dc.html` | Redesenho da tela de ranking para o teste de usabilidade: filtros na lateral com contagem por opção, comparação lado a lado, dossiê e cenários de simulação (IA indisponível, APIs instáveis, rede lenta, busca sem resultados). Usa o mesmo bloco de lógica e a mesma lista do `Main.dc.html` |
 | `AltA-score-parcial.dc.html`, `AltB-score-proporcional.dc.html` | Pranchetas com as duas alternativas da pergunta em aberto 4 (ver abaixo) |
 | `canvas.json` | Configuração do canvas no Claude Design (pranchetas, título e nota de decisão) |
 | `prototipo.html` | HTML exportado do Claude Design em 16/12/2026 (Share › Export), com a correção da busca aplicada. Abre direto no navegador e traz só a tela navegável; as pranchetas de alternativas ficam no link do Claude Design |
@@ -32,6 +33,20 @@ A busca e o score do protótipo ficam entre os marcadores `/* LOGICA-INICIO */` 
 
 - `tests/prototipo/busca.test.mjs` (Node.js, `node --test tests/prototipo`): ranking, relaxamento com avisos, comparação tolerante, desempate e uma varredura de mais de 4 mil combinações da tela, nenhuma vazia;
 - `tests/test_prototipo.py` (pytest): a base do protótipo é a lista do código, e a busca em JavaScript dá o mesmo resultado da busca em Python (ranking, scores, faixas, avisos) em mais de 11 mil combinações de filtros. Sem Node.js, o segundo teste é pulado.
+
+## Redesenho para o teste de usabilidade
+
+O `Redesenho.dc.html` (prancheta "Ranking com filtros" no Claude Design) tem visual e cenários próprios, mas copia o bloco `LOGICA-INICIO`…`LOGICA-FIM` do `Main.dc.html` sem mudanças:
+
+- região, UF, município, segmento ou CNAE e porte passam pela mesma busca do código. Se nada atende exatamente, a tela mostra o aviso "a busca ajustou os filtros", com os avisos da busca e os filtros usados;
+- faixa, score mínimo e situação da IA só filtram o que a busca devolveu;
+- o número ao lado de cada opção conta as empresas que atendem exatamente, sem ampliar;
+- as empresas com cadastro incompleto ficam fora do ranking, numa seção com o motivo;
+- a ordem segue a regra R7 (aderência, objetivo, capital, menor CNPJ). Enquanto a IA responde, a lista fica parada até a pessoa clicar em "Reordenar agora".
+
+`tests/prototipo/redesenho.test.mjs` roda o componente inteiro em Node.js. Ele confere que o bloco de lógica é igual ao do `Main.dc.html`, que o ranking sem filtros tem a ordem e os totais do código, e que 10.800 combinações de filtros da tela dão o mesmo resultado e os mesmos avisos da busca do código, nenhuma vazia. Também cobre os cenários de IA indisponível, o dossiê de todas as empresas e o porte.
+
+A lista do código não tem a "sugestão de abordagem" da IA, então o dossiê do redesenho só mostra justificativa e alertas.
 
 ## O que a busca padrão mostra
 

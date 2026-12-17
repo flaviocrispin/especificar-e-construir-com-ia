@@ -35,7 +35,7 @@ Pré-requisitos: Git e Python 3.10 ou mais recente. No Windows, o comando `py` v
 ```powershell
 py -m pytest -q        # resumo: 152 passed (cerca de 20 s)
 py -m pytest -v        # um teste por linha
-node --test tests/prototipo   # busca do protótipo: 12 testes
+node --test tests/prototipo   # busca do protótipo e do redesenho: 19 testes
 ```
 O `tests/test_prototipo.py` executa a busca do protótipo com o Node.js e compara com a do código. Sem Node.js instalado (`winget install OpenJS.NodeJS.LTS`), esse teste é pulado e o resumo mostra `151 passed, 1 skipped`.
 
@@ -113,7 +113,7 @@ py -m radar --data-referencia AAAA-MM-DD
 | `radar/dados_prospects.py` | `EMPRESAS_DEMO`: 30 empresas fictícias, cobrindo as 5 macrorregiões, 15 UFs, os 12 segmentos e os 3 portes |
 | `radar/__main__.py` | Demonstração no terminal |
 | `tests/` | `test_regras.py`, `test_score.py`, `test_busca.py`, `test_dados_prospects.py`, `test_cli.py`, `test_prototipo.py` (protótipo = código) |
-| `tests/prototipo/` | Testes em JavaScript (`node --test`) da busca do protótipo, e o carregador que extrai a lógica do `Main.dc.html` |
+| `tests/prototipo/` | Testes em JavaScript (`node --test`) da busca do protótipo e do redesenho (`Redesenho.dc.html`), e o carregador que extrai a lógica do `Main.dc.html` |
 
 ## Por que funciona assim (explicação)
 
