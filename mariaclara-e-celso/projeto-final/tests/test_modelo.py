@@ -4,7 +4,7 @@ from datetime import datetime, timedelta
 import pytest
 
 from prazos.datas import FUSO
-from prazos.modelo import Entrega
+from prazos.modelo import Entrega, chave_texto
 
 
 def test_fuso_e_utc_menos_3():
@@ -35,3 +35,17 @@ def test_entrega_e_imutavel():
 
     with pytest.raises(dataclasses.FrozenInstanceError):
         e.done = True
+
+
+@pytest.mark.parametrize(
+    ("texto", "esperado"),
+    [
+        ("Cálculo II", "calculo ii"),
+        ("  Física I ", "fisica i"),
+        ("CÁLCULO II", "calculo ii"),
+        ("Análise e Projeto de Algoritmos", "analise e projeto de algoritmos"),
+        ("", ""),
+    ],
+)
+def test_chave_texto_ignora_acento_caixa_e_espacos_nas_pontas(texto, esperado):
+    assert chave_texto(texto) == esperado

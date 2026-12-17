@@ -21,7 +21,7 @@
   - **Verificação:** `python -m pytest tests/test_modelo.py -v`
   - **Commit:** `Cria modelo Entrega e fuso UTC-3 com testes`
 
-- [ ] **T02 — Implementar `chave_texto` (normalização para ordenação)**
+- [x] **T02 — Implementar `chave_texto` (normalização para ordenação)**
   - **Arquivos:** `tests/test_modelo.py`, `prazos/modelo.py`
   - **Ação:** Adicionar casos parametrizados: `"Cálculo II" -> "calculo ii"`, `"  Física I " -> "fisica i"`, `"CÁLCULO II" -> "calculo ii"`, `"Análise e Projeto de Algoritmos" -> "analise e projeto de algoritmos"`, `"" -> ""`.
   - **Critério Red:** Confirmar falha (`ImportError` de `chave_texto`).
