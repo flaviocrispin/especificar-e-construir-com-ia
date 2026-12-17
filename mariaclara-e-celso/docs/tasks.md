@@ -89,7 +89,7 @@
 
 ### Fase 4: Resumo e Tempo Relativo
 
-- [ ] **T08 — Implementar o resumo (CA11 e CA27)**
+- [x] **T08 — Implementar o resumo (CA11 e CA27)**
   - **Arquivos:** `tests/test_agrupamento.py`, `prazos/agrupamento.py`
   - **Ação:** Adicionar casos parametrizados `(qtd_atrasadas, qtd_hoje) -> resumo`: `(2, 1) -> "2 atrasadas, 1 para hoje"` (CA11, com 3 entregas extras nos próximos dias que **não** entram na conta), `(1, 0) -> "1 atrasada, 0 para hoje"` (CA27, com a #1 concluída e a #2 pendente), `(0, 0) -> "0 atrasadas, 0 para hoje"`, `(0, 3) -> "0 atrasadas, 3 para hoje"`, `(1, 1) -> "1 atrasada, 1 para hoje"`.
   - **Critério Red:** Confirmar falha (o resumo ainda é o texto fixo da T03).

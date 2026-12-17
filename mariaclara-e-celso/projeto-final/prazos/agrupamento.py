@@ -38,8 +38,14 @@ def agrupar(entregas: list[Entrega], agora: datetime) -> Visao:
         atrasadas=_ordenar(atrasadas),
         hoje=_ordenar(hoje),
         proximos=_ordenar(proximos),
-        resumo="0 atrasadas, 0 para hoje",
+        resumo=_resumo(len(atrasadas), len(hoje)),
     )
+
+
+def _resumo(qtd_atrasadas: int, qtd_hoje: int) -> str:
+    """Ex.: "2 atrasadas, 1 para hoje". Singular só para 1; "para hoje" não varia."""
+    atrasadas = "atrasada" if qtd_atrasadas == 1 else "atrasadas"
+    return f"{qtd_atrasadas} {atrasadas}, {qtd_hoje} para hoje"
 
 
 def _ordenar(grupo: list[Entrega]) -> list[Entrega]:

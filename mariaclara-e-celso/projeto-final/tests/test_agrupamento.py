@@ -215,3 +215,42 @@ def test_mesmo_prazo_ordena_materia_sem_acento_e_sem_caixa():
     visao = agrupar([calculo, algebra], AGORA)
 
     assert visao.proximos == [algebra, calculo]
+
+
+def _lista(qtd_atrasadas, qtd_hoje, qtd_proximos):
+    """Monta entregas pendentes: atrasadas em 07/12, de hoje às 18:00 e próximas em 12/12."""
+    entregas = []
+    for _ in range(qtd_atrasadas):
+        entregas.append(entrega(len(entregas) + 1, "Física I", "Lista", date(2026, 12, 7)))
+    for _ in range(qtd_hoje):
+        entregas.append(
+            entrega(len(entregas) + 1, "Português", "Resumo", date(2026, 12, 8), time(18, 0))
+        )
+    for _ in range(qtd_proximos):
+        entregas.append(entrega(len(entregas) + 1, "Algoritmos", "Lista", date(2026, 12, 12)))
+    return entregas
+
+
+@pytest.mark.parametrize(
+    ("qtd_atrasadas", "qtd_hoje", "qtd_proximos", "esperado"),
+    [
+        pytest.param(2, 1, 3, "2 atrasadas, 1 para hoje", id="ca11_proximos_nao_contam"),
+        pytest.param(0, 0, 0, "0 atrasadas, 0 para hoje", id="nada_pendente"),
+        pytest.param(0, 3, 0, "0 atrasadas, 3 para hoje", id="so_hoje"),
+        pytest.param(1, 1, 0, "1 atrasada, 1 para hoje", id="singular_so_para_1"),
+    ],
+)
+def test_ca11_resumo_conta_atrasadas_e_hoje(qtd_atrasadas, qtd_hoje, qtd_proximos, esperado):
+    visao = agrupar(_lista(qtd_atrasadas, qtd_hoje, qtd_proximos), AGORA)
+
+    assert visao.resumo == esperado
+
+
+def test_ca27_concluida_nao_entra_no_resumo():
+    concluida = entrega(1, "Cálculo II", "Lista 3", date(2026, 12, 7), done=True)
+    pendente = entrega(2, "Física I", "Relatório", date(2026, 12, 7))
+
+    visao = agrupar([concluida, pendente], AGORA)
+
+    assert visao.atrasadas == [pendente]
+    assert visao.resumo == "1 atrasada, 0 para hoje"
