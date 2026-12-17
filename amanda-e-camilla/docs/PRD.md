@@ -67,7 +67,7 @@ Cada item deste documento está em uma destas situações:
 | 2      | Publicação de anúncios                         | US03                         | RF-ANU-01, 04, 05, 10 e 12                  | Textos sobre frete (US15)                                             |
 | 3      | Publicação para venda ou doação                | US04, US05                   | RF-ANU-01, 02 e 03 (parcial)                | Textos sobre frete (US15)                                             |
 | 4      | Meus anúncios                                  | US14, US06, US07, US08       | RF-ANU-06 a 09                              | Perguntas sobre os anúncios (US30)                                    |
-| 5      | Listagem de produtos                           | US09                         | RF-DES-01, 02 e 13                          | Ordenação (US31) e sugestões (US18)                                   |
+| 5      | Listagem de produtos                           | US09                         | RF-DES-02 e 13                              | Vitrine pública para visitantes (RF-DES-01, RN45), ordenação (US31) e sugestões (US18) |
 | 6      | Busca                                          | US10                         | RF-DES-03 e 05                              | —                                                                     |
 | 7      | Filtros                                        | US11                         | RF-DES-04 e 05                              | Combinação com a ordenação (US31)                                     |
 | 8      | Detalhes dos produtos                          | US12                         | RF-DES-06 (parcial), RF-COM-03 (parcial)    | Frete, carrinho, pedido de doação e perguntas                         |
@@ -190,7 +190,7 @@ No MVP, o interessado busca, filtra, vê detalhes, salva favoritos e consulta a 
 **Listagem e acesso no MVP**
 
 - RN44 — *(nova no PRD_v1.0)* No MVP, a listagem aparece sempre da publicação mais recente para a mais antiga, sem opção de mudar a ordem.
-- RN45 — *(nova no PRD_v1.0)* Visitantes veem somente a vitrine "Achados da semana", com filtro por categoria. A busca, os demais filtros e o detalhe do produto exigem login.
+- RN45 — *(nova no PRD_v1.0; Fase 2 desde a revisão de 17/12/2026)* Visitantes veem somente a vitrine "Achados da semana", com filtro por categoria. A busca, os demais filtros e o detalhe do produto exigem login. No MVP, sem login não há listagem: a pessoa é levada para o login.
 
 ### 5.3 Fase de cada premissa e regra
 
@@ -220,7 +220,7 @@ O texto das premissas e regras vindas da v2.1 não mudou. As regras RN43 a RN45 
 | RN41, RN42                   | Fase 2         | Ordenação e distância. No MVP, a listagem usa a ordem fixa da RN44.                                         |
 | RN43                         | MVP            | Localização informada no formulário de anúncio.                                                                  |
 | RN44                         | MVP            | Ordem fixa. Na Fase 2, passa a valer a RN41, com "Relevância" como padrão.                                       |
-| RN45                         | MVP            | Acesso de visitantes.                                                                                            |
+| RN45                         | Fase 2         | Vitrine pública para visitantes (revisão de 17/12/2026). No MVP, sem login não há listagem.                       |
 
 ---
 
@@ -425,15 +425,16 @@ Como visitante ou usuário, quero ver os produtos disponíveis, para encontrar i
 
 **Critérios de aceitação:**
 
-- **Dado que** acesso a página inicial sem login, **então** vejo a seção "Achados da semana" com cards de produtos e posso filtrar por categoria.
+- **Dado que** acesso a página inicial sem login, **então** vejo a seção "Achados da semana" com cards de produtos e posso filtrar por categoria. **[Fase 2: vitrine pública, desde a revisão de 17/12/2026]**
 - **Dado que** estou autenticado, **então** a página "Achados" mostra a listagem completa com busca, filtros e ordenação. **[Fase 2: ordenação]**
 - Enquanto a listagem carrega, vejo "Carregando produtos..." com cards de esqueleto no lugar dos produtos.
 - Cada card mostra foto, nome, preço (ou "Doação"), preço anterior riscado quando houver redução, condição (etiqueta no canto inferior direito da foto) e localização.
 - Apenas anúncios disponíveis aparecem.
 - *(novo no PRD_v1.0)* No MVP, os produtos de "Achados" aparecem do mais recente para o mais antigo (RN44).
 - *(novo no PRD_v1.0)* Sem login, não é possível usar a busca nem abrir o detalhe de um produto (RN45).
-- *(novo no PRD_v1.0)* A vitrine "Achados da semana" mostra os 8 produtos disponíveis mais recentes, de qualquer data. A categoria filtra todos os produtos disponíveis antes desse limite.
-- *(novo no PRD_v1.0)* Sem produtos disponíveis (ou sem produtos na categoria escolhida na vitrine), vejo "Ainda não há produtos por aqui.".
+- *(revisão de 17/12/2026)* No MVP, sem login não há listagem: a página inicial e "Achados" levam para o login. "Achados" é a página principal de quem entrou.
+- *(novo no PRD_v1.0)* A vitrine "Achados da semana" mostra os 8 produtos disponíveis mais recentes, de qualquer data. A categoria filtra todos os produtos disponíveis antes desse limite. **[Fase 2]**
+- *(novo no PRD_v1.0)* Sem produtos disponíveis, vejo "Ainda não há produtos por aqui.". *(Na revisão de 17/12/2026, saiu "ou sem produtos na categoria escolhida na vitrine": a vitrine foi para a Fase 2, e uma categoria sem produtos em "Achados" mostra o estado vazio dos filtros, RF-DES-05.)*
 - *(novo no PRD_v1.0)* Se a lista não carregar, vejo "Não foi possível carregar os produtos." e o botão "Tentar novamente", que carrega a lista sem recarregar a página.
 
 #### US10 — Busca de produtos
@@ -787,7 +788,7 @@ Como usuário, quero excluir minha conta, para deixar de usar a plataforma.
 
 | **ID**    | **Requisito**                                                                                         | **US** | **Protótipo** | **Fase** |
 | --------- | ----------------------------------------------------------------------------------------------------- | ------ | ------------- | --- |
-| RF-DES-01 | Exibir a vitrine "Achados da semana" na página inicial pública, com filtro por categoria.             | US09   | Sim           | MVP |
+| RF-DES-01 | Exibir a vitrine "Achados da semana" na página inicial pública, com filtro por categoria.             | US09   | Sim           | Fase 2 |
 | RF-DES-02 | Exibir a listagem "Achados" para usuários autenticados, somente com anúncios disponíveis.             | US09   | Sim           | MVP |
 | RF-DES-03 | Buscar por termo no nome e na descrição e exibir a quantidade de resultados.                          | US10   | Sim           | MVP |
 | RF-DES-04 | Filtrar por categoria, condição e modalidade em um menu lateral, aplicado pelo botão "Aplicar filtros". | US11   | Sim           | MVP |
@@ -914,6 +915,7 @@ Estar fora do MVP não é o mesmo que estar fora do escopo. A seção 10.1 lista
 | Frete calculado pela distância                            | US15                   | RF-ANU-03 (aviso), RF-PED-12                   |
 | Ordenação e distância nos cards                           | US31                   | RF-DES-10, RF-DES-11, RF-DES-12 (ordenação)    |
 | Sugeridos pra você                                        | US18                   | RF-DES-09                                      |
+| Vitrine pública para visitantes (desde 17/12/2026)        | US09 (parcial)         | RF-DES-01, RN45                                |
 | Perguntas públicas e perguntas pendentes do anunciante    | US13, US30             | RF-COM-01, RF-COM-02, RF-ANU-11                |
 | Carrinho e escolha entre entrega e retirada               | US19, US20             | RF-PED-01 a 03                                 |
 | Finalização do pedido e pagamento simulado                | US21, US22             | RF-PED-04 a 07, RF-PED-10                      |
@@ -976,7 +978,7 @@ As decisões já tomadas continuam válidas. Quando tratam de itens da Fase 2, s
 | Q38    | De onde vêm os pedidos da lista no MVP?                              | **PRD_v1.0:** de pedidos de exemplo já cadastrados. A criação de pedidos (US19 a US23) fica para a Fase 2.   | Decisão da equipe    |
 | Q39    | Haverá contato entre interessado e anunciante no MVP?                | **PRD_v1.0:** não. Perguntas públicas, chat e avisos ficam para a Fase 2.                                    | Decisão da equipe    |
 | Q31    | Haverá recuperação de senha?                                         | **PRD_v1.0:** sim, na Fase 2. No MVP, o link "Esqueci minha senha" não aparece.                              | Decisão da equipe    |
-| Q33    | Visitantes podem abrir o detalhe e usar a busca sem login?           | **PRD_v1.0:** não. Sem login, só a vitrine pública com filtro por categoria (RN45).                          | Decisão da equipe    |
+| Q33    | Visitantes podem abrir o detalhe e usar a busca sem login?           | **PRD_v1.0:** não. Sem login, só a vitrine pública com filtro por categoria (RN45). **Revisão de 17/12/2026:** a vitrine foi para a Fase 2; no MVP, sem login não há listagem.                          | Decisão da equipe    |
 
 ### 11.2 Parcialmente resolvidas
 
@@ -1023,14 +1025,14 @@ Há dois protótipos, os dois produzidos no Claude Design. Os caminhos partem da
 
 | **Protótipo**          | **Pasta**              | **Para quê**                                                                                                                                  |
 | ---------------------- | ---------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
-| **MVP 1.0** (este PRD) | `prototipo/`   | Só as telas do MVP: é o que será construído e avaliado. `html/desapega-ai-prototipo-mvp1.html` abre como um app, da página inicial até Meus pedidos, sem passar por nenhuma tela da Fase 2. A seção "Imperdíveis" (US17), que entrou no MVP na revisão de 17/12/2026, não está nele: está no protótipo completo. |
+| **MVP 1.0** (este PRD) | `prototipo/`   | Só as telas do MVP: é o que será construído e avaliado. `html/desapega-ai-prototipo-mvp1.html` abre como um app, da página inicial até Meus pedidos, sem passar por nenhuma tela da Fase 2, com uma exceção: a vitrine "Achados da semana" da página inicial (Fluxo 1), que foi para a Fase 2 na revisão de 17/12/2026 e ficou no protótipo como visão. A seção "Imperdíveis" (US17), que entrou no MVP na revisão de 17/12/2026, não está nele: está no protótipo completo. |
 | Completo (visão)       | `MVP 2.0/prototipo/`, só no histórico do git (até o commit `1a6935f`) | Todas as telas, das duas fases: é a visão do produto. O que fica para o MVP 2.0 está descrito no PRD 2.0. Abre em `html/desapega-ai-prototipo.html`. |
 
 Pranchetas do protótipo do MVP 1.0:
 
 | **Prancheta**                                    | **Arquivo**                 | **Conteúdo**                                                                                                              |
 | ------------------------------------------------ | --------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
-| Fluxo 1 — Início, entrar e criar conta           | `artefatos/Main.dc.html`    | Página inicial pública com a vitrine "Achados da semana" (até 8 produtos e filtro por categoria), login e cadastro.     |
+| Fluxo 1 — Início, entrar e criar conta           | `artefatos/Main.dc.html`    | Página inicial pública com a vitrine "Achados da semana" (até 8 produtos e filtro por categoria; **Fase 2** desde 17/12/2026, fica como visão), login e cadastro.     |
 | Fluxo 2 — Login, achados, favoritos e pedidos    | `artefatos/Fluxo2.dc.html`  | Achados (carregamento, busca e filtros), detalhe do produto sem negociação, favoritos e Meus pedidos com 3 pedidos de exemplo. |
 | Fluxo 3 — Meus anúncios e novo anúncio           | `artefatos/Fluxo3.dc.html`  | Meus anúncios, novo anúncio com "Bairro e cidade" (RN43), edição, confirmação, erro ao publicar, disponibilidade e exclusão. |
 | Achados — página principal logada                | `artefatos/Achados.dc.html` | Mesma lógica do Fluxo 2, aberta direto em "Achados".                                                                      |
@@ -1069,7 +1071,7 @@ As telas citadas são as do protótipo completo (`MVP 2.0/prototipo/`, só no hi
 | Recuperação de senha                       | Fluxo 2 — link "Esqueci minha senha"        | US02         | RF-CON-10                        | Ausente                   | Fase 2 |
 | Sair                                       | Menu do avatar                              | US29         | RF-CON-04                        | Presente                  | Fase 2 |
 | Menu do topo                               | Todos os fluxos logados                     | US33         | RF-CON-09                        | Presente                  | MVP (parcial) |
-| Vitrine pública com categorias             | Fluxo 1 — Achados da semana                 | US09         | RF-DES-01                        | Presente                  | MVP |
+| Vitrine pública com categorias             | Fluxo 1 — Achados da semana                 | US09         | RF-DES-01                        | Presente                  | Fase 2 |
 | Listagem logada e carregamento             | Fluxo 2 — Achados                           | US09         | RF-DES-02, RF-DES-13             | Presente                  | MVP (parcial) |
 | Busca                                      | Fluxo 2 — Achados                           | US10         | RF-DES-03, RF-DES-05             | Presente                  | MVP |
 | Filtros em menu lateral                    | Fluxo 2 — Filtros                           | US11         | RF-DES-04                        | Presente                  | MVP (parcial) |
@@ -1129,6 +1131,7 @@ As telas citadas são as do protótipo completo (`MVP 2.0/prototipo/`, só no hi
   - **Ordem da listagem no MVP:** mais recentes primeiro (RN44). A Q27 passa a afetar só a Fase 2.
   - **Visitantes:** sem login, só a vitrine pública (RN45). Q33 resolvida.
   - **Recuperação de senha:** na Fase 2 (RF-CON-10). Q31 resolvida.
-  - **Listagem:** vitrine com os 8 mais recentes, mensagens de lista vazia e de falha ao carregar (US09), vindas da spec da listagem. Localização do anunciante no detalhe vem do anúncio (US12, RN38).
+  - **Listagem:** mensagens de lista vazia e de falha ao carregar (US09), vindas da spec da listagem. Localização do anunciante no detalhe vem do anúncio (US12, RN38).
   - **Protótipo:** protótipo próprio do MVP 1.0, só com as telas do MVP. O protótipo completo passou para `MVP 2.0/prototipo/` (seção 12.1).
 - **PRD_v1.0, revisão de 17/12/2026:** a US17 ("Imperdíveis", RF-DES-08) passa da Fase 2 para o MVP, dentro da funcionalidade 9 (Favoritos), por decisão da dupla. O feedback da Aula 04 permite incluir no máximo uma história da Fase 2. A US18 ("Sugeridos pra você") continua na Fase 2. Passam a ser 17 histórias no MVP e 17 só na Fase 2.
+- **PRD_v1.0, revisão de 17/12/2026 (listagem só com login):** a vitrine pública "Achados da semana" (primeiro critério e vitrine de 8 da US09, RF-DES-01 e RN45) passa para a Fase 2, por decisão da dupla. No MVP, sem login não há listagem: a página inicial e "Achados" levam para o login. O filtro por categoria passa a ficar em "Achados", no botão "Filtros" (grupo "Tipo" da US11). Seções 2.2, 5.2, 5.3, 6.3, 7.3, 10.1, 12.1, Q33 e 13 atualizadas. No protótipo do MVP 1.0, a vitrine do Fluxo 1 fica como visão da Fase 2, sem mudar o protótipo. O número de histórias não muda.

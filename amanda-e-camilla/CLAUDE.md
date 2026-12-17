@@ -2,16 +2,23 @@
 
 **Escopo do laboratório: somente a listagem de produtos.** O restante do MVP 1.0 e todo o MVP 2.0 são visão futura. Não implemente nada deles, exceto como prévia visual, sem funcionamento, com os textos da seção "Textos da prévia visual".
 
+Como a listagem funciona ([spec](docs/spec.md)):
+
+- **"Achados" é a página principal de quem fez login:** todos os produtos disponíveis, do mais recente para o mais antigo, sem limite.
+- **Filtro por categoria no botão "Filtros":** menu lateral só com o grupo "Tipo" (US11), uma categoria por vez, aplicada por "Aplicar filtros".
+- **Sem login, não há listagem:** a página inicial e "Achados" levam para o login (INV-10). A vitrine pública "Achados da semana" é da Fase 2 (PRD).
+- **Login simulado:** o login é de outra spec. No MVP, a aplicação considera a pessoa logada; `--sem-login` mostra o comportamento sem login.
+
 ## Leia antes de gerar código
 
 Em caso de conflito, vale o documento que vem primeiro:
 
 1. [Constituição](docs/constituicao.md): os cinco princípios.
-2. [PRD_v1.0](docs/PRD_v1.0.md): o que o produto faz e em qual fase.
+2. [PRD_v1.0](docs/PRD.md): o que o produto faz e em qual fase.
 3. [Spec da listagem](docs/spec.md): o quê e o porquê.
 4. [Plano](docs/plano.md) e [tarefas](docs/task.md): como construir a listagem, inclusive a stack.
-5. [TechDesign 1.0](docs/TechDesign_1.0.md): invariantes, padrões de código, testes, erros, logs, segurança e stack da visão.
-6. [Protótipo do MVP 1.0](prototipo/html/desapega-ai-prototipo-mvp1.html): referência visual e de textos.
+5. [TechDesign 1.0](docs/TechDesign.md): invariantes, padrões de código, testes, erros, logs, segurança e stack da visão.
+6. [Protótipo do MVP 1.0](prototipo/html/desapega-ai-prototipo-mvp1.html): referência visual e de textos. A vitrine "Achados da semana" do Fluxo 1 é da Fase 2 (PRD, seção 12.1) e NÃO DEVE ser implementada.
 
 Se a Constituição contradisser o PRD_v1.0, o trabalho no ponto em conflito DEVE parar até que a equipe corrija um dos dois. Ninguém DEVE resolver o conflito por conta própria no código.
 
@@ -19,16 +26,7 @@ O PRD v2.1 e o PRD 2.0 (os dois só no histórico do git; o PRD 2.0 até o commi
 
 ## Textos da prévia visual
 
-A tela da listagem mostra partes de outras specs só como visual, sem funcionamento ([spec, seção 5.1](docs/spec.md)). Os textos abaixo são os únicos permitidos nessa prévia. Eles vêm dos protótipos e NÃO DEVEM ganhar comportamento sem a spec da funcionalidade. Texto novo na prévia DEVE entrar nesta lista antes de ir para o código.
-
-**Página inicial (vitrine), do protótipo do MVP 1.0 (`Main`):**
-
-| Texto | Onde aparece |
-|---|---|
-| "Venda e doação de usados" | Legenda acima do título |
-| "Vende, doa, acha. Desapega aí!" | Título |
-| "Anuncie o que parou de usar e encontre achados perto de você — por um preço camarada ou de graça." | Texto de abertura |
-| "Ver achados" | Botão que desce até a vitrine |
+A tela da listagem mostra partes de outras specs só como visual, sem funcionamento ([spec, seção 5.1](docs/spec.md)). Os textos abaixo são os únicos permitidos nessa prévia. Eles vêm dos protótipos e NÃO DEVEM ganhar comportamento sem a spec da funcionalidade. Texto novo na prévia DEVE entrar nesta lista antes de ir para o código. As tabelas também listam os textos da página que já funcionam (coluna "Funciona?"), para que a tela inteira fique num só lugar.
 
 **Página "Achados", do protótipo do MVP 1.0 (Fluxo 2):**
 
@@ -39,7 +37,11 @@ A tela da listagem mostra partes de outras specs só como visual, sem funcioname
 | "Menu da conta" e "Minha conta" | Botão do avatar e título do menu | O menu abre; os itens não |
 | "Meus pedidos" e "Meus anúncios" | Itens do menu da conta | Não |
 | "Achados", "Tudo o que está disponível" e "Os anúncios mais recentes aparecem primeiro." | Título da lista | Sim |
-| "Busque por jaqueta, berço, livro…", "Buscar" e "Filtros" | Barra de busca | Não (US10 e US11) |
+| "Busque por jaqueta, berço, livro…" e "Buscar" | Barra de busca | Não (US10) |
+| "Filtros", "Tipo", "Tudo", "Limpar tudo", "1 resultado" ou "N resultados", "Aplicar filtros" e "Fechar filtros" | Botão "Filtros" e menu lateral | Sim, só o grupo "Tipo" (CS06, CS07 e CS09) |
+| Etiqueta da categoria, "Tirar filtro …" e "Limpar filtros" | Acima da lista | Sim (CS08 e CS10) |
+| "Nada por aqui com esses filtros" | Lista vazia com filtro | Sim (CS11) |
+| "1 produto" ou "N produtos" | Acima da lista | Sim (CS05) |
 | "Salvar nos favoritos" e "Tirar dos favoritos" | Rótulo do coração nos cards | Só muda na tela, nada é salvo (US16) |
 
 **Página "Achados", do protótipo completo (MVP 2.0, Fluxo 2, só no histórico do git), US17 (no MVP desde 17/12/2026):**

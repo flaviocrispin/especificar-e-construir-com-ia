@@ -6,10 +6,11 @@ Projeto acadêmico de **Amanda e Camilla** para o módulo **Especificar e Constr
 
 **Versão atual: MVP 1.0.** Os arquivos estão em [`amanda-e-camilla/`](amanda-e-camilla/), no branch `aluno/amanda-e-camilla`. O laboratório implementa **somente a listagem de produtos**:
 
-- **"Achados da semana"**, na página inicial: sem login, mostra os 8 produtos disponíveis mais recentes, com filtro por categoria.
-- **"Achados"**: com login, mostra todos os produtos disponíveis, do mais recente para o mais antigo. Quem fez login e abre a página inicial vai direto para cá.
+- **"Achados"**, a página principal de quem entrou na conta: mostra todos os produtos disponíveis, do mais recente para o mais antigo. A página inicial leva direto para cá.
+- **Filtro por categoria**, no botão "Filtros" de "Achados": um menu lateral com o grupo "Tipo" mostra só os produtos da categoria escolhida.
+- **Sem login, não há listagem:** a página inicial e "Achados" levam para o login. A vitrine pública "Achados da semana" é da Fase 2 no PRD.
 
-A página "Achados" também mostra, **só como visual**, partes que ainda não funcionam: favoritos, busca, filtros, menu da conta e a faixa "Imperdíveis pra você" ([saiba mais](#por-que-achados-tem-uma-prévia-visual)).
+A página "Achados" também mostra, **só como visual**, partes que ainda não funcionam: favoritos, busca, menu da conta e a faixa "Imperdíveis pra você" ([saiba mais](#por-que-achados-tem-uma-prévia-visual)).
 
 Cada card mostra foto, nome, preço ou "Doação", condição, bairro e cidade. E-mail, WhatsApp e CEP de quem anuncia nunca aparecem.
 
@@ -21,16 +22,16 @@ O README segue as quatro formas de documentação do [Diátaxis](https://diataxi
 
 | Forma          | Para quê                                        | Seção                                              |
 | -------------- | ----------------------------------------------- | -------------------------------------------------- |
-| **Tutorial**   | Aprender: do zero até ver a vitrine funcionando | [1. Tutorial](#1-tutorial-da-instalação-à-vitrine) |
+| **Tutorial**   | Aprender: do zero até ver "Achados" funcionando | [1. Tutorial](#1-tutorial-da-instalação-a-achados) |
 | **Guias**      | Resolver uma tarefa específica                  | [2. Guias](#2-guias)                               |
 | **Referência** | Consultar comandos, rotas e o arquivo JSON      | [3. Referência](#3-referência)                     |
 | **Explicação** | Entender as decisões                            | [4. Explicação](#4-explicação)                     |
 
 ---
 
-## 1. Tutorial: da instalação à vitrine
+## 1. Tutorial: da instalação a "Achados"
 
-Neste tutorial você baixa o projeto, sobe a aplicação e navega pela vitrine e pela página "Achados". Leva cerca de cinco minutos.
+Neste tutorial você baixa o projeto, sobe a aplicação, navega pela página "Achados" e filtra por categoria. Leva cerca de cinco minutos.
 
 **Você vai precisar de:** Git e Python 3.10 ou mais novo. Nenhuma biblioteca precisa ser instalada para rodar a aplicação.
 
@@ -66,9 +67,13 @@ Desapega Aí rodando em http://localhost:8000/  (Ctrl+C encerra)
 
 Abra **http://localhost:8000/** no navegador. No MVP, a aplicação considera a pessoa logada (o login é de outra funcionalidade), então a página inicial leva direto para **"Achados"**: aparecem **todos** os produtos disponíveis, do mais recente para o mais antigo, cada um com foto, nome, preço (ou "Doação"), condição e local.
 
-No topo, a faixa **"Imperdíveis pra você"** mostra os produtos que baixaram de preço, e dá para rolar pelo carrossel ou arrastar o coração da régua. A faixa, a busca, os filtros, o coração dos cards e o menu da conta são **só visuais** ([por quê](#por-que-achados-tem-uma-prévia-visual)).
+No topo, a faixa **"Imperdíveis pra você"** mostra os produtos que baixaram de preço, e dá para rolar pelo carrossel ou arrastar o coração da régua. A faixa, a busca, o coração dos cards e o menu da conta são **só visuais** ([por quê](#por-que-achados-tem-uma-prévia-visual)).
 
-### Passo 5. Veja a vitrine como visitante
+### Passo 5. Filtre por categoria
+
+Clique em **Filtros**, ao lado da busca. Abre um menu lateral com o grupo **Tipo**. Escolha **Moda**: o rodapé mostra "4 resultados", mas a lista ainda não muda. Clique em **Aplicar filtros**. Agora aparecem só os 4 produtos de Moda, com a etiqueta **Moda ×** acima da lista e o número **1** no botão "Filtros". Clique no **×** da etiqueta, ou em **Limpar filtros**, para voltar a ver tudo.
+
+### Passo 6. Veja o que acontece sem login
 
 Volte ao terminal, aperte **Ctrl+C** e suba a aplicação sem ninguém logado:
 
@@ -76,11 +81,7 @@ Volte ao terminal, aperte **Ctrl+C** e suba a aplicação sem ninguém logado:
 python3 -m desapega.web --sem-login
 ```
 
-Abra **http://localhost:8000/** de novo. Agora você está na vitrine **"Achados da semana"**, com os 8 produtos disponíveis mais recentes. Se tentar abrir `/achados`, o navegador é levado para o login (CS08).
-
-### Passo 6. Filtre por categoria
-
-Na vitrine, clique em uma categoria, por exemplo **Livros**. Aparecem só os produtos dessa categoria, mesmo que sejam mais antigos que os 8 da vitrine completa. Clique em **Tudo** para voltar.
+Abra **http://localhost:8000/** de novo. O navegador vai para `/entrar`, a página de login, que é de outra funcionalidade e ainda responde "Não encontrado". Sem login, não há lista de produtos (CS02).
 
 ### Passo 7. Encerre
 
@@ -110,7 +111,7 @@ Com o ambiente ativo, rode:
 python -m pytest -q
 ```
 
-O resultado esperado é `19 passed`. São 12 testes; alguns rodam com vários valores, por isso o pytest conta 19 casos. Para ver o nome de cada caso, use `python -m pytest -v`.
+O resultado esperado é `17 passed`. São 10 testes; alguns rodam com vários valores, por isso o pytest conta 17 casos. Para ver o nome de cada caso, use `python -m pytest -v`.
 
 Nas próximas vezes, basta ativar o ambiente (`source .venv/bin/activate`) e rodar o pytest. O que cada teste verifica está na [referência dos testes](#testes-automáticos).
 
@@ -129,7 +130,7 @@ Os produtos mostrados vêm de [`dados/anuncios.json`](amanda-e-camilla/dados/anu
 
 Para **remover** um produto da listagem sem apagá-lo, troque `"disponivel": true` por `false`.
 
-Para **trocar uma foto**, coloque a imagem em `dados/fotos/` e aponte o campo `fotos` para ela, por exemplo `["fotos/minha-foto.svg"]`.
+Para **trocar uma foto**, coloque a imagem em `dados/fotos/` e aponte o campo `fotos` para ela, por exemplo `["fotos/minha-foto.jpg"]`.
 
 Se o arquivo ficar com algum erro (vírgula faltando, campo ausente, data inválida), a página mostra "Não foi possível carregar os produtos." e o detalhe aparece no terminal. Corrija o arquivo e clique em **Tentar novamente**.
 
@@ -139,13 +140,13 @@ Se o arquivo ficar com algum erro (vírgula faltando, campo ausente, data invál
 python3 -m desapega.web --dados tests/dados/vazio.json
 ```
 
-### Como ver o site como visitante
+### Como ver o site sem login
 
 ```bash
 python3 -m desapega.web --sem-login
 ```
 
-A página inicial mostra a vitrine "Achados da semana". `/achados` redireciona para o login e `/api/achados` responde `401` (CS08).
+A página inicial e `/achados` redirecionam para o login (`/entrar`), e `/api/achados` responde `401` (CS02).
 
 ### Como usar outra porta
 
@@ -192,17 +193,16 @@ Opções de `python3 -m desapega.web`:
 | ----------------- | --------------------- | ------------------------------------------------------------------ |
 | `--porta N`       | `8000`                | Porta do servidor                                                  |
 | `--dados CAMINHO` | `dados/anuncios.json` | Arquivo de anúncios a ler                                          |
-| `--sem-login`     | desligada             | Ninguém logado: a página inicial mostra a vitrine, e "Achados" fica fechado (CS08) |
+| `--sem-login`     | desligada             | Ninguém logado: a página inicial e "Achados" levam para o login (CS02) |
 
 ### Rotas
 
 | Rota                                | Acesso           | Resposta                                                                                                  |
 | ----------------------------------- | ---------------- | --------------------------------------------------------------------------------------------------------- |
-| `GET /`                             | Pública          | Sem login: página inicial com "Achados da semana". Com login: `303` para `/achados`                      |
+| `GET /`                             | Pública          | Com login: `303` para `/achados`. Sem login: `303` para `/entrar`                                         |
 | `GET /achados`                      | Exige login      | Página "Achados". Sem login: `303` para `/entrar`                                                         |
-| `GET /api/vitrine`                  | Pública (INV-10) | `200` com até 8 produtos                                                                                  |
-| `GET /api/vitrine?categoria=Livros` | Pública          | `200` com até 8 produtos da categoria. Categoria inexistente: `400` com `{"erro": "Categoria inválida."}` |
 | `GET /api/achados`                  | Exige login      | `200` com todos os produtos disponíveis. Sem login: `401` com `{"erro": "Não autorizado."}`               |
+| `GET /api/achados?categoria=Livros` | Exige login      | `200` com todos os produtos da categoria. Categoria inexistente: `400` com `{"erro": "Categoria inválida."}` |
 | `GET /estatico/...`                 | Pública          | HTML, CSS e JavaScript de `desapega/web/estatico/`                                                        |
 | `GET /fotos/...`                    | Pública          | Imagens de `dados/fotos/`. Caminhos com `..` não saem da pasta                                            |
 | `GET /health`                       | Pública          | `200` com `{"ok": true}`                                                                                  |
@@ -237,7 +237,7 @@ As rotas da API devolvem `{"produtos": [...]}`. Cada produto tem só estes campo
       "preco_centavos": 8900,
       "preco_anterior_centavos": 12000,
       "local": "Pinheiros, SP",
-      "fotos": ["fotos/a-0001-1.svg"],
+      "fotos": ["fotos/a-0001-1.jpg"],
       "disponivel": true,
       "publicado_em": "2026-12-14T11:23:00+00:00",
       "anunciante_id": "u-0001"
@@ -282,24 +282,22 @@ Os testes ficam em [`tests/test_listagem.py`](amanda-e-camilla/tests/test_listag
 | 2. Preço anterior                     | O produto custa R$ 89. Antes, custava R$ 120, R$ 89, R$ 50 ou não tinha preço anterior registrado.              | Só no primeiro caso o card inclui o preço anterior, porque houve uma redução de R$ 120 para R$ 89.                                              |
 | 3. Anúncio de doação                  | Um anúncio foi cadastrado como doação e está sem preço.                                                         | Ao transformar esse anúncio em card, o campo de preço recebe o texto Doação.                                                                    |
 | 4. Campos do card                     | O teste examina quais campos existem na estrutura do card.                                                      | O card deve ficar sem `email`, `whatsapp`, `cep`, `anunciante_id` e `descricao`.                                                                |
-| 5. Produto indisponível               | Há três anúncios, e justamente o mais recente está indisponível.                                                | A vitrine e a página Achados devolvem apenas os outros dois, do mais novo para o mais antigo.                                                   |
+| 5. Produto indisponível               | Há três anúncios, e justamente o mais recente está indisponível.                                                | "Achados", com e sem a categoria "Casa", devolve apenas os outros dois, do mais novo para o mais antigo.                                       |
 | 6. Ordem dos anúncios                 | Os anúncios chegam misturados. Dois têm a mesma data, e um representa um produto que voltou a ficar disponível. | A ordem segue a data original de publicação. No empate, `a-0003` vem antes de `a-0002`. A lista recebida pela função mantém sua ordem original. |
-| 7. Vitrine com mais de oito produtos  | Há dez anúncios publicados entre 10 e 19 dias atrás.                                                            | Aparecem os oito mais recentes, publicados entre 10 e 17 dias atrás. Mesmo anúncios com mais de uma semana podem aparecer.                      |
-| 8. Vitrine com menos de oito produtos | Só há três anúncios disponíveis.                                                                                | A vitrine devolve os três.                                                                                                                      |
-| 9. Filtro por categoria               | Há oito produtos recentes de Casa e um livro mais antigo.                                                       | Em "Tudo", aparecem os oito de Casa. Ao escolher "Livros", o livro aparece. Isso confere se o filtro é aplicado antes do limite de oito.        |
-| 10. Categoria inválida                | A função recebe "Carros", categoria que não existe no projeto.                                                  | O teste espera um `ValueError`. A regra veio do plano e foi aceita quando a spec 1.2 definiu a mensagem "Categoria inválida.".                  |
-| 11. Quantidade em Achados             | Há 30 anúncios disponíveis.                                                                                     | Achados devolve os 30. O limite de oito vale para a vitrine.                                                                                    |
-| 12. Lista vazia                       | Não há anúncios, todos estão indisponíveis ou a categoria escolhida existe, mas não tem produtos.               | A função devolve `[]`, uma lista vazia, sem gerar erro.                                                                                         |
+| 7. Quantidade em Achados              | Há 30 anúncios disponíveis.                                                                                     | Achados devolve os 30, sem limite.                                                                                                             |
+| 8. Filtro por categoria               | Há 10 livros intercalados com 10 produtos de Casa, e um livro indisponível.                                     | Com "Livros", voltam os 10 livros disponíveis, todos e em ordem. Sem categoria, voltam os 20.                                                  |
+| 9. Categoria inválida                 | A função recebe "Carros", categoria que não existe no projeto.                                                  | O teste espera um `ValueError`. A regra veio do plano e foi aceita quando a spec definiu a mensagem "Categoria inválida.".                 |
+| 10. Lista vazia                       | Não há anúncios, todos estão indisponíveis ou a categoria escolhida existe, mas não tem produtos.               | A função devolve `[]`, uma lista vazia, sem gerar erro.                                                                                        |
 
 ### Documentos do MVP 1.0
 
 | Documento                                                                                              | Para que serve                                     |
 | ------------------------------------------------------------------------------------------------------ | -------------------------------------------------- |
 | [Constituição](amanda-e-camilla/docs/constituicao.md)                                        | Os cinco princípios do projeto                     |
-| [PRD](amanda-e-camilla/docs/PRD_v1.0.md)                                                     | O que o produto faz e para quem                    |
-| [Spec da listagem](amanda-e-camilla/docs/spec.md)                                            | O quê e o porquê, com 24 critérios de sucesso. Versão 1.4 em revisão |
+| [PRD](amanda-e-camilla/docs/PRD.md)                                                     | O que o produto faz e para quem                    |
+| [Spec da listagem](amanda-e-camilla/docs/spec.md)                                            | O quê e o porquê, com 25 critérios de sucesso. Versão 1.0, aguardando aprovação |
 | [Plano](amanda-e-camilla/docs/plano.md) e [tarefas](amanda-e-camilla/docs/task.md) | Como construir e testar a listagem                 |
-| [TechDesign](amanda-e-camilla/docs/TechDesign_1.0.md)                                        | Regras de negócio, padrões técnicos e segurança    |
+| [TechDesign](amanda-e-camilla/docs/TechDesign.md)                                        | Regras de negócio, padrões técnicos e segurança    |
 | [Revisão](amanda-e-camilla/docs/revisao.md)                                                  | O que rejeitamos, corrigimos e aceitamos do agente |
 | [CLAUDE.md](amanda-e-camilla/CLAUDE.md)                                                                | Processo de trabalho e regras para agentes de IA   |
 
@@ -328,21 +326,21 @@ O PRD do MVP 1.0 tem dez funcionalidades, e o laboratório só comporta uma. Sel
 
 - **É o centro do produto.** É onde quem anuncia e quem procura se encontram: sem ela, um anúncio publicado não é visto por ninguém.
 - **Era a mais adiantada.** Já tinha spec, plano e tarefas, o que permitia começar os testes logo.
-- **Cabe no prazo.** As regras (preço, ordem, limite de oito, filtro por categoria, dados protegidos) podem ser testadas como lógica pura, sem depender de login, banco de dados ou tela.
+- **Cabe no prazo.** As regras (preço, ordem, filtro por categoria, dados protegidos) podem ser testadas como lógica pura, sem depender de login, banco de dados ou tela.
 - **Seguiu a orientação do professor.** O [feedback do laboratório](amanda-e-camilla/feedback-laboratorio.md) recomendou cortar o escopo para essa funcionalidade.
 
 As outras nove funcionalidades, como cadastro, publicação, busca e favoritos, continuam no PRD e no protótipo, mas ficam fora do laboratório.
 
 ### Por que um arquivo JSON, e não um banco de dados
 
-A visão do produto ([TechDesign](amanda-e-camilla/docs/TechDesign_1.0.md)) usa React, Node.js com Express e PostgreSQL. Para as duas aulas do laboratório, isso era infraestrutura demais para uma funcionalidade só: três tecnologias para instalar, configurar e testar, além de um banco para subir. Trocamos por Python 3 com a biblioteca padrão, um arquivo JSON como armazenamento e pytest. Assim, o tempo foi para as regras da listagem e para os testes, não para a configuração.
+A visão do produto ([TechDesign](amanda-e-camilla/docs/TechDesign.md)) usa React, Node.js com Express e PostgreSQL. Para as duas aulas do laboratório, isso era infraestrutura demais para uma funcionalidade só: três tecnologias para instalar, configurar e testar, além de um banco para subir. Trocamos por Python 3 com a biblioteca padrão, um arquivo JSON como armazenamento e pytest. Assim, o tempo foi para as regras da listagem e para os testes, não para a configuração.
 
 O JSON também combina com o que a listagem precisa:
 
 - **A listagem só lê.** Não há escrita concorrente para controlar, que é onde um banco faria diferença.
 - **Zero instalação.** Quem corrige roda a aplicação sem subir banco nem instalar biblioteca.
 - **Dados fáceis de conferir e de trocar.** Os 12 anúncios de exemplo são os mesmos do protótipo, e qualquer pessoa pode editá-los num editor de texto.
-- **Sempre atual.** O arquivo é lido a cada requisição, sem cache, então uma mudança aparece ao atualizar a página (CS16 a CS18).
+- **Sempre atual.** O arquivo é lido a cada requisição, sem cache, então uma mudança aparece ao atualizar a página (CS17 a CS19).
 
 A troca não abandona a arquitetura da visão: o núcleo de regras fica separado da leitura de dados, e a API continua sendo REST com JSON. Uma migração futura para PostgreSQL troca só o arquivo [`repositorio_json.py`](amanda-e-camilla/desapega/dados/repositorio_json.py). A justificativa completa está no [plano](amanda-e-camilla/docs/plano.md), no início e na seção 1.
 
@@ -355,35 +353,41 @@ O [plano](amanda-e-camilla/docs/plano.md) ofereceu duas formas de levar a lista 
 
 Escolhemos a **A** em 16/12/2026 porque:
 
-- **É a única que cumpre a spec aprovada sem mudá-la.** A spec pede um estado de "carregando" real (CS19) e um botão "Tentar novamente" que não recarrega a página (CS22). Na variação B, isso exigiria reabrir a spec.
+- **É a única que cumpre a spec aprovada sem mudá-la.** A spec pede um estado de "carregando" real (CS20) e um botão "Tentar novamente" que não recarrega a página (CS23). Na variação B, isso exigiria reabrir a spec.
 - **Segue a arquitetura da Constituição** (API REST + página no navegador). Numa migração para Express e React, o contrato da API e os testes dela são reaproveitados; na B, a tela seria refeita.
 - **A API serve às próximas funcionalidades**, como busca, filtros e favoritos, que vão precisar de JavaScript de qualquer jeito.
 - **Protege os dados no ponto certo.** A API monta cada produto a partir de uma lista fechada de campos, então e-mail, WhatsApp e CEP não aparecem nem nas respostas da API (INV-09).
 
-O custo dessa escolha é que a tela depende de JavaScript, e o pytest não roda JavaScript. Por isso, 7 dos 24 critérios da spec são verificados pelo [roteiro manual](amanda-e-camilla/tests/roteiro-tela.md), e não por teste automático. Aceitamos esse desvio com ressalva e o registramos no plano (seção 5) e na [revisão](amanda-e-camilla/docs/revisao.md).
+O custo dessa escolha é que a tela depende de JavaScript, e o pytest não roda JavaScript. Por isso, os critérios de tela da spec são verificados pelo [roteiro manual](amanda-e-camilla/tests/roteiro-tela.md), e não por teste automático. Aceitamos esse desvio com ressalva e o registramos no plano (seção 5) e na [revisão](amanda-e-camilla/docs/revisao.md).
 
 ### Por que só os testes da lógica
 
-Os testes foram escritos antes do código (TDD), a partir dos critérios de sucesso (CS) da spec e das invariantes (INV) da Constituição. O `task.md` previa cerca de 40 testes; para caber no prazo, a dupla escolheu os **12 testes de lógica** mais importantes, que cobrem as regras de negócio sem depender de servidor, arquivo ou navegador. A justificativa e as decisões em que discordamos do agente estão em [`revisao.md`](amanda-e-camilla/docs/revisao.md).
+Os testes foram escritos antes do código (TDD), a partir dos critérios de sucesso (CS) da spec e das invariantes (INV) da Constituição. O `task.md` previa cerca de 40 testes; para caber no prazo, a dupla escolheu os **testes de lógica** mais importantes (hoje, 10), que cobrem as regras de negócio sem depender de servidor, arquivo ou navegador. A justificativa e as decisões em que discordamos do agente estão em [`revisao.md`](amanda-e-camilla/docs/revisao.md).
 
 #### O que fica para depois
 
 As outras partes da aplicação foram construídas, mas ainda não têm testes automáticos. Ficam como trabalho futuro:
 
-- **Leitura do arquivo de anúncios:** um anúncio excluído some na próxima consulta (CS18), e um arquivo ausente ou corrompido vira uma falha controlada (CS21).
-- **API:** a vitrine é pública e "Achados" exige login (CS07 e CS08); a falha de leitura mostra só "Não foi possível carregar os produtos." (CS21); nenhuma resposta traz e-mail, WhatsApp ou CEP (INV-09); uma categoria que não existe responde "Categoria inválida.".
+- **Leitura do arquivo de anúncios:** um anúncio excluído some na próxima consulta (CS19), e um arquivo ausente ou corrompido vira uma falha controlada (CS22).
+- **API:** "Achados" exige login (CS01 e CS02) e filtra pela categoria (CS08); a falha de leitura mostra só "Não foi possível carregar os produtos." (CS22); nenhuma resposta traz e-mail, WhatsApp ou CEP (INV-09); uma categoria que não existe responde "Categoria inválida.".
 - **Páginas e arquivos:** o servidor não deixa ler arquivos fora das pastas públicas.
-- **Tela no navegador:** carregando, lista vazia, falha, "Tentar novamente", leitor de tela e teclado (CS19 a CS24). Enquanto não houver teste automático, esses critérios são verificados pelo [roteiro manual](amanda-e-camilla/tests/roteiro-tela.md).
+- **Tela no navegador:** carregando, lista vazia, falha, "Tentar novamente", leitor de tela, teclado e o menu "Filtros" (CS02, CS03, CS05 a CS11 e CS20 a CS25). Enquanto não houver teste automático, esses critérios são verificados pelo [roteiro manual](amanda-e-camilla/tests/roteiro-tela.md).
 
 ### Por que o login é simulado
 
-O login é de outra funcionalidade do PRD. Para que o fluxo completo da listagem funcionasse, decidimos (spec, seção 6) que, no MVP, a aplicação considera a pessoa logada. A opção `--sem-login` existe para mostrar o comportamento de um visitante (CS08).
+O login é de outra funcionalidade do PRD. Para que o fluxo completo da listagem funcionasse, decidimos (spec, seção 6) que, no MVP, a aplicação considera a pessoa logada. A opção `--sem-login` existe para mostrar o que acontece sem login: tudo leva para o login (CS02).
+
+### Por que a listagem é só com login
+
+A listagem do MVP é a de quem entrou na conta: "Achados" é a primeira página depois do login. Quem procura produtos usados quer ver tudo o que está disponível e decidir rápido, e o login é a porta de entrada do produto. A vitrine pública para visitantes ("Achados da semana") fica para a Fase 2 no PRD.
+
+O filtro por categoria fica no botão **"Filtros"** de "Achados", só com o grupo "Tipo" do menu lateral do protótipo (US11). Os outros grupos do menu, "Condição" e "Venda ou doação", e a busca são de outra spec. As decisões estão na [spec](amanda-e-camilla/docs/spec.md) (seção 6) e no [`revisao.md`](amanda-e-camilla/docs/revisao.md).
 
 ### Por que "Achados" tem uma prévia visual
 
-A dupla quis que a página "Achados" já tivesse a cara do protótipo, mesmo com só a listagem funcionando. Por isso, ela mostra partes de outras funcionalidades **sem comportamento**: nada salva, busca ou filtra.
+A dupla quis que a página "Achados" já tivesse a cara do protótipo, mesmo com só a listagem funcionando. Por isso, ela mostra partes de outras funcionalidades **sem comportamento**: nada salva nem busca. O botão "Filtros" é a exceção: o grupo "Tipo" funciona, porque o filtro por categoria faz parte da spec da listagem desde a versão 1.5.
 
-- **Do protótipo do MVP 1.0:** "Favoritos", o menu da conta ("Meus pedidos" e "Meus anúncios"), a busca, os filtros e o coração dos cards. O coração muda de cor ao clicar, mas nada é salvo.
+- **Do protótipo do MVP 1.0:** "Favoritos", o menu da conta ("Meus pedidos" e "Meus anúncios"), a busca e o coração dos cards. O coração muda de cor ao clicar, mas nada é salvo.
 - **Do protótipo completo (MVP 2.0, hoje só no histórico do git):** a faixa "Imperdíveis pra você" (US17). A faixa mostra os produtos que baixaram de preço, e não só os favoritos.
 
 O que é prévia, de onde vem cada texto e o que falta para funcionar estão na [spec, seção 5.1](amanda-e-camilla/docs/spec.md), e os textos permitidos, no [CLAUDE.md](amanda-e-camilla/CLAUDE.md) ("Textos da prévia visual"). Em 17/12/2026, a dupla trouxe a US17 ("Imperdíveis") da Fase 2 para o MVP no PRD, seguindo o feedback da Aula 04, que permite incluir no máximo uma história da Fase 2. Para funcionar de verdade, ela depende da funcionalidade de favoritos (US16). "Sugeridos pra você" (US18) continua na Fase 2 e não aparece na tela.

@@ -3,11 +3,11 @@
 | Campo | Valor |
 |---|---|
 | Versão | 1.0 |
-| Situação | Variação A escolhida e construída em 16/12/2026. Testes automáticos só do núcleo (seção 3.4) |
+| Situação | Variação A escolhida e construída em 16 e 17/12/2026. Testes automáticos só do núcleo (seção 3.4) |
 | Data | 15/12/2026 |
 | Fase | MVP 1.0 |
-| Spec | [spec.md](spec.md), critérios CS01 a CS24 |
-| Regras invioláveis | [Constituição](constituicao.md), princípios 3 e 4; invariantes INV-07, INV-08, INV-09, INV-10 e INV-14 no [TechDesign 1.0](TechDesign_1.0.md#14-invariantes-de-domínio) |
+| Spec | [spec.md](spec.md), critérios CS01 a CS25 |
+| Regras invioláveis | [Constituição](constituicao.md), princípios 3 e 4; invariantes INV-07, INV-08, INV-09, INV-10 e INV-14 no [TechDesign 1.0](TechDesign.md#14-invariantes-de-domínio) |
 | Direção técnica | Python 3, armazenamento em arquivo JSON, sem novas dependências, testes com pytest |
 
 A spec diz **o que** a listagem faz. Este plano diz **como** construí-la e oferece duas variações para a equipe escolher. As duas usam o mesmo núcleo, descrito na seção 2. Elas diferem na forma de entregar a lista à tela.
@@ -25,11 +25,11 @@ A spec diz **o que** a listagem faz. Este plano diz **como** construí-la e ofer
 | Versão do Python | 3.11 ou mais nova (informada no README; o arquivo `.python-version` não foi criado) | `datetime.fromisoformat` com fuso e a sintaxe `str \| None` nos tipos |
 | Dependências de produção | Nenhuma: só a biblioteca padrão (`json`, `http.server`, `pathlib`, `datetime`, `html`, `tempfile`, `os`) | Direção técnica |
 | Dependência de desenvolvimento | `pytest`, instalado com `pip install pytest` (o `requirements-dev.txt` não foi criado) | Única ferramenta pedida. Registro da seção 3.2 no item 7 |
-| Armazenamento | Um arquivo `dados/anuncios.json`, lido **a cada requisição**, sem cache | CS16 a CS18 pedem que a lista reflita a mudança ao abrir ou atualizar a página |
+| Armazenamento | Um arquivo `dados/anuncios.json`, lido **a cada requisição**, sem cache | CS17 a CS19 pedem que a lista reflita a mudança ao abrir ou atualizar a página |
 | Ordem | `publicado_em` decrescente; em empate, `id` decrescente | INV-14 e RN44. O desempate deixa a ordem estável nos testes |
-| Disponibilidade | Só entram anúncios com `disponivel: true` | INV-07 e CS16. Voltar a ficar disponível não muda `publicado_em` (CS17) |
-| Exclusão | O anúncio excluído sai do arquivo, e não fica marcado como excluído | INV-08 e CS18. Não existe estado que possa "voltar" |
-| Dados públicos | O card é montado por uma lista **permitida** de campos, nunca copiando o registro inteiro | INV-09 e CS15. Um campo novo no JSON não vaza por engano |
+| Disponibilidade | Só entram anúncios com `disponivel: true` | INV-07 e CS17. Voltar a ficar disponível não muda `publicado_em` (CS18) |
+| Exclusão | O anúncio excluído sai do arquivo, e não fica marcado como excluído | INV-08 e CS19. Não existe estado que possa "voltar" |
+| Dados públicos | O card é montado por uma lista **permitida** de campos, nunca copiando o registro inteiro | INV-09 e CS16. Um campo novo no JSON não vaza por engano |
 | Login | A listagem não implementa login. Ela recebe uma função `usuario_atual(requisicao)` da spec de cadastro e login. Nos testes, a função é substituída | INV-10. Mantém esta spec independente da de autenticação |
 | Erros | Falha de leitura vira `ErroDeArmazenamento`. A resposta nunca mostra *stack trace* nem caminho de arquivo | Art. 4, segurança dos erros |
 
@@ -59,7 +59,7 @@ A spec diz **o que** a listagem faz. Este plano diz **como** construí-la e ofer
 ```
 
 - Os preços ficam em **centavos inteiros**, para evitar erro de arredondamento com `float`. Em doação, os dois campos de preço são `null` (INV-04).
-- `preco_anterior_centavos` só é exibido quando é **maior** que o preço atual (CS13 e CS14). Quem grava esse campo é a spec de edição de anúncio. Para a listagem, ele é só leitura.
+- `preco_anterior_centavos` só é exibido quando é **maior** que o preço atual (CS14 e CS15). Quem grava esse campo é a spec de edição de anúncio. Para a listagem, ele é só leitura.
 - Os dados de contato do anunciante (e-mail e WhatsApp) ficam em `dados/usuarios.json`, que a listagem **não abre**. Isso reforça o INV-09 pela própria estrutura.
 - O campo `versao` permite migrar o formato depois sem quebrar a leitura.
 
@@ -69,10 +69,10 @@ As categorias saem de uma constante única em `dominio/catalogo.py`: Moda, Casa,
 
 | Constante | Texto | Critério |
 |---|---|---|
-| `CARREGANDO` | "Carregando produtos..." | CS19 |
-| `LISTA_VAZIA` | "Ainda não há produtos por aqui." | CS20 |
-| `FALHA` | "Não foi possível carregar os produtos." | CS21 |
-| `TENTAR_NOVAMENTE` | "Tentar novamente" | CS21 e CS22 |
+| `CARREGANDO` | "Carregando produtos..." | CS20 |
+| `LISTA_VAZIA` | "Ainda não há produtos por aqui." | CS21 |
+| `FALHA` | "Não foi possível carregar os produtos." | CS22 |
+| `TENTAR_NOVAMENTE` | "Tentar novamente" | CS22 e CS23 |
 
 ---
 
@@ -94,22 +94,19 @@ amanda-e-camilla/
 └── tests/
     ├── test_listagem.py       regras puras (T03 a T08), com o ajudante anuncio()
     ├── roteiro-tela.md        roteiro manual dos critérios de tela (T21)
-    └── dados/vazio.json       arquivo sem anúncios, usado no roteiro (CS20)
+    └── dados/vazio.json       arquivo sem anúncios, usado no roteiro (CS21)
 ```
 
 **`dominio/listagem.py`** não abre arquivo nem conhece HTTP:
 
 ```python
-LIMITE_VITRINE = 8
-
-def ordenar_recentes(anuncios) -> list[Anuncio]: ...            # INV-14
-def disponiveis(anuncios) -> list[Anuncio]: ...                  # INV-07
-def vitrine(anuncios, categoria: str | None) -> list[Card]: ...  # CS01–CS05
-def achados(anuncios) -> list[Card]: ...                         # CS07, CS10
-def para_card(anuncio) -> Card: ...                              # CS11–CS15, só campos públicos
+def ordenar_recentes(anuncios) -> list[Anuncio]: ...                      # INV-14
+def disponiveis(anuncios) -> list[Anuncio]: ...                            # INV-07
+def achados(anuncios, categoria: str | None = None) -> list[Card]: ...     # CS01, CS04, CS08, CS11
+def para_card(anuncio) -> Card: ...                                        # CS12–CS16, só campos públicos
 ```
 
-- `vitrine` filtra a categoria **antes** de cortar em 8. Assim, "Livros" mostra os 8 livros mais recentes, mesmo os que não estavam entre os 8 de "Tudo" (CS04).
+- `achados` devolve todos os disponíveis, sem limite. Com uma categoria, devolve só os dessa categoria, na mesma ordem (CS08). Uma categoria fora das 6 do PRD gera `ValueError("Categoria inválida.")`.
 - `Card` é um `dataclass(frozen=True)` com `id`, `titulo`, `foto`, `preco` (texto já formatado, "R$ 89" ou "Doação"), `preco_anterior` (texto ou `None`), `condicao`, `local` e `categoria`. Ele não tem campo de contato, CEP nem `anunciante_id`.
 - O formato de preço segue o protótipo: "R$ 89" para valor inteiro e "R$ 89,90" com centavos.
 
@@ -136,44 +133,46 @@ amanda-e-camilla/desapega/web/
 ├── arquivos.py      entrega arquivos sem deixar sair da pasta
 ├── sessao.py        UsuarioAtual e a função padrão "ninguém logado"
 └── estatico/
-    ├── index.html   página inicial com a vitrine
-    ├── achados.html página "Achados"
+    ├── achados.html página "Achados", com o menu lateral "Filtros"
     ├── listagem.js  estados: carregando → lista | vazia | falha
     ├── listagem.css layout da listagem, só com tokens
-    └── tokens.css e componentes.css, copiados do design system do protótipo
+    └── componentes.css, copiado do design system do protótipo. O `tokens.css` não tem cópia: o servidor entrega o de `prototipo/artefatos/ds/desapegaai/`
 ```
 
 ### 3.2 Rotas
 
 | Rota | Acesso | Resposta |
 |---|---|---|
-| `GET /api/vitrine?categoria=Livros` | Pública (INV-10) | `200` com até 8 cards. Categoria inválida → `400` |
-| `GET /api/achados` | Exige login | `200` com todos os cards; sem login → `401` (CS08) |
-| `GET /` e `GET /achados` | `/` pública: sem login mostra a vitrine; com login, `303` para `/achados` (spec, seção 6). `/achados` exige login e redireciona para o login | HTML estático |
+| `GET /api/achados?categoria=Livros` | Exige login | `200` com todos os cards, ou só os da categoria (CS08); sem login → `401` (CS02). Categoria inválida → `400` |
+| `GET /` | Pública | `303` para `/achados` com login, ou para `/entrar` sem login (spec, seção 6) |
+| `GET /achados` | Exige login; sem login → `303` para `/entrar` (CS02) | HTML estático |
 | `GET /estatico/...` e `GET /fotos/...` | Pública | Arquivos das pastas `web/estatico/` e `dados/fotos/`, sem seguir `..` |
 | `GET /health` | Pública | `200` com `{"ok": true}` |
 | Falha de leitura | — | `503` com `{"erro": "Não foi possível carregar os produtos."}` |
 
-Os textos de erro que não aparecem na tela ("Não autorizado.", "Categoria inválida." e "Erro interno.") estão na spec, seção 6. No MVP, a aplicação considera a pessoa logada (spec, seção 6); `python -m desapega.web --sem-login` mostra o comportamento do CS08.
+Os textos de erro que não aparecem na tela ("Não autorizado.", "Categoria inválida." e "Erro interno.") estão na spec, seção 6. No MVP, a aplicação considera a pessoa logada (spec, seção 6); `python -m desapega.web --sem-login` mostra o comportamento do CS02.
 
-A rota de detalhe do produto é de outra spec. Na vitrine, os cards não são links (CS06).
+A rota de detalhe do produto (`/produto/<id>`) e a de login (`/entrar`) são de outras specs.
 
 ### 3.3 Tela
 
-- `listagem.js` mostra "Carregando produtos..." com 8 cards reservados (CS19) e troca pelo resultado.
-- A região de status tem `role="status"` e `aria-live="polite"`, para que carregando, vazio e falha sejam anunciados (CS23).
-- "Tentar novamente" chama o `fetch` de novo sem recarregar a página (CS22).
-- As categorias são `<button>` com `aria-pressed`, e os cards de "Achados" são `<a>`. O foco usa o anel do design system (CS24).
+- `listagem.js` mostra "Carregando produtos..." com 8 cards reservados (CS20) e troca pelo resultado.
+- A região de status tem `role="status"` e `aria-live="polite"`, para que carregando, vazio e falha sejam anunciados (CS24).
+- "Tentar novamente" chama o `fetch` de novo sem recarregar a página (CS23).
+- Os cards são `<a>`. O foco usa o anel do design system (CS25).
+- O menu "Filtros" é um `<dialog>` aberto com `showModal()`: o navegador prende o foco nele, fecha com Esc e devolve o foco ao botão "Filtros" (CS09). As opções de "Tipo" são `<button>` com `aria-pressed`, com uma só marcada (CS06).
+- A primeira carga, sem categoria, fica guardada no navegador. O rodapé do menu conta os resultados da escolha com ela, sem chamar a API (CS07). "Aplicar filtros" chama `/api/achados?categoria=...` (CS08).
+- A faixa "Imperdíveis" usa sempre a lista completa, sem o filtro.
 - Os cards são montados com `textContent`, nunca com `innerHTML` a partir de dados, para evitar injeção de HTML.
 
 ### 3.4 Testes
 
 | Camada | Como | Critérios |
 |---|---|---|
-| Núcleo | `pytest`, funções puras | CS01–CS05, CS07, CS10–CS14, CS16–CS18, INV-07, INV-14 |
-| Repositório | `pytest` com `tmp_path` | CS21 (arquivo ausente ou corrompido) |
-| API | `pytest` subindo o servidor numa porta livre e chamando com `urllib.request` | CS08 (401), CS15 (nenhuma chave proibida no JSON), INV-09, INV-10, 503 sem detalhe interno |
-| Tela | **Roteiro manual** em `tests/roteiro-tela.md`, executado antes da revisão | CS06, CS09, CS19, CS20, CS22, CS23, CS24 |
+| Núcleo | `pytest`, funções puras | CS01, CS04, CS08, CS11–CS15, CS17–CS19, CS21, INV-07, INV-14 |
+| Repositório | `pytest` com `tmp_path` | CS22 (arquivo ausente ou corrompido) |
+| API | `pytest` subindo o servidor numa porta livre e chamando com `urllib.request` | CS02 (401), CS16 (nenhuma chave proibida no JSON), INV-09, INV-10, 503 sem detalhe interno |
+| Tela | **Roteiro manual** em `tests/roteiro-tela.md`, executado antes da revisão | CS02, CS03, CS05 a CS11, CS20 a CS25 |
 
 O pytest sozinho não roda JavaScript, e Playwright seria uma dependência nova. Por isso, a tela é verificada pelo roteiro manual.
 
@@ -183,7 +182,7 @@ O pytest sozinho não roda JavaScript, e Playwright seria uma dependência nova.
 
 | Prós | Contras |
 |---|---|
-| Atende a CS19 e CS22 como a spec descreve: carregando de verdade e "Tentar novamente" sem recarregar | 7 dos 24 critérios ficam em roteiro manual, o que fere a regra "um teste por critério" (Art. 4.4) |
+| Atende a CS20 e CS23 como a spec descreve: carregando de verdade e "Tentar novamente" sem recarregar | Os critérios de tela ficam em roteiro manual, o que fere a regra "um teste por critério" (Art. 4.4) |
 | Segue a arquitetura da Constituição (API REST + SPA). A migração para Express + React troca as pontas e mantém contrato e testes da API | Duas linguagens (Python e JavaScript) e mais código para escrever e revisar |
 | A API serve também às próximas specs (busca, filtros, favoritos) | Mais pontos de falha: CORS não, mas *fetch*, JSON e estados da tela |
 | Os testes de API cobrem o INV-09 no formato que a Constituição pede ("nem em respostas da API") | |
@@ -192,6 +191,8 @@ O pytest sozinho não roda JavaScript, e Playwright seria uma dependência nova.
 
 ## 4. Variação B — HTML gerado no servidor, sem JavaScript
 
+> Variação não escolhida. Fica como registro da comparação.
+
 O próprio Python monta a página completa com `string.Template` e `html.escape`. Não há API JSON pública nem JavaScript.
 
 ### 4.1 Estrutura
@@ -199,10 +200,10 @@ O próprio Python monta a página completa com `string.Template` e `html.escape`
 ```
 amanda-e-camilla/desapega/web/
 ├── servidor.py      http.server.ThreadingHTTPServer + roteador simples
-├── paginas.py       monta o HTML de "/" e "/achados" a partir dos cards
+├── paginas.py       monta o HTML de "/achados" a partir dos cards
 └── modelos/
     ├── base.html
-    ├── vitrine.html
+    ├── filtros.html
     └── achados.html
 ```
 
@@ -210,16 +211,15 @@ amanda-e-camilla/desapega/web/
 
 | Rota | Acesso | Resposta |
 |---|---|---|
-| `GET /?categoria=Livros` | Pública (INV-10) | Página inicial com até 8 cards. A categoria é um link (`<a href="/?categoria=Livros">`) |
-| `GET /achados` | Exige login; sem login → `303` para o login (CS08) | Página com todos os cards |
+| `GET /achados?categoria=Livros` | Exige login; sem login → `303` para o login (CS02) | Página com todos os cards, ou só os da categoria. A categoria é um link (`<a href="/achados?categoria=Livros">`) |
 | Falha de leitura | — | `503` com a página de falha e o link "Tentar novamente" (`href` para a mesma URL) |
 
 ### 4.3 Tela
 
-- A página chega pronta, então **não existe** fase de "Carregando produtos..." (CS19).
-- "Tentar novamente" recarrega a página, o que contraria o "sem precisar recarregar a página" do CS22.
-- Os avisos de vazio e falha ficam em `role="status"` e são lidos quando a página abre (CS23).
-- As categorias são links com `aria-current="page"` na opção ativa (CS24).
+- A página chega pronta, então **não existe** fase de "Carregando produtos..." (CS20).
+- "Tentar novamente" recarrega a página, o que contraria o "sem precisar recarregar a página" do CS23.
+- Os avisos de vazio e falha ficam em `role="status"` e são lidos quando a página abre (CS24).
+- As categorias do menu "Filtros" são links com `aria-current="page"` na opção ativa (CS25).
 - Todo dado do anúncio passa por `html.escape` antes de entrar no modelo.
 
 ### 4.4 Testes
@@ -227,16 +227,16 @@ amanda-e-camilla/desapega/web/
 | Camada | Como | Critérios |
 |---|---|---|
 | Núcleo e repositório | Iguais aos da variação A | Os mesmos da variação A |
-| Páginas | `pytest` chamando `paginas.vitrine(...)` e `paginas.achados(...)` e analisando o HTML com `html.parser` da biblioteca padrão | CS01–CS06, CS09, CS11–CS15, CS20, CS21, CS23 e CS24 (estrutura) |
-| Servidor | `pytest` com `urllib.request` | CS08 (303), 503, INV-09 e INV-10 |
+| Páginas | `pytest` chamando `paginas.achados(...)` e analisando o HTML com `html.parser` da biblioteca padrão | CS03, CS05 a CS16, CS21, CS22, CS24 e CS25 (estrutura) |
+| Servidor | `pytest` com `urllib.request` | CS02 (303), 503, INV-09 e INV-10 |
 
-Quase todos os critérios ficam automatizados. Ficam de fora o CS19 e o CS22, que pedem um ajuste na spec.
+Quase todos os critérios ficam automatizados. Ficam de fora o CS20 e o CS23, que pedem um ajuste na spec.
 
 ### 4.5 Prós e contras
 
 | Prós | Contras |
 |---|---|
-| Uma linguagem só e menos código | **Não cumpre CS19 nem CS22 como estão escritos.** Exige mudar a spec (nova versão e nova aprovação) antes de construir |
+| Uma linguagem só e menos código | **Não cumpre CS20 nem CS23 como estão escritos.** Exige mudar a spec (nova aprovação) antes de construir |
 | Quase todos os critérios testados com pytest e a biblioteca padrão. É a que melhor atende ao "um teste por critério" | Foge do "REST + SPA" da Constituição. A migração para React reescreve a tela e os testes dela |
 | Sem *fetch* e sem estado no navegador: menos jeitos de falhar | Cada troca de categoria recarrega a página inteira |
 | Funciona com JavaScript desligado, o que ajuda a acessibilidade | As próximas specs (favoritar sem recarregar, filtros) vão precisar de JavaScript de qualquer jeito |
@@ -247,7 +247,7 @@ Quase todos os critérios ficam automatizados. Ficam de fora o CS19 e o CS22, qu
 
 | Critério | A — API + JavaScript | B — HTML no servidor |
 |---|---|---|
-| Cumpre a spec como está | **Sim** | Não (CS19 e CS22) |
+| Cumpre a spec como está | **Sim** | Não (CS20 e CS23) |
 | Critérios com teste automático | 17 de 24 | 22 de 24 |
 | Alinhamento com a Constituição | Arquitetura sim, stack não | Nenhum dos dois |
 | Linguagens | Python + JavaScript | Python |
@@ -258,14 +258,14 @@ Quase todos os critérios ficam automatizados. Ficam de fora o CS19 e o CS22, qu
 
 **Decisão (16/12/2026):** a dupla escolheu a **variação A**. A ausência de testes automáticos de tela fica registrada aqui como desvio conhecido: os critérios de tela são verificados pelo roteiro manual.
 
-**Escolha B** se a prioridade da disciplina for cobertura com pytest e simplicidade. Nesse caso, a spec precisa de uma versão 1.1: o CS19 sai, e o CS22 passa a aceitar recarregar a página.
+**Escolha B** se a prioridade da disciplina for cobertura com pytest e simplicidade. Nesse caso, a spec precisa mudar: o CS20 sai, e o CS23 passa a aceitar recarregar a página.
 
 ---
 
 ## 6. Ordem de construção (as duas variações)
 
 1. ~~Emenda da Constituição ou registro do desvio.~~ Não é mais necessário: a stack é decidida neste plano (ver o aviso no início).
-2. `catalogo.py`, `mensagens.py` e os testes de `listagem.py` escritos **antes** das funções, um teste por critério, com o ID no nome (por exemplo, `test_cs04_categoria_busca_alem_dos_8_de_tudo`).
+2. `catalogo.py`, `mensagens.py` e os testes de `listagem.py` escritos **antes** das funções, um teste por critério, com o ID no nome (por exemplo, `test_cs08_categoria_mostra_todos_os_da_categoria_em_ordem`).
 3. `listagem.py` até os testes passarem.
 4. `repositorio_json.py` e os testes de arquivo ausente, corrompido e incompleto.
 5. Seed `dados/anuncios.json`: 12 anúncios de teste iguais aos do protótipo, com pelo menos 1 indisponível, 2 doações e 1 com preço anterior.
@@ -287,5 +287,5 @@ Nenhuma dependência de produção.
 | Escrita concorrente no JSON (publicar e editar ao mesmo tempo) | Fora desta spec. A listagem só lê, e as specs de escrita devem usar arquivo temporário + `os.replace` e um `threading.Lock` no processo |
 | Arquivo grande deixa a leitura lenta | Aceito no MVP: é uma demonstração com dados de teste (Art. 5). Paginação está fora do escopo da spec |
 | Login ainda não existe | A listagem recebe `usuario_atual` pronta. No MVP, o comando `python -m desapega.web` considera a pessoa logada (spec, seção 6); `--sem-login` usa a função padrão, que nega "Achados" |
-| Quem grava `preco_anterior_centavos` | Suposição: a spec de edição. Se ela não gravar, CS13 nunca aparece, e o teste de CS13 usa dados preparados |
+| Quem grava `preco_anterior_centavos` | Suposição: a spec de edição. Se ela não gravar, CS14 nunca aparece, e o teste de CS14 usa dados preparados |
 | Fotos | O JSON guarda o caminho do arquivo em `dados/fotos/`. O servidor entrega só arquivos dessa pasta, sem seguir `..` no caminho |

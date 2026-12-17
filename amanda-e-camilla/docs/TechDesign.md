@@ -9,7 +9,7 @@
 | Origem | Conteúdo técnico e de produto que estava na Constituição até 15/12/2026, separado conforme o [feedback da Aula 07](../feedback-aula-07.md) |
 | Princípios | [Constituição](constituicao.md) |
 | Processo e agentes | [CLAUDE.md](../CLAUDE.md) |
-| Produto | [PRD_v1.0](PRD_v1.0.md) |
+| Produto | [PRD_v1.0](PRD.md) |
 | Visão técnica completa | TechDesign 2.0, citado abaixo como "TechDesign". Saiu do repositório e ficou só no histórico do git (até o commit `1a6935f`) |
 
 ## Escopo do laboratório
@@ -18,7 +18,7 @@ O laboratório final implementa **somente a [listagem de produtos](spec.md)** (U
 
 | Tema | O que vale no laboratório |
 |---|---|
-| Comportamento | A spec da listagem, critérios CS01 a CS24 |
+| Comportamento | A spec da listagem, critérios CS01 a CS25 |
 | Invariantes | INV-07, INV-08, INV-09, INV-10 e INV-14, as que a spec cita (seção 1.4) |
 | Stack, pastas, rotas e armazenamento | O [plano da listagem](plano.md), variação A: Python 3, arquivo JSON e pytest |
 | Demais seções deste documento | Só o que se aplica à listagem e à stack do plano. O que depende de React, Express, PostgreSQL ou de outra funcionalidade é visão |
@@ -120,7 +120,7 @@ Nenhuma spec, migração ou código PODE violar estas regras. Cada invariante do
 | INV-07 | Anúncio indisponível NÃO DEVE aparecer na listagem pública e DEVE continuar em "Meus anúncios" do proprietário. | RN08 |
 | INV-08 | Excluir um anúncio exige confirmação e é definitivo: ele NÃO DEVE voltar a aparecer para nenhum usuário. | RN09 |
 | INV-09 | E-mail, WhatsApp e CEP NÃO DEVEM aparecer publicamente, nem em telas nem em respostas da API. | RN31, RNF06 |
-| INV-10 | Sem login, só a vitrine "Achados da semana" com filtro por categoria PODE ser acessada, além de cadastro e login. | RN45 |
+| INV-10 | Sem login, só cadastro e login PODEM ser acessados: nenhuma listagem de produtos aparece. A vitrine pública "Achados da semana" é da Fase 2. | RN45, US09 |
 | INV-11 | Cada e-mail DEVE ter no máximo uma conta, e a senha DEVE ter pelo menos 8 caracteres. | RN35, RN36 |
 
 **Válidos somente durante o MVP**
@@ -254,7 +254,7 @@ amanda-e-camilla/
 
 - Os testes ficam em `tests/`, em arquivos `test_*.py`, para que o pytest os encontre sozinho.
 - PREFERENCIALMENTE, um arquivo por área: as regras puras da listagem ficam todas em `test_listagem.py`. A leitura do JSON, o servidor e a tela foram construídos, mas, por questão de tempo, ainda não têm testes automáticos: quando tiverem, ganham arquivos próprios. Até lá, a tela é verificada pelo roteiro manual (`tests/roteiro-tela.md`).
-- O nome de cada teste começa pelo ID do critério ou da invariante (`test_cs04_...`, `test_inv09_...`), para cumprir a seção 4.4 ("o teste cita o critério").
+- O nome de cada teste começa pelo ID do critério ou da invariante (`test_cs08_...`, `test_inv09_...`), para cumprir a seção 4.4 ("o teste cita o critério").
 
 Na visão completa (seção 3.1), o código se divide em `api/` (com `src/`, `migrations/` e `tests/`) e `web/` (com `src/` e `e2e/`).
 
