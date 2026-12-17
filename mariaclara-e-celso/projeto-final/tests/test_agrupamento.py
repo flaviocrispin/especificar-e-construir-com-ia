@@ -1,4 +1,4 @@
-from datetime import date, datetime, time
+from datetime import date, datetime, time, timezone
 
 import pytest
 
@@ -58,3 +58,44 @@ def test_ca02_ca04_ca37_prazo_que_ja_passou_fica_em_atrasadas(dia, hora):
     assert visao.atrasadas == [e]
     assert visao.hoje == []
     assert visao.proximos == []
+
+
+@pytest.mark.parametrize(
+    ("dia", "hora"),
+    [
+        pytest.param(date(2026, 12, 8), None, id="ca03_hoje_sem_horario"),
+        pytest.param(date(2026, 12, 8), time(18, 0), id="ca05_hoje_18h00"),
+        pytest.param(date(2026, 12, 8), time(10, 0), id="prazo_igual_ao_agora"),
+        pytest.param(date(2026, 12, 8), time(10, 1), id="um_minuto_depois"),
+    ],
+)
+def test_ca03_ca05_prazo_de_hoje_que_nao_passou_fica_em_hoje(dia, hora):
+    e = entrega(1, "Português", "Resumo", dia, hora)
+
+    visao = agrupar([e], AGORA)
+
+    assert visao.atrasadas == []
+    assert visao.hoje == [e]
+    assert visao.proximos == []
+
+
+def test_agora_em_utc_da_a_mesma_visao_que_no_horario_da_bahia():
+    atrasada = entrega(1, "Física I", "Relatório", date(2026, 12, 8), time(9, 0))
+    de_hoje = entrega(2, "Português", "Resumo", date(2026, 12, 8), time(18, 0))
+    agora_utc = datetime(2026, 12, 8, 13, 0, tzinfo=timezone.utc)
+
+    visao = agrupar([atrasada, de_hoje], agora_utc)
+
+    assert visao == agrupar([atrasada, de_hoje], AGORA)
+    assert visao.atrasadas == [atrasada]
+    assert visao.hoje == [de_hoje]
+
+
+def test_agora_em_utc_ja_no_dia_seguinte_usa_o_dia_da_bahia():
+    # 09/12 às 01:00 em UTC ainda é 08/12 às 22:00 na Bahia.
+    de_hoje = entrega(1, "Português", "Resumo", date(2026, 12, 8), time(23, 0))
+    agora_utc = datetime(2026, 12, 9, 1, 0, tzinfo=timezone.utc)
+
+    visao = agrupar([de_hoje], agora_utc)
+
+    assert visao.hoje == [de_hoje]

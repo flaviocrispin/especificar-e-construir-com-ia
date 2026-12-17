@@ -53,7 +53,7 @@
   - **Verificação:** `python -m pytest tests/test_agrupamento.py -v`
   - **Commit:** `Agrupa entregas atrasadas`
 
-- [ ] **T05 — Implementar grupo Hoje (US-02: CA3, CA5)**
+- [x] **T05 — Implementar grupo Hoje (US-02: CA3, CA5)**
   - **Arquivos:** `tests/test_agrupamento.py`, `prazos/agrupamento.py`
   - **Ação:** Adicionar casos parametrizados para `visao.hoje`: 08/12 sem horário (CA3), 08/12 às 18:00 (CA5), 08/12 às 10:00 (prazo **igual** ao agora, borda) e 08/12 às 10:01. Adicionar o caso de fuso: `agora = datetime(2026, 12, 8, 13, 0, tzinfo=timezone.utc)` (equivale a 10:00 da Bahia) produz o mesmo resultado que `AGORA`.
   - **Critério Red:** Confirmar falha (`hoje` vem vazia e o caso do prazo igual ao agora não bate).
