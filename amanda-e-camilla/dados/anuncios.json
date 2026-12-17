@@ -12,7 +12,7 @@
       "preco_anterior_centavos": 12000,
       "local": "Pinheiros, SP",
       "fotos": [
-        "fotos/a-0001-1.svg"
+        "fotos/a-0001-1.jpg"
       ],
       "disponivel": true,
       "publicado_em": "2026-12-14T11:23:00+00:00",
@@ -29,7 +29,7 @@
       "preco_anterior_centavos": null,
       "local": "Tijuca, RJ",
       "fotos": [
-        "fotos/a-0002-1.svg"
+        "fotos/a-0002-1.jpg"
       ],
       "disponivel": true,
       "publicado_em": "2026-12-11T10:46:00+00:00",
@@ -46,7 +46,7 @@
       "preco_anterior_centavos": 6500,
       "local": "Centro, BH",
       "fotos": [
-        "fotos/a-0003-1.svg"
+        "fotos/a-0003-1.jpg"
       ],
       "disponivel": true,
       "publicado_em": "2026-12-15T10:09:00+00:00",
@@ -63,7 +63,7 @@
       "preco_anterior_centavos": 12000,
       "local": "Savassi, BH",
       "fotos": [
-        "fotos/a-0004-1.svg"
+        "fotos/a-0004-1.jpg"
       ],
       "disponivel": true,
       "publicado_em": "2026-12-08T09:32:00+00:00",
@@ -80,7 +80,7 @@
       "preco_anterior_centavos": 8500,
       "local": "Moema, SP",
       "fotos": [
-        "fotos/a-0005-1.svg"
+        "fotos/a-0005-1.jpg"
       ],
       "disponivel": true,
       "publicado_em": "2026-12-13T08:55:00+00:00",
@@ -97,7 +97,7 @@
       "preco_anterior_centavos": null,
       "local": "Asa Norte, DF",
       "fotos": [
-        "fotos/a-0006-1.svg"
+        "fotos/a-0006-1.jpg"
       ],
       "disponivel": true,
       "publicado_em": "2026-12-04T08:18:00+00:00",
@@ -114,7 +114,7 @@
       "preco_anterior_centavos": 19900,
       "local": "Boa Viagem, PE",
       "fotos": [
-        "fotos/a-0007-1.svg"
+        "fotos/a-0007-1.jpg"
       ],
       "disponivel": true,
       "publicado_em": "2026-12-12T07:41:00+00:00",
@@ -131,7 +131,7 @@
       "preco_anterior_centavos": null,
       "local": "Pinheiros, SP",
       "fotos": [
-        "fotos/a-0008-1.svg"
+        "fotos/a-0008-1.jpg"
       ],
       "disponivel": true,
       "publicado_em": "2026-12-10T07:04:00+00:00",
@@ -148,7 +148,7 @@
       "preco_anterior_centavos": 18000,
       "local": "Vila Mariana, SP",
       "fotos": [
-        "fotos/a-0009-1.svg"
+        "fotos/a-0009-1.jpg"
       ],
       "disponivel": true,
       "publicado_em": "2026-12-07T06:27:00+00:00",
@@ -165,7 +165,7 @@
       "preco_anterior_centavos": 22000,
       "local": "Barra, RJ",
       "fotos": [
-        "fotos/a-0010-1.svg"
+        "fotos/a-0010-1.jpg"
       ],
       "disponivel": false,
       "publicado_em": "2026-12-01T05:50:00+00:00",
@@ -182,7 +182,7 @@
       "preco_anterior_centavos": 11000,
       "local": "Savassi, BH",
       "fotos": [
-        "fotos/a-0011-1.svg"
+        "fotos/a-0011-1.jpg"
       ],
       "disponivel": true,
       "publicado_em": "2026-12-09T05:13:00+00:00",
@@ -199,7 +199,7 @@
       "preco_anterior_centavos": null,
       "local": "Lapa, SP",
       "fotos": [
-        "fotos/a-0012-1.svg"
+        "fotos/a-0012-1.jpg"
       ],
       "disponivel": true,
       "publicado_em": "2026-12-15T04:36:00+00:00",
