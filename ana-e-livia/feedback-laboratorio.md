@@ -6,7 +6,7 @@ Este feedback atualiza o de 16/12 com o que entrou no repositório até 17/12. E
 
 **Os testes não foram executados nesta revisão.** Os números vêm do que vocês registraram no repositório. Na apresentação da Aula 10, a saída dos testes é mostrada ao vivo.
 
-**Onde está:** tudo o que é novo está no **PR #9** (`liviadfsilva:aluno/ana-e-livia`), aberto e ainda não mergeado. A tabela considera o conteúdo do PR.
+**Onde está:** tudo o que é novo veio pelo **PR #9** (`liviadfsilva:aluno/ana-e-livia`), mergeado em 17/12 no branch `aluno/ana-e-livia`.
 
 Legenda: ✅ atende · ⚠️ existe, com ressalvas · ❌ não existe.
 
@@ -34,7 +34,6 @@ Cerca de 40%. O salto foi grande, mas a parte de processo (revisão e evidência
 3. **Plano:** registrem qual variação foi escolhida e fechem as "Decisões a confirmar".
 4. **README nas 4 formas.**
 5. **Participação:** todos os commits do PR são da Lívia. A Ana precisa aparecer no histórico e conseguir explicar o código.
-6. **Pedir o merge do PR #9.**
 
 ## Como será a apresentação (Aula 10)
 
