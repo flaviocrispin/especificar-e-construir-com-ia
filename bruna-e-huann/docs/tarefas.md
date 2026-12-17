@@ -15,7 +15,7 @@
 - Os caminhos são relativos a `bruna-e-huann/auditTrace/`, e os comandos rodam nessa pasta.
 - Abreviações: `BE` = `src/backend/src/features/agent/`; `FE` = `src/frontend/src/features/agent/`.
 - Para rodar só um teste: `node --test --test-name-pattern="<trecho do nome>" <arquivo>`.
-- Todo commit cita a tarefa (`T<n>`) e segue Conventional Commits (Constituição 6.3).
+- Todo commit cita a tarefa (`T<n>`) e segue Conventional Commits.
 
 | Fase | Tarefas | Foco |
 | :--- | :--- | :--- |
@@ -54,7 +54,7 @@
 - **Teste que deve falhar antes:** `BE/agent.test.js` → "loads validated rules and ISO reference sections from the knowledge base"
 - **Como verificar:**
   - `node --test --test-name-pattern="loads validated rules" src/backend/src/features/agent/agent.test.js`
-  - Ler os arquivos: só dados fictícios (INV-10), referências `A.5.3`, `A.5.19`, `A.5.21` e `A.8.15`, e `route: /politicas-e-padroes`.
+  - Ler os arquivos: só dados fictícios, referências `A.5.3`, `A.5.19`, `A.5.21` e `A.8.15`, e `route: /politicas-e-padroes`.
 - **Pronto quando:** os cinco documentos carregam sem erro e cada regra tem seções de objetivo, gatilho e referência.
 
 ### T03 — Busca BM25 em memória
@@ -156,7 +156,7 @@
 - **Como verificar:**
   - `node --test --test-name-pattern="maps cited|refuses malformed|replaces full|normalizes coverage|rejects source IDs" src/backend/src/features/agent/llm.test.js`
   - Na revisão, `AGENT_ALLOWED_ROUTES` tem só rotas internas, e `title`, `route` e `excerpt` vêm do trecho, nunca do modelo.
-- **Pronto quando:** qualquer resposta fora do formato, com fonte desconhecida ou sem fonte vira `DEFAULT_REFUSAL` (INV-09).
+- **Pronto quando:** qualquer resposta fora do formato, com fonte desconhecida ou sem fonte vira `DEFAULT_REFUSAL` (princípio 1 da [constituição](./constituicao.md)).
 
 ---
 
@@ -376,7 +376,7 @@ As tarefas desta fase são de interface. Os testes automatizados indicados prote
   2. Com o backend parado ou acima de 60 s, aparece a mensagem de erro com "Tentar novamente".
   3. O botão reenvia a mesma pergunta sem redigitar, e o contador não diminui.
   4. Clicar numa sugestão da recusa envia a pergunta.
-- **Pronto quando:** nenhuma falha é silenciosa (Constituição 4.5) e o reenvio usa o mesmo payload.
+- **Pronto quando:** nenhuma falha é silenciosa e o reenvio usa o mesmo payload.
 
 ### T26 — Aquecimento da API ao abrir a página
 
@@ -395,7 +395,7 @@ As tarefas desta fase são de interface. Os testes automatizados indicados prote
 
 ### T27 — Tabela CA → teste e revisão de somente leitura
 
-- **CA:** todos; INV-08, INV-09
+- **CA:** todos; princípios 1 e 2 da constituição
 - **Depende de:** T01–T26
 - **Arquivos:** `../docs/agent-acceptance-traceability.md`
 - **Teste que deve falhar antes:** — (tarefa de documentação e revisão)

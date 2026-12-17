@@ -9,7 +9,7 @@
 
 Estes são os princípios que nenhuma spec, plano, tarefa ou código do Assistente pode violar. Um agente de IA que gere código para o `/agent` deve receber este documento como contexto e recusar o que for contra ele, apontando o conflito em vez de contorná-lo.
 
-Os detalhes (invariantes numerados, stack aprovada, convenções de código e processo de emenda) estão na [constituição completa do AuditTrace](./constitution.md). Os dois documentos não podem se contradizer; se isso acontecer, o conflito é corrigido por emenda nos dois.
+Este documento substituiu a constituição longa do AuditTrace (`constitution.md`, removida no commit `dd29b3d`). As decisões técnicas que ela detalhava (stack, contrato da API, convenções e riscos) estão no [`plano.md`](./plano.md). Quando um documento do projeto cita "princípio N", refere-se à lista abaixo.
 
 ## Princípios
 
@@ -17,13 +17,13 @@ Os detalhes (invariantes numerados, stack aprovada, convenções de código e pr
 
 Sem fonte na base, não há resposta: o assistente devolve a recusa padrão em vez de usar conhecimento geral do modelo ou falar de outra regra.
 
-- **Como verificar:** o servidor só aceita fontes que estejam entre os trechos enviados ao modelo, e uma resposta sem fonte válida vira recusa. Os testes de `llm.test.js` e `agentRoutes.test.js` cobrem isso, incluindo a pergunta sobre a "regra 5", que não existe (CA1.3, CA3.4 e CA8.4 da spec; INV-09).
+- **Como verificar:** o servidor só aceita fontes que estejam entre os trechos enviados ao modelo, e uma resposta sem fonte válida vira recusa. Os testes de `llm.test.js` e `agentRoutes.test.js` cobrem isso, incluindo a pergunta sobre a "regra 5", que não existe (CA1.3, CA3.4 e CA8.4 da spec).
 
 ### 2. Na interface, o assistente só consulta: não altera nenhum dado
 
 O assistente explica regras. Ele não aprova, não apaga e não edita nada, e não consulta compras, alertas, fornecedores nem a auditoria, mesmo que alguém peça ou tente enganá-lo.
 
-- **Como verificar:** o módulo `agent` não importa banco, repositórios nem serviços de outras features, e o modelo não recebe tools. Pedidos de ação são recusados antes de chamar o modelo. Isso é coberto pelos testes de ação e de prompt injection em `agentRoutes.test.js` e pela revisão arquitetural da [rastreabilidade](./agent-acceptance-traceability.md) (CA8.1 e CA8.2; INV-08).
+- **Como verificar:** o módulo `agent` não importa banco, repositórios nem serviços de outras features, e o modelo não recebe tools. Pedidos de ação são recusados antes de chamar o modelo. Isso é coberto pelos testes de ação e de prompt injection em `agentRoutes.test.js` e pela revisão arquitetural da [rastreabilidade](./agent-acceptance-traceability.md) (CA8.1 e CA8.2).
 
 ### 3. As conversas ficam só na sessão do navegador
 

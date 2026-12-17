@@ -55,7 +55,7 @@ A mudança seguiu o fluxo SDD da disciplina: prompt para o Claude Design e prot�
 
 - **O que o agente produziu:** no teste de clique, a pergunta "O que diz a regra 5?" recebeu uma resposta sobre a R04, em vez da recusa. Ao investigar, vimos que a busca da base aceita qualquer palavra em comum (`minScore = 0`), então "O que diz a regra 5?" traz trechos da R01 e da R04. A matriz de rastreabilidade marcava o critério como coberto por teste automatizado, e mesmo assim o erro passou.
 - **O que fizemos:** escrevemos primeiro um teste que reproduz o erro. O adaptador do teste imita o que aconteceu no teste de clique, respondendo com a R04 a qualquer pergunta. O teste falhou (saída na Evidência). Depois, o controller passou a identificar as regras citadas na pergunta ("R05", "regra 5", "regra nº 12"). Quando nenhuma delas existe na base, ele devolve a recusa padrão com link para Políticas e padrões, sem chamar o LLM, e desconta a pergunta como as outras recusas (CA6.6). Perguntas sobre regras existentes ("regra 1") seguem o fluxo normal, e o teste também confere isso.
-- **Por quê:** viola o CA1.3 e o CA3.4 da spec (sem base, o assistente recusa em vez de responder sobre outra regra), e a Constituição (INV-09): sem fonte, não há resposta.
+- **Por quê:** viola o CA1.3 e o CA3.4 da spec (sem base, o assistente recusa em vez de responder sobre outra regra), e o princípio 1 da [constituição](./constituicao.md): sem fonte, não há resposta.
 - **Evidência:** teste `refuses questions about a rule that is not in the knowledge base without calling the LLM` em `agentRoutes.test.js` · commit `baef9f1` (`fix(agent): recusa perguntas sobre regras que não existem na base (C1)`). A matriz de rastreabilidade cita o teste no CA3.4.
 
 #### C1, segunda rodada: a correção só cobria um jeito de perguntar
@@ -81,7 +81,7 @@ A mudança seguiu o fluxo SDD da disciplina: prompt para o Claude Design e prot�
   - removemos o import `Input`;
   - a limpeza do rascunho, da requisição e da nova tentativa ao trocar de sessão saiu do `useEffect` e passou a ser feita durante a renderização, comparando com a sessão já renderizada (é o padrão do React para ajustar estado quando uma prop muda). O efeito ficou só com o cancelamento da requisição em andamento;
   - aplicamos o Prettier num commit separado, só de formatação.
-- **Por quê:** o nosso próprio plano (§3.1) e a Constituição (Artigo 4.4, item 8) exigem lint, formatação e testes verdes. Tínhamos aceitado o código só porque os testes passavam.
+- **Por quê:** o nosso próprio plano (§3.1) e o princípio 4 da constituição exigem lint, formatação e testes verdes. Tínhamos aceitado o código só porque os testes passavam.
 - **Ressalva:** sobrou 1 aviso (não é erro) em `AgentMessage.jsx`, por usar o índice do array como `key`. Mantivemos porque a lista é estática dentro de cada mensagem.
 - **Evidência:** commits `3583f8c` (lint) e `8db080f` (Prettier). `npm run lint` termina com 0 erros e `npm run format:check` passa (saídas na Evidência).
 
@@ -95,7 +95,7 @@ A mudança seguiu o fluxo SDD da disciplina: prompt para o Claude Design e prot�
 
 - **O que o agente propôs:** o CA1.1 da spec dos prints dizia que a pasta `telas/` teria "exatamente os 13 arquivos da lista de prints". Só que o próprio plano gerado colocava o índice `README.md` dentro dessa mesma pasta, que então teria 14 arquivos.
 - **O que fizemos:** reescrevemos o critério para contar os 13 PNGs e citar o `README.md` à parte (commit `ec7e828`).
-- **Por quê:** um critério que contradiz o plano nunca passa. Ele precisa ser verificável sem ambiguidade (Constituição 6.2, item 2).
+- **Por quê:** um critério que contradiz o plano nunca passa. Ele precisa ser verificável sem ambiguidade.
 - **Observação:** essa spec foi removida depois (R1), mas a correção mostra a revisão que fizemos no trabalho gerado.
 
 ### C5. Imagens quebradas no primeiro export do protótipo
@@ -132,7 +132,7 @@ A mudança seguiu o fluxo SDD da disciplina: prompt para o Claude Design e prot�
 
 - **O que o agente propôs:** cobrir o contador de caracteres (CA6.1), o limite de 500 caracteres no campo (CA6.2), o carregamento (CA7.1), o timeout (CA7.2), o erro (CA7.3) e o "Tentar novamente" (CA7.4) só com o roteiro manual de `agent-acceptance-traceability.md`, sem teste automatizado.
 - **O que fizemos:** mantivemos esses critérios no roteiro manual.
-- **Por quê:** são estados visuais da tela. As regras por trás deles já têm teste automatizado no servidor: o limite de 500 caracteres é validado de novo no backend, e o teste de timeout e erro garante que a falha não desconta a cota. Testar a tela exigiria uma ferramenta de navegador, que é uma dependência nova (Artigo 3.2). A ressalva é que uma regressão visual nesses estados só é pega rodando o roteiro.
+- **Por quê:** são estados visuais da tela. As regras por trás deles já têm teste automatizado no servidor: o limite de 500 caracteres é validado de novo no backend, e o teste de timeout e erro garante que a falha não desconta a cota. Testar a tela exigiria uma ferramenta de navegador, que é uma dependência nova (princípio 5). A ressalva é que uma regressão visual nesses estados só é pega rodando o roteiro.
 - **Atualização de 17/12:** o TraceBot passou a ter testes de navegador (`agentPanel.browser.test.js`) com o mesmo padrão já usado no projeto: o Chrome instalado, controlado pelo protocolo de depuração, sem dependência nova. Eles cobrem o painel, a rolagem, o foco, o indicador, a tela de 640 px e a preparação da API (CA7.1 e CA7.5 passaram a ter teste). Continuam só no roteiro o limite de 500 caracteres no campo (CA6.2) e os estados de timeout, erro e "Tentar novamente" (CA7.2–CA7.4). Esses testes só rodam com `AUDITTRACE_BROWSER_BIN`; sem a variável, o `npm test` os pula.
 
 ### A3. Adaptador `fake` no lugar de um provedor real de LLM
@@ -141,7 +141,7 @@ A mudança seguiu o fluxo SDD da disciplina: prompt para o Claude Design e prot�
 - **O que fizemos:** mantivemos o `fake`, sem tentar torná-lo mais "esperto". No teste manual no navegador (16/12), duas perguntas mostraram o limite dele:
   - "qual a diferença entre as regras 4 e 3?" recebeu só o trecho da R04, sem a R03 e sem o aviso de resposta parcial;
   - "qual são as 4 regras?" recebeu só o trecho da R04, em vez da lista das quatro regras.
-- **Por quê:** o plano e a Constituição (P4) pedem que a feature rode sem rede, sem chave e de forma reproduzível, e o `fake` é o que permite isso e os 30 casos da avaliação. Ensiná-lo a comparar ou listar regras seria simular uma inteligência que ele não tem e mudaria a avaliação. As garantias que importam (fonte validada no servidor, recusa sem chamar o modelo, somente leitura) não dependem do adaptador.
+- **Por quê:** o plano e o princípio 5 da constituição pedem que a feature rode sem rede, sem chave e de forma reproduzível, e o `fake` é o que permite isso e os 30 casos da avaliação. Ensiná-lo a comparar ou listar regras seria simular uma inteligência que ele não tem e mudaria a avaliação. As garantias que importam (fonte validada no servidor, recusa sem chamar o modelo, somente leitura) não dependem do adaptador.
 - **Ressalva:** no modo demonstrativo, perguntas de comparação ou de lista recebem resposta incompleta marcada como completa. Por isso a demonstração usa perguntas sobre uma regra por vez e as recusas. Integrar um provedor real está no Roadmap do README, e só com ele dá para avaliar essas perguntas de verdade.
 
 ### A4. Contagem da cota semanal em memória

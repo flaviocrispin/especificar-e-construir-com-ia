@@ -6,7 +6,7 @@
 | Feature | TraceBot — Assistente de regras                                       |
 | Data    | 2026-12-16 · revisado no mesmo dia para o painel flutuante (§5)       |
 | Autores | Bruna e Huann                                                         |
-| Origem  | [`spec.md`](./spec.md) · [`design.md`](./design.md) · [`prd.md`](./prd.md) · [`constitution.md`](./constitution.md) |
+| Origem  | [`spec.md`](./spec.md) · [`design.md`](./design.md) · [`prd.md`](./prd.md) · [`constituicao.md`](./constituicao.md) |
 
 Os critérios de aceite são citados pelo identificador da [`spec.md`](./spec.md) (ex.: CA6.5) e não são repetidos aqui.
 
@@ -109,7 +109,7 @@ Valores inválidos (não inteiros ou menores que 1) falham na criação do `limi
 
 ### 1.7 Dependências
 
-Nenhuma dependência nova no backend. No frontend, `react-markdown` já é tecnologia aprovada pela Constituição (Artigo 3.1). O BM25 é implementado em código próprio (menos de 100 linhas), sem biblioteca de busca.
+Nenhuma dependência nova no backend. No frontend, `react-markdown` já era dependência do projeto antes do Assistente (princípio 5 da [constituição](./constituicao.md)). O BM25 é implementado em código próprio (menos de 100 linhas), sem biblioteca de busca.
 
 ---
 
@@ -160,7 +160,7 @@ O roteiro de [`agent-acceptance-traceability.md`](./agent-acceptance-traceabilit
 
 ### 3.3 Revisão arquitetural (somente leitura)
 
-Na revisão de código, confirmar que os módulos de produção de `features/agent/` não importam `@supabase/supabase-js`, nem repositórios ou serviços de outras features, e que o adaptador recebe apenas `system`, `messages` e `signal` (INV-08).
+Na revisão de código, confirmar que os módulos de produção de `features/agent/` não importam `@supabase/supabase-js`, nem repositórios ou serviços de outras features, e que o adaptador recebe apenas `system`, `messages` e `signal` (princípio 2).
 
 ---
 
@@ -169,10 +169,10 @@ Na revisão de código, confirmar que os módulos de produção de `features/age
 | Risco | Impacto | Mitigação |
 | :--- | :--- | :--- |
 | Busca lexical não reconhece sinônimos ou paráfrases | Perguntas válidas recebem recusa | Consulta inclui a pergunta anterior; títulos e `refs` entram no índice; desfecho `out_of_scope` no log sinaliza lacunas; `Retriever` trocável por busca semântica no futuro |
-| Modelo inventa conteúdo ou cita fonte inexistente | Resposta sem fundamento | Validador no servidor aceita só fontes enviadas ao modelo e troca o resto pela recusa padrão (INV-09); rótulos vêm da base |
-| Prompt injection | Texto manipulado | Sem tools, sem banco e sem acesso a outras features: o pior caso é texto ruim, filtrado pelo validador (P2, INV-08) |
+| Modelo inventa conteúdo ou cita fonte inexistente | Resposta sem fundamento | Validador no servidor aceita só fontes enviadas ao modelo e troca o resto pela recusa padrão (princípio 1); rótulos vêm da base |
+| Prompt injection | Texto manipulado | Sem tools, sem banco e sem acesso a outras features: o pior caso é texto ruim, filtrado pelo validador (princípio 2) |
 | Código do navegador gerado pelo cliente permite burlar a cota semanal (limpando o `localStorage`) | Custo de LLM | Cota por IP e teto global diário, ambos no servidor |
-| Contadores em memória zeram ao reiniciar o processo | A cota semanal recomeça antes dos 7 dias (o Render gratuito reinicia ao "acordar") | Aceito no ambiente acadêmico (P5) e registrado em `revisao.md`; o teto global limita o pior caso; numa proposta comercial, a cota iria para um banco com usuário autenticado |
+| Contadores em memória zeram ao reiniciar o processo | A cota semanal recomeça antes dos 7 dias (o Render gratuito reinicia ao "acordar") | Aceito no ambiente acadêmico, que não tem custo de infraestrutura, e registrado em `revisao.md`; o teto global limita o pior caso; numa proposta comercial, a cota iria para um banco com usuário autenticado |
 | Cold start do Render (até ~75 s) | Primeira pergunta excede o timeout | Aquecimento via `apiReadiness` na primeira abertura do painel; falha não desconta cota e "Tentar novamente" reenvia |
 | Botão flutuante pesar em todas as telas | Telas mais lentas | Botão sem `agentApi` nem painel; o painel é carregado com `React.lazy` só no primeiro clique (CA10.9, verificado no teste de navegador) |
 | Painel cobrir conteúdo das telas | Botões ou dados escondidos | Painel recolhível a qualquer momento (Minimizar, Esc) e botão no canto inferior direito |
@@ -183,5 +183,5 @@ Na revisão de código, confirmar que os módulos de produção de `features/age
 
 A spec passou da página `/agent` para o painel flutuante TraceBot, com uma conversa por sessão e cota de 150 perguntas a cada 7 dias (spec §5). Mudaram neste plano: a direção (§1.1), o `limiter` (§1.2), o contrato com `X-Agent-Client`, `resetsAt`, `AGENT_WEEKLY_LIMIT` e `GET /api/agent/quota` (§1.3), os módulos do frontend (§1.5), a configuração (§1.6), as etapas 11 a 14 (§2), os testes (§3.1) e os riscos (§4). As decisões e alternativas estão em [`design.md`](./design.md) §4.6.
 | Detecção de pedido de ação por palavras-chave | Falso positivo recusa uma pergunta legítima | Lista restrita a verbos imperativos e construções "pode/quero que + verbo"; coberta por casos de avaliação |
-| Vazamento de dados pessoais ao provedor | Privacidade | Aviso na tela; `actorId` não é enviado; logs sem texto; provedor real só com não uso para treinamento (Constituição 5.4) |
+| Vazamento de dados pessoais ao provedor | Privacidade | Aviso na tela; `actorId` não é enviado; logs sem texto; provedor real só com não uso para treinamento (princípio 3) |
 | Base editada com frontmatter inválido | Feature quebrada em produção | Validação no boot derruba a inicialização, e a falha aparece no CI antes do deploy |
