@@ -647,3 +647,35 @@ test('navigation has no agent item and /agent falls to the not found page', () =
   assert.match(html, />404</)
   assert.doesNotMatch(html, /Carregando Assistente de regras/)
 })
+
+test('agent panel header shows TraceBot, the Trace avatar, Minimizar and Reiniciar sessão without session badges', async () => {
+  const { default: AgentPanel } = await vite.ssrLoadModule(
+    '/src/features/agent/components/AgentPanel.jsx',
+  )
+  agentStore.getState().open()
+  const html = renderToStaticMarkup(
+    createElement(
+      MemoryRouter,
+      null,
+      createElement(AgentPanel, { id: 'tracebot-panel' }),
+    ),
+  )
+  agentStore.getState().minimize()
+
+  assert.match(html, /role="dialog"[^>]*aria-modal="false"/)
+  const header = html.match(/<header[\s\S]*?<\/header>/)?.[0] ?? ''
+  assert.match(header, /<img[^>]*trace/i)
+  assert.match(header, /<h2[^>]*>TraceBot<\/h2>/)
+  assert.match(header, />Assistente de regras</)
+  assert.match(header, /aria-label="Minimizar"/)
+  assert.match(header, /aria-label="Reiniciar sessão"/)
+  assert.doesNotMatch(html, /Somente leitura|somente leitura/)
+  assert.doesNotMatch(html, />Sessão</)
+  assert.doesNotMatch(html, /aria-label="Fechar"|Nova conversa|Conversas/)
+
+  // Uma conversa só, com o contador semanal e o aviso de dados pessoais.
+  assert.match(html, /Pergunte sobre as regras de auditoria/)
+  assert.match(html, /— de 150 perguntas restantes nesta semana/)
+  assert.match(html, /500 caracteres restantes/)
+  assert.match(html, /Não digite dados pessoais/)
+})

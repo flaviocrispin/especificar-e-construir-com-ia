@@ -196,6 +196,105 @@ test(
     )
 
     await t.test(
+      'Reiniciar sessão pede confirmação, cancelar mantém a conversa e confirmar a apaga',
+      async () => {
+        const question = 'O que é a R02?'
+        await open('/dashboard?fonte=demo', LAUNCHER)
+        await evaluate(
+          (selector) => document.querySelector(selector).click(),
+          LAUNCHER,
+        )
+        await waitFor(
+          () =>
+            evaluate(() => Boolean(document.querySelector('#agent-question'))),
+          'campo de pergunta',
+        )
+        await evaluate((text) => {
+          const field = document.querySelector('#agent-question')
+          Object.getOwnPropertyDescriptor(
+            HTMLTextAreaElement.prototype,
+            'value',
+          ).set.call(field, text)
+          field.dispatchEvent(new Event('input', { bubbles: true }))
+        }, question)
+        await waitFor(
+          () =>
+            evaluate(() => {
+              const send = document.querySelector('button[type="submit"]')
+              if (send?.disabled) return false
+              send.click()
+              return true
+            }),
+          'botão Enviar habilitado',
+        )
+        const panelState = () =>
+          evaluate((question) => {
+            const panel = document.querySelector('#tracebot-panel')
+            const log = panel.querySelector('[role="log"]')
+            return {
+              open: !panel.hidden,
+              hasQuestion: log?.textContent.includes(question) ?? false,
+              messages: log?.children.length ?? 0,
+              loading: Boolean(
+                panel.querySelector('[aria-label="Gerando resposta"]'),
+              ),
+              empty: panel.textContent.includes(
+                'Pergunte sobre as regras de auditoria',
+              ),
+              counter: panel.textContent.includes(
+                '149 de 150 perguntas restantes nesta semana',
+              ),
+              confirm:
+                panel.querySelector('[role="alertdialog"]')?.textContent ?? '',
+            }
+          }, question)
+        await waitFor(async () => {
+          const state = await panelState()
+          return state.hasQuestion && !state.loading && state.messages >= 2
+        }, 'resposta do TraceBot')
+        assert.equal((await panelState()).counter, true)
+
+        const clickInPanel = (selector, label) =>
+          evaluate(
+            (selector, label) => {
+              const button = [
+                ...document.querySelectorAll('#tracebot-panel ' + selector),
+              ].find(
+                (item) =>
+                  item.getAttribute('aria-label') === label ||
+                  item.textContent.trim() === label,
+              )
+              button?.click()
+              return Boolean(button)
+            },
+            selector,
+            label,
+          )
+
+        assert.ok(await clickInPanel('header button', 'Reiniciar sessão'))
+        let state = await panelState()
+        assert.match(state.confirm, /Reiniciar sessão\?/)
+        assert.match(state.confirm, /não pode ser desfeita/)
+        assert.ok(await clickInPanel('[role="alertdialog"] button', 'Cancelar'))
+        state = await panelState()
+        assert.equal(state.confirm, '')
+        assert.equal(state.hasQuestion, true)
+
+        assert.ok(await clickInPanel('header button', 'Reiniciar sessão'))
+        assert.ok(
+          await clickInPanel('[role="alertdialog"] button', 'Reiniciar sessão'),
+        )
+        state = await panelState()
+        assert.equal(state.confirm, '')
+        assert.equal(state.hasQuestion, false)
+        assert.equal(state.empty, true)
+        assert.equal(state.open, true)
+        // Reiniciar não devolve a pergunta usada na semana (CA6.10).
+        assert.equal(state.counter, true)
+      },
+    )
+
+    await t.test(
       'o botão aparece nas telas do sistema e não no site público',
       async () => {
         for (const path of ['/', '/acesso']) {
