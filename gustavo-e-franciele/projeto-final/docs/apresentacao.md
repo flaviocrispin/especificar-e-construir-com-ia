@@ -1,6 +1,6 @@
 # Roteiro da apresentação: FechaTurno (18/12/2026)
 
-> Rascunho: Franciele (Pessoa A), 16/12/2026; refeito em 17/12 para as telas em lista (D25, D26) e a suíte de 522 testes. Revisão: Gustavo (Pessoa B), 17/12/2026, com o vídeo no lugar da demonstração ao vivo. A divisão final das falas a dupla combina em 17/12.
+> Rascunho: Franciele (Pessoa A), 16/12/2026; refeito em 17/12 para as telas em lista (D25, D26) e a suíte de 522 testes. Revisão: Gustavo (Pessoa B), 17/12/2026, com o vídeo no lugar da demonstração ao vivo. Em 17/12, o Gustavo passou a disparar o `pytest` e a parte falada dos testes saiu: o vídeo já mostra o app funcionando, e a suíte roda ao vivo durante a apresentação.
 > Formato do professor (`../feedback-laboratorio.md`): **4 minutos de apresentação e 1 de perguntas**, com cinco partes:
 > 1. problema e funcionalidade, com o protótipo (30 s);
 > 2. demonstração rápida;
@@ -8,18 +8,17 @@
 > 4. uma decisão em que a dupla discordou do agente;
 > 5. o que fariam diferente.
 >
-> **Como a dupla dividiu:** o Gustavo fala 1 minuto (partes 1 e 4), um vídeo de 1min45s faz a demonstração (parte 2) e a Franciele fala 1 minuto (partes 3 e 5). A decisão (4) vem antes do vídeo para cada pessoa falar uma vez só, e os testes ficam para o fim, quando a suíte já terminou.
+> **Como a dupla dividiu:** o Gustavo dispara o `pytest` no segundo 0 e fala 1 minuto (partes 1 e 4), um vídeo de 1min45s faz a demonstração (parte 2) e a Franciele fala 1 minuto (parte 5). Os testes (parte 3) não têm fala própria: a suíte inteira roda ao vivo desde o início, e o terminal com o resultado fica na tela enquanto a Franciele fala. A decisão (4) vem antes do vídeo para cada pessoa falar uma vez só.
 
 ## Resumo
 
 | # | Parte | Tempo | Quem fala | O que aparece na tela |
 |---|---|---|---|---|
-| 0 | Disparar o `pytest` no terminal 2 | 0:00 (2 s) | Franciele | terminal 2 |
+| 0 | Disparar o `pytest` no terminal 2 | 0:00 (2 s) | Gustavo | terminal 2 |
 | 1 | Problema e funcionalidade | 0:00–0:30 | Gustavo | protótipo: [`resultado.html`](prototipo/resultado.html) |
 | 4 | Decisão em que discordamos do agente | 0:30–1:00 | Gustavo | `revisao.md`, "Rejeitado" |
 | 2 | Demonstração: o vídeo | 1:00–2:45 | o vídeo (narração do Gustavo) | `FechaTurno-video-v3.mp4` em tela cheia |
-| 3 | Testes ao vivo | 2:45–3:15 | Franciele | terminal 2, com a saída pronta |
-| 5 | O que faríamos diferente | 3:15–3:45 | Franciele | — |
+| 5 (+3) | O que faríamos diferente | 2:45–3:45 | Franciele | terminal 2, com o resultado dos testes (ex.: `522 passed`) |
 | | Folga | 3:45–4:00 | — | — |
 | | Perguntas | 4:00–5:00 | os dois | app aberto, se precisar mostrar algo |
 
@@ -68,7 +67,7 @@ python -m pytest -q
 
 ### 0. Disparar os testes (0:00)
 
-Franciele aperta **Enter** no terminal 2 e volta para o navegador. Ninguém comenta ainda.
+Gustavo aperta **Enter** no terminal 2 e volta para o protótipo. Ninguém comenta ainda.
 
 ### 1. Problema e funcionalidade (0:00–0:30), com o protótipo — Gustavo
 
@@ -110,17 +109,9 @@ Na tela: o app, em Fechar turno.
 **Plano B:** se o app travar, mostrar o mesmo turno no protótipo (`prototipo/resultado.html`) e seguir. Não depurar na frente da turma.
 
 
-### 3. Testes ao vivo (2:45–3:15) — Franciele
+### 5. O que faríamos diferente (2:45–3:45) — Franciele
 
-Na tela: o terminal 2, com a saída pronta.
-
-> "Esta é a suíte inteira, que começou a rodar quando a gente começou a falar: 522 testes passando. Toda regra nasceu de um teste que falhava antes: no histórico, cada `feat` vem depois de um `test`. Os valores esperados são calculados à mão, a partir dos exemplos do PRD, e nunca com a própria função."
-
-Se o número mudar até lá, falar o número que estiver na tela.
-
-**Se a suíte ainda estiver rodando:** falar a frase sobre o TDD enquanto ela termina. **Se algum teste falhar ao vivo:** ler o nome do teste e dizer o que ele protege. Não esconder. Não tentar corrigir na hora.
-
-### 5. O que faríamos diferente (3:15–3:45) — Franciele
+Na tela: o terminal 2, com o resultado dos testes. Assim a turma vê a suíte inteira que rodou ao vivo, sem uma fala só para ela. Se perguntarem, o número é o que estiver na tela, e toda regra nasceu de um teste que falhava antes.
 
 Escolher **dois** itens antes do ensaio. Os candidatos abaixo vêm do que está registrado no repositório:
 
