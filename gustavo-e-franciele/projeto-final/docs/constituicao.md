@@ -1,6 +1,6 @@
 # Constituição: FechaTurno
 
-> Rascunho: Franciele (Pessoa A), 16/12/2026. Revisão: Gustavo (Pessoa B), pendente.
+> Rascunho: Franciele (Pessoa A), 16/12/2026. Revisão: Gustavo (Pessoa B), 17/12/2026.
 > Ponto de partida: a sugestão do professor no retorno da aula 7, conferida contra o que a dupla já pratica no repositório.
 
 Os princípios abaixo valem para qualquer mudança no projeto, feita por nós ou pelo agente. Se uma tarefa, uma sugestão do agente ou outro documento (PRD, design, spec, plano) entrar em conflito com eles, vale a constituição: a gente para, discute e registra a decisão no [`revisao.md`](revisao.md). Mudar um princípio exige o acordo das duas pessoas, registrado como decisão.
