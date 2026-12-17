@@ -49,42 +49,39 @@ textarea.in{height:auto;padding:10px 12px;resize:vertical;line-height:1.45}
 <div style="display:flex;flex-direction:column;gap:20px">
 <div>
 <h1 style="margin:0;font-family:'Space Grotesk',Inter,sans-serif;font-size:30px;line-height:1.2">Filtros de busca</h1>
-<p style="margin:6px 0 0;color:#4A5361">Informe só os critérios de prospecção. O sistema encontra as empresas, completa os dados públicos e monta o ranking. Você não digita dados de nenhuma empresa.</p>
+<p style="margin:6px 0 0;color:#4A5361">Informe só os critérios de prospecção. Todos são opcionais: em branco, vale “todas”. O sistema encontra as empresas, completa os dados públicos e monta o ranking. Você não digita dados de nenhuma empresa.</p>
 </div>
 <div style="display:flex;flex-wrap:wrap;gap:24px;align-items:flex-start">
 <section aria-label="Critérios" style="flex:999 1 560px;min-width:0;background:#FFFFFF;border:1px solid #E1E4E9;border-radius:12px;padding:24px;display:flex;flex-direction:column;gap:18px">
-<h2 style="margin:0;font-size:17px">Região *</h2>
+<h2 style="margin:0;font-size:17px">Região</h2>
 <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 16px">
 <label class="lb">Macrorregião
 <select class="in" value="{{f.macro}}" onChange="{{on.macro}}"><option value="">Todas</option><option>Sudeste</option><option>Sul</option><option>Nordeste</option><option>Norte</option><option>Centro-Oeste</option></select>
 </label>
 <label class="lb">UF
-<select class="in" value="{{f.uf}}" onChange="{{on.uf}}"><option value="">Todas</option><option>SP</option><option>MG</option><option>RJ</option><option>RS</option><option>BA</option><option>GO</option></select>
+<select class="in" value="{{f.uf}}" onChange="{{on.uf}}"><option value="">Todas</option><option>AC</option><option>AL</option><option>AM</option><option>AP</option><option>BA</option><option>CE</option><option>DF</option><option>ES</option><option>GO</option><option>MA</option><option>MG</option><option>MS</option><option>MT</option><option>PA</option><option>PB</option><option>PE</option><option>PI</option><option>PR</option><option>RJ</option><option>RN</option><option>RO</option><option>RR</option><option>RS</option><option>SC</option><option>SE</option><option>SP</option><option>TO</option></select>
 </label>
 <label class="lb">Município (opcional)
 <input class="in" value="{{f.mun}}" onChange="{{on.mun}}" placeholder="Ex.: Campinas">
 </label>
 </div>
-<sc-if value="{{err.regiao}}" hint-placeholder-val="{{ false }}"><p role="alert" style="margin:-8px 0 0;font-size:13px;color:#8F1D1D;font-weight:600">Informe pelo menos um nível de região.</p></sc-if>
 <div style="height:1px;background:#E9ECF0"></div>
-<h2 style="margin:0;font-size:17px">Segmento ou CNAE *</h2>
+<h2 style="margin:0;font-size:17px">Segmento ou CNAE</h2>
 <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 16px">
 <label class="lb">Segmento
-<select class="in" value="{{f.seg}}" onChange="{{on.seg}}"><option value="">Selecione…</option><option>Manufatura</option><option>Distribuição (atacado)</option><option>Varejo</option><option>Saúde</option><option>Serviços</option><option>Construção</option><option>Agronegócio</option><option>Logística</option><option>Serviços Financeiros</option><option>Jurídico</option><option>Educacional</option><option>Hotelaria</option></select>
+<select class="in" value="{{f.seg}}" onChange="{{on.seg}}"><option value="">Todos</option><option>Manufatura</option><option>Distribuição (atacado)</option><option>Varejo</option><option>Saúde</option><option>Serviços</option><option>Construção</option><option>Agronegócio</option><option>Logística</option><option>Serviços Financeiros</option><option>Jurídico</option><option>Educacional</option><option>Hotelaria</option></select>
 </label>
 <label class="lb">ou código CNAE
 <input class="in" value="{{f.cnae}}" onChange="{{on.cnae}}" placeholder="Ex.: 2222-6/00 ou 22" inputmode="numeric">
 </label>
 </div>
-<sc-if value="{{err.seg}}" hint-placeholder-val="{{ false }}"><p role="alert" style="margin:-8px 0 0;font-size:13px;color:#8F1D1D;font-weight:600">Escolha um segmento ou informe um código CNAE.</p></sc-if>
 <div style="height:1px;background:#E9ECF0"></div>
-<h2 style="margin:0;font-size:17px">Porte desejado *</h2>
+<h2 style="margin:0;font-size:17px">Porte desejado</h2>
 <div style="display:flex;flex-wrap:wrap;gap:10px">
 <label class="ck"><input type="checkbox" checked="{{f.ME}}" onChange="{{on.ME}}" style="width:20px;height:20px;accent-color:#1D4ED8">Micro (ME)</label>
 <label class="ck"><input type="checkbox" checked="{{f.EPP}}" onChange="{{on.EPP}}" style="width:20px;height:20px;accent-color:#1D4ED8">Pequena (EPP)</label>
 <label class="ck"><input type="checkbox" checked="{{f.DEMAIS}}" onChange="{{on.DEMAIS}}" style="width:20px;height:20px;accent-color:#1D4ED8">Médio e grande (Demais)</label>
 </div>
-<sc-if value="{{err.porte}}" hint-placeholder-val="{{ false }}"><p role="alert" style="margin:-8px 0 0;font-size:13px;color:#8F1D1D;font-weight:600">Marque pelo menos um porte.</p></sc-if>
 <div style="height:1px;background:#E9ECF0"></div>
 <label class="lb">Solução ofertada (opcional)
 <textarea class="in" rows="3" maxlength="200" value="{{f.frase}}" onChange="{{on.frase}}" placeholder="Ex.: plataforma para automatizar cotações, homologar fornecedores e controlar contratos de compras"></textarea>
@@ -100,7 +97,7 @@ textarea.in{height:auto;padding:10px 12px;resize:vertical;line-height:1.45}
 <aside aria-label="Como funciona" style="flex:1 1 300px;min-width:0;background:#FFFFFF;border:1px solid #E1E4E9;border-radius:12px;padding:24px;display:flex;flex-direction:column;gap:14px">
 <h2 style="margin:0;font-size:17px">O que acontece ao buscar</h2>
 <ol style="margin:0;padding-left:20px;display:flex;flex-direction:column;gap:10px;font-size:14px;color:#3A4350">
-<li><b style="color:#151A22">Busca</b> as empresas que atendem aos filtros.</li>
+<li><b style="color:#151A22">Busca</b> as empresas que atendem aos filtros. Se nenhuma chegar ao ranking, relaxa os filtros em ordem (município, porte, UF, macrorregião, CNAE, segmento) e avisa cada passo. Os dados das empresas nunca mudam.</li>
 <li><b style="color:#151A22">Descarta</b> as que não estão com situação cadastral ATIVA.</li>
 <li><b style="color:#151A22">Enriquece</b> por CNPJ na BrasilAPI (ReceitaWS se falhar): razão social, município, UF, porte, situação, QSA, CNAEs, capital e abertura.</li>
 <li><b style="color:#151A22">Pontua:</b> Score objetivo (Receita, 70) + Score contextual (IA, 30).</li>
@@ -143,6 +140,14 @@ textarea.in{height:auto;padding:10px 12px;resize:vertical;line-height:1.45}
 </sc-for>
 </div>
 
+<sc-if value="{{temAvisos}}" hint-placeholder-val="{{ false }}">
+<section aria-label="Avisos da busca" aria-live="polite" style="background:#FFF8EC;border:1px solid #F2D2AE;border-radius:12px;padding:14px 18px;display:flex;flex-direction:column;gap:6px">
+<sc-if value="{{aproximado}}" hint-placeholder-val="{{ false }}"><p style="margin:0;font-weight:700;color:#7A3A06">Resultado aproximado: nenhuma empresa atendeu a todos os filtros.</p></sc-if>
+<sc-for list="{{avisos}}" as="a" hint-placeholder-count="2"><p style="margin:0;font-size:14px;color:#3A4350">Aviso: {{a}}</p></sc-for>
+<p style="margin:0;font-size:13px;color:#4A5361"><b>Filtros usados:</b> {{filtrosUsados}}. Os dados e o score das empresas não mudam por causa do filtro.</p>
+</section>
+</sc-if>
+
 <sc-if value="{{nada}}" hint-placeholder-val="{{ false }}">
 <div style="background:#FFFFFF;border:1px dashed #BFC5CF;border-radius:12px;padding:40px;text-align:center">
 <p style="margin:0;font-weight:600">Nenhuma empresa ativa encontrada para os filtros selecionados</p>
@@ -156,8 +161,7 @@ textarea.in{height:auto;padding:10px 12px;resize:vertical;line-height:1.45}
 <label class="lb" style="flex:0 1 220px">Faixa de aderência
 <select class="in" value="{{fFaixa}}" onChange="{{onFFaixa}}"><option value="">Todas</option><option value="alta">Alta</option><option value="média">Média</option><option value="baixa">Baixa</option></select>
 </label>
-<label class="ck" style="flex:0 1 auto"><input type="checkbox" checked="{{fInc}}" onChange="{{onFInc}}" style="width:20px;height:20px;accent-color:#1D4ED8">Só “dados incompletos a revisar”</label>
-<span style="flex:1 1 240px;font-size:13px;color:#4A5361;align-self:center">Ordem: aderência, depois score objetivo e capital social.</span>
+<span style="flex:1 1 240px;font-size:13px;color:#4A5361;align-self:center">Ordem: aderência, depois score objetivo, capital social e menor CNPJ.</span>
 </div>
 <div style="overflow-x:auto">
 <table class="t" style="min-width:1040px">
@@ -194,9 +198,9 @@ textarea.in{height:auto;padding:10px 12px;resize:vertical;line-height:1.45}
 <sc-if value="{{temFalhas}}" hint-placeholder-val="{{ true }}">
 <section aria-label="Sem score" style="background:#FFFFFF;border:1px solid #F2D2AE;border-radius:12px;padding:16px 20px;display:flex;flex-direction:column;gap:8px">
 <h2 style="margin:0;font-size:15px;color:#7A3A06">Dados incompletos a revisar · sem score</h2>
-<p style="margin:0;font-size:13px;color:#3A4350">BrasilAPI e ReceitaWS não responderam para estes CNPJs. Eles serão consultados de novo na próxima busca.</p>
+<p style="margin:0;font-size:13px;color:#3A4350">A Receita não informou dados que pontuam. A empresa fica fora do ranking até o dado ser completado.</p>
 <sc-for list="{{falhas}}" as="x" hint-placeholder-count="1">
-<div style="font-size:14px"><b>{{x.razao}}</b> · {{x.local}} · CNPJ {{x.cnpj}}</div>
+<div style="font-size:14px"><b>{{x.razao}}</b> · {{x.local}} · CNPJ {{x.cnpj}} · <span style="color:#7A3A06">{{x.motivos}}</span></div>
 </sc-for>
 </section>
 </sc-if>
@@ -254,7 +258,7 @@ textarea.in{height:auto;padding:10px 12px;resize:vertical;line-height:1.45}
 <sc-if value="{{d.temAlertas}}" hint-placeholder-val="{{ true }}"><div><div style="font-size:13px;font-weight:600;color:#7A3A06">Alertas de atenção</div>
 <ul style="margin:4px 0 0;padding-left:20px;font-size:14px;color:#7A3A06;display:flex;flex-direction:column;gap:4px"><sc-for list="{{d.alertas}}" as="al" hint-placeholder-count="1"><li>{{al}}</li></sc-for></ul></div></sc-if>
 <sc-if value="{{d.semAlertas}}" hint-placeholder-val="{{ false }}"><div style="font-size:13px;color:#3A4350">Nenhum alerta de atenção.</div></sc-if>
-<div style="border-top:1px solid #C7D5FB;padding-top:10px"><div style="font-size:13px;font-weight:600;color:#1E3A8A">Sugestão de abordagem</div><p style="margin:2px 0 0;font-size:14px">{{d.sug}}</p></div>
+<sc-if value="{{d.temSug}}" hint-placeholder-val="{{ true }}"><div style="border-top:1px solid #C7D5FB;padding-top:10px"><div style="font-size:13px;font-weight:600;color:#1E3A8A">Sugestão de abordagem</div><p style="margin:2px 0 0;font-size:14px">{{d.sug}}</p></div></sc-if>
 </div>
 </sc-if>
 <sc-if value="{{d.iaPend}}" hint-placeholder-val="{{ false }}"><div style="font-size:14px;color:#3A4350">A IA não respondeu ou a resposta foi descartada pela validação. Tópicos, alertas e sugestão aparecem quando a análise for concluída.</div></sc-if>
@@ -275,70 +279,166 @@ textarea.in{height:auto;padding:10px 12px;resize:vertical;line-height:1.45}
 </div>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"iaIndisponivel":{"editor":"boolean","default":false,"section":"Simulação"},"$preview":{"width":1440,"height":1500}}'>
+/* LOGICA-INICIO */
+// Mesma regra do código (radar/regras.py, radar/score.py, radar/busca.py) e mesma lista
+// (radar/dados_prospects.py). Testado em tests/prototipo/ e tests/test_prototipo.py.
 const HOJE='2026-12-16';
-const SEGS=[['Manufatura',30,[10,33]],['Distribuição (atacado)',30,[46,46]],['Varejo',30,[47,47]],['Saúde',30,[86,87]],['Serviços',30,[70,82]],['Construção',22,[41,43]],['Agronegócio',22,[1,3]],['Logística',15,[49,53]],['Serviços Financeiros',15,[64,66]],['Educacional',15,[85,85]],['Hotelaria',15,[55,55]]];
-const MACRO={SP:'Sudeste',MG:'Sudeste',RJ:'Sudeste',RS:'Sul',BA:'Nordeste',GO:'Centro-Oeste'};
-const dig=s=>String(s||'').replace(/\D/g,'');
-function segOf(code){const d=dig(code);if(d.startsWith('691'))return['Jurídico',15];const div=+d.slice(0,2);const s=SEGS.find(x=>div>=x[2][0]&&div<=x[2][1]);return s?[s[0],s[1]]:[null,0];}
-const C=(cod,desc)=>({cod,desc});
-const BASE=[
-{cnpj:'22.333.444/0001-81',razao:'Plásticos Horizonte S.A.',mun:'Campinas',uf:'SP',porte:'DEMAIS',sit:'ATIVA',cap:12e6,ab:'2008-03-10',p:C('2222-6/00','Fabricação de embalagens de material plástico'),s:[C('4686-9/02','Comércio atacadista de embalagens')],qsa:[['M. A. Souza','Diretor'],['R. T. Lima','Diretora']],fonte:'BrasilAPI',ia:{pts:24,top:['Fabrica embalagens plásticas: compra resinas, aditivos e serviços de forma recorrente','Porte e capital indicam várias categorias de compra e muitos fornecedores','O atacado de embalagens aumenta o volume de cotações e pedidos'],al:[],sug:'Priorizar: o executivo de contas aborda a diretoria com foco em cotações de matéria-prima e homologação de fornecedores.'}},
-{cnpj:'10.111.213/0001-44',razao:'Autopeças Rota Paulista Ltda.',mun:'São Bernardo do Campo',uf:'SP',porte:'DEMAIS',sit:'ATIVA',cap:25e6,ab:'1998-07-22',p:C('2949-2/99','Fabricação de outras peças e acessórios para veículos automotores'),s:[],qsa:[['J. C. Prado','Sócio-administrador'],['L. M. Prado','Sócia']],fonte:'BrasilAPI',ia:{pts:27,top:['Cadeia automotiva exige homologação e qualificação rigorosa de fornecedores','Compras recorrentes de aço, componentes e serviços industriais','Empresa madura, com capital alto: capacidade de investir em plataforma S2P'],al:[],sug:'Priorizar: abordagem do executivo de contas com caso de uso de homologação e contratos de fornecimento.'}},
-{cnpj:'11.222.333/0001-81',razao:'Metalúrgica Vale Forte Ltda.',mun:'São Paulo',uf:'SP',porte:'DEMAIS',sit:'ATIVA',cap:4.5e6,ab:'2013-06-01',p:C('2539-0/01','Serviços de usinagem, tornearia e solda'),s:[C('2599-3/99','Fabricação de outros produtos de metal')],qsa:[['A. F. Rocha','Sócio-administrador']],fonte:'BrasilAPI',ia:{pts:22,top:['Usinagem sob encomenda: compras de insumos por projeto e por pedido','Muitos fornecedores de matéria-prima e serviços de acabamento'],al:['Capital social moderado para o porte: confirmar capacidade de investimento'],sug:'Priorizar: o SDR confirma o número de fornecedores ativos antes de envolver o executivo de contas.'}},
-{cnpj:'13.141.516/0001-06',razao:'Alimentos Serra Azul Ltda.',mun:'Jundiaí',uf:'SP',porte:'DEMAIS',sit:'ATIVA',cap:null,ab:'2005-09-12',p:C('1091-1/02','Fabricação de produtos de padaria e confeitaria'),s:[],qsa:[['C. R. Alves','Sócia-administradora']],fonte:'ReceitaWS',ia:{pts:21,top:['Indústria de alimentos: compras recorrentes de insumos perecíveis e embalagens','Exigências sanitárias favorecem controle e homologação de fornecedores'],al:['Capital social não informado: capacidade financeira não verificada'],sug:'Priorizar com cautela: confirmar porte real da operação no primeiro contato.'}},
-{cnpj:'16.171.819/0001-51',razao:'Química Fina Paulista S.A.',mun:'Cubatão',uf:'SP',porte:'DEMAIS',sit:'ATIVA',cap:40e6,ab:'1990-04-03',p:C('2029-1/00','Fabricação de produtos químicos orgânicos'),s:[],qsa:[['P. H. Nunes','Diretor-presidente'],['V. S. Nunes','Diretora']],fonte:'BrasilAPI',ia:null},
-{cnpj:'12.131.415/0001-83',razao:'Têxtil Ipiranga Ltda.',mun:'Americana',uf:'SP',porte:'EPP',sit:'ATIVA',cap:8e5,ab:'2019-02-15',p:C('1321-9/00','Tecelagem de fios de algodão'),s:[],qsa:[['E. B. Costa','Sócio-administrador']],fonte:'BrasilAPI',ia:{pts:18,top:['Compra fios e insumos com forte sazonalidade','Base de fornecedores média, concentrada em poucos insumos'],al:['Porte EPP: verificar se o volume de compras justifica uma plataforma S2P'],sug:'Nutrir: o SDR confirma a principal dor (cotações ou controle de gastos) antes de envolver o executivo de contas.'}},
-{cnpj:'20.212.223/0001-20',razao:'Eletrônicos Atibaia Ltda.',mun:'Atibaia',uf:'SP',porte:'DEMAIS',sit:'ATIVA',cap:3e6,ab:'2010-11-30',p:C('9511-8/00','Reparação e manutenção de computadores'),s:[C('2621-3/00','Fabricação de equipamentos de informática')],qsa:[['G. O. Martins','Sócio-administrador']],fonte:'BrasilAPI',ia:{pts:15,top:['A fabricação de equipamentos aparece como atividade secundária','A atividade principal de reparo compra peças sob demanda, em menor escala'],al:['CNAE principal de reparação: a fabricação é só atividade secundária'],sug:'Nutrir: validar se a fabricação é relevante na operação antes de investir na abordagem.'}},
-{cnpj:'14.151.617/0001-12',razao:'Gráfica Ponto Final Ltda.',mun:'Osasco',uf:'SP',porte:'EPP',sit:'ATIVA',cap:1.5e5,ab:'2023-05-20',p:C('1813-0/01','Impressão de material para uso publicitário'),s:[],qsa:[['F. L. Dias','Sócia-administradora']],fonte:'BrasilAPI',ia:{pts:12,top:['Compra papel, tintas e serviços de acabamento','Operação pequena, com poucos fornecedores recorrentes'],al:['Empresa aberta há menos de 5 anos','Capital social baixo para o porte'],sug:'Nutrir com baixa prioridade: conteúdo educativo sobre controle de compras.'}},
-{cnpj:'15.161.718/0001-37',razao:'Móveis Sob Medida Ltda.',mun:'Sorocaba',uf:'SP',porte:'EPP',sit:'ATIVA',cap:6e4,ab:'2025-03-01',p:C('3101-2/00','Fabricação de móveis com predominância de madeira'),s:[],qsa:[['H. K. Silva','Sócio-administrador']],fonte:'BrasilAPI',ia:{pts:8,top:['Compras por projeto, de baixo volume','Poucos fornecedores de madeira e ferragens'],al:['Empresa aberta há menos de 2 anos','Capital social baixo para o porte'],sug:'Monitorar: manter no mapeamento e rever em uma próxima busca.'}},
-{cnpj:'19.202.122/0001-99',razao:'Cerâmica Bandeirante Ltda.',mun:'Itu',uf:'SP',porte:'EPP',sit:'ATIVA',cap:2e6,ab:'2002-01-10',p:C('2342-7/02','Fabricação de azulejos e pisos'),s:[],qsa:[],fonte:null,ia:null},
-{cnpj:'17.181.920/0001-56',razao:'Fundição Aço Forte Ltda.',mun:'São Paulo',uf:'SP',porte:'DEMAIS',sit:'BAIXADA',cap:5e6,ab:'1995-01-01',p:C('2451-2/00','Fundição de ferro e aço'),s:[],qsa:[],fonte:'BrasilAPI',ia:null},
-{cnpj:'18.192.021/0001-11',razao:'Embalagens Nova Era Ltda.',mun:'Guarulhos',uf:'SP',porte:'EPP',sit:'INAPTA',cap:3e5,ab:'2016-01-01',p:C('2221-8/00','Fabricação de laminados planos e tubulares de plástico'),s:[],qsa:[],fonte:'BrasilAPI',ia:null},
-{cnpj:'21.222.324/0001-44',razao:'Têxtil Paulistana Ltda.',mun:'São Paulo',uf:'SP',porte:'DEMAIS',sit:'SUSPENSA',cap:1e6,ab:'2000-01-01',p:C('1330-8/00','Fabricação de tecidos de malha'),s:[],qsa:[],fonte:'BrasilAPI',ia:null},
-{cnpj:'33.444.555/0001-81',razao:'Rede Bom Preço Varejo Ltda.',mun:'Belo Horizonte',uf:'MG',porte:'DEMAIS',sit:'ATIVA',cap:30e6,ab:'2001-08-01',p:C('4711-3/02','Comércio varejista de mercadorias em geral, com predominância de produtos alimentícios'),s:[],qsa:[['S. P. Gomes','Diretor']],fonte:'BrasilAPI',ia:{pts:26,top:['Supermercados: milhares de itens e reposição contínua','Muitos fornecedores e negociações recorrentes'],al:[],sug:'Priorizar: o executivo de contas aborda compras e comercial juntos.'}},
-{cnpj:'44.555.666/0001-81',razao:'Clínica Integrada Sul Ltda.',mun:'Porto Alegre',uf:'RS',porte:'EPP',sit:'ATIVA',cap:9e5,ab:'2015-04-01',p:C('8630-5/03','Atividade médica ambulatorial restrita a consultas'),s:[],qsa:[['D. M. Reis','Sócia-administradora']],fonte:'BrasilAPI',ia:{pts:19,top:['Compra insumos médicos e serviços com exigências de conformidade'],al:['Porte EPP: volume de compras pode ser limitado'],sug:'Nutrir: apresentar o controle de fornecedores homologados.'}},
-{cnpj:'55.666.777/0001-81',razao:'Construtora Alicerce Ltda.',mun:'Santos',uf:'SP',porte:'DEMAIS',sit:'ATIVA',cap:6e6,ab:'2009-02-01',p:C('4120-4/00','Construção de edifícios'),s:[],qsa:[['R. A. Teles','Sócio-administrador']],fonte:'BrasilAPI',ia:{pts:20,top:['Compras por obra, com muitos fornecedores de materiais e serviços'],al:[],sug:'Nutrir: o SDR mapeia as obras em andamento antes do executivo de contas.'}},
-{cnpj:'77.888.999/0001-81',razao:'Hotel Mar Azul Ltda.',mun:'Salvador',uf:'BA',porte:'ME',sit:'ATIVA',cap:5e4,ab:'2023-06-10',p:C('5510-8/01','Hotéis'),s:[],qsa:[['T. N. Brito','Sócia-administradora']],fonte:'BrasilAPI',ia:{pts:10,top:['Compras de insumos e manutenção em pequena escala'],al:['Capital social baixo para o porte'],sug:'Monitorar: baixa prioridade.'}},
-{cnpj:'66.777.888/0001-81',razao:'Agro Cerrado Insumos S.A.',mun:'Rio Verde',uf:'GO',porte:'DEMAIS',sit:'ATIVA',cap:15e6,ab:'2004-05-01',p:C('0115-6/00','Cultivo de soja'),s:[],qsa:[['W. F. Arruda','Diretor']],fonte:'BrasilAPI',ia:{pts:23,top:['Compras sazonais de alto valor: sementes, defensivos e fertilizantes'],al:[],sug:'Priorizar antes da safra: abordar compras de insumos.'}}
-];
-function fmt(v){if(v==null)return 'não informado';if(v>=1e6)return 'R$ '+(v/1e6).toLocaleString('pt-BR',{maximumFractionDigits:1})+' mi';return 'R$ '+Math.round(v/1e3).toLocaleString('pt-BR')+' mil';}
-function anos(iso){const a=new Date(iso+'T12:00:00'),h=new Date(HOJE+'T12:00:00');let n=h.getFullYear()-a.getFullYear();if(h.getMonth()<a.getMonth()||(h.getMonth()===a.getMonth()&&h.getDate()<a.getDate()))n--;return n;}
+const divs=(a,b)=>Array.from({length:b-a+1},(_,i)=>String(a+i).padStart(2,'0'));
+const SEGS={'Manufatura':[30,divs(10,33)],'Distribuição (atacado)':[30,['46']],'Varejo':[30,['47']],'Saúde':[30,['86','87']],'Serviços':[30,divs(70,82)],'Construção':[22,divs(41,43)],'Agronegócio':[22,divs(1,3)],'Logística':[15,divs(49,53)],'Serviços Financeiros':[15,divs(64,66)],'Jurídico':[15,['691']],'Educacional':[15,['85']],'Hotelaria':[15,['55']]};
+const MACRO_UFS={'Norte':['AC','AM','AP','PA','RO','RR','TO'],'Nordeste':['AL','BA','CE','MA','PB','PE','PI','RN','SE'],'Centro-Oeste':['DF','GO','MS','MT'],'Sudeste':['ES','MG','RJ','SP'],'Sul':['PR','RS','SC']};
+const REGIAO_DA_UF=Object.create(null);Object.entries(MACRO_UFS).forEach(([r,ufs])=>ufs.forEach(u=>{REGIAO_DA_UF[u]=r;}));
 const PORTE={DEMAIS:['Demais (médio/grande)',15],EPP:['EPP',8],ME:['ME',3]};
-function objetivo(e){
-const sp=segOf(e.p.cod);let best=[null,0,null];e.s.forEach(c=>{const g=segOf(c.cod);if(g[1]>best[1])best=[g[0],g[1],c.cod];});
-const sec=Math.floor(best[1]/2);const cn=Math.max(sp[1],sec);
-const cnDet=sp[1]>=sec?(sp[0]?'CNAE principal de '+sp[0]:'CNAE fora da tabela'):'secundário '+best[2]+' ('+best[0]+') vale metade';
-const pend=[];const pp=PORTE[e.porte][1];let cp=0;
-if(e.cap==null)pend.push('capital social não informado pela Receita');else cp=e.cap>=1e7?10:e.cap>=1e6?7:e.cap>=1e5?4:1;
-const n=anos(e.ab);const mt=n>=10?15:n>=5?10:n>=2?5:0;
+const dig=s=>String(s??'').replace(/\D/g,'');
+// R11: sem acentos, minúsculas e espaços colapsados
+const normalizar=s=>String(s??'').normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLowerCase().split(/\s+/).filter(Boolean).join(' ');
+const norm=normalizar;
+const regiaoDaUf=uf=>REGIAO_DA_UF[normalizar(uf).toUpperCase()]??null;
+function segOf(code){const d=dig(code);if(d.length<2)return null;for(const [nome,[,pref]] of Object.entries(SEGS))if(pref.some(p=>d.startsWith(p)))return nome;return null;}
+const ptsSeg=c=>{const s=segOf(c);return s?SEGS[s][0]:0;};
+const ptsCapital=v=>v>=1e7?10:v>=1e6?7:v>=1e5?4:1;
+const ptsMaturidade=n=>n>=10?15:n>=5?10:n>=2?5:0;
+const faixaDe=s=>s>=71?'alta':s>=50?'média':'baixa';
+function anos(iso){const [y,m,d]=iso.split('-').map(Number),[hy,hm,hd]=HOJE.split('-').map(Number);let n=hy-y;if(hm<m||(hm===m&&hd<d))n--;return n;}
+const iaValida=ia=>Number.isInteger(ia.pts)&&ia.pts>=0&&ia.pts<=30&&ia.top.length>=2&&ia.top.length<=5&&ia.al.length<=3;
+function fmt(v){if(v==null)return 'não informado';if(v>=1e6)return 'R$ '+(v/1e6).toLocaleString('pt-BR',{maximumFractionDigits:1})+' mi';return 'R$ '+Math.round(v/1e3).toLocaleString('pt-BR')+' mil';}
+const BASE=[
+{"cnpj":"01.010.101/0001-06","razao":"Plásticos Horizonte","mun":"Campinas","uf":"SP","porte":"DEMAIS","sit":"ATIVA","cap":12000000,"ab":"2008-03-10","p":{"cod":"2229-3/99","desc":"Fabricação de artefatos de material plástico para outros usos"},"s":[],"qsa":[["A. B. Souza","Sócio-administrador"]],"fonte":"BrasilAPI","ia":{"pts":24,"top":["Fabricação de peças plásticas com compras recorrentes de resina","Cadeia de fornecedores ampla, típica de indústria de transformação","Porte compatível com um processo formal de compras"],"al":[]}},
+{"cnpj":"02.020.202/0001-20","razao":"Metalúrgica Vale Forte","mun":"São Bernardo do Campo","uf":"SP","porte":"EPP","sit":"ATIVA","cap":2500000,"ab":"2014-05-20","p":{"cod":"2539-0/01","desc":"Serviços de usinagem, tornearia e solda"},"s":[],"qsa":[["B. I. Lima","Diretora"]],"fonte":"BrasilAPI","ia":{"pts":29,"top":["Usinagem sob encomenda depende de compra de aço e insumos","Muitos pedidos pequenos: ganho claro com catálogo e cotação"],"al":["EPP: confirmar se há área de compras dedicada"]}},
+{"cnpj":"03.030.303/0001-45","razao":"Construtora Litoral","mun":"Florianópolis","uf":"SC","porte":"DEMAIS","sit":"ATIVA","cap":5000000,"ab":"2016-12-17","p":{"cod":"4120-4/00","desc":"Construção de edifícios"},"s":[{"cod":"4744-0/01","desc":"Comércio varejista de ferragens e ferramentas"}],"qsa":[["C. P. Prado","Sócia-administradora"]],"fonte":"BrasilAPI","ia":{"pts":20,"top":["Obras exigem cotação de materiais por projeto","Loja de materiais (CNAE secundário) indica volume de compras"],"al":["Compras podem ser descentralizadas por obra"]}},
+{"cnpj":"04.040.404/0001-60","razao":"Química Fina","mun":"Cubatão","uf":"SP","porte":"DEMAIS","sit":"ATIVA","cap":15000000,"ab":"2001-08-05","p":{"cod":"2029-1/00","desc":"Fabricação de produtos químicos orgânicos"},"s":[],"qsa":[["D. W. Rocha","Diretor"]],"fonte":"BrasilAPI","ia":null},
+{"cnpj":"05.050.505/0001-84","razao":"Têxtil Ipiranga","mun":"São Paulo","uf":"SP","porte":"DEMAIS","sit":"ATIVA","cap":10000000,"ab":"2011-01-15","p":{"cod":"1321-9/00","desc":"Tecelagem de fios de algodão"},"s":[],"qsa":[["E. F. Alves","Sócio-administrador"]],"fonte":"BrasilAPI","ia":{"pts":31,"top":["Fiação com compra contínua de algodão e fios","Indústria madura com fornecedores homologados"],"al":[]}},
+{"cnpj":"06.060.606/0001-07","razao":"Eletrônicos Atibaia","mun":"Atibaia","uf":"SP","porte":"EPP","sit":"ATIVA","cap":1000000,"ab":"2016-12-16","p":{"cod":"9511-8/00","desc":"Reparação e manutenção de computadores e periféricos"},"s":[{"cod":"2610-8/00","desc":"Fabricação de componentes eletrônicos"}],"qsa":[["F. M. Nunes","Diretora"]],"fonte":"BrasilAPI","ia":{"pts":22,"top":["Fabricação de componentes (secundário) exige compra de insumos","Atividade principal de reparo reduz a aderência"],"al":["CNAE principal fora dos segmentos-alvo"]}},
+{"cnpj":"07.070.707/0001-13","razao":"Advocacia Prado","mun":"Belo Horizonte","uf":"MG","porte":"ME","sit":"ATIVA","cap":100000,"ab":"2020-02-29","p":{"cod":"6911-7/01","desc":"Serviços advocatícios"},"s":[],"qsa":[["G. T. Costa","Sócia-administradora"]],"fonte":"BrasilAPI","ia":{"pts":12,"top":["Compras se limitam a material de escritório e serviços","Volume baixo para uma plataforma S2P"],"al":[]}},
+{"cnpj":"08.080.808/0001-38","razao":"Comércio Sem Código","mun":"Rio de Janeiro","uf":"RJ","porte":"DEMAIS","sit":"ATIVA","cap":3000000,"ab":"2012-04-01","p":null,"s":[],"qsa":[["H. C. Martins","Diretor"]],"fonte":"BrasilAPI","ia":{"pts":15,"top":["Atividade não identificada"],"al":[]}},
+{"cnpj":"09.090.909/0001-52","razao":"Pousada Recanto","mun":"Porto Seguro","uf":"BA","porte":"ME","sit":"ATIVA","cap":50000,"ab":"2023-06-01","p":{"cod":"5510-8/01","desc":"Hotéis"},"s":[],"qsa":[["I. J. Dias","Sócio-administrador"]],"fonte":"BrasilAPI","ia":{"pts":10,"top":["Compras de alimentos e enxoval em baixo volume","Decisão de compra concentrada no proprietário"],"al":["Empresa pequena e recente"]}},
+{"cnpj":"10.101.010/0001-77","razao":"Contábil Norte","mun":"Belém","uf":"PA","porte":"EPP","sit":"ATIVA","cap":99999.99,"ab":"2025-01-10","p":{"cod":"6920-6/01","desc":"Atividades de contabilidade"},"s":[],"qsa":[["J. Q. Silva","Diretora"]],"fonte":"BrasilAPI","ia":{"pts":5,"top":["Serviço de contabilidade com poucas compras diretas","Possível parceiro de indicação, não comprador"],"al":["Empresa aberta há menos de 2 anos","Capital social baixo para o porte"]}},
+{"cnpj":"11.111.111/0001-91","razao":"Cerâmica Bandeirante","mun":"Porto Ferreira","uf":"SP","porte":"DEMAIS","sit":"BAIXADA","cap":8000000,"ab":"1998-09-01","p":{"cod":"2342-7/02","desc":"Fabricação de azulejos e pisos"},"s":[],"qsa":[["K. X. Souza","Sócia-administradora"]],"fonte":"BrasilAPI","ia":null},
+{"cnpj":"12.121.212/0001-06","razao":"Distribuidora Rio Claro","mun":"Rio Claro","uf":"SP","porte":"EPP","sit":"INAPTA","cap":null,"ab":"2015-02-03","p":{"cod":"4639-7/01","desc":"Comércio atacadista de produtos alimentícios em geral"},"s":[],"qsa":[["L. G. Lima","Diretor"]],"fonte":"BrasilAPI","ia":null},
+{"cnpj":"13.131.313/0001-20","razao":"Alimentos Serra Azul","mun":"Uberlândia","uf":"MG","porte":"DEMAIS","sit":"ATIVA","cap":null,"ab":"2005-07-12","p":{"cod":"1091-1/01","desc":"Fabricação de produtos de panificação industrial"},"s":[],"qsa":[["M. N. Prado","Sócio-administrador"]],"fonte":"BrasilAPI","ia":null},
+{"cnpj":"14.141.414/0001-45","razao":"Móveis Paraná","mun":"Arapongas","uf":"PR","porte":"EPP","sit":"ATIVA","cap":0,"ab":"2010-10-10","p":{"cod":"3101-2/00","desc":"Fabricação de móveis com predominância de madeira"},"s":[],"qsa":[["N. U. Rocha","Diretora"]],"fonte":"BrasilAPI","ia":null},
+{"cnpj":"15.151.515/0001-60","razao":"Gráfica Aurora","mun":"Porto Alegre","uf":"RS","porte":null,"sit":"ATIVA","cap":400000,"ab":"2027-01-01","p":{"cod":"1813-0/01","desc":"Impressão de material para uso publicitário"},"s":[],"qsa":[["O. D. Alves","Sócia-administradora"]],"fonte":"BrasilAPI","ia":null},
+{"cnpj":"16.161.616/0001-84","razao":"Atacadista Amazônia","mun":"Manaus","uf":"AM","porte":"EPP","sit":"ATIVA","cap":3000000,"ab":"2010-09-14","p":{"cod":"4639-7/01","desc":"Comércio atacadista de produtos alimentícios em geral"},"s":[],"qsa":[["P. K. Nunes","Diretor"]],"fonte":"BrasilAPI","ia":{"pts":21,"top":["Atacado de alimentos com compras volumosas e recorrentes","Logística de abastecimento regional depende de vários fornecedores"],"al":["Distância dos fornecedores pode exigir frete negociado"]}},
+{"cnpj":"17.171.717/0001-07","razao":"Supermercados Cerrado","mun":"Goiânia","uf":"GO","porte":"DEMAIS","sit":"ATIVA","cap":8000000,"ab":"2003-04-01","p":{"cod":"4711-3/02","desc":"Comércio varejista de mercadorias em geral - supermercados"},"s":[],"qsa":[["Q. R. Costa","Sócio-administrador"]],"fonte":"BrasilAPI","ia":{"pts":25,"top":["Rede de varejo com milhares de itens e muitos fornecedores","Cotação e reposição frequentes justificam um processo S2P"],"al":[]}},
+{"cnpj":"18.181.818/0001-13","razao":"Hospital Vida Plena","mun":"Recife","uf":"PE","porte":"DEMAIS","sit":"ATIVA","cap":25000000,"ab":"1995-07-20","p":{"cod":"8610-1/01","desc":"Atividades de atendimento hospitalar"},"s":[],"qsa":[["R. Y. Martins","Diretora"]],"fonte":"BrasilAPI","ia":{"pts":27,"top":["Hospital compra medicamentos, materiais e serviços continuamente","Exigência de rastreabilidade favorece compras formalizadas","Volume e criticidade das compras são altos"],"al":[]}},
+{"cnpj":"19.191.919/0001-38","razao":"Clínica Sorriso","mun":"Fortaleza","uf":"CE","porte":"ME","sit":"ATIVA","cap":80000,"ab":"2021-03-15","p":{"cod":"8630-5/04","desc":"Atividade odontológica"},"s":[],"qsa":[["S. H. Dias","Sócia-administradora"]],"fonte":"BrasilAPI","ia":{"pts":9,"top":["Clínica odontológica com compras de baixo volume","Fornecedores concentrados em poucas distribuidoras"],"al":["Porte pequeno para uma plataforma S2P"]}},
+{"cnpj":"20.202.020/0001-52","razao":"Consultoria Gestão Sul","mun":"Caxias do Sul","uf":"RS","porte":"EPP","sit":"ATIVA","cap":500000,"ab":"2018-08-08","p":{"cod":"7020-4/00","desc":"Atividades de consultoria em gestão empresarial"},"s":[],"qsa":[["T. O. Silva","Diretor"]],"fonte":"BrasilAPI","ia":{"pts":18,"top":["Consultoria de gestão pode indicar a plataforma aos clientes","Compras próprias se limitam a serviços e software"],"al":[]}},
+{"cnpj":"21.212.121/0001-77","razao":"Fazenda Boa Safra","mun":"Sorriso","uf":"MT","porte":"DEMAIS","sit":"ATIVA","cap":12000000,"ab":"2000-01-10","p":{"cod":"0115-6/00","desc":"Cultivo de soja"},"s":[],"qsa":[["U. V. Souza","Sócio-administrador"]],"fonte":"BrasilAPI","ia":{"pts":23,"top":["Compras sazonais grandes de insumos agrícolas","Negociação de safra com vários fornecedores"],"al":["Compras concentradas em poucos meses do ano"]}},
+{"cnpj":"22.222.222/0001-91","razao":"Cooperativa Grãos do Oeste","mun":"Cascavel","uf":"PR","porte":"EPP","sit":"ATIVA","cap":1500000,"ab":"2013-11-30","p":{"cod":"0161-0/03","desc":"Serviço de preparação de terreno, cultivo e colheita"},"s":[],"qsa":[["V. E. Lima","Diretora"]],"fonte":"BrasilAPI","ia":{"pts":11,"top":["Serviços agrícolas com compras de peças e combustível","Decisão de compra coletiva entre cooperados"],"al":[]}},
+{"cnpj":"23.232.323/0001-06","razao":"Transportadora Rota Norte","mun":"Marabá","uf":"PA","porte":"EPP","sit":"ATIVA","cap":900000,"ab":"2017-02-01","p":{"cod":"4930-2/02","desc":"Transporte rodoviário de carga intermunicipal e interestadual"},"s":[],"qsa":[["W. L. Prado","Sócia-administradora"]],"fonte":"BrasilAPI","ia":{"pts":14,"top":["Frota exige compra recorrente de pneus, peças e combustível","Fornecedores dispersos ao longo das rotas"],"al":[]}},
+{"cnpj":"24.242.424/0001-20","razao":"Logística Planalto","mun":"Brasília","uf":"DF","porte":"DEMAIS","sit":"ATIVA","cap":6000000,"ab":"2009-06-30","p":{"cod":"5211-7/99","desc":"Depósitos de mercadorias para terceiros"},"s":[],"qsa":[["X. S. Rocha","Diretor"]],"fonte":"ReceitaWS","ia":{"pts":16,"top":["Armazéns compram embalagens, equipamentos e manutenção","Contratos de serviço com vários prestadores"],"al":[]}},
+{"cnpj":"25.252.525/0001-45","razao":"Financeira Capital Seguro","mun":"Rio de Janeiro","uf":"RJ","porte":"DEMAIS","sit":"ATIVA","cap":50000000,"ab":"1999-10-10","p":{"cod":"6499-9/99","desc":"Outras atividades de serviços financeiros"},"s":[],"qsa":[["Y. B. Alves","Sócio-administrador"]],"fonte":"BrasilAPI","ia":{"pts":8,"top":["Compras se concentram em tecnologia e serviços","Pouca compra de materiais"],"al":["Área de compras pode já usar outra plataforma"]}},
+{"cnpj":"26.262.626/0001-60","razao":"Colégio Saber","mun":"Salvador","uf":"BA","porte":"EPP","sit":"ATIVA","cap":300000,"ab":"2008-02-01","p":{"cod":"8513-9/00","desc":"Ensino fundamental"},"s":[],"qsa":[["Z. I. Nunes","Diretora"]],"fonte":"BrasilAPI","ia":{"pts":13,"top":["Compras anuais de material escolar e manutenção","Volume moderado e concentrado no início do ano"],"al":[]}},
+{"cnpj":"27.272.727/0001-84","razao":"Software Nuvem","mun":"Joinville","uf":"SC","porte":"EPP","sit":"ATIVA","cap":2000000,"ab":"2019-05-05","p":{"cod":"6201-5/01","desc":"Desenvolvimento de programas de computador sob encomenda"},"s":[],"qsa":[["A. P. Costa","Sócia-administradora"]],"fonte":"BrasilAPI","ia":{"pts":15,"top":["Empresa de software compra sobretudo licenças e nuvem","Poderia ser parceira de integração"],"al":["CNAE principal fora dos segmentos-alvo"]}},
+{"cnpj":"28.282.828/0001-07","razao":"Mercadinho Bom Preço","mun":"São Luís","uf":"MA","porte":"ME","sit":"ATIVA","cap":30000,"ab":"2025-06-01","p":{"cod":"4712-1/00","desc":"Comércio varejista de mercadorias em geral - minimercados e mercearias"},"s":[],"qsa":[["B. W. Martins","Diretor"]],"fonte":"BrasilAPI","ia":{"pts":7,"top":["Varejo de bairro com compras diretas do atacado","Decisão de compra concentrada no dono"],"al":["Empresa aberta há menos de 2 anos"]}},
+{"cnpj":"29.292.929/0001-13","razao":"Hotel Serra Gaúcha","mun":"Gramado","uf":"RS","porte":"EPP","sit":"ATIVA","cap":1200000,"ab":"2011-12-16","p":{"cod":"5510-8/01","desc":"Hotéis"},"s":[],"qsa":[["C. F. Dias","Sócio-administrador"]],"fonte":"BrasilAPI","ia":{"pts":12,"top":["Hotel compra alimentos, enxoval e manutenção o ano todo","Pico de compras na alta temporada"],"al":[]}},
+{"cnpj":"30.303.030/0001-38","razao":"Laticínios Minas","mun":"Juiz de Fora","uf":"MG","porte":"ME","sit":"ATIVA","cap":150000,"ab":"2022-12-17","p":{"cod":"1052-0/00","desc":"Fabricação de laticínios"},"s":[],"qsa":[["D. M. Silva","Diretora"]],"fonte":"BrasilAPI","ia":{"pts":20,"top":["Indústria de laticínios compra leite, embalagens e insumos diariamente","Cadeia de fornecedores regional e recorrente"],"al":["Microempresa: confirmar quem decide as compras"]}}
+];
+// Ordem da spec 2.1: gatekeeper (só ATIVA) -> cadastro completo -> score
+function avaliar(e,iaOn=true){
+if(e.sit!=='ATIVA')return{e,grupo:'descartada'};
+const motivos=[];
+if(e.porte==null)motivos.push('porte não informado pela Receita');
+if(e.cap==null||e.cap===0)motivos.push('capital social não informado pela Receita');
+if(e.ab==null)motivos.push('data de abertura não informada pela Receita');else if(e.ab>HOJE)motivos.push('data de abertura inválida');
+if(motivos.length)return{e,grupo:'incompleta',motivos};
+const cods=e.s.map(c=>c.cod);const sp=ptsSeg(e.p&&e.p.cod);
+let best=[null,0,null];cods.forEach(c=>{const p=ptsSeg(c);if(p>best[1])best=[segOf(c),p,c];});
+const sec=Math.floor(best[1]/2),cn=Math.max(sp,sec);
+const cnDet=sp>=sec?(sp?'CNAE principal de '+segOf(e.p.cod):'CNAE fora da tabela'):'secundário '+best[2]+' ('+best[0]+') vale metade';
+const pp=PORTE[e.porte][1],cp=ptsCapital(e.cap),n=anos(e.ab),mt=ptsMaturidade(n);
 const itens=[{nome:'Aderência do CNAE',det:cnDet,pts:cn,max:30},{nome:'Capacidade financeira',det:'porte '+PORTE[e.porte][0]+' ('+pp+') + capital '+fmt(e.cap)+' ('+cp+')',pts:pp+cp,max:25},{nome:'Maturidade operacional',det:n+(n===1?' ano':' anos')+' desde a abertura',pts:mt,max:15}];
 itens.forEach(i=>{i.pct=Math.round(i.pts/i.max*100);});
-return{total:cn+pp+cp+mt,itens,pend};
+const objetivo=cn+pp+cp+mt;
+// R5 / alternativa A: sem análise aceita, vale só o score objetivo
+const ia=iaOn&&e.ia&&iaValida(e.ia)?e.ia:null;const contextual=ia?ia.pts:0,total=objetivo+contextual;
+return{e,grupo:'ranking',itens,objetivo,contextual,total,faixa:faixaDe(total),ia,iaPendente:!ia};
 }
-const faixaDe=s=>s>=71?'alta':s>=50?'média':'baixa';
+const porCnpj=(x,y)=>dig(x.e.cnpj)<dig(y.e.cnpj)?-1:1;
+// R7: maior aderência, maior objetivo, maior capital, menor CNPJ
+function gerarResultado(lista,iaOn=true){
+const av=lista.map(e=>avaliar(e,iaOn));
+const ranking=av.filter(a=>a.grupo==='ranking').sort((x,y)=>(y.total-x.total)||(y.objetivo-x.objetivo)||(y.e.cap-x.e.cap)||porCnpj(x,y));
+ranking.forEach((r,i)=>{r.pos=i+1;});
+return{ranking,descartadas:av.filter(a=>a.grupo==='descartada').sort(porCnpj),incompletas:av.filter(a=>a.grupo==='incompleta').sort(porCnpj)};
+}
+// Tabelas sem protótipo (Object.create(null)): 'constructor' não vira segmento nem porte.
+// --- Busca (spec 2.8, R10-R14): igual a radar/busca.py ---
+const REGIOES=Object.create(null);Object.keys(MACRO_UFS).forEach(r=>{REGIOES[normalizar(r)]=r;});REGIOES['centro oeste']='Centro-Oeste';
+const SEG_NOMES=Object.create(null);Object.keys(SEGS).forEach(s=>{SEG_NOMES[normalizar(s)]=s;if(s.includes(' ('))SEG_NOMES[normalizar(s.split(' (')[0])]=s;});
+const PORTES_SIN=Object.assign(Object.create(null),{'mei':'ME','me':'ME','micro':'ME','microempresa':'ME','epp':'EPP','pequena':'EPP','demais':'DEMAIS','medio':'DEMAIS','grande':'DEMAIS','medio e grande':'DEMAIS','medio/grande':'DEMAIS','media':'DEMAIS'});
+const TODOS=['','todos','todas'];
+const vazio=v=>TODOS.includes(normalizar(v));
+const limpar=f=>({macrorregiao:vazio(f.macrorregiao)?null:f.macrorregiao,ufs:(f.ufs||[]).filter(u=>!vazio(u)),municipio:vazio(f.municipio)?null:f.municipio,segmento_ou_cnae:vazio(f.segmento_ou_cnae)?null:f.segmento_ou_cnae,portes:(f.portes||[]).filter(p=>!vazio(p))});
+const eCodigoCnae=v=>dig(v)!==''&&/^[\d.\-\/ ]*$/.test(String(v).trim());
+function atende(e,f){
+if(f.macrorregiao&&regiaoDaUf(e.uf)!==(REGIOES[normalizar(f.macrorregiao)]??null))return false;
+if(f.ufs.length&&!f.ufs.map(u=>normalizar(u).toUpperCase()).includes(normalizar(e.uf).toUpperCase()))return false;
+if(f.municipio&&normalizar(e.mun)!==normalizar(f.municipio))return false;
+if(f.portes.length&&!f.portes.map(p=>PORTES_SIN[normalizar(p)]??null).includes(e.porte??null))return false;
+if(f.segmento_ou_cnae){const cods=[e.p&&e.p.cod,...e.s.map(c=>c.cod)].filter(Boolean);
+if(eCodigoCnae(f.segmento_ou_cnae)){const pre=dig(f.segmento_ou_cnae);if(!cods.some(c=>dig(c).startsWith(pre)))return false;}
+else{const alvo=SEG_NOMES[normalizar(f.segmento_ou_cnae)];if(!alvo||!cods.some(c=>segOf(c)===alvo))return false;}}
+return true;
+}
+// R12: se alguma UF não pertence à macrorregião informada, vale a UF
+function coerencia(f){
+if(!(f.macrorregiao&&f.ufs.length))return[f,[]];
+const regiao=REGIOES[normalizar(f.macrorregiao)]??f.macrorregiao;
+const fora=f.ufs.filter(u=>regiaoDaUf(u)!==null&&regiaoDaUf(u)!==regiao);
+if(!fora.length)return[f,[]];
+const partes=fora.map(u=>'UF '+normalizar(u).toUpperCase()+' pertence ao '+regiaoDaUf(u)).join(', ');
+return[{...f,macrorregiao:null},[partes+'; macrorregião '+regiao+' desconsiderada']];
+}
+const NADA='Nenhuma empresa no ranking para ';
+// R13: passos de relaxamento, na ordem da spec. Cada um devolve [filtros, aviso] ou null.
+const PASSOS=[
+f=>f.municipio?[{...f,municipio:null},NADA+'município '+f.municipio.trim()+'; filtro de município removido']:null,
+f=>{if(!f.portes.length)return null;const desc=f.portes.filter(p=>!(normalizar(p) in PORTES_SIN));
+return[{...f,portes:[]},desc.length?"porte '"+desc[0].trim()+"' não reconhecido; filtro de porte removido":NADA+'porte '+f.portes.map(p=>p.trim()).join(', ')+'; filtro de porte removido'];},
+f=>{if(!f.ufs.length)return null;const siglas=f.ufs.map(u=>normalizar(u).toUpperCase());
+const regioes=[...new Set(siglas.map(regiaoDaUf).filter(Boolean))].sort();
+if(!regioes.length)return[{...f,ufs:[]},"UF '"+f.ufs[0].trim()+"' não reconhecida; filtro de UF removido"];
+const aviso=NADA+'UF '+siglas.join(', ')+'; UF trocada pela macrorregião '+regioes.join(', ');
+if(regioes.length===1)return[{...f,ufs:[],macrorregiao:regioes[0]},aviso];
+return[{...f,ufs:regioes.flatMap(r=>MACRO_UFS[r]),macrorregiao:null},aviso];},
+f=>{if(f.macrorregiao){const r=REGIOES[normalizar(f.macrorregiao)];
+return[{...f,macrorregiao:null,ufs:[]},r?NADA+'macrorregião '+r+'; filtro de macrorregião removido':"macrorregião '"+f.macrorregiao.trim()+"' não reconhecida; filtro de macrorregião removido"];}
+if(f.ufs.length){const regioes=[...new Set(f.ufs.map(regiaoDaUf).filter(Boolean))].sort();return[{...f,ufs:[]},NADA+'macrorregião '+regioes.join(', ')+'; filtro de macrorregião removido'];}
+return null;},
+f=>{if(!(f.segmento_ou_cnae&&eCodigoCnae(f.segmento_ou_cnae)))return null;const s=segOf(f.segmento_ou_cnae);if(!s)return null;
+return[{...f,segmento_ou_cnae:s},NADA+'CNAE '+dig(f.segmento_ou_cnae)+'; CNAE trocado pelo segmento '+s];},
+f=>{if(!f.segmento_ou_cnae)return null;const v=f.segmento_ou_cnae.trim();let aviso;
+if(eCodigoCnae(v))aviso=NADA+'CNAE '+dig(v)+'; filtro de CNAE removido';
+else if(!(normalizar(v) in SEG_NOMES))aviso="segmento '"+v+"' não reconhecido; filtro de segmento removido";
+else aviso=NADA+'segmento '+SEG_NOMES[normalizar(v)]+'; filtro de segmento removido';
+return[{...f,segmento_ou_cnae:null},aviso];},
+];
+// Seleciona as empresas; sem ranking, relaxa os filtros com aviso. Nunca altera uma empresa.
+function buscarEmpresas(lista,filtros,iaOn=true){
+let [f,avisos]=coerencia(limpar(filtros));avisos=[...avisos];let aproximado=false;
+let resultado=gerarResultado(lista.filter(e=>atende(e,f)),iaOn);
+for(const passo of PASSOS){if(resultado.ranking.length)break;const r=passo(f);if(!r)continue;
+[f]=r;avisos.push(r[1]);aproximado=true;resultado=gerarResultado(lista.filter(e=>atende(e,f)),iaOn);}
+return{resultado,usados:f,avisos,aproximado};
+}
+/* LOGICA-FIM */
+
+const C=(cod,desc)=>({cod,desc});
 function chip(f){if(f==='alta')return{bg:'#DDF3EE',fg:'#0B5E57',label:'Alta'};if(f==='média')return{bg:'#FCEBD7',fg:'#7A3A06',label:'Média'};return{bg:'#E7EAEE',fg:'#3A4350',label:'Baixa'};}
 const FILTRO0={macro:'Sudeste',uf:'SP',mun:'',seg:'Manufatura',cnae:'',ME:false,EPP:true,DEMAIS:true,frase:''};
 const ETAPAS=['Buscando empresas na base pública','Verificando situação cadastral (só ATIVA segue)','Enriquecendo por CNPJ: BrasilAPI → ReceitaWS','Calculando o Score objetivo (Receita)','Analisando o contexto com IA'];
-const norm=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().trim();
+// Formulário -> filtros da busca (todos opcionais, spec R10)
+const filtrosDe=b=>({macrorregiao:b.macro,ufs:b.uf?[b.uf]:[],municipio:b.mun,segmento_ou_cnae:dig(b.cnae)?b.cnae:b.seg,portes:['ME','EPP','DEMAIS'].filter(k=>b[k])});
+function descrever(f){const p=[];if(f.macrorregiao)p.push('macrorregião '+(REGIOES[normalizar(f.macrorregiao)]||f.macrorregiao));if(f.ufs.length)p.push('UF '+f.ufs.map(u=>normalizar(u).toUpperCase()).join(', '));if(f.municipio)p.push('município '+f.municipio.trim());
+if(f.segmento_ou_cnae)p.push(eCodigoCnae(f.segmento_ou_cnae)?'CNAE '+f.segmento_ou_cnae.trim():(SEG_NOMES[normalizar(f.segmento_ou_cnae)]||f.segmento_ou_cnae));if(f.portes.length)p.push('porte '+f.portes.map(k=>(PORTE[k]||[k])[0]).join(', '));
+return p.length?p.join(' · '):'nenhum (todas as empresas)';}
 class Component extends DCLogic {
-constructor(props){super(props);this.state={tela:'filtros',f:{...FILTRO0},err:{},busca:null,etapa:0,fFaixa:'',fInc:false,sel:null};}
+constructor(props){super(props);this.state={tela:'filtros',f:{...FILTRO0},busca:null,etapa:0,fFaixa:'',sel:null};}
 componentWillUnmount(){clearInterval(this.iv);}
-setF(k,chk){return ev=>this.setState({f:{...this.state.f,[k]:chk?ev.target.checked:ev.target.value},err:{}});}
+setF(k,chk){return ev=>this.setState({f:{...this.state.f,[k]:chk?ev.target.checked:ev.target.value}});}
 buscar(){
-const f=this.state.f;const err={regiao:!f.macro&&!f.uf&&!f.mun.trim(),seg:!f.seg&&!dig(f.cnae),porte:!f.ME&&!f.EPP&&!f.DEMAIS};
-if(err.regiao||err.seg||err.porte){this.setState({err});return;}
-clearInterval(this.iv);this.setState({busca:{...f},tela:'ranking',etapa:0,sel:null,fFaixa:'',fInc:false,err:{}});
+clearInterval(this.iv);this.setState({busca:{...this.state.f},tela:'ranking',etapa:0,sel:null,fFaixa:''});
 this.iv=setInterval(()=>{const n=this.state.etapa+1;this.setState({etapa:n});if(n>=ETAPAS.length)clearInterval(this.iv);},550);
-}
-resultado(b,iaOn){
-const cn=dig(b.cnae);
-const cands=BASE.filter(e=>(!b.macro||MACRO[e.uf]===b.macro)&&(!b.uf||e.uf===b.uf)&&(!b.mun.trim()||norm(e.mun).includes(norm(b.mun)))&&b[e.porte]&&(cn?[e.p].concat(e.s).some(c=>dig(c.cod).startsWith(cn)):[e.p].concat(e.s).some(c=>segOf(c.cod)[0]===b.seg)));
-const desc=cands.filter(e=>e.sit!=='ATIVA'),ativos=cands.filter(e=>e.sit==='ATIVA');
-const falhas=ativos.filter(e=>!e.fonte),ok=ativos.filter(e=>e.fonte);
-const rows=ok.map(e=>{const o=objetivo(e);const ia=iaOn?e.ia:null;const total=o.total+(ia?ia.pts:0);return{e,o,ia,total,faixa:faixaDe(total)};});
-rows.sort((x,y)=>(y.total-x.total)||(y.o.total-x.o.total)||((y.e.cap||0)-(x.e.cap||0)));
-rows.forEach((r,i)=>{r.pos=i+1;});
-return{cands,desc,falhas,rows};
 }
 renderVals(){
 const s=this.state,iaOn=!(this.props.iaIndisponivel??false),f=s.f;
@@ -347,32 +447,33 @@ const on={};['macro','uf','mun','seg','cnae','frase'].forEach(k=>on[k]=this.setF
 const fc=f.frase.length;
 const base={tab1:tab('filtros'),tab2:tab('ranking'),isFiltros:s.tela==='filtros',isRanking:s.tela==='ranking',semBusca:!s.busca,
 goFiltros:()=>this.setState({tela:'filtros'}),goRanking:()=>{if(s.busca)this.setState({tela:'ranking'});},
-f,on,err:{regiao:!!s.err.regiao,seg:!!s.err.seg,porte:!!s.err.porte},fraseCont:fc,fraseCor:fc>=200?'#8F1D1D':'#4A5361',
-buscar:()=>this.buscar(),limpar:()=>this.setState({f:{...FILTRO0,macro:'',uf:'',seg:'',EPP:false,DEMAIS:false},err:{}})};
+f,on,fraseCont:fc,fraseCor:fc>=200?'#8F1D1D':'#4A5361',
+buscar:()=>this.buscar(),limpar:()=>this.setState({f:{...FILTRO0,macro:'',uf:'',seg:'',EPP:false,DEMAIS:false}})};
 const b=s.busca;
-const vazio={temDossie:false,resumo:'',fraseResumo:'',processando:false,pronto:false,etapaTxt:'',etapaPct:0,etapas:[],stats:[],nada:false,temAtivos:false,rank:[],semLinhas:false,temFalhas:false,falhas:[],fFaixa:'',fInc:false,onFFaixa:()=>{},onFInc:()=>{},d:{itens:[],qsa:[],topicos:[],alertas:[],chip:chip('baixa')}};
+const vazio={temDossie:false,resumo:'',fraseResumo:'',processando:false,pronto:false,etapaTxt:'',etapaPct:0,etapas:[],stats:[],temAvisos:false,aproximado:false,avisos:[],filtrosUsados:'',nada:false,temAtivos:false,rank:[],semLinhas:false,temFalhas:false,falhas:[],fFaixa:'',onFFaixa:()=>{},d:{itens:[],qsa:[],topicos:[],alertas:[],chip:chip('baixa')}};
 if(!b)return{...base,...vazio};
-const portes=['ME','EPP','DEMAIS'].filter(k=>b[k]).map(k=>PORTE[k][0]).join(', ');
-const resumo=[[b.mun,b.uf,b.macro].filter(Boolean).join(' / '),dig(b.cnae)?'CNAE '+b.cnae:b.seg,'porte '+portes].join(' · ');
+const pedidos=filtrosDe(b);
+const resumo=descrever(limpar(pedidos));
 const proc=s.etapa<ETAPAS.length;
 const etapas=ETAPAS.map((t,i)=>({txt:t,marca:i<s.etapa?'✓':i===s.etapa?'›':'·',cor:i<=s.etapa?'#151A22':'#6B7482'}));
-const R=this.resultado(b,iaOn);
-const incN=R.rows.filter(r=>r.o.pend.length).length+R.falhas.length,iaPend=R.rows.filter(r=>!r.ia).length;
-const stats=[{n:R.cands.length,txt:'candidatas encontradas',cor:'#151A22'},{n:R.desc.length,txt:'descartadas (situação diferente de ATIVA)',cor:'#8F1D1D'},{n:R.rows.length,txt:'no ranking',cor:'#1E3A8A'},{n:incN,txt:'dados incompletos a revisar',cor:'#7A3A06'},{n:iaPend,txt:'com análise da IA pendente',cor:'#3A4350'}];
-const vis=R.rows.filter(r=>(!s.fFaixa||r.faixa===s.fFaixa)&&(!s.fInc||r.o.pend.length));
-const selRow=R.rows.find(r=>r.e.cnpj===s.sel)||R.rows[0];
-const rank=vis.map(r=>{const st=[];if(r.o.pend.length)st.push({txt:'Dados incompletos a revisar',bg:'#FCEBD7',fg:'#7A3A06'});if(!r.ia)st.push({txt:'Análise da IA pendente',bg:'#E7EAEE',fg:'#3A4350'});if(!st.length)st.push({txt:'Completo',bg:'#DDF3EE',fg:'#0B5E57'});
-return{pos:r.pos,razao:r.e.razao,local:r.e.mun+' / '+r.e.uf,cnpj:r.e.cnpj,porte:PORTE[r.e.porte][0],obj:r.o.total,ctx:r.ia?r.ia.pts:'pendente',ctxDe:r.ia?'/30':'',ctxCor:r.ia?'#151A22':'#4A5361',total:r.total,chip:chip(r.faixa),st,bg:selRow&&r.e.cnpj===selRow.e.cnpj?'#EEF3FF':'#FFFFFF',ver:()=>this.setState({sel:r.e.cnpj})};});
+const B=buscarEmpresas(BASE,pedidos,iaOn),R=B.resultado;
+const iaPend=R.ranking.filter(r=>r.iaPendente).length;
+const stats=[{n:R.ranking.length+R.descartadas.length+R.incompletas.length,txt:'candidatas encontradas',cor:'#151A22'},{n:R.descartadas.length,txt:'descartadas (situação diferente de ATIVA)',cor:'#8F1D1D'},{n:R.ranking.length,txt:'no ranking',cor:'#1E3A8A'},{n:R.incompletas.length,txt:'dados incompletos a revisar (fora do ranking)',cor:'#7A3A06'},{n:iaPend,txt:'com análise da IA pendente',cor:'#3A4350'}];
+const vis=R.ranking.filter(r=>!s.fFaixa||r.faixa===s.fFaixa);
+const selRow=R.ranking.find(r=>r.e.cnpj===s.sel)||R.ranking[0];
+const rank=vis.map(r=>{const st=r.iaPendente?[{txt:'Análise da IA pendente',bg:'#E7EAEE',fg:'#3A4350'}]:[{txt:'Completo',bg:'#DDF3EE',fg:'#0B5E57'}];
+return{pos:r.pos,razao:r.e.razao,local:r.e.mun+' / '+r.e.uf,cnpj:r.e.cnpj,porte:PORTE[r.e.porte][0],obj:r.objetivo,ctx:r.ia?r.ia.pts:'pendente',ctxDe:r.ia?'/30':'',ctxCor:r.ia?'#151A22':'#4A5361',total:r.total,chip:chip(r.faixa),st,bg:selRow&&r.e.cnpj===selRow.e.cnpj?'#EEF3FF':'#FFFFFF',ver:()=>this.setState({sel:r.e.cnpj})};});
 let d=vazio.d;
 if(selRow){const e=selRow.e,ia=selRow.ia;d={pos:selRow.pos,razao:e.razao,cnpj:e.cnpj,situacao:e.sit,local:e.mun+' / '+e.uf,porte:PORTE[e.porte][0],capital:fmt(e.cap),abertura:e.ab.split('-').reverse().join('/')+' ('+anos(e.ab)+' anos)',cnaeP:e.p.cod+' · '+e.p.desc,cnaesS:e.s.length?e.s.map(c=>c.cod+' · '+c.desc).join('; '):'nenhum',
 qsa:e.qsa.length?e.qsa.map(q=>({nome:q[0],qual:q[1]})):[{nome:'Não informado',qual:'—'}],fonte:e.fonte==='ReceitaWS'?'ReceitaWS (fallback: BrasilAPI não respondeu)':'BrasilAPI',consulta:'16/12/2026',
-total:selRow.total,chip:chip(selRow.faixa),obj:selRow.o.total,itens:selRow.o.itens,temPend:selRow.o.pend.length>0,pend:selRow.o.pend.join('; '),
-temIa:!!ia,iaPend:!ia,ctx:ia?ia.pts:'—',ctxDe:ia?'/30':'',ctxSoma:ia?ia.pts:'0 (pendente)',topicos:ia?ia.top:[],alertas:ia?ia.al:[],temAlertas:!!ia&&ia.al.length>0,semAlertas:!!ia&&!ia.al.length,sug:ia?ia.sug:''};}
+total:selRow.total,chip:chip(selRow.faixa),obj:selRow.objetivo,itens:selRow.itens,temPend:false,pend:'',
+temIa:!!ia,iaPend:!ia,ctx:ia?ia.pts:'—',ctxDe:ia?'/30':'',ctxSoma:ia?ia.pts:'0 (pendente)',topicos:ia?ia.top:[],alertas:ia?ia.al:[],temAlertas:!!ia&&ia.al.length>0,semAlertas:!!ia&&!ia.al.length,temSug:!!(ia&&ia.sug),sug:ia&&ia.sug?ia.sug:''};}
 return{...base,temDossie:!!selRow,resumo,fraseResumo:b.frase.trim()?'“'+b.frase.trim()+'”':'descrição padrão da plataforma Source-to-Pay',
 processando:proc,pronto:!proc,etapaTxt:proc?ETAPAS[s.etapa]+'…':'',etapaPct:Math.round(s.etapa/ETAPAS.length*100),etapas,stats,
-nada:R.rows.length===0&&R.falhas.length===0,temAtivos:R.rows.length>0||R.falhas.length>0,rank,semLinhas:R.rows.length>0&&vis.length===0,
-temFalhas:R.falhas.length>0,falhas:R.falhas.map(e=>({razao:e.razao,local:e.mun+' / '+e.uf,cnpj:e.cnpj})),
-fFaixa:s.fFaixa,fInc:s.fInc,onFFaixa:ev=>this.setState({fFaixa:ev.target.value}),onFInc:ev=>this.setState({fInc:ev.target.checked}),d};
+temAvisos:B.avisos.length>0,aproximado:B.aproximado,avisos:B.avisos,filtrosUsados:descrever(B.usados),
+nada:R.ranking.length===0&&R.incompletas.length===0,temAtivos:R.ranking.length>0||R.incompletas.length>0,rank,semLinhas:R.ranking.length>0&&vis.length===0,
+temFalhas:R.incompletas.length>0,falhas:R.incompletas.map(a=>({razao:a.e.razao,local:a.e.mun+' / '+a.e.uf,cnpj:a.e.cnpj,motivos:a.motivos.join('; ')})),
+fFaixa:s.fFaixa,onFFaixa:ev=>this.setState({fFaixa:ev.target.value}),d};
 }
 }
 </script>
