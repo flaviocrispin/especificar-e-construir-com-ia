@@ -154,13 +154,21 @@ Copie o bloco abaixo uma vez por participante.
 2. Palavra ou número que não entendeu:
 3. Usaria?
 
+### Participante 1 (registro de 17/12/2026)
+
+- **Data:** 17/12/2026.
+- **Quem testou:** Franciele, no site publicado (`https://gufechaturno.duckdns.org`).
+- **Resultado, contado pelo Gustavo:** ela usou o site e aprovou; nenhum problema foi relatado.
+- **Ressalvas:** a Franciele é da própria dupla e já conhecia o app, então este registro não cumpre o pedido de uma pessoa de outra dupla, sem ajuda. O tempo, o aparelho e os números do turno não foram anotados.
+- **Se houver tempo antes da aula:** repetir com uma pessoa de outra dupla, seguindo o roteiro acima, e registrar como Participante 2.
+
 ## Problemas encontrados e decisões
 
 Preencher depois de todos os participantes. Um problema que apareceu com mais de uma pessoa vem primeiro.
 
 | # | Problema | Quantas pessoas | Gravidade (impediu / atrasou / incomodou) | Decisão no `revisao.md` | Tarefa no plano |
 |---|---|---|---|---|---|
-| 1 | | | | Dxx | |
+| — | Nenhum problema relatado no teste da Franciele (17/12) | 0 | — | — | — |
 
 **Regra:** mudar uma tela por causa do teste segue o TDD do plano:
 1. um teste em `tests/test_rotas.py`, mostrado falhando;
