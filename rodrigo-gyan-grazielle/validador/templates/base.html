@@ -3,13 +3,13 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>ME.Valida · Validar fornecedor</title>
+  <title>{{ t.titulo_aba }}</title>
   <link rel="stylesheet" href="{{ url_for('static', filename='estilo.css') }}">
 </head>
 <body>
   <header class="topo">
     <img class="marca" src="{{ url_for('static', filename='logo.png') }}" alt="ME.Valida">
-    <span class="topo-texto">Homologação de fornecedores</span>
+    <span class="topo-texto">{{ t.topo }}</span>
   </header>
   {% block conteudo %}{% endblock %}
   <svg class="onda" viewBox="0 0 1200 64" preserveAspectRatio="none" aria-hidden="true">

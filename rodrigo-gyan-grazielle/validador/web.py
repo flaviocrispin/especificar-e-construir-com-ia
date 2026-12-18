@@ -10,9 +10,12 @@ from validador.validador import TipoCompraInvalido, validar
 
 # Textos da interface (plan, seção 3.4). Motivos e causas vêm do Resultado, sem reescrita.
 TEXTOS = {
+    "titulo_aba": "ME.Valida · Validar fornecedor",
+    "topo": "Homologação de fornecedores",
     "titulo": "Validar fornecedor",
     "subtitulo": "Informe o CNPJ e o tipo de compra. A consulta usa dados públicos da Receita Federal.",
     "opcao_inicial": "Escolha um tipo",
+    "validar": "Validar",
     "area_inicial": "O resultado aparece aqui: APTO, INAPTO ou NÃO VERIFICADO, com os motivos.",
     "configuracao_com_erro": "Não foi possível ler o arquivo de configuração",
     "validacao_indisponivel": "Validação indisponível até o arquivo ser corrigido.",

@@ -16,12 +16,12 @@
   <form class="formulario" method="post" action="/validar">
     <fieldset{% if erro_config %} disabled{% endif %}>
       <div class="campo">
-        <label for="cnpj">CNPJ</label>
+        <label for="cnpj">{{ t.cnpj }}</label>
         <input id="cnpj" name="cnpj" value="{{ cnpj }}" placeholder="00.000.000/0000-00" autocomplete="off"{% if erros.cnpj %} class="com-erro" aria-describedby="erro-cnpj"{% endif %}>
         {% if erros.cnpj %}<span class="erro-campo" id="erro-cnpj">{{ erros.cnpj }}</span>{% endif %}
       </div>
       <div class="campo">
-        <label for="tipo">Tipo de compra</label>
+        <label for="tipo">{{ t.tipo_compra }}</label>
         <select id="tipo" name="tipo"{% if erros.tipo %} class="com-erro" aria-describedby="erro-tipo"{% endif %}>
           <option value="">{{ t.opcao_inicial }}</option>
           {% for item in tipos %}
@@ -30,7 +30,7 @@
         </select>
         {% if erros.tipo %}<span class="erro-campo" id="erro-tipo">{{ erros.tipo }}</span>{% endif %}
       </div>
-      <button type="submit" class="botao-validar">Validar</button>
+      <button type="submit" class="botao-validar">{{ t.validar }}</button>
     </fieldset>
   </form>
 
