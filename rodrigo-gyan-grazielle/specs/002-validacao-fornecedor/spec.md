@@ -79,7 +79,8 @@ Em todos os critérios abaixo, a data da consulta é **10/12/2026**. Todos os da
   1. `Situação cadastral: BAIXADA (exigido: ATIVA)`
   2. `Empresa aberta há 90 dias (mínimo: 180 dias)`
   3. `Nenhum CNAE da empresa atende ao tipo de compra Informática`
-* **CA-02.5 (PRD 4.4):** **Dado** a empresa Comercial Vale Azul Ltda do CA-02.4, mas com a Receita Federal informando abertura em `11/12/2026`, um dia depois da data da consulta, **Quando** for validada para o tipo Informática, **Então** o resultado é NÃO VERIFICADO com a causa `Data de abertura inconsistente: a Receita Federal informou uma data posterior à consulta.` **E** nenhum motivo de reprovação é listado.
+* **CA-02.5 (PRD 4.4):** **Dado** a empresa Comercial Vale Azul Ltda do CA-02.4, mas com a Receita Federal informando abertura em `11/12/2026`, um dia depois da data da consulta, **Quando** for validada para o tipo Informática, **Então** o resultado é NÃO VERIFICADO com a causa `Data de abertura inconsistente: a Receita Federal informou uma data posterior à consulta.` **E** nenhum motivo de reprovação é listado **E** nenhuma razão social.
+* **CA-02.6 (PRD 4.4):** **Dado** a empresa Comercial Vale Azul Ltda do CA-02.4, mas com abertura em `10/12/2026`, o mesmo dia da consulta, **Quando** for validada para o tipo Informática, **Então** a data não é inconsistente **E** as regras são aplicadas, com o motivo `Empresa aberta há 0 dias (mínimo: 180 dias)` entre os motivos.
 
 ### US-03 — CNPJ conferido antes da consulta
 **Como** analista de homologação,  
@@ -122,7 +123,7 @@ Em todos os critérios abaixo, a data da consulta é **10/12/2026**. Todos os da
 * **Pré-condição:** a lista de tipos de compra está disponível e o tipo escolhido faz parte dela.
 * **Lista de tipos com problema:** nenhuma validação é feita até a lista ser corrigida (CA-04.3).
 * **Tipo inexistente:** a validação não acontece e é informado `Tipo de compra inválido` (CA-04.4).
-* **Data de abertura no futuro:** resultado NÃO VERIFICADO, antes das regras 1 a 3 (CA-02.5).
+* **Data de abertura no futuro:** resultado NÃO VERIFICADO, antes das regras 1 a 3 (CA-02.5 e CA-02.6).
 * **CNPJ inválido não é erro técnico:** é um resultado INAPTO com o único motivo `CNPJ inválido`, sem consultar a Receita Federal.
 * **CNPJ não encontrado:** resultado INAPTO com o único motivo `CNPJ não encontrado na Receita Federal` (CA-05.1).
 * **Falha da consulta:** resultado NÃO VERIFICADO com a causa informada pela SPEC-001, sem aplicar as regras (CA-05.2 e CA-05.3).

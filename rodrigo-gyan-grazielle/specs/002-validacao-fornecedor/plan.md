@@ -89,7 +89,7 @@ Lançam `ErroConfiguracao` (com o arquivo e, quando houver, a linha e o problema
 | `tests/test_cnpj.py` | CA-03.1, CA-03.2, CA-03.3, CA-03.4 |
 | `tests/test_config.py` | CA-04.1, CA-04.2, CA-04.3 |
 | `tests/test_regras.py` | CA-01.1 a CA-01.4, CA-02.1 a CA-02.3 (cada regra isolada) |
-| `tests/test_validador.py` | CA-01.1 a CA-01.4, CA-02.1 a CA-02.5, CA-03.1 a CA-03.4, CA-04.4, CA-05.1 a CA-05.3 |
+| `tests/test_validador.py` | CA-01.1 a CA-01.4, CA-02.1 a CA-02.6, CA-03.1 a CA-03.4, CA-04.4, CA-05.1 a CA-05.3 |
 
 ## 5. Pendências e Riscos
 * **Ordem de construção:** a SPEC-002 começa depois que as tarefas T01 (pacote, `Empresa` e `buscar_empresa`) e T04 (`CnpjNaoEncontrado` e `FalhaConsulta`) da SPEC-001 estiverem no repositório.
