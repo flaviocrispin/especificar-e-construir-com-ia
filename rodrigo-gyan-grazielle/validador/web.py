@@ -24,12 +24,19 @@ TEXTOS = {
     "cnpj": "CNPJ",
     "tipo_compra": "Tipo de compra",
     "ramo": "Ramo atendido por",
+    "motivos": "Motivos",
 }
 
 
 def formatar_cnae(cnae: str) -> str:
     """CNAE de 7 dígitos no formato NNNN-N/NN, ex.: "4751201" -> "4751-2/01"."""
     return f"{cnae[:4]}-{cnae[4]}/{cnae[5:]}"
+
+
+def resumo_inapto(quantidade: int) -> str:
+    if quantidade == 1:
+        return "1 motivo — informe ao fornecedor."
+    return f"{quantidade} motivos — informe todos ao fornecedor."
 
 
 def linha_do_ramo(resultado) -> str:
@@ -47,7 +54,8 @@ def criar_app(carregar_tipos=config.carregar_tipos, buscar_empresa=brasilapi.bus
         estado.setdefault("cnpj", "")
         estado.setdefault("tipo", "")
         estado.setdefault("resultado", None)
-        return render_template("index.html", t=TEXTOS, linha_do_ramo=linha_do_ramo, **estado)
+        return render_template("index.html", t=TEXTOS, linha_do_ramo=linha_do_ramo,
+                               resumo_inapto=resumo_inapto, **estado)
 
     def ler_tipos():
         """Lê o arquivo a cada requisição: corrigido o arquivo, basta recarregar a página."""

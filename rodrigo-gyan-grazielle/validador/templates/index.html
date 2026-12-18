@@ -43,10 +43,10 @@
     {% set r = resultado %}
     <article class="cartao cartao-{{ r.status.name | lower }}" data-status="{{ r.status.name }}">
       <header class="cartao-topo">
-        <span class="cartao-icone" aria-hidden="true">{% if r.status.name == "APTO" %}✓{% endif %}</span>
+        <span class="cartao-icone" aria-hidden="true">{% if r.status.name == "APTO" %}✓{% elif r.status.name == "INAPTO" %}✕{% endif %}</span>
         <div>
           <h2>{{ r.status.value }}</h2>
-          <p>{% if r.status.name == "APTO" %}{{ t.resumo_apto }}{% endif %}</p>
+          <p>{% if r.status.name == "APTO" %}{{ t.resumo_apto }}{% elif r.status.name == "INAPTO" %}{{ resumo_inapto(r.motivos | length) }}{% endif %}</p>
         </div>
       </header>
       <dl class="cartao-dados">
@@ -55,6 +55,14 @@
         <dt>{{ t.tipo_compra }}</dt><dd>{{ r.tipo_nome }}</dd>
         {% if r.status.name == "APTO" %}<dt>{{ t.ramo }}</dt><dd><span class="selo-ramo">{{ linha_do_ramo(r) }}</span></dd>{% endif %}
       </dl>
+      {% if r.status.name == "INAPTO" %}
+      <h3 class="titulo-motivos">{{ t.motivos }}</h3>
+      <ol class="motivos">
+        {% for motivo in r.motivos %}
+        <li>{{ motivo }}</li>
+        {% endfor %}
+      </ol>
+      {% endif %}
     </article>
     {% else %}
     <div class="aviso-inicial">{{ t.area_inicial }}</div>
