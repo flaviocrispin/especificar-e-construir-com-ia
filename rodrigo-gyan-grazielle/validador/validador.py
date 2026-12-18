@@ -52,6 +52,14 @@ def validar(
             tipo_nome=tipo.nome,
             motivos=(MOTIVO_CNPJ_NAO_ENCONTRADO,),
         )
+    except brasilapi.FalhaConsulta as falha:
+        # Falha técnica nunca decide: NÃO VERIFICADO, com a causa sem alteração.
+        return Resultado(
+            status=Status.NAO_VERIFICADO,
+            cnpj=cnpj_exibido,
+            tipo_nome=tipo.nome,
+            causa=falha.causa,
+        )
 
     # Passo 5: aplica as três regras, todas, e junta os motivos na ordem.
     ramo = avaliar_ramo(empresa, tipo)
