@@ -349,3 +349,21 @@ def test_pagina_tem_a_mensagem_de_carregamento_escondida_e_o_script(client):
     script = html[html.index("<script>"):html.index("</script>")]
     assert "consultando" in script
     assert "disabled = true" in script
+
+
+# T15 — Layout e janela estreita (CA-06.1). A largura de celular é conferida à mão.
+def test_pagina_adapta_a_janela_estreita_e_usa_o_estilo(client):
+    html = pagina(client.get("/"))
+
+    assert '<meta name="viewport" content="width=device-width, initial-scale=1">' in html
+    assert 'href="/static/estilo.css"' in html
+
+
+def test_estilo_tem_a_identidade_do_design_e_uma_coluna_na_janela_estreita(client):
+    css = client.get("/static/estilo.css").get_data(as_text=True)
+
+    for cor in ("#0B0A94", "#C4E54C", "#06BFE0"):
+        assert cor in css
+    assert "Poppins, system-ui, sans-serif" in css
+    assert "@media (max-width:" in css
+    assert "overflow-wrap: anywhere" in css
