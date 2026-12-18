@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block conteudo %}
+<section class="faixa">
+  <h1>{{ t.titulo }}</h1>
+  <p>{{ t.subtitulo }}</p>
+</section>
+
+<main class="conteudo">
+  <form class="formulario" method="post" action="/validar">
+    <div class="campo">
+      <label for="cnpj">CNPJ</label>
+      <input id="cnpj" name="cnpj" placeholder="00.000.000/0000-00" autocomplete="off">
+    </div>
+    <div class="campo">
+      <label for="tipo">Tipo de compra</label>
+      <select id="tipo" name="tipo">
+        <option value="">{{ t.opcao_inicial }}</option>
+      </select>
+    </div>
+    <button type="submit" class="botao-validar">Validar</button>
+  </form>
+
+  <section class="resultado" aria-live="polite">
+    <div class="aviso-inicial">{{ t.area_inicial }}</div>
+  </section>
+</main>
+{% endblock %}
