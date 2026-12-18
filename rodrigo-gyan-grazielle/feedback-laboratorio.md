@@ -1,8 +1,8 @@
-# Situação do laboratório (atualização)
+# Situação do laboratório (atualização de 18/12)
 
-**Dupla:** Rodrigo, Gyan e Grazielle · **Projeto:** ME.Valida (validador de fornecedores) · **Revisão:** 17/12/2026
+**Trio:** Rodrigo, Gyan e Grazielle · **Projeto:** ME.Valida · **Revisão:** 18/12/2026
 
-Este feedback atualiza o de 16/12 com o que entrou no repositório até 17/12. Ele compara o projeto com os 8 entregáveis do laboratório final (`10_Laboratorio_miniaplicacao.md`). **Concluído em 16/12: ~30%. Agora: ~40%.**
+Este feedback atualiza o de 17/12 com o que entrou no repositório até a manhã de 18/12. Ele compara o projeto com os 8 entregáveis do laboratório final (`10_Laboratorio_miniaplicacao.md`). **Concluído em 17/12: ~40%. Agora: ~80%.**
 
 **Os testes não foram executados nesta revisão.** Os números vêm do que vocês registraram no repositório. Na apresentação da Aula 10, a saída dos testes é mostrada ao vivo.
 
@@ -12,25 +12,25 @@ Legenda: ✅ atende · ⚠️ existe, com ressalvas · ❌ não existe.
 
 | \# | Entregável | Situação |
 | :---- | :---- | :---- |
-| 1 | Spec | ✅ a `specs/001` foi reescrita em 16/12 (por quê, jornada e sem detalhes técnicos), como a 002. Resta só falar em "API" em algumas mensagens de erro para o usuário |
+| 1 | Spec | ✅ SPEC-001 (consulta), 002 (validação) e 003 (tela) |
 | 2 | Design | ✅ |
 | 3 | Protótipo | ✅ |
-| 4 | Plano | ✅ `plan.md` e `tasks.md` nas specs 001 e 002 (feitos em 16/12) |
-| 5 | Código e testes | ❌ **nenhuma linha de código** |
-| 6 | README | ❌ |
-| 7 | Commits | ✅ 11 de 12 no padrão |
-| 8 | Revisão | ❌ |
+| 4 | Plano | ✅ `plan.md` e `tasks.md` por spec |
+| 5 | Código e testes | ⚠️ consulta à Receita (SPEC-001) e validação T01 a T17 (SPEC-002) com **TDD visível no histórico** (o `test` vem antes do `feat` em cada tarefa); **64 + 99 testes passando**, segundo o `revisao.md`. A tela (SPEC-003) não foi implementada |
+| 6 | README | ❌ não há README na pasta do trio |
+| 7 | Commits | ✅ 62 de 63 no padrão |
+| 8 | Revisão | ✅ escrita tarefa a tarefa, com mutantes onde o teste passou sem Red (T08, T10/T11, T12, T16) |
 
-## Quanto falta
+## O que mudou desde 17/12
 
-Cerca de 60%. Toda a implementação.
+52 commits. A Grazielle agora é quem mais aparece (32), seguida do Bikila (25) e do Gyan (6).
 
 ## O que falta
 
-1. **Implementar com TDD, já:** primeiro a validação do CNPJ e as 3 regras de INAPTO (funções puras, a partir das `tasks.md` da 002), depois a consulta com dublê (001). A tela fica para o fim, só se der tempo.
-2. **Dividir as trilhas entre as três pessoas.** A Grazielle não aparece no histórico do branch (há commits do Bikila e do GyanRibeiro).
-3. README e `docs/revisao.md`, escritos durante a implementação.
-4. Trocar "API" por "Receita Federal" nas mensagens ao usuário da spec 001 (ajuste pequeno).
+1. **README** curto: instalar, rodar os testes, como validar um CNPJ, e o porquê das 3 regras.
+2. **Como demonstrar sem a tela:** decidam já se a demonstração é por um script ou pelo terminal do Python. A tela só se sobrar tempo.
+3. **Participação:** o Gyan tem 6 commits. Ele deve conseguir explicar a consulta à Receita (SPEC-001), que é dele.
+4. A spec 001 ainda fala em "API" em alguns trechos; confiram as mensagens que o usuário vê.
 
 ## Como será a apresentação (Aula 10)
 
@@ -42,45 +42,4 @@ Cada dupla tem **4 minutos de apresentação e 1 minuto de perguntas**. Roteiro 
 4. **Uma decisão em que a dupla discordou do agente**, e por quê.
 5. **O que fariam diferente.**
 
-O tempo é curto: escolham antes o fluxo da demonstração, deixem a aplicação e o terminal abertos e testem tudo antes da aula. O item 4 sai direto do `docs/revisao.md`.
-
-## Como fazer o `docs/revisao.md`
-
-O relatório de revisão vale **20% da nota**. Ele mostra que vocês leram criticamente o que o agente produziu, em vez de aceitar tudo. O enunciado pede **pelo menos três decisões** em que vocês discordaram do agente ou corrigiram algo, mais a **saída real dos testes**.
-
-**Como fazer:**
-
-1. **Escrevam durante o trabalho, não no fim.** Ao revisar o diff de cada tarefa, anotem na hora o que mudaram e por quê. Reconstruir isso na Aula 10 vira um texto genérico.
-2. **Organizem em quatro seções:** Rejeitado, Corrigido, Aceito com ressalva e Evidência.
-3. **Cada item responde três perguntas:** o que o agente propôs, o que vocês fizeram e por quê. Quando houver, citem o teste ou o commit (por exemplo, `fix(...)`).
-4. **Onde procurar decisões:**
-   - código ou opção que não está na spec (fora do escopo);
-   - teste cujo valor esperado foi copiado da saída da própria função, e não calculado à mão;
-   - regra da spec ou da constituição que o agente ignorou;
-   - dependência nova sem justificativa;
-   - caso de borda que o agente esqueceu (limite exato, lista vazia, erro).
-5. **Evidência:** colem a saída do comando de testes (`pytest -q` ou `npm test`), sem editar.
-
-**Exemplo** (os casos são ilustrativos; usem os reais de vocês):
-
-```markdown
-# Revisão — ME.Valida (validador de fornecedores)
-
-## Rejeitado
-- O agente fez uma nova tentativa automática quando a BrasilAPI deu timeout. A
-  constituição (princípio III) diz que não há nova tentativa; removido.
-
-## Corrigido
-- O teste do tempo de abertura usava o relógio do sistema. Trocado por data fixa
-  (10/12/2026): 180 dias aprova e 179 reprova (CA-01.3 e CA-02.2).
-- Com situação SUSPENSA, o agente parava na primeira regra. A spec exige avaliar as
-  três e listar todos os motivos (CA-02.4).
-
-## Aceito com ressalva
-- O agente criou um tipo próprio para o resultado (APTO, INAPTO, NÃO VERIFICADO).
-  Mantido, porque deixa os testes mais claros.
-
-## Evidência
-$ pytest -q
-(colem aqui a saída real)
-```
+O tempo é curto: escolham antes o fluxo da demonstração, deixem a aplicação e o terminal abertos e testem tudo antes da aula. O item 4 sai direto do `docs/revisao.md`. No minuto de perguntas, qualquer pessoa do grupo pode ser chamada a explicar qualquer trecho.
