@@ -118,7 +118,7 @@ As empresas desta fase são montadas com a `Empresa` da SPEC-001: `Empresa(razao
 
 ### Fase 5: Validador (orquestração com dublê)
 
-- [ ] **T10 — Fornecedor APTO de ponta a ponta (CA-01.1 a CA-01.4)**
+- [x] **T10 — Fornecedor APTO de ponta a ponta (CA-01.1 a CA-01.4)**
   - **Arquivos:** `tests/test_validador.py`, `validador/validador.py`
   - **Ação:** Um dublê de `buscar_empresa` devolve as empresas da spec: Tech Norte, Papelaria Horizonte, Limpa Bem e Atacadista Multisetor.
     * Para a Tech Norte, conferir o `Resultado` inteiro: `APTO`, `cnpj="11.222.333/0001-81"`, `tipo_nome="Informática"`, `razao_social="Tech Norte Informática Ltda"`, `motivos=()`, `cnae_ramo="4751201"`, `ramo_principal=True` e `causa=None`.
@@ -127,7 +127,7 @@ As empresas desta fase são montadas com a `Empresa` da SPEC-001: `Empresa(razao
   - **Critério Green:** Implementar `validar` nos passos 3 (só o caminho dos dados obtidos) e 5 do plan (seção 3.3).
   - **Verificação:** `python -m pytest tests/test_validador.py -v`
 
-- [ ] **T11 — Todos os motivos, na ordem (CA-02.1 a CA-02.4)**
+- [x] **T11 — Todos os motivos, na ordem (CA-02.1 a CA-02.4)**
   - **Arquivos:** `tests/test_validador.py`, `validador/validador.py`
   - **Ação:** A Comercial Vale Azul (`45987321000160`, BAIXADA, aberta em `date(2026, 9, 11)`, principal `4711302`) no tipo Informática devolve INAPTO com `motivos` exatamente igual a:
     1. `"Situação cadastral: BAIXADA (exigido: ATIVA)"`
@@ -139,7 +139,7 @@ As empresas desta fase são montadas com a `Empresa` da SPEC-001: `Empresa(razao
   - **Critério Green:** Rodar as três regras sempre e juntar os motivos na ordem.
   - **Verificação:** `python -m pytest tests/test_validador.py -v`
 
-- [ ] **T12 — CNPJ inválido não consulta a Receita (CA-03.1 a CA-03.4)**
+- [x] **T12 — CNPJ inválido não consulta a Receita (CA-03.1 a CA-03.4)**
   - **Arquivos:** `tests/test_validador.py`, `validador/validador.py`
   - **Ação:** Usar um dublê que registra as chamadas:
     * `"12.345.678/0001-00"`, `"00000000000000"`, `"1234567800019"` e `"123456780001950"` devolvem INAPTO com `motivos=("CNPJ inválido",)`, `razao_social=None` e zero chamadas;
@@ -149,14 +149,14 @@ As empresas desta fase são montadas com a `Empresa` da SPEC-001: `Empresa(razao
   - **Critério Green:** Implementar o passo 2 do plan.
   - **Verificação:** `python -m pytest tests/test_validador.py -v`
 
-- [ ] **T13 — Tipo de compra inexistente (CA-04.4)**
+- [x] **T13 — Tipo de compra inexistente (CA-04.4)**
   - **Arquivos:** `tests/test_validador.py`, `validador/validador.py`
   - **Ação:** `validar("11.222.333/0001-81", "moveis", tipos, ...)` lança `TipoCompraInvalido` com a mensagem `"Tipo de compra inválido"`, e o dublê não é chamado.
   - **Critério Red:** Confirmar a falha (`KeyError` ou chamada ao dublê).
   - **Critério Green:** Implementar o passo 1 do plan.
   - **Verificação:** `python -m pytest tests/test_validador.py -v`
 
-- [ ] **T14 — CNPJ não encontrado vira INAPTO (CA-05.1)**
+- [x] **T14 — CNPJ não encontrado vira INAPTO (CA-05.1)**
   - **Arquivos:** `tests/test_validador.py`, `validador/validador.py`
   - **Ação:** Um dublê que lança `CnpjNaoEncontrado` (importada de `validador.brasilapi`) para `99888777000100`. `validar("99.888.777/0001-00", "informatica", ...)` devolve:
     * `status=INAPTO`;
@@ -166,7 +166,7 @@ As empresas desta fase são montadas com a `Empresa` da SPEC-001: `Empresa(razao
   - **Critério Green:** Tratar `CnpjNaoEncontrado` no passo 3 do plan.
   - **Verificação:** `python -m pytest tests/test_validador.py -v`
 
-- [ ] **T15 — Falha na consulta vira NÃO VERIFICADO (CA-05.2, CA-05.3)**
+- [x] **T15 — Falha na consulta vira NÃO VERIFICADO (CA-05.2, CA-05.3)**
   - **Arquivos:** `tests/test_validador.py`, `validador/validador.py`
   - **Ação:** Casos parametrizados com um dublê que lança `FalhaConsulta` (importada de `validador.brasilapi`):
     * `44.333.222/0001-00` no tipo Limpeza, com a causa `"Limite de consultas da API atingido. Aguarde alguns minutos."`;
@@ -177,7 +177,7 @@ As empresas desta fase são montadas com a `Empresa` da SPEC-001: `Empresa(razao
   - **Critério Green:** Tratar `FalhaConsulta` no passo 3 do plan, repassando `causa` sem alteração.
   - **Verificação:** `python -m pytest tests/test_validador.py -v`
 
-- [ ] **T16 — Data de abertura no futuro (CA-02.5)**
+- [x] **T16 — Data de abertura no futuro (CA-02.5)**
   - **Arquivos:** `tests/test_validador.py`, `validador/validador.py`
   - **Ação:** A Comercial Vale Azul (BAIXADA) com abertura em `date(2026, 12, 11)`, no tipo Informática, devolve `NAO_VERIFICADO`, `motivos=()` e `causa="Data de abertura inconsistente: a Receita Federal informou uma data posterior à consulta."`.
   - **Critério Red:** Confirmar que hoje aparecem os motivos de BAIXADA.
@@ -188,7 +188,7 @@ As empresas desta fase são montadas com a `Empresa` da SPEC-001: `Empresa(razao
 
 ### Fase 6: Refatoração e Auditoria de Conformidade
 
-- [ ] **T17 — Refatoração e auditoria contra a SPEC-002 e a constituição**
+- [x] **T17 — Refatoração e auditoria contra a SPEC-002 e a constituição**
   - **Arquivos:** os do plan, seção 2
   - **Ação:**
     * Manter os textos de motivos em constantes únicas em `regras.py` e `validador.py`.
