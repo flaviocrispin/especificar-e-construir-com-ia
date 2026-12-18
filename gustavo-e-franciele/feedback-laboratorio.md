@@ -1,8 +1,8 @@
-# Situação do laboratório (atualização)
+# Situação do laboratório (atualização de 18/12)
 
-**Dupla:** Gustavo e Franciele · **Projeto:** FechaTurno · **Revisão:** 17/12/2026
+**Dupla:** Gustavo e Franciele · **Projeto:** FechaTurno · **Revisão:** 18/12/2026
 
-Este feedback atualiza o de 16/12 com o que entrou no repositório até 17/12. Ele compara o projeto com os 8 entregáveis do laboratório final (`10_Laboratorio_miniaplicacao.md`). **Concluído em 16/12: ~90%. Agora: ~93%.**
+Este feedback atualiza o de 17/12 com o que entrou no repositório até a manhã de 18/12. Ele compara o projeto com os 8 entregáveis do laboratório final (`10_Laboratorio_miniaplicacao.md`). **Concluído em 17/12: ~93%. Agora: ~97%.**
 
 **Os testes não foram executados nesta revisão.** Os números vêm do que vocês registraram no repositório. Na apresentação da Aula 10, a saída dos testes é mostrada ao vivo.
 
@@ -12,25 +12,21 @@ Legenda: ✅ atende · ⚠️ existe, com ressalvas · ❌ não existe.
 
 | \# | Entregável | Situação |
 | :---- | :---- | :---- |
-| 1 | Spec | ✅ |
-| 2 | Design | ✅ atualizado com o código |
-| 3 | Protótipo | ✅ agora com as duas alternativas do histórico (A e B) |
-| 4 | Plano | ✅ tarefas finais com os retornos de 16/12 |
-| 5 | Código e testes | ✅ **413 testes passando**, segundo o `plano.md` |
-| 6 | README | ⚠️ **existe** e está nas 4 formas do Diátaxis, mas marcado como "Rascunho: Franciele. Revisão: Gustavo, pendente" |
-| 7 | Commits | ✅ 201 de 204 no padrão |
-| 8 | Revisão | ✅ (a evidência ainda mostra 339 testes) |
+| 1 a 4 | Spec, design, protótipo, plano | ✅ |
+| 5 | Código e testes | ✅ **522 testes passando**, segundo o `revisao.md` |
+| 6 | README | ✅ Diátaxis, revisado pelo Gustavo em 17/12 |
+| 7 | Commits | ✅ 225 de 228 no padrão |
+| 8 | Revisão | ✅ evidência atualizada; teste de clique registrado (Participante 1, 17/12) |
 
-## Quanto falta
+## O que mudou desde 17/12
 
-Cerca de 7%.
+A tarefa G6 foi feita (README, constituição e roteiro revisados), a evidência foi atualizada e entrou a D27 (botões e telas centralizados no computador), com spec e teste antes.
 
 ## O que falta
 
-1. **Tarefa G6 do plano: a revisão do Gustavo** do README, da constituição e do roteiro da apresentação, trocando os "rascunho" e "pendente" dos cabeçalhos pela data da revisão.
-2. **Atualizar a evidência do `revisao.md`:** hoje mostra "339 passed", e o plano fala em 413.
-3. **Teste de clique:** o roteiro existe (`docs/teste-de-clique.md`); falta registrar o resultado (pendência da Aula 04).
-4. **Escopo:** depois do "nada novo sem estar na spec", entraram as decisões D23 a D26 (resumo da semana, telas em lista, meta da semana, relatório). Vieram com spec e teste antes, o que é ótimo, mas agora é hora de parar.
+1. **Fechar a D27 no `revisao.md`:** a linha "Franciele: *a confirmar*" continua em aberto.
+2. **Roteiro da apresentação:** a dupla tirou a parte da decisão em que discordou do agente. Se ela não entrar na fala, preparem uma decisão do "Rejeitado" para o minuto de perguntas.
+3. **Escopo congelado:** a D27 entrou no último dia. Daqui até a entrega, nada novo.
 
 ## Como será a apresentação (Aula 10)
 
@@ -42,4 +38,4 @@ Cada dupla tem **4 minutos de apresentação e 1 minuto de perguntas**. Roteiro 
 4. **Uma decisão em que a dupla discordou do agente**, e por quê.
 5. **O que fariam diferente.**
 
-O tempo é curto: escolham antes o fluxo da demonstração, deixem a aplicação e o terminal abertos e testem tudo antes da aula. O item 4 sai direto do `docs/revisao.md`.
+O tempo é curto: escolham antes o fluxo da demonstração, deixem a aplicação e o terminal abertos e testem tudo antes da aula. O item 4 sai direto do `docs/revisao.md`. No minuto de perguntas, qualquer pessoa do grupo pode ser chamada a explicar qualquer trecho.
