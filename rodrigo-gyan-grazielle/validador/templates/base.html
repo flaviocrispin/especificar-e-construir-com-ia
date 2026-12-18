@@ -2,7 +2,9 @@
 <html lang="pt-BR">
 <head>
   <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>ME.Valida · Validar fornecedor</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='estilo.css') }}">
 </head>
 <body>
   <header class="topo">
@@ -10,5 +12,9 @@
     <span class="topo-texto">Homologação de fornecedores</span>
   </header>
   {% block conteudo %}{% endblock %}
+  <svg class="onda" viewBox="0 0 1200 64" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M0 34 C 220 0, 420 60, 640 30 S 1020 6, 1200 26 L1200 64 L0 64 Z" fill="#C4E54C"></path>
+    <path d="M0 48 C 260 22, 520 70, 780 42 S 1080 30, 1200 44 L1200 64 L0 64 Z" fill="#0B0A94"></path>
+  </svg>
 </body>
 </html>

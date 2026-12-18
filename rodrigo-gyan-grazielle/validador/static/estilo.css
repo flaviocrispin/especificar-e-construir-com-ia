@@ -1,0 +1,282 @@
+/* ME.Valida — identidade do design (docs/design.md) e layout do protótipo (docs/prototipo/). */
+
+:root {
+  --azul: #0B0A94;
+  --limao: #C4E54C;
+  --ciano: #06BFE0;
+  --texto: #1F2937;
+  --cinza-texto: #6A6A6A;
+  --campo: #F4F7FB;
+  --erro: #C2330E;
+  --sombra: 0 6px 24px rgba(0, 0, 0, 0.08);
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  font-family: Poppins, system-ui, sans-serif;
+  color: var(--texto);
+  background: #FFFFFF;
+  overflow-wrap: anywhere; /* textos longos quebram linha, nunca saem da tela (CA-06.2) */
+}
+
+/* Cabeçalho */
+.topo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 48px;
+  border-bottom: 1px solid #F0F0F0;
+}
+.marca { height: 26px; width: auto; display: block; }
+.topo-texto { font-size: 13px; font-weight: 600; color: var(--cinza-texto); }
+
+/* Faixa azul */
+.faixa {
+  position: relative;
+  overflow: hidden;
+  padding: 30px 48px;
+  background: var(--azul);
+}
+.faixa::after { /* círculo verde-limão do protótipo */
+  content: "";
+  position: absolute;
+  right: -70px;
+  top: 30px;
+  width: 260px;
+  height: 260px;
+  border-radius: 50%;
+  border: 4px solid var(--limao);
+  pointer-events: none;
+}
+.faixa h1 { margin: 0 0 8px; font-size: 34px; font-weight: 800; line-height: 1.1; color: #FFFFFF; }
+.faixa p { margin: 0; max-width: 560px; font-size: 15px; line-height: 1.5; color: #E4E5FF; }
+
+.conteudo {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  padding: 20px 48px 32px;
+}
+
+/* Aviso de configuração com erro */
+.aviso-configuracao {
+  padding: 20px 22px;
+  border-radius: 12px;
+  background: #FDECE7;
+  color: #7A1F08;
+}
+.aviso-configuracao h2 { margin: 0 0 4px; font-size: 17px; font-weight: 800; }
+.aviso-configuracao p { margin: 0; font-size: 15px; line-height: 1.5; }
+
+/* Formulário: lado a lado na janela larga */
+.formulario {
+  padding: 22px;
+  border-radius: 12px;
+  background: #FFFFFF;
+  box-shadow: var(--sombra);
+}
+.formulario fieldset {
+  display: grid;
+  grid-template-columns: 1fr 1fr auto;
+  gap: 16px;
+  align-items: start;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+.formulario fieldset[disabled] { opacity: 0.55; }
+.campo { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.campo label { font-size: 13px; font-weight: 700; }
+.campo input,
+.campo select {
+  width: 100%;
+  min-height: 46px;
+  padding: 0 14px;
+  border: 1.5px solid transparent;
+  border-radius: 8px;
+  background: var(--campo);
+  font: inherit;
+  font-size: 16px;
+  color: var(--texto);
+}
+.campo input:focus,
+.campo select:focus { outline: 2px solid var(--azul); outline-offset: 1px; }
+.campo .com-erro { border-color: var(--erro); }
+.erro-campo { font-size: 13px; font-weight: 700; color: var(--erro); }
+
+.botao-validar {
+  min-height: 46px;
+  margin-top: 25px;
+  padding: 0 34px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--ciano);
+  box-shadow: 0 6px 16px rgba(6, 191, 224, 0.35);
+  font: inherit;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--azul);
+  cursor: pointer;
+}
+.botao-validar:hover { background: #22CDEB; }
+.botao-validar:disabled { opacity: 0.6; cursor: progress; }
+
+/* Área de resultado */
+.aviso-inicial {
+  padding: 20px 22px;
+  border-radius: 12px;
+  border: 2px dashed #CBD5E1;
+  background: #F8FAFC;
+  color: #5A5A5A;
+  font-size: 15px;
+}
+.aviso-consultando {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 20px 22px;
+  border-radius: 12px;
+  background: #FFFFFF;
+  box-shadow: var(--sombra);
+  font-size: 16px;
+  font-weight: 700;
+}
+.aviso-consultando[hidden] { display: none; }
+.girando {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 3px solid #EEF0FC;
+  border-top-color: var(--azul);
+  animation: girar 0.8s linear infinite;
+  flex: none;
+}
+@keyframes girar { to { transform: rotate(360deg); } }
+
+/* Cartões: a cor é só apoio; o status está sempre escrito */
+.cartao {
+  border-radius: 12px;
+  overflow: hidden;
+  background: #FFFFFF;
+  box-shadow: var(--sombra);
+}
+.cartao-topo { display: flex; align-items: center; gap: 14px; padding: 16px 22px; }
+.cartao-topo h2 { margin: 0; font-size: 24px; font-weight: 800; }
+.cartao-topo p { margin: 0; font-size: 14px; }
+.cartao-icone {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  color: #FFFFFF;
+  font-size: 22px;
+  font-weight: 800;
+  flex: none;
+}
+.cartao-apto .cartao-topo { background: #E3F8EF; color: #08573D; }
+.cartao-apto .cartao-icone { background: #0E9A6A; }
+.cartao-inapto .cartao-topo { background: #FDECE7; color: #7A1F08; }
+.cartao-inapto .cartao-icone { background: var(--erro); }
+.cartao-nao_verificado .cartao-topo { background: #EFEFEF; color: #2A2A2A; }
+.cartao-nao_verificado .cartao-icone { background: #4A4A4A; }
+
+.cartao-dados {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 8px 20px;
+  margin: 0;
+  padding: 18px 22px 22px;
+  font-size: 15px;
+}
+.cartao-dados dt { color: var(--cinza-texto); }
+.cartao-dados dd { margin: 0; font-weight: 700; min-width: 0; }
+.selo-ramo {
+  display: inline-block;
+  padding: 3px 12px;
+  border-radius: 999px;
+  background: #E3F8EF;
+  color: #08573D;
+}
+
+.titulo-motivos {
+  margin: 0 22px 8px;
+  font-size: 12px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #7A1F08;
+}
+.motivos {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0 22px 22px;
+  list-style: none;
+  counter-reset: motivo;
+}
+.motivos li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 11px 14px;
+  border-radius: 8px;
+  background: #FFF6F3;
+  border: 1px solid #F7D3C8;
+  font-size: 15px;
+  font-weight: 600;
+  color: #5C1706;
+  counter-increment: motivo;
+}
+.motivos li::before {
+  content: counter(motivo);
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--erro);
+  color: #FFFFFF;
+  font-size: 13px;
+  font-weight: 800;
+  flex: none;
+}
+
+.form-tentar { padding: 0 22px 22px; }
+.botao-tentar {
+  min-height: 44px;
+  padding: 0 20px;
+  border: 1.5px solid var(--texto);
+  border-radius: 8px;
+  background: #FFFFFF;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--texto);
+  cursor: pointer;
+}
+.botao-tentar:hover { background: #EEF0FC; }
+
+/* Onda do rodapé */
+.onda { display: block; width: 100%; height: 64px; margin-top: auto; }
+
+/* Janela estreita (celular): tudo em uma coluna, sem rolagem lateral (CA-06.1) */
+@media (max-width: 640px) {
+  .topo, .faixa, .conteudo { padding-left: 20px; padding-right: 20px; }
+  .topo-texto { display: none; }
+  .faixa::after { display: none; }
+  .faixa h1 { font-size: 28px; }
+  .formulario fieldset { grid-template-columns: 1fr; }
+  .botao-validar { width: 100%; margin-top: 0; }
+  .cartao-dados { grid-template-columns: 1fr; gap: 2px; }
+  .cartao-dados dd { margin-bottom: 10px; }
+}
