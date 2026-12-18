@@ -295,7 +295,7 @@ Os testes ficam em [`tests/test_listagem.py`](amanda-e-camilla/tests/test_listag
 | ------------------------------------------------------------------------------------------------------ | -------------------------------------------------- |
 | [Constituição](amanda-e-camilla/docs/constituicao.md)                                        | Os cinco princípios do projeto                     |
 | [PRD](amanda-e-camilla/docs/PRD.md)                                                     | O que o produto faz e para quem                    |
-| [Spec da listagem](amanda-e-camilla/docs/spec.md)                                            | O quê e o porquê, com 25 critérios de sucesso. Versão 1.0, aguardando aprovação |
+| [Spec da listagem](amanda-e-camilla/docs/spec.md)                                            | O quê e o porquê, com 25 critérios de sucesso. Versão 1.0, aprovada em 18/12/2026 |
 | [Plano](amanda-e-camilla/docs/plano.md) e [tarefas](amanda-e-camilla/docs/task.md) | Como construir e testar a listagem                 |
 | [TechDesign](amanda-e-camilla/docs/TechDesign.md)                                        | Regras de negócio, padrões técnicos e segurança    |
 | [Revisão](amanda-e-camilla/docs/revisao.md)                                                  | O que rejeitamos, corrigimos e aceitamos do agente |
