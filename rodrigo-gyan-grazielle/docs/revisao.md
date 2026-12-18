@@ -36,6 +36,10 @@ Cada item responde três perguntas:
   atendeu e se é o principal, que o APTO precisa mostrar ("Ramo atendido
   por"). Criamos AvaliacaoRamo com motivo, cnae e principal, e provamos o
   caso dos 15 secundários fazendo a regra olhar só o principal.
+- **[F2] T10/T11 · tarefas sobrepostas:** o passo 5 do plan, feito na
+  T10, já devolve APTO e INAPTO, então os testes da T11 passaram sem Red.
+  Para provar que pegam o erro, fizemos o validar parar na primeira regra
+  que falha e vimos o teste dos 3 motivos falhar; depois voltamos o código.
 
 ## Aceito com ressalva
 
@@ -53,6 +57,10 @@ Cada item responde três perguntas:
   abertura. Para o ramo (T09) esse formato não basta: o APTO precisa saber
   qual CNAE atendeu e se é o principal, então a regra de ramo devolve
   também essa informação.
+- **[F2] T10 · data padrão sem teste:** sem o parâmetro hoje, o validar
+  usa a data atual no fuso America/Sao_Paulo, como o plan pede. Não há
+  teste disso porque a constituição proíbe usar o relógio do sistema nos
+  testes; todos os testes passam a data fixa.
 
 ## Evidência
 
