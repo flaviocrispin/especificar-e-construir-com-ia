@@ -62,7 +62,7 @@
 - [x] **T06 — CA-03.2 e CA-03.3: limite de consultas e erro da Receita**
   - **Arquivos:** `tests/test_brasilapi.py`, `validador/brasilapi.py`
   - **Ação:** Adicionar casos parametrizados por status:
-    - `429` → `"Limite de consultas da API atingido. Aguarde alguns minutos."`;
+    - `429` → `"Limite de consultas à Receita Federal atingido. Aguarde alguns minutos."`;
     - `503` → `"A Receita Federal não respondeu corretamente (erro 503). Tente novamente."`;
     - `500` → mesma causa, com `erro 500`.
   - **Critério Red:** Confirmar a falha para os status diferentes de 200 e 404.
@@ -71,7 +71,7 @@
 
 - [x] **T07 — CA-03.5: resposta que não pode ser lida**
   - **Arquivos:** `tests/test_brasilapi.py`, `validador/brasilapi.py`
-  - **Ação:** Simular HTTP 200 em que `.json()` lança `ValueError`, e outro caso em que o JSON é uma lista (`[]`). Nos dois, esperar `"A resposta da API não pôde ser lida."`.
+  - **Ação:** Simular HTTP 200 em que `.json()` lança `ValueError`, e outro caso em que o JSON é uma lista (`[]`). Nos dois, esperar `"A resposta da Receita Federal não pôde ser lida."`.
   - **Critério Red:** Confirmar que o `ValueError` ou o `AttributeError` vaza.
   - **Critério Green:** Envolver a leitura do JSON e exigir um `dict`.
   - **Verificação:** `python -m pytest tests/test_brasilapi.py -v`
@@ -79,7 +79,7 @@
 - [x] **T08 — CA-04.1 a CA-04.3: dado obrigatório ausente ou inválido**
   - **Arquivos:** `tests/test_brasilapi.py`, `validador/brasilapi.py`
   - **Ação:** Adicionar casos parametrizados partindo da resposta do T02:
-    - sem `data_inicio_atividade` → `"A resposta da API veio sem a data de abertura."`;
+    - sem `data_inicio_atividade` → `"A resposta da Receita Federal veio sem a data de abertura."`;
     - `data_inicio_atividade="2020-13-45"` → mesma causa;
     - `razao_social=""` → `"... sem a razão social."`;
     - `descricao_situacao_cadastral=""` → `"... sem a situação cadastral."`;

@@ -154,18 +154,18 @@ Então vejo NÃO VERIFICADO com a causa e o botão Tentar novamente, que repete 
 E a causa é:
 - "A Receita Federal não respondeu corretamente (erro <código>). Tente novamente." quando a API está fora do ar, responde com erro ou diz "não encontrado" sem confirmar que o CNPJ não existe (ex.: erro 503, erro 404);
 - "Não foi possível conectar à Receita Federal. Verifique a conexão e tente novamente." quando não há conexão com a API;
-- "A resposta da API não pôde ser lida." quando a resposta não pode ser lida;
+- "A resposta da Receita Federal não pôde ser lida." quando a resposta não pode ser lida;
 - a do Critério 4.5, quando a API não responde dentro do tempo limite.
 
 **Critério 4.2**
 Dado que a API recusa a consulta por excesso de requisições (429)
 Quando valido um CNPJ válido
-Então vejo NÃO VERIFICADO com a causa "Limite de consultas da API atingido. Aguarde alguns minutos."
+Então vejo NÃO VERIFICADO com a causa "Limite de consultas à Receita Federal atingido. Aguarde alguns minutos."
 
 **Critério 4.3**
 Dado que a API responde sem a situação cadastral, a data de abertura, os CNAEs ou a razão social
 Quando valido o fornecedor
-Então vejo NÃO VERIFICADO indicando qual informação faltou, como "A resposta da API veio sem a data de abertura."
+Então vejo NÃO VERIFICADO indicando qual informação faltou, como "A resposta da Receita Federal veio sem a data de abertura."
 
 **Critério 4.4**
 Dado que a API retorna uma data de abertura posterior à data da consulta

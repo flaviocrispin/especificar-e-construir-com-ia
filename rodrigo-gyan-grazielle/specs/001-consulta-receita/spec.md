@@ -38,11 +38,11 @@ Além disso, a consulta pode falhar: a Receita pode demorar, ficar fora do ar ou
 | A Receita devolve todos os dados obrigatórios | Dados obtidos | As regras são aplicadas | — |
 | A Receita **confirma** que o CNPJ não existe | CNPJ não encontrado | INAPTO | Motivo: `CNPJ não encontrado na Receita Federal` |
 | A Receita não responde em 10 segundos | Falha | NÃO VERIFICADO | `Tempo limite atingido: a Receita Federal não respondeu em 10 segundos.` |
-| A Receita recusa a consulta por excesso de consultas | Falha | NÃO VERIFICADO | `Limite de consultas da API atingido. Aguarde alguns minutos.` |
+| A Receita recusa a consulta por excesso de consultas | Falha | NÃO VERIFICADO | `Limite de consultas à Receita Federal atingido. Aguarde alguns minutos.` |
 | A Receita está fora do ar, responde com erro ou diz "não encontrado" sem confirmar que o CNPJ não existe | Falha | NÃO VERIFICADO | `A Receita Federal não respondeu corretamente (erro <código>). Tente novamente.` |
 | Não há conexão com a Receita | Falha | NÃO VERIFICADO | `Não foi possível conectar à Receita Federal. Verifique a conexão e tente novamente.` |
-| A resposta da Receita não pode ser lida | Falha | NÃO VERIFICADO | `A resposta da API não pôde ser lida.` |
-| A resposta vem sem um dado obrigatório ou com um dado em formato inválido | Falha | NÃO VERIFICADO | `A resposta da API veio sem <informação>.` (ex.: `sem a data de abertura`) |
+| A resposta da Receita não pode ser lida | Falha | NÃO VERIFICADO | `A resposta da Receita Federal não pôde ser lida.` |
+| A resposta vem sem um dado obrigatório ou com um dado em formato inválido | Falha | NÃO VERIFICADO | `A resposta da Receita Federal veio sem <informação>.` (ex.: `sem a data de abertura`) |
 
 `<informação>` é: `a razão social`, `a situação cadastral`, `a data de abertura` ou `os CNAEs` (CNAE principal ausente).  
 `<código>` é o código de erro informado pela Receita, que a analista pode repassar a quem mantém a ferramenta.
@@ -74,19 +74,19 @@ Em todos os critérios abaixo, todos os dados são fictícios.
 **Para** não reprovar uma empresa regular nem aprovar uma irregular por falha técnica.
 
 * **CA-03.1 (PRD 4.5):** **Dado** o CNPJ `22.111.000/0001-00` **E** a Receita Federal sem responder em 10 segundos, **Quando** a consulta for feita, **Então** ela informa Falha com a causa `Tempo limite atingido: a Receita Federal não respondeu em 10 segundos.` **E** a Receita foi consultada uma única vez.
-* **CA-03.2 (PRD 4.2):** **Dado** o CNPJ `44.333.222/0001-00` **E** a Receita Federal recusando a consulta por excesso de consultas, **Quando** a consulta for feita, **Então** ela informa Falha com a causa `Limite de consultas da API atingido. Aguarde alguns minutos.`
+* **CA-03.2 (PRD 4.2):** **Dado** o CNPJ `44.333.222/0001-00` **E** a Receita Federal recusando a consulta por excesso de consultas, **Quando** a consulta for feita, **Então** ela informa Falha com a causa `Limite de consultas à Receita Federal atingido. Aguarde alguns minutos.`
 * **CA-03.3 (PRD 4.1):** **Dado** que a Receita Federal está fora do ar e informa o código de erro `503`, **Quando** a consulta for feita, **Então** ela informa Falha com a causa `A Receita Federal não respondeu corretamente (erro 503). Tente novamente.`
 * **CA-03.4 (PRD 4.1):** **Dado** que não há conexão com a Receita Federal, **Quando** a consulta for feita, **Então** ela informa Falha com a causa `Não foi possível conectar à Receita Federal. Verifique a conexão e tente novamente.`
-* **CA-03.5 (PRD 4.1):** **Dado** que a resposta da Receita Federal não pode ser lida, **Quando** a consulta for feita, **Então** ela informa Falha com a causa `A resposta da API não pôde ser lida.`
+* **CA-03.5 (PRD 4.1):** **Dado** que a resposta da Receita Federal não pode ser lida, **Quando** a consulta for feita, **Então** ela informa Falha com a causa `A resposta da Receita Federal não pôde ser lida.`
 
 ### US-04 — Resposta incompleta
 **Como** analista de homologação,  
 **Quero** saber qual informação veio faltando ou errada,  
 **Para** relatar o problema e tentar de novo depois.
 
-* **CA-04.1 (PRD 4.3):** **Dado** o CNPJ `66.555.444/0001-00` **E** a Receita Federal respondendo sem a data de abertura, **Quando** a consulta for feita, **Então** ela informa Falha com a causa `A resposta da API veio sem a data de abertura.`
-* **CA-04.2 (PRD 4.3):** **Dado** que a Receita Federal responde com a razão social vazia, **Quando** a consulta for feita, **Então** ela informa Falha com a causa `A resposta da API veio sem a razão social.` O mesmo vale para a situação cadastral (`sem a situação cadastral`) e para o CNAE principal (`sem os CNAEs`).
-* **CA-04.3 (PRD 4.3):** **Dado** que a Receita Federal responde com a data de abertura num formato que não é uma data válida, **Quando** a consulta for feita, **Então** ela informa Falha com a causa `A resposta da API veio sem a data de abertura.`
+* **CA-04.1 (PRD 4.3):** **Dado** o CNPJ `66.555.444/0001-00` **E** a Receita Federal respondendo sem a data de abertura, **Quando** a consulta for feita, **Então** ela informa Falha com a causa `A resposta da Receita Federal veio sem a data de abertura.`
+* **CA-04.2 (PRD 4.3):** **Dado** que a Receita Federal responde com a razão social vazia, **Quando** a consulta for feita, **Então** ela informa Falha com a causa `A resposta da Receita Federal veio sem a razão social.` O mesmo vale para a situação cadastral (`sem a situação cadastral`) e para o CNAE principal (`sem os CNAEs`).
+* **CA-04.3 (PRD 4.3):** **Dado** que a Receita Federal responde com a data de abertura num formato que não é uma data válida, **Quando** a consulta for feita, **Então** ela informa Falha com a causa `A resposta da Receita Federal veio sem a data de abertura.`
 
 ## 6. Invariantes de Domínio
 1. **Falha técnica nunca decide:** só a confirmação da Receita de que o CNPJ não existe vira CNPJ não encontrado. Qualquer outra situação sem todos os dados obrigatórios vira Falha, nunca dados da empresa.

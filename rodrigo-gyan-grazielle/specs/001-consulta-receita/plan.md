@@ -20,12 +20,12 @@
   * HTTP 200 com todos os campos → `Empresa` (CA-01.1 a 01.3).
   * HTTP 404 cujo JSON tem `message` contendo `não encontrado` → `CnpjNaoEncontrado` (CA-02.1).
   * HTTP 404 sem essa confirmação → `FalhaConsulta("A Receita Federal não respondeu corretamente (erro 404). Tente novamente.")` (CA-02.2).
-  * HTTP 429 → `Limite de consultas da API atingido. Aguarde alguns minutos.` (CA-03.2).
+  * HTTP 429 → `Limite de consultas à Receita Federal atingido. Aguarde alguns minutos.` (CA-03.2).
   * Qualquer outro status diferente de 200 → `A Receita Federal não respondeu corretamente (erro <código>). Tente novamente.` (CA-03.3).
   * `requests.Timeout` → `Tempo limite atingido: a Receita Federal não respondeu em 10 segundos.` (CA-03.1).
   * `requests.ConnectionError`, que inclui DNS e certificado TLS → `Não foi possível conectar à Receita Federal. Verifique a conexão e tente novamente.` (CA-03.4).
-  * Corpo que não é um objeto JSON → `A resposta da API não pôde ser lida.` (CA-03.5).
-  * Campo obrigatório ausente, vazio ou inválido → `A resposta da API veio sem <informação>.` Os campos são conferidos na ordem razão social, situação, data de abertura e CNAE principal, e só o primeiro que faltar é informado (CA-04.1 a 04.3).
+  * Corpo que não é um objeto JSON → `A resposta da Receita Federal não pôde ser lida.` (CA-03.5).
+  * Campo obrigatório ausente, vazio ou inválido → `A resposta da Receita Federal veio sem <informação>.` Os campos são conferidos na ordem razão social, situação, data de abertura e CNAE principal, e só o primeiro que faltar é informado (CA-04.1 a 04.3).
 * **Conformidade com a Constituição:**
   * **II. Testes primeiro:** um teste por critério de aceite, escrito antes do código, com os valores esperados copiados à mão da spec.
   * **III. Falha técnica nunca decide:** só o 404 confirmado vira `CnpjNaoEncontrado`. Toda outra situação vira `FalhaConsulta` com causa, e não há `retry` nem laço de nova tentativa.

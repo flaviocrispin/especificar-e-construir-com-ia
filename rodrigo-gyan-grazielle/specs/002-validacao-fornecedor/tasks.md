@@ -169,7 +169,7 @@ As empresas desta fase são montadas com a `Empresa` da SPEC-001: `Empresa(razao
 - [x] **T15 — Falha na consulta vira NÃO VERIFICADO (CA-05.2, CA-05.3)**
   - **Arquivos:** `tests/test_validador.py`, `validador/validador.py`
   - **Ação:** Casos parametrizados com um dublê que lança `FalhaConsulta` (importada de `validador.brasilapi`):
-    * `44.333.222/0001-00` no tipo Limpeza, com a causa `"Limite de consultas da API atingido. Aguarde alguns minutos."`;
+    * `44.333.222/0001-00` no tipo Limpeza, com a causa `"Limite de consultas à Receita Federal atingido. Aguarde alguns minutos."`;
     * `22.111.000/0001-00` no tipo Material de escritório, com a causa `"A Receita Federal não respondeu corretamente (erro 503). Tente novamente."`.
 
     Nos dois casos, o resultado é `NAO_VERIFICADO`, com `causa` igual ao texto recebido, `motivos=()` e `razao_social=None`.

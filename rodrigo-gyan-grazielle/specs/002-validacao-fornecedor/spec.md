@@ -108,7 +108,7 @@ Em todos os critérios abaixo, a data da consulta é **10/12/2026**. Todos os da
 **Para** reprovar com segurança e saber quando preciso tentar de novo.
 
 * **CA-05.1 (PRD 2.5):** **Dado** o CNPJ `99.888.777/0001-00`, com dígitos verificadores válidos, **E** a Receita Federal confirmando que ele não existe (SPEC-001, CA-02.1), **Quando** for validado para o tipo Informática, **Então** o resultado é INAPTO com o único motivo `CNPJ não encontrado na Receita Federal`, o CNPJ `99.888.777/0001-00`, o tipo Informática **E** nenhuma razão social.
-* **CA-05.2 (PRD 4.2):** **Dado** o CNPJ `44.333.222/0001-00` **E** a consulta à Receita Federal falhando com a causa `Limite de consultas da API atingido. Aguarde alguns minutos.` (SPEC-001, CA-03.2), **Quando** for validado para o tipo Limpeza, **Então** o resultado é NÃO VERIFICADO com essa causa, sem nenhuma alteração no texto, **E** sem motivos de reprovação nem razão social.
+* **CA-05.2 (PRD 4.2):** **Dado** o CNPJ `44.333.222/0001-00` **E** a consulta à Receita Federal falhando com a causa `Limite de consultas à Receita Federal atingido. Aguarde alguns minutos.` (SPEC-001, CA-03.2), **Quando** for validado para o tipo Limpeza, **Então** o resultado é NÃO VERIFICADO com essa causa, sem nenhuma alteração no texto, **E** sem motivos de reprovação nem razão social.
 * **CA-05.3 (PRD 4.1):** **Dado** o CNPJ `22.111.000/0001-00` **E** a consulta à Receita Federal falhando com a causa `A Receita Federal não respondeu corretamente (erro 503). Tente novamente.` (SPEC-001, CA-03.3), **Quando** for validado para o tipo Material de escritório, **Então** o resultado é NÃO VERIFICADO com essa causa, sem nenhuma alteração no texto, **E** nenhuma regra de homologação é aplicada.
 
 ## 6. Invariantes de Domínio

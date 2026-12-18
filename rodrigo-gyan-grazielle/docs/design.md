@@ -116,11 +116,11 @@ servidor (o terminal onde o Flask roda), nunca para a página.
 - INAPTO (✕, vermelho): resumo "N motivos — informe todos ao fornecedor." ou "1 motivo — informe ao fornecedor."; linhas "Razão social" (só quando conhecida), "CNPJ" e "Tipo de compra"; título "Motivos" e a lista numerada de motivos, com os mesmos textos do PRD. A lista tem de 1 a 3 itens: as regras não geram mais que três motivos (ver "Decisões" no PRD). No CNPJ inválido e no CNPJ não encontrado não há razão social; no CNPJ inválido, a linha "CNPJ" mostra os dígitos digitados, formatados quando são 14.
 - NÃO VERIFICADO (?, cinza): resumo "O fornecedor não foi aprovado nem reprovado."; linhas "Causa", "CNPJ" e "Tipo de compra", sem razão social; botão Tentar novamente, que repete a mesma consulta. Causas usadas (textos exatos do PRD, Critérios 4.1 a 4.5):
   - "Tempo limite atingido: a Receita Federal não respondeu em 10 segundos.";
-  - "Limite de consultas da API atingido. Aguarde alguns minutos.";
+  - "Limite de consultas à Receita Federal atingido. Aguarde alguns minutos.";
   - "A Receita Federal não respondeu corretamente (erro <código>). Tente novamente.";
   - "Não foi possível conectar à Receita Federal. Verifique a conexão e tente novamente.";
-  - "A resposta da API não pôde ser lida.";
-  - para dado faltando, "A resposta da API veio sem <informação>." (ex.: "sem a data de abertura");
+  - "A resposta da Receita Federal não pôde ser lida.";
+  - para dado faltando, "A resposta da Receita Federal veio sem <informação>." (ex.: "sem a data de abertura");
   - "Data de abertura inconsistente: a Receita Federal informou uma data posterior à consulta.".
 - Consultando: cartão com um ícone girando e "Consultando a Receita Federal..."; o botão Validar fica desativado.
 - Campo vazio ou tipo inválido: mensagem em vermelho abaixo do campo, com a borda do campo em vermelho; o resultado anterior some e a área de resultado diz "Nenhuma consulta foi feita. Corrija os campos acima."
