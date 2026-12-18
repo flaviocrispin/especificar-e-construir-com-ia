@@ -59,4 +59,8 @@ Cada item responde três perguntas:
 Saída de `pytest -q` (colar a saída real, com a data):
 
 ```text
+[17/12/2026 · Rodrigo · SPEC-002 T02 a T06 · commit 5ca36a2]
+$ pytest -q
+................................................................         [100%]
+64 passed in 3.25s
 ```
