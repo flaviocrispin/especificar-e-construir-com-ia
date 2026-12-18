@@ -17,8 +17,8 @@ decisões que valem para o que está no repositório hoje.
   (US01 a US14) e visão (Fase 2), e marcar as telas da Fase 2 com um selo no mesmo protótipo,
   criando uma prancheta "Fluxo MVP". Rejeitamos o PRD v2.2 e o selo. Ficou um PRD só do MVP,
   com os itens da Fase 2 marcados dentro dele, e um protótipo só com as telas do MVP, sem selo.
-  A exceção é a vitrine "Achados da semana" do Fluxo 1, que foi para a Fase 2 e ficou no
-  protótipo como visão (PRD, seção 12.1).
+  A vitrine "Achados da semana" do Fluxo 1, que foi para a Fase 2, ficou no protótipo como
+  visão por um tempo e saiu dele em 17/12/2026 (ver "Vitrine pública para visitantes", abaixo).
 - **Botão de WhatsApp para falar com o anunciante.** O agente sugeriu um botão de WhatsApp para
   o interessado falar com o anunciante. Nós discordamos e deixamos o contato para o futuro,
   porque queríamos um MVP pequeno, que desse para construir e testar no prazo. O custo é que o
@@ -48,7 +48,9 @@ decisões que valem para o que está no repositório hoje.
   para nós, essa página era dispensável, e a listagem deveria existir só para quem fez login.
   Sem login, a página inicial e "Achados" levam para o login (INV-10), e o filtro por categoria
   foi para o botão "Filtros" de "Achados". Revisamos o PRD: a vitrine (RF-DES-01 e RN45) passou
-  para a Fase 2, e ficou no protótipo só como visão.
+  para a Fase 2. No começo, ela ficou no protótipo como visão. Depois, no mesmo dia, saiu também
+  do protótipo, que passou a ser igual à tela construída (commit `f96c9dd`): sem login, "Achados"
+  leva ao login.
 - **Busca e filtros nesta spec (17/12/2026).** Perguntamos se a filtragem podia entrar na spec,
   e o agente acrescentou a busca e os filtros à spec e ao código. Rejeitamos e descartamos as
   mudanças: a busca (US10) e a filtragem (US11) são funcionalidades a mais, que pedem specs
@@ -205,7 +207,8 @@ decisões que valem para o que está no repositório hoje.
   carrossel e régua do coração, veio do protótipo completo, da Fase 2. O feedback da Aula 04 permite incluir no
   máximo uma história da Fase 2. Escolhemos a US17, porque a faixa já estava quase pronta e
   depende só dos favoritos (US16, que já é MVP). Revisamos o PRD_v1.0: a US17 entrou na
-  funcionalidade 9 (Favoritos). Ressalvas: a faixa mostra os produtos que baixaram de preço, e
+  funcionalidade 9 (Favoritos). Depois, a faixa também entrou no protótipo do MVP, em "Achados"
+  (commit `f96c9dd`). Ressalvas: a faixa mostra os produtos que baixaram de preço, e
   não só os favoritos, porque os favoritos ainda não existem; e ela só funciona de verdade depois
   da spec de favoritos e da sua própria spec.
 - **Página inicial leva para "Achados" (17/12/2026).** Pedimos que, ao abrir o `localhost`, a
