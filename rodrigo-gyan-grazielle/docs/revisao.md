@@ -16,6 +16,8 @@ Marcadores: **[F1]** SPEC-001 (consulta à Receita Federal) · **[F2]** SPEC-002
 - **[Trio] Abrir a ferramenta na rede para usar no celular:** rejeitado. O servidor fica só em `127.0.0.1`; o "celular" é só o layout responsivo, porque a ferramenta é local e sem publicação (design, Segurança).
 - **[F1] Biblioteca `responses` para simular a BrasilAPI nos testes:** o agente sugeriu essa dependência. Rejeitamos: o design só aceita dependência nova com decisão registrada, e o `unittest.mock`, da biblioteca padrão, resolve. Todos os testes de `tests/test_brasilapi.py` usam `patch("validador.brasilapi.requests.get")`.
 - **[F1] Dividir o projeto em quatro specs (regras, consulta, tipos de compra e página):** o agente propôs separar os tipos de compra numa spec própria. Rejeitamos e ficamos com três (consulta, validação e tela), porque os tipos de compra só existem para a regra de ramo e cabem na SPEC-002.
+- **[F3] Lista de tipos customizada do protótipo:** o protótipo desenha uma lista própria, aberta com clique. Usamos o `<select>` nativo, que já funciona com teclado e leitor de tela, sem JavaScript a mais. O visual segue o do campo de CNPJ.
+- **[F3] Baixar a fonte Poppins para dentro do projeto:** não baixamos. A tela é local e sem internet garantida, e um arquivo de fonte seria dependência nova sem decisão no design. O CSS pede `Poppins, system-ui, sans-serif`: se a Poppins estiver instalada, ela é usada; se não, a fonte do sistema.
 
 ## Corrigido
 
@@ -51,6 +53,10 @@ Marcadores: **[F1]** SPEC-001 (consulta à Receita Federal) · **[F2]** SPEC-002
   (só data posterior é inconsistente), mas nenhum teste cobria o limite.
   Acrescentamos e provamos trocando ">" por ">=".
 - **[F1] Spec 001 com detalhes técnicos:** a primeira versão, montada com o agente, falava em BrasilAPI, HTTP 404/429 e timeout. Pelo feedback da Aula 07, reescrevemos a spec só com o quê e o porquê (jornada da analista e textos das causas) e levamos o como para o `plan.md` (commit `69d8ef0`).
+- **[F3] T04 · teste de posição pegava o subtítulo:** o teste conferia se "Informe o CNPJ" aparecia abaixo do campo, mas esse texto também está no subtítulo ("Informe o CNPJ e o tipo de compra..."), no topo da página. Passamos a procurar a mensagem inteira (`>Informe o CNPJ<`).
+- **[F3] T07 · o 400 vinha antes por acaso:** os casos sem o campo passavam sem Red, porque o Flask já responde 400 quando falta um campo do formulário. Um mutante com `request.form.get(...)` provou que os testes pegam o erro. Acrescentamos o caso com o arquivo de tipos com erro, e esse falhou: a rota lia os tipos antes de conferir os campos. Corrigimos a ordem para a do plan (seção 3.2, passo 1).
+- **[F3] T08 · teste do tipo de compra pegava a lista:** `>Informática<` também casa com a opção da lista, que fica preenchida depois do envio. Passamos a conferir a linha do cartão (`<dd>Informática</dd>`).
+- **[F3] T17 · textos soltos nos templates:** o título da aba, o texto do cabeçalho, os rótulos e o botão Validar estavam escritos direto no HTML. Levamos para as constantes de `web.py`, como o princípio IV pede (commit `c558c50`).
 
 ## Aceito com ressalva
 
@@ -79,6 +85,10 @@ Marcadores: **[F1]** SPEC-001 (consulta à Receita Federal) · **[F2]** SPEC-002
 - **[F1] CNAE em formato inválido vira falha:** o agente acrescentou casos que a spec não lista: CNAE principal com letras e CNAEs secundários em formato inesperado viram `FalhaConsulta`, e não erro do programa. Aceitamos, porque seguem o princípio III (falha técnica nunca decide). A ressalva: o teste dos secundários em formato inesperado foi escrito junto com o código, sem um Red antes.
 - **[F1] `conftest.py` vazio na raiz:** o agente acrescentou um arquivo que o plano não previa. Aceitamos, porque sem ele `pytest -q` não encontra o pacote `validador` (só `python -m pytest` funcionava), e é esse comando que roda ao vivo na apresentação. Registrado no design (commit `b4af6be`).
 - **[F1] Commits da base e da consulta sem `test(...)` separado:** o agente escreveu os testes e o código de cada tarefa na mesma sessão, e subimos tudo em dois commits `feat` (`b4af6be` e `98dce60`). O Red de cada tarefa foi visto na hora, mas o histórico não mostra. A partir da SPEC-002, o trio passou a fazer um commit `test(...)` antes de cada `feat(...)`.
+- **[F3] `validador/static/logo.png` e `tests/apoio_web.py`:** nenhum dos dois está na lista de arquivos do plan (seção 2). O logo é o do protótipo, usado no cabeçalho. O `apoio_web.py` guarda as empresas da spec e o dublê da busca: o plan os previa no `tests/conftest.py`, mas importar de um módulo chamado `conftest` é ambíguo, porque já existe um na raiz. O `conftest.py` de `tests/` só monta as fixtures.
+- **[F3] T06, T10, T12 e T13 sem Red:** o código que elas cobrem já tinha entrado em tarefas anteriores (a página é gerada a cada envio; a linha "Razão social" e o formulário de nova tentativa vieram com os cartões; o escape vem do Jinja). Para T10, T12 e T13 provamos com mutantes que os testes pegam o erro: mostrar a linha "Razão social" sempre, pôr um CNPJ diferente no campo oculto, pôr o botão em todos os cartões e usar `| safe` na razão social. A T06 foi feita depois da T08, para o teste ter um cartão APTO de verdade; para ela não fizemos mutante.
+- **[F3] T14 e T15 só com teste de presença:** os testes conferem o elemento `consultando`, o script, a meta viewport e o CSS. O comportamento no navegador foi conferido à mão (ver Evidência, SPEC-003).
+- **[F3] Ícones dos cartões (✓, ✕, ?):** são texto com `aria-hidden`, para não serem lidos em voz alta. O status continua sempre escrito no título do cartão (princípio IV).
 
 ## Evidência
 
@@ -106,6 +116,12 @@ $ pytest -q
 ........................................................................ [ 72%]
 ...........................                                              [100%]
 99 passed in 0.35s
+
+[18/12/2026 · Gyan · SPEC-003 T01 a T17 · commit c558c50]
+$ pytest -q
+........................................................................ [ 53%]
+...............................................................          [100%]
+135 passed in 0.68s
 ```
 
 **Testes da SPEC-001 não foram afrouxados:** `tests/test_brasilapi.py` só aparece no commit `98dce60` (conferido com `git log -- tests/test_brasilapi.py` em 18/12/2026); nenhum teste da consulta foi apagado ou alterado depois.
@@ -126,3 +142,17 @@ O que isso confirmou:
 - **Limite de consultas:** quando a API recusou por excesso de consultas (HTTP 429), o código mostrou a causa exata e não tentou de novo.
 - **Situação em maiúsculas:** a API real devolveu `situacao='ATIVA'`, em maiúsculas, o que afasta o risco anotado no item [F2] "Comparação exata com `ATIVA`".
 - **Pré-condição:** o terceiro teste usou um CNPJ de 8 dígitos, o que viola a pré-condição da SPEC-001. Na aplicação completa, esse CNPJ é barrado antes da consulta (SPEC-002), então não importa se o 429 veio do excesso de consultas ou do formato.
+
+### SPEC-003: conferência da tela no navegador (18/12/2026, Gyan)
+
+Os testes não abrem navegador, como a constituição exige. Rodamos a tela com o dublê dos testes no lugar da BrasilAPI e conferimos à mão:
+
+| O que conferimos | Como | Resultado |
+| :--- | :--- | :--- |
+| Página inicial (CA-01.1) | Abrir a página | Faixa azul, formulário e área "O resultado aparece aqui", como no protótipo |
+| Cartão APTO (CA-02.1) | Tech Norte, Informática | Verde, com "CNAE principal 4751-2/01" |
+| Cartão NÃO VERIFICADO (CA-04.1) | CNPJ com tempo limite | Cinza, com a causa e "Tentar novamente" |
+| Carregamento (CA-01.3) | Enviar o formulário de nova tentativa | "Consultando a Receita Federal..." aparece, o cartão some e os botões ficam travados |
+| Clique duplo (invariante 4) | Dois cliques seguidos em Validar | O log do servidor mostra um só `POST /validar` |
+| Editar sem validar (CA-03.6) | Depois do APTO, trocar o CNPJ e o tipo sem clicar | O cartão APTO continua na tela |
+| Janela de celular (CA-06.1, CA-06.2) | 375 px, INAPTO de 3 motivos e razão social de 70 caracteres | Uma coluna, nada cortado, largura da página igual à da janela (sem rolagem lateral) |
