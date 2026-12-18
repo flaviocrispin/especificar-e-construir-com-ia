@@ -26,6 +26,11 @@ Cada item responde três perguntas:
 - **[F2] T04/T05 · tasks.md com tarefas sobrepostas:** o tasks.md, escrito com o agente, pôs CNAEs com pontuação no teste da T04, o que obriga a T04 a já normalizar e deixa a T05 sem um Red possível. Mantivemos o teste da T04, que reflete o CA-04.1 como o arquivo é escrito, e a T05 fica só como cobertura do CA-04.2 (pontuado e sem pontuação dão o mesmo CNAE), sem Red.
 - **[F2] T06 · erros do arquivo de tipos:** o agente tratava só arquivo inexistente e os casos do tasks.md. Uma pasta no lugar do arquivo (ou arquivo ilegível) derrubava a página com PermissionError; um tipo que não é tabela e cnaes que não é lista viravam ErroConfiguracao com detalhe enganoso ("sem nome" e "CNAE "4" não tem 7 dígitos"). O próprio texto que ditamos para este item supunha que os três derrubavam a página; o Red mostrou que não. Agora os três viram ErroConfiguracao com o detalhe certo, com teste (CA-04.3).
 - **[F2] T06 · CNAE sem aspas:** o agente apontou que cnaes = [4761003] derrubava a página com TypeError. Em vez de aceitar o número (que perderia o zero à esquerda de CNAEs como 0111-3/01), passou a virar ErroConfiguracao pedindo as aspas, com teste.
+- **[F2] T08 · limite dos 180 dias:** o Red mostrado pelo agente foi só
+  a função ausente, então o teste do limite exato nunca tinha falhado.
+  Trocamos ">=" por ">" de propósito e confirmamos que o caso de
+  13/06/2026 (exatamente 180 dias, CA-01.3) falha; depois voltamos para
+  ">=". Assim o teste prova que pega o erro mais comum dessa regra.
 
 ## Aceito com ressalva
 
