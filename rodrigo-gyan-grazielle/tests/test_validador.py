@@ -51,6 +51,27 @@ EMPRESAS = {
             "4763601", "4772500", "4789099", "5211799", "4647801",
         ),
     ),
+    "45987321000160": Empresa(
+        razao_social="Comercial Vale Azul Ltda",
+        situacao="BAIXADA",
+        data_abertura=date(2026, 9, 11),
+        cnae_principal="4711302",
+        cnaes_secundarios=(),
+    ),
+    "77888999000181": Empresa(
+        razao_social="Distribuidora Sul Ltda",
+        situacao="SUSPENSA",
+        data_abertura=date(2022, 11, 1),
+        cnae_principal="4647801",
+        cnaes_secundarios=(),
+    ),
+    "55666777000181": Empresa(
+        razao_social="Nova Escrita Papelaria ME",
+        situacao="ATIVA",
+        data_abertura=date(2026, 6, 14),
+        cnae_principal="4761003",
+        cnaes_secundarios=(),
+    ),
 }
 
 
@@ -94,3 +115,48 @@ def test_fornecedor_apto_com_o_ramo_atendido(cnpj, chave_tipo, cnae_ramo, ramo_p
     assert resultado.status == Status.APTO
     assert resultado.cnae_ramo == cnae_ramo
     assert resultado.ramo_principal is ramo_principal
+
+
+# T11 — Todos os motivos, na ordem (CA-02.1 a CA-02.4)
+
+
+def test_comercial_vale_azul_inapta_com_os_tres_motivos_na_ordem():
+    # CA-02.4
+    resultado = _validar("45.987.321/0001-60", "informatica")
+
+    assert resultado.status == Status.INAPTO
+    assert resultado.motivos == (
+        "Situação cadastral: BAIXADA (exigido: ATIVA)",
+        "Empresa aberta há 90 dias (mínimo: 180 dias)",
+        "Nenhum CNAE da empresa atende ao tipo de compra Informática",
+    )
+
+
+@pytest.mark.parametrize(
+    "cnpj, chave_tipo, motivo",
+    [
+        pytest.param(
+            "77.888.999/0001-81",
+            "material_escritorio",
+            "Situação cadastral: SUSPENSA (exigido: ATIVA)",
+            id="CA-02.1-Distribuidora-Sul",
+        ),
+        pytest.param(
+            "55.666.777/0001-81",
+            "material_escritorio",
+            "Empresa aberta há 179 dias (mínimo: 180 dias)",
+            id="CA-02.2-Nova-Escrita",
+        ),
+        pytest.param(
+            "12.345.678/0001-95",
+            "informatica",
+            "Nenhum CNAE da empresa atende ao tipo de compra Informática",
+            id="CA-02.3-Papelaria-Horizonte",
+        ),
+    ],
+)
+def test_fornecedor_inapto_com_um_unico_motivo(cnpj, chave_tipo, motivo):
+    resultado = _validar(cnpj, chave_tipo)
+
+    assert resultado.status == Status.INAPTO
+    assert resultado.motivos == (motivo,)
