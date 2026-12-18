@@ -8,6 +8,8 @@ from validador.regras import avaliar_ramo, avaliar_situacao, avaliar_tempo_abert
 
 FUSO_CONSULTA = ZoneInfo("America/Sao_Paulo")
 
+MOTIVO_CNPJ_INVALIDO = "CNPJ inválido"
+
 
 def validar(
     cnpj_digitado: str,
@@ -21,6 +23,15 @@ def validar(
     tipo = tipos[chave_tipo]
     digitos = cnpj.normalizar(cnpj_digitado)
     cnpj_exibido = cnpj.formatar(digitos)
+
+    # Passo 2: CNPJ inválido encerra a validação, sem consultar a Receita.
+    if not cnpj.eh_valido(digitos):
+        return Resultado(
+            status=Status.INAPTO,
+            cnpj=cnpj_exibido,
+            tipo_nome=tipo.nome,
+            motivos=(MOTIVO_CNPJ_INVALIDO,),
+        )
 
     # Passo 3: busca a empresa (por enquanto, só o caminho dos dados obtidos).
     empresa = buscar_empresa(digitos)
