@@ -3,7 +3,7 @@
 | Campo | Valor |
 |---|---|
 | Versão | 1.0 |
-| Situação | Em revisão: aguarda aprovação de Amanda (seção "Aprovação") |
+| Situação | Aprovada por Amanda em 18/12/2026 (seção "Aprovação") |
 | Autoria | Amanda e Camilla |
 | Data | 15/12/2026, atualizada em 17/12/2026 |
 | Fase | MVP |
@@ -291,7 +291,7 @@ O conteúdo de uma spec está no [CLAUDE.md](../CLAUDE.md), seção 6.2, que gua
 Situação em 17/12/2026. Mostra como cada critério e cada invariante é verificado.
 
 - **Teste automático:** função de [`tests/test_listagem.py`](../tests/test_listagem.py). Os 17 casos passam.
-- **Roteiro:** linha de [`tests/roteiro-tela.md`](../tests/roteiro-tela.md). Em 17/12/2026, o agente de IA executou o roteiro a pedido de Camilla e as 15 linhas passaram; ainda falta Amanda executá-lo ou conferi-lo.
+- **Roteiro:** linha de [`tests/roteiro-tela.md`](../tests/roteiro-tela.md). Em 17/12/2026, o agente de IA executou o roteiro a pedido de Camilla, e as 15 linhas passaram. Em 18/12/2026, Amanda o executou, e as 15 linhas passaram.
 - **Futuro:** teste automático que ficou para depois (README, "O que fica para depois").
 - **Tarefa:** a tarefa do [task.md](task.md) que construiu o critério.
 
@@ -346,8 +346,8 @@ Checklist preenchido por Camilla, que escreveu o texto atual. Quem aprova é Ama
 
 O código foi construído antes desta aprovação, o que desvia do CLAUDE.md, seção 6.1 (registrado em [revisao.md](revisao.md), "Aceito com ressalva"). Se Amanda pedir mudanças, a spec, os testes e o código são ajustados antes da entrega.
 
-- [ ] Aprovada por Amanda em __/__/2026, depois de executar o [roteiro manual](../tests/roteiro-tela.md) e revisar o código (CLAUDE.md, seção 6.4)
+- [x] Aprovada por Amanda em 18/12/2026, depois de executar o [roteiro manual](../tests/roteiro-tela.md) e revisar o código (CLAUDE.md, seção 6.4)
 
 ## Histórico
 
-- **1.0 (15/12/2026, atualizada em 17/12/2026):** primeira versão. A listagem é a página "Achados", só com login, com o filtro por categoria no botão "Filtros". Aguarda aprovação de Amanda.
+- **1.0 (15/12/2026, atualizada em 17/12/2026):** primeira versão. A listagem é a página "Achados", só com login, com o filtro por categoria no botão "Filtros". Aprovada por Amanda em 18/12/2026, depois de executar o roteiro manual (15 de 15 linhas) e revisar o código.
