@@ -1025,18 +1025,18 @@ Há dois protótipos, os dois produzidos no Claude Design. Os caminhos partem da
 
 | **Protótipo**          | **Pasta**              | **Para quê**                                                                                                                                  |
 | ---------------------- | ---------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
-| **MVP** (este PRD) | `prototipo/`   | Só as telas do MVP: é o que será construído e avaliado. `html/desapega-ai-prototipo-mvp1.html` abre como um app, da página inicial até Meus pedidos, sem passar por nenhuma tela da Fase 2, com uma exceção: a vitrine "Achados da semana" da página inicial (Fluxo 1), que foi para a Fase 2 na revisão de 17/12/2026 e ficou no protótipo como visão. A seção "Imperdíveis" (US17), que entrou no MVP na revisão de 17/12/2026, não está nele: está no protótipo completo. |
+| **MVP** (este PRD) | `prototipo/`   | Só as telas do MVP: é o que será construído e avaliado. `html/desapega-ai-prototipo-mvp1.html` abre como um app, da página inicial até Meus pedidos, sem passar por nenhuma tela da Fase 2. Desde 17/12/2026, a página "Achados" é igual à tela construída na listagem, com a faixa "Imperdíveis" (US17), e a vitrine "Achados da semana" (Fase 2) saiu do Fluxo 1. |
 | Completo (visão)       | Só no histórico do git | Todas as telas, do MVP e da Fase 2: é a visão do produto. Abre em `html/desapega-ai-prototipo.html`. |
 
 Pranchetas do protótipo do MVP:
 
 | **Prancheta**                                    | **Arquivo**                 | **Conteúdo**                                                                                                              |
 | ------------------------------------------------ | --------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
-| Fluxo 1 — Início, entrar e criar conta           | `artefatos/Main.dc.html`    | Página inicial pública com a vitrine "Achados da semana" (até 8 produtos e filtro por categoria; **Fase 2** desde 17/12/2026, fica como visão), login e cadastro.     |
-| Fluxo 2 — Login, achados, favoritos e pedidos    | `artefatos/Fluxo2.dc.html`  | Achados (carregamento, busca e filtros), detalhe do produto sem negociação, favoritos e Meus pedidos com 3 pedidos de exemplo. |
+| Fluxo 1 — Início, entrar e criar conta           | `artefatos/Main.dc.html`    | Página inicial pública, sem lista de produtos ("Achados" leva ao login), login e cadastro. A vitrine "Achados da semana" é da **Fase 2** e saiu do protótipo em 17/12/2026. |
+| Fluxo 2 — Login, achados, favoritos e pedidos    | `artefatos/Fluxo2.dc.html`  | Achados (carregamento, faixa "Imperdíveis", busca só visual e "Filtros" só com o grupo "Tipo"), detalhe do produto sem negociação, favoritos e Meus pedidos com 3 pedidos de exemplo. |
 | Fluxo 3 — Meus anúncios e novo anúncio           | `artefatos/Fluxo3.dc.html`  | Meus anúncios, novo anúncio com "Bairro e cidade" (RN43), edição, confirmação, erro ao publicar, disponibilidade e exclusão. |
 | Achados — página principal logada                | `artefatos/Achados.dc.html` | Mesma lógica do Fluxo 2, aberta direto em "Achados".                                                                      |
-| Teste de variantes                               | `artefatos/comparacoes/`    | Categoria (A a C) e busca (A a C). As variantes de região são da Fase 2 e ficam só no protótipo completo.                 |
+| Teste de variantes                               | `artefatos/comparacoes/`    | Categoria no novo anúncio (`AnuncioA` a `C`) e busca (`BuscaA` a `C`). As variantes de região são da Fase 2 e ficam só no protótipo completo.                 |
 
 O protótipo completo tem, além disso, o Fluxo 4 (perfil) e as variantes de região. O README da raiz do repositório explica como abrir o protótipo do MVP ("Como abrir o protótipo").
 
@@ -1046,6 +1046,7 @@ O protótipo completo tem, além disso, o Fluxo 4 (perfil) e as variantes de reg
 - Cada prancheta guarda o próprio estado: um anúncio publicado no Fluxo 3 não aparece em Achados.
 - Lista vazia e falha ao carregar (US09) aparecem mudando a propriedade `listagem` da prancheta no Claude Design.
 - Para facilitar a demonstração, o login aceita qualquer e-mail e senha. No produto, vale a RN35.
+- Em "Achados" e em "Meus favoritos", a busca é só visual e o menu "Filtros" tem só o grupo "Tipo", como na tela construída (spec da listagem, seção 5.1). A busca (US10) e os grupos "Condição" e "Venda ou doação" (US11) são do MVP, mas ainda não têm spec.
 - As variantes de busca (A a C) foram mantidas como registro do teste e ainda mostram o filtro de distância, que é da Fase 2. A variante escolhida aparece sem distância no Fluxo 2.
 
 ### 12.2 Teste de variantes (funcionalidades comparadas)
@@ -1056,7 +1057,7 @@ O protótipo completo tem, além disso, o Fluxo 4 (perfil) e as variantes de reg
 | Região (Q17)                           | Sem filtro de local                        | "Perto de mim" com raio                      | Cidade no primeiro acesso                | **B, adaptada** — distância nos cards e "Mais perto de você" no Ordenar, sem o raio (RN42) |
 | Busca em "Com base no que você viu e comprou" | Botão "Filtros" com menu lateral    | Filtros junto com a busca                    | Controle (como estava)                   | **A** — usada em Achados e Favoritos (US11) |
 
-As comparações completas (`AnuncioA/B/C`, `RegiaoA/B/C` e `BuscaA/B/C`) ficavam no protótipo completo, hoje só no histórico do git. O protótipo do MVP traz só as de categoria e de busca.
+As comparações completas (`AnuncioA/B/C`, `RegiaoA/B/C` e `BuscaA/B/C`) ficavam no protótipo completo, hoje só no histórico do git. O protótipo do MVP traz só as de categoria no novo anúncio (`AnuncioA/B/C`) e as de busca (`BuscaA/B/C`).
 
 ---
 
@@ -1071,14 +1072,14 @@ A coluna "Onde ver" diz em qual protótipo está a tela: **MVP** é o protótipo
 | Recuperação de senha                       | Fluxo 2 — link "Esqueci minha senha"        | Nenhum | US02         | RF-CON-10                        | Ausente                   | Fase 2 |
 | Sair                                       | Menu do avatar                              | Completo | US29         | RF-CON-04                        | Presente                  | Fase 2 |
 | Menu do topo                               | Todos os fluxos logados                     | MVP | US33         | RF-CON-09                        | Presente                  | MVP (parcial) |
-| Vitrine pública com categorias             | Fluxo 1 — Achados da semana                 | MVP (como visão) | US09         | RF-DES-01                        | Presente                  | Fase 2 |
+| Vitrine pública com categorias             | Fluxo 1 — Achados da semana                 | Completo | US09         | RF-DES-01                        | Presente                  | Fase 2 |
 | Listagem logada e carregamento             | Fluxo 2 — Achados                           | MVP | US09         | RF-DES-02, RF-DES-13             | Presente                  | MVP (parcial) |
-| Busca                                      | Fluxo 2 — Achados                           | MVP | US10         | RF-DES-03, RF-DES-05             | Presente                  | MVP |
-| Filtros em menu lateral                    | Fluxo 2 — Filtros                           | MVP | US11         | RF-DES-04                        | Presente                  | MVP (parcial) |
+| Busca                                      | Fluxo 2 — Achados                           | MVP (só visual) e Completo | US10         | RF-DES-03, RF-DES-05             | Presente                  | MVP |
+| Filtros em menu lateral                    | Fluxo 2 — Filtros                           | MVP (só o grupo "Tipo") e Completo | US11         | RF-DES-04                        | Presente                  | MVP (parcial) |
 | Ordenação e distância                      | Fluxo 2 — Ordenar                           | Completo | US31         | RF-DES-10, RF-DES-11             | Presente                  | Fase 2 |
 | Detalhe do produto                         | Fluxo 2 — Produto                           | MVP | US12         | RF-DES-06                        | Presente                  | MVP (parcial) |
-| Favoritos com busca, filtros e ordenação   | Fluxo 2 — Meus favoritos                    | MVP, sem a ordenação | US16         | RF-DES-07, RF-DES-12             | Presente                  | MVP (parcial) |
-| Imperdíveis (baixa de preço)               | Fluxo 2 — Achados                           | Completo | US17         | RF-DES-08                        | Presente                  | MVP    |
+| Favoritos com busca, filtros e ordenação   | Fluxo 2 — Meus favoritos                    | MVP (sem a ordenação e só com o grupo "Tipo") e Completo | US16         | RF-DES-07, RF-DES-12             | Presente                  | MVP (parcial) |
+| Imperdíveis (baixa de preço)               | Fluxo 2 — Achados                           | MVP | US17         | RF-DES-08                        | Presente                  | MVP    |
 | Sugeridos pra você                         | Fluxo 2 — Achados                           | Completo | US18         | RF-DES-09                        | Presente                  | Fase 2 |
 | Perguntas e respostas no anúncio           | Fluxo 2 — Produto                           | Completo | US13         | RF-COM-01, RF-COM-02, RF-COM-03  | Presente                  | Fase 2 |
 | Perguntas pendentes do anunciante          | Fluxo 3 — Meus anúncios                     | Completo | US30         | RF-ANU-11                        | Presente                  | Fase 2 |
@@ -1092,7 +1093,7 @@ A coluna "Onde ver" diz em qual protótipo está a tela: **MVP** é o protótipo
 | Pagamento simulado e "Pagamento aprovado"  | Fluxo 2 — Pagamento                         | Completo | US22         | RF-PED-05, RF-PED-06, RF-PED-07  | Presente                  | Fase 2 |
 | Pedido de doação                           | Fluxo 2 — Quero a doação                    | Completo | US23         | RF-PED-08, RF-PED-09             | Presente                  | Fase 2 |
 | Meus pedidos e acompanhamento              | Fluxo 2 — Meus pedidos / Detalhe            | MVP (lista) e Completo | US24         | RF-PED-11, RF-PED-13, RF-PED-14  | Presente (etapas avançadas por simulação) | MVP: lista (RF-PED-11). Fase 2: detalhe e acompanhamento (RF-PED-13 e 14) |
-| Publicar anúncio e erro ao publicar        | Fluxo 3 — Novo anúncio                      | MVP | US03, US04, US05 | RF-ANU-01, 02, 04, 05, 10, 12 | Presente, exceto RF-ANU-12 | MVP (parcial) |
+| Publicar anúncio e erro ao publicar        | Fluxo 3 — Novo anúncio                      | MVP | US03, US04, US05 | RF-ANU-01, 02, 04, 05, 10, 12 | Presente (RF-ANU-12 só no protótipo do MVP) | MVP (parcial) |
 | Meus anúncios                              | Fluxo 3 — Meus anúncios                     | MVP | US14         | RF-ANU-06                        | Presente                  | MVP (parcial) |
 | Editar anúncio                             | Fluxo 3 — lápis                             | MVP | US06         | RF-ANU-07                        | Presente                  | MVP |
 | Excluir anúncio                            | Fluxo 3 — lixeira                           | MVP | US07         | RF-ANU-08                        | Presente                  | MVP (parcial) |
@@ -1120,7 +1121,7 @@ A coluna "Onde ver" diz em qual protótipo está a tela: **MVP** é o protótipo
   - **Variantes:** registro das opções escolhidas (seção 12.2).
   - **Escopo e questões:** FS02, FS03, FS08 e FS14 revisados. Novas questões Q35 a Q37.
   - **Renumeração:** as regras RN19 a RN40 foram renumeradas por causa das novas regras.
-- **PRD_v1.0, MVP 1.0 (15/12/2026):** cópia da v2.1 com o escopo dividido em MVP e Fase 2. Até a separação das pastas, este arquivo se chamava "PRD_v2.0".
+- **PRD_v1.0, MVP (15/12/2026):** cópia da v2.1 com o escopo dividido em MVP e Fase 2. Antes, este arquivo se chamava "PRD_v2.0".
   - **Escopo:** dez funcionalidades no MVP (seção 2.2) e as demais na Fase 2 (seção 10.1), separadas do que está fora do escopo (seção 10.2).
   - **Histórias e critérios:** textos e numerações da v2.1 mantidos, com indicação de fase. São 16 histórias no MVP, inteiras ou em parte (US01 a US12, US14, US16, US24 e US33), e 18 só na Fase 2.
   - **Regras, requisitos, fluxos e rastreabilidade:** indicação de fase nas seções 5.3, 7, 8, 9, 12.1 e 13.
@@ -1132,6 +1133,7 @@ A coluna "Onde ver" diz em qual protótipo está a tela: **MVP** é o protótipo
   - **Visitantes:** sem login, só a vitrine pública (RN45). Q33 resolvida.
   - **Recuperação de senha:** na Fase 2 (RF-CON-10). Q31 resolvida.
   - **Listagem:** mensagens de lista vazia e de falha ao carregar (US09), vindas da spec da listagem. Localização do anunciante no detalhe vem do anúncio (US12, RN38).
-  - **Protótipo:** protótipo próprio do MVP 1.0, só com as telas do MVP. O protótipo completo passou para `MVP 2.0/prototipo/` (seção 12.1).
+  - **Protótipo:** protótipo próprio do MVP, só com as telas do MVP. O protótipo completo, com as telas da Fase 2, saiu do repositório e hoje está só no histórico do git (seção 12.1).
 - **PRD_v1.0, revisão de 17/12/2026:** a US17 ("Imperdíveis", RF-DES-08) passa da Fase 2 para o MVP, dentro da funcionalidade 9 (Favoritos), por decisão da dupla. O feedback da Aula 04 permite incluir no máximo uma história da Fase 2. A US18 ("Sugeridos pra você") continua na Fase 2. Passam a ser 17 histórias no MVP e 17 só na Fase 2.
 - **PRD_v1.0, revisão de 17/12/2026 (listagem só com login):** a vitrine pública "Achados da semana" (primeiro critério e vitrine de 8 da US09, RF-DES-01 e RN45) passa para a Fase 2, por decisão da dupla. No MVP, sem login não há listagem: a página inicial e "Achados" levam para o login. O filtro por categoria passa a ficar em "Achados", no botão "Filtros" (grupo "Tipo" da US11). Seções 2.2, 5.2, 5.3, 6.3, 7.3, 10.1, 12.1, Q33 e 13 atualizadas. No protótipo do MVP, a vitrine do Fluxo 1 fica como visão da Fase 2, sem mudar o protótipo. O número de histórias não muda.
+- **PRD_v1.0, revisão de 18/12/2026 (protótipo igual à tela):** seções 12.1 e 13 alinhadas ao protótipo do MVP, que em 17/12/2026 passou a ser igual à tela construída na listagem: a vitrine "Achados da semana" saiu do Fluxo 1, a faixa "Imperdíveis" (US17) entrou em "Achados", e a busca e o menu "Filtros" (só o grupo "Tipo") ficaram como na tela. Na seção 13, a linha de publicação de anúncio passa a indicar que o RF-ANU-12 está no protótipo do MVP. Nenhuma regra, história ou fase muda.
