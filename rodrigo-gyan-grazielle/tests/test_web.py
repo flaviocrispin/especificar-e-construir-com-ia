@@ -69,3 +69,35 @@ def test_com_arquivo_de_tipos_com_erro_nenhuma_consulta_e_feita(client_sem_tipos
     assert resposta.status_code == 200
     _confere_validacao_indisponivel(pagina(resposta))
     assert busca.chamadas == []
+
+
+# T04 — CNPJ vazio e tipo não escolhido (CA-03.1, CA-03.2, CA-03.3)
+CAMPOS_A_CORRIGIR = "Nenhuma consulta foi feita. Corrija os campos acima."
+
+
+@pytest.mark.parametrize(
+    "cnpj, tipo, mensagens",
+    [
+        ("", "informatica", ["Informe o CNPJ"]),
+        ("11.222.333/0001-81", "", ["Escolha o tipo de compra"]),
+        ("   ", "", ["Informe o CNPJ", "Escolha o tipo de compra"]),
+    ],
+    ids=["cnpj_vazio", "sem_tipo", "os_dois_vazios"],
+)
+def test_campo_vazio_mostra_aviso_e_nao_consulta(client, busca, cnpj, tipo, mensagens):
+    resposta = client.post("/validar", data={"cnpj": cnpj, "tipo": tipo})
+
+    assert resposta.status_code == 200
+    html = pagina(resposta)
+    for mensagem in mensagens:
+        assert mensagem in html
+    assert CAMPOS_A_CORRIGIR in html
+    assert "data-status" not in html
+    assert busca.chamadas == []
+
+
+def test_cada_aviso_fica_abaixo_do_seu_campo(client):
+    html = pagina(client.post("/validar", data={"cnpj": "", "tipo": ""}))
+
+    assert html.index('id="cnpj"') < html.index("Informe o CNPJ") < html.index('id="tipo"')
+    assert html.index('id="tipo"') < html.index("Escolha o tipo de compra") < html.index(">Validar</button>")
