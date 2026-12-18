@@ -4,7 +4,7 @@ Cotações B2B com propostas lacradas até o prazo e alertas de possível conlui
 
 O comprador cria a cotação e convida fornecedores. Cada fornecedor envia uma proposta que ninguém vê antes do prazo. Quando o prazo passa, o sistema escolhe o vencedor por uma regra fixa e analisa o histórico da categoria. Se encontrar um padrão de cobertura (R1), rodízio (R2) ou preços próximos demais (R3), gera um alerta que só o compliance pode triar.
 
-No ar, só com dados fictícios: https://bid-shield-cotacoes.vercel.app
+**Acesse o sistema no ar:** [bid-shield-cotacoes.vercel.app](https://bid-shield-cotacoes.vercel.app). Ele usa só dados fictícios, e os três perfis entram pelo botão "Entrar com um perfil de demonstração", sem senha.
 
 ## Comece aqui (tutorial)
 

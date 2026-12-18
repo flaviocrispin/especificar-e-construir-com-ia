@@ -93,6 +93,13 @@ Status possíveis: `pendente`, `em andamento`, `validada`.
 
 ## Registro: backend (Adriano)
 
+### 2026-12-18 · README · Link do site no ar em destaque
+- **Quem:** Adriano com Claude Code
+- **O que mudou:** o `README.md` do projeto mostra o link clicável de https://bid-shield-cotacoes.vercel.app logo no início e explica que os três perfis entram pelo botão de demonstração, sem senha. O site no ar já roda o código mais recente (deploy de 17/12, depois do último commit de código).
+- **Arquivos principais:** `README.md`
+- **Testes:** só documentação; nenhum código mudou.
+- **Impacto na outra trilha:** nenhum.
+
 ### 2026-12-17 · Correção · Cliente do Supabase fora da pré-renderização de validação
 - **Quem:** Adriano com Claude Code
 - **O que mudou:** no `npm run dev`, a validação de navegação instantânea do Next 16.3 pré-renderiza as telas. O cliente do Supabase lia o relógio ao conferir a sessão, e as consultas interrompidas viravam `acao_falhou` (visto em "Nova cotação"). `clienteDoUsuario` passou a chamar `await io()` antes de abrir o cliente. O README diz em que pasta rodar os comandos e tira o `-q` que escondia a contagem do `pytest`.
