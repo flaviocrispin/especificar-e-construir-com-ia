@@ -19,7 +19,23 @@ TEXTOS = {
     "campos_a_corrigir": "Nenhuma consulta foi feita. Corrija os campos acima.",
     "cnpj_vazio": "Informe o CNPJ",
     "tipo_vazio": "Escolha o tipo de compra",
+    "resumo_apto": "Pode seguir com a homologação.",
+    "razao_social": "Razão social",
+    "cnpj": "CNPJ",
+    "tipo_compra": "Tipo de compra",
+    "ramo": "Ramo atendido por",
 }
+
+
+def formatar_cnae(cnae: str) -> str:
+    """CNAE de 7 dígitos no formato NNNN-N/NN, ex.: "4751201" -> "4751-2/01"."""
+    return f"{cnae[:4]}-{cnae[4]}/{cnae[5:]}"
+
+
+def linha_do_ramo(resultado) -> str:
+    """Só o CNAE que atendeu ao ramo (invariante 8)."""
+    origem = "CNAE principal" if resultado.ramo_principal else "CNAE secundário"
+    return f"{origem} {formatar_cnae(resultado.cnae_ramo)}"
 
 
 def criar_app(carregar_tipos=config.carregar_tipos, buscar_empresa=brasilapi.buscar_empresa, hoje=None):
@@ -30,7 +46,8 @@ def criar_app(carregar_tipos=config.carregar_tipos, buscar_empresa=brasilapi.bus
         estado.setdefault("erros", {})
         estado.setdefault("cnpj", "")
         estado.setdefault("tipo", "")
-        return render_template("index.html", t=TEXTOS, **estado)
+        estado.setdefault("resultado", None)
+        return render_template("index.html", t=TEXTOS, linha_do_ramo=linha_do_ramo, **estado)
 
     def ler_tipos():
         """Lê o arquivo a cada requisição: corrigido o arquivo, basta recarregar a página."""

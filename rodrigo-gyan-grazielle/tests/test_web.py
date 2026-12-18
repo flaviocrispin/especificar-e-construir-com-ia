@@ -151,7 +151,7 @@ def test_cartao_apto_pelo_cnae_principal(client):
     assert "Pode seguir com a homologação." in html
     assert "Tech Norte Informática Ltda" in html
     assert "11.222.333/0001-81" in html
-    assert ">Informática<" in html
+    assert "<dd>Informática</dd>" in html  # ">Informática<" também casaria com a opção da lista
     assert "Ramo atendido por" in html
     assert "CNAE principal 4751-2/01" in html
 

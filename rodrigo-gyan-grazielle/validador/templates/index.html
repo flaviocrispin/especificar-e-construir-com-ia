@@ -39,6 +39,23 @@
     <div class="aviso-inicial">{{ t.validacao_indisponivel }}</div>
     {% elif erros %}
     <div class="aviso-inicial">{{ t.campos_a_corrigir }}</div>
+    {% elif resultado %}
+    {% set r = resultado %}
+    <article class="cartao cartao-{{ r.status.name | lower }}" data-status="{{ r.status.name }}">
+      <header class="cartao-topo">
+        <span class="cartao-icone" aria-hidden="true">{% if r.status.name == "APTO" %}✓{% endif %}</span>
+        <div>
+          <h2>{{ r.status.value }}</h2>
+          <p>{% if r.status.name == "APTO" %}{{ t.resumo_apto }}{% endif %}</p>
+        </div>
+      </header>
+      <dl class="cartao-dados">
+        {% if r.razao_social is not none %}<dt>{{ t.razao_social }}</dt><dd>{{ r.razao_social }}</dd>{% endif %}
+        <dt>{{ t.cnpj }}</dt><dd>{{ r.cnpj }}</dd>
+        <dt>{{ t.tipo_compra }}</dt><dd>{{ r.tipo_nome }}</dd>
+        {% if r.status.name == "APTO" %}<dt>{{ t.ramo }}</dt><dd><span class="selo-ramo">{{ linha_do_ramo(r) }}</span></dd>{% endif %}
+      </dl>
+    </article>
     {% else %}
     <div class="aviso-inicial">{{ t.area_inicial }}</div>
     {% endif %}
