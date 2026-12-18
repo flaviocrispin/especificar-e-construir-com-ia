@@ -76,7 +76,7 @@ Então os dois produzem o mesmo resultado
 
 **Critério 1.5**
 Dado que cliquei em Validar com um CNPJ válido
-Quando a consulta à API está em andamento
+Quando a consulta à Receita Federal está em andamento
 Então vejo a mensagem "Consultando a Receita Federal..."
 E o botão Validar fica desativado até o resultado aparecer
 
@@ -108,7 +108,7 @@ E o resumo "3 motivos — informe todos ao fornecedor."
 
 **Critério 2.5**
 Dado um CNPJ com dígitos verificadores válidos que não existe na Receita
-Quando a API responde que o CNPJ não foi encontrado
+Quando a Receita Federal responde que o CNPJ não foi encontrado
 Então vejo INAPTO com o motivo "CNPJ não encontrado na Receita Federal"
 
 ### História 3: Corrigir uma entrada errada
@@ -120,26 +120,26 @@ errado, para corrigir a entrada sem esperar uma consulta.
 Dado um CNPJ com dígitos verificadores incorretos
 Quando valido o fornecedor
 Então vejo INAPTO com o motivo "CNPJ inválido"
-E nenhuma consulta é feita à API
+E nenhuma consulta é feita à Receita Federal
 
 **Critério 3.2**
 Dado um CNPJ com sequência repetida, como `00000000000000`, ou com quantidade de dígitos diferente de 14
 Quando valido o fornecedor
 Então vejo INAPTO com o motivo "CNPJ inválido"
-E nenhuma consulta é feita à API
+E nenhuma consulta é feita à Receita Federal
 
 **Critério 3.3**
 Dado o arquivo de configuração com os tipos `material_escritorio`, `informatica` e `limpeza`
 Quando abro a página da ferramenta
 Então a lista de tipos de compra mostra exatamente esses três tipos, só pelo nome de exibição, sem os CNAEs (Material de escritório, Informática, Limpeza)
-E se a página receber um tipo que não está no arquivo, vejo a mensagem "Tipo de compra inválido" abaixo do campo e nenhuma consulta é feita à API
+E se a página receber um tipo que não está no arquivo, vejo a mensagem "Tipo de compra inválido" abaixo do campo e nenhuma consulta é feita à Receita Federal
 
 **Critério 3.4**
 Dado o campo CNPJ vazio ou nenhum tipo de compra escolhido
 Quando clico em Validar
 Então vejo, abaixo do campo, "Informe o CNPJ" ou "Escolha o tipo de compra"
 E o resultado anterior some, dando lugar ao aviso "Nenhuma consulta foi feita. Corrija os campos acima."
-E nenhuma consulta é feita à API
+E nenhuma consulta é feita à Receita Federal
 
 ### História 4: Falha na consulta
 
@@ -148,33 +148,33 @@ verificar o fornecedor, para não reprovar uma empresa regular nem aprovar
 uma irregular por falha técnica.
 
 **Critério 4.1**
-Dado que a API está fora do ar, retorna erro ou não responde dentro do tempo limite
+Dado que a Receita Federal está fora do ar, retorna erro ou não responde dentro do tempo limite
 Quando valido um CNPJ válido
 Então vejo NÃO VERIFICADO com a causa e o botão Tentar novamente, que repete a mesma consulta
 E a causa é:
-- "A Receita Federal não respondeu corretamente (erro <código>). Tente novamente." quando a API está fora do ar, responde com erro ou diz "não encontrado" sem confirmar que o CNPJ não existe (ex.: erro 503, erro 404);
-- "Não foi possível conectar à Receita Federal. Verifique a conexão e tente novamente." quando não há conexão com a API;
+- "A Receita Federal não respondeu corretamente (erro <código>). Tente novamente." quando a Receita Federal está fora do ar, responde com erro ou diz "não encontrado" sem confirmar que o CNPJ não existe (ex.: erro 503, erro 404);
+- "Não foi possível conectar à Receita Federal. Verifique a conexão e tente novamente." quando não há conexão com a Receita Federal;
 - "A resposta da Receita Federal não pôde ser lida." quando a resposta não pode ser lida;
-- a do Critério 4.5, quando a API não responde dentro do tempo limite.
+- a do Critério 4.5, quando a Receita Federal não responde dentro do tempo limite.
 
 **Critério 4.2**
-Dado que a API recusa a consulta por excesso de requisições (429)
+Dado que a Receita Federal recusa a consulta por excesso de requisições (429)
 Quando valido um CNPJ válido
 Então vejo NÃO VERIFICADO com a causa "Limite de consultas à Receita Federal atingido. Aguarde alguns minutos."
 
 **Critério 4.3**
-Dado que a API responde sem a situação cadastral, a data de abertura, os CNAEs ou a razão social
+Dado que a Receita Federal responde sem a situação cadastral, a data de abertura, os CNAEs ou a razão social
 Quando valido o fornecedor
 Então vejo NÃO VERIFICADO indicando qual informação faltou, como "A resposta da Receita Federal veio sem a data de abertura."
 
 **Critério 4.4**
-Dado que a API retorna uma data de abertura posterior à data da consulta
+Dado que a Receita Federal retorna uma data de abertura posterior à data da consulta
 Quando valido o fornecedor
 Então vejo NÃO VERIFICADO com a causa "Data de abertura inconsistente: a Receita Federal informou uma data posterior à consulta."
 E nenhum motivo de reprovação é listado
 
 **Critério 4.5**
-Dado que a API não responde em até 10 segundos
+Dado que a Receita Federal não responde em até 10 segundos
 Quando valido um CNPJ válido
 Então vejo NÃO VERIFICADO com a causa "Tempo limite atingido: a Receita Federal não respondeu em 10 segundos."
 E a ferramenta não tenta consultar de novo sozinha
@@ -191,7 +191,7 @@ Então a ferramenta aceita o tipo e usa esses CNAEs na regra de ramo
 
 **Critério 5.2**
 Dado CNAEs escritos no arquivo com ou sem pontuação (`4761-0/03` ou `4761003`)
-Quando a ferramenta compara com os CNAEs da API
+Quando a ferramenta compara com os CNAEs da Receita Federal
 Então a comparação considera só os dígitos
 
 **Critério 5.3**
@@ -199,7 +199,7 @@ Dado que o arquivo de configuração está ausente ou mal formatado
 Quando abro a página da ferramenta
 Então vejo o aviso "Não foi possível ler o arquivo de configuração" com o detalhe do problema no arquivo
 E o formulário aparece desativado
-E nenhuma consulta é feita à API
+E nenhuma consulta é feita à Receita Federal
 
 ## Interação e design
 
