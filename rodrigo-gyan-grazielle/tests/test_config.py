@@ -100,3 +100,25 @@ def test_cnae_sem_aspas_pede_as_aspas(tmp_path):
         carregar_tipos(arquivo)
 
     assert "precisa estar entre aspas" in str(erro.value)
+
+
+# T17 — Caminho padrão do arquivo de tipos (plan, seção 1; pendência da T04 no revisao.md)
+
+LIMPEZA_TOML = '[limpeza]\nnome = "Limpeza"\ncnaes = ["4649-4/08", "8121-4/00"]\n'
+
+
+def test_sem_caminho_usa_o_arquivo_da_variavel_tipos_compra_config(tmp_path, monkeypatch):
+    arquivo = tmp_path / "outro_nome.toml"
+    arquivo.write_text(LIMPEZA_TOML, encoding="utf-8")
+    monkeypatch.setenv("TIPOS_COMPRA_CONFIG", str(arquivo))
+    monkeypatch.chdir(tmp_path / "..")
+
+    assert carregar_tipos()["limpeza"].nome == "Limpeza"
+
+
+def test_sem_caminho_nem_variavel_usa_tipos_compra_toml_do_diretorio_atual(tmp_path, monkeypatch):
+    (tmp_path / "tipos_compra.toml").write_text(LIMPEZA_TOML, encoding="utf-8")
+    monkeypatch.delenv("TIPOS_COMPRA_CONFIG", raising=False)
+    monkeypatch.chdir(tmp_path)
+
+    assert carregar_tipos()["limpeza"].nome == "Limpeza"
