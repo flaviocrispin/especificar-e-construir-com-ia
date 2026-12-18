@@ -45,4 +45,4 @@ tests/
 └── test_brasilapi.py    # [NOVO] Um teste por critério de aceite, com requests.get simulado
 ```
 
-**A combinar com a SPEC-002:** o validador importa `Empresa` de `validador.modelos` e as exceções de `validador.brasilapi`. Antes de confirmar que o 404 é definitivo, conferir o corpo real desse 404 numa consulta manual.
+**A combinar com a SPEC-002:** o validador importa `Empresa` de `validador.modelos` e as exceções de `validador.brasilapi`. ~~Antes de confirmar que o 404 é definitivo, conferir o corpo real desse 404 numa consulta manual.~~ **Resolvido em 17/12/2026:** numa consulta real com `99888777000100`, a BrasilAPI respondeu 404 com "não encontrado" na mensagem, e `buscar_empresa` lançou `CnpjNaoEncontrado` (evidência em `docs/revisao.md`).

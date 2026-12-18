@@ -7,13 +7,15 @@ Cada item responde três perguntas:
 - **O que fizemos;**
 - **Por quê**, citando o teste ou o commit quando houver.
 
-## Rejeitado
+Marcadores: **[F1]** SPEC-001 (consulta à Receita Federal) · **[F2]** SPEC-002 (validação do fornecedor) · **[F3]** SPEC-003 (tela de validação) · **[Trio]** decisões de documentos e do grupo · **[Protótipo]** protótipo.
 
-<!-- Ex.: "O agente sugeriu a biblioteca `responses` para simular HTTP. Rejeitamos: o design proíbe dependência nova sem decisão registrada; usamos `unittest.mock`." -->
+## Rejeitado
 
 - **[Trio] Os "8 motivos" do feedback:** o agente propôs desenhar 1 motivo e 3 motivos longos no lugar. Em vez disso, mostramos ao professor que as regras geram no máximo 3 motivos, e ele aceitou desconsiderar o pedido. Desenhar um estado impossível não testaria nada (PRD, "Decisões").
 - **[Protótipo] Prompt de estados extremos (3 motivos longos e 12 CNAEs na alternativa B):** não usamos. Seguimos a leitura da Grazielle: a analista nunca informa CNAEs, e o protótipo ganhou a nota "muitos dados" e uma prancheta APTO com 15 CNAEs secundários, que é o caso real da aplicação.
 - **[Trio] Abrir a ferramenta na rede para usar no celular:** rejeitado. O servidor fica só em `127.0.0.1`; o "celular" é só o layout responsivo, porque a ferramenta é local e sem publicação (design, Segurança).
+- **[F1] Biblioteca `responses` para simular a BrasilAPI nos testes:** o agente sugeriu essa dependência. Rejeitamos: o design só aceita dependência nova com decisão registrada, e o `unittest.mock`, da biblioteca padrão, resolve. Todos os testes de `tests/test_brasilapi.py` usam `patch("validador.brasilapi.requests.get")`.
+- **[F1] Dividir o projeto em quatro specs (regras, consulta, tipos de compra e página):** o agente propôs separar os tipos de compra numa spec própria. Rejeitamos e ficamos com três (consulta, validação e tela), porque os tipos de compra só existem para a regra de ramo e cabem na SPEC-002.
 
 ## Corrigido
 
@@ -48,6 +50,7 @@ Cada item responde três perguntas:
 - **[F2] T16 · limite do mesmo dia sem teste:** a IA implementou certo
   (só data posterior é inconsistente), mas nenhum teste cobria o limite.
   Acrescentamos e provamos trocando ">" por ">=".
+- **[F1] Spec 001 com detalhes técnicos:** a primeira versão, montada com o agente, falava em BrasilAPI, HTTP 404/429 e timeout. Pelo feedback da Aula 07, reescrevemos a spec só com o quê e o porquê (jornada da analista e textos das causas) e levamos o como para o `plan.md` (commit `69d8ef0`).
 
 ## Aceito com ressalva
 
@@ -73,12 +76,20 @@ Cada item responde três perguntas:
   diz se aparece; seguimos o padrão das falhas de consulta (sem razão
   social) e o teste agora confere isso. Rodrigo, dono da SPEC-002,
   pode mudar a spec se preferir mostrar.
+- **[F1] CNAE em formato inválido vira falha:** o agente acrescentou casos que a spec não lista: CNAE principal com letras e CNAEs secundários em formato inesperado viram `FalhaConsulta`, e não erro do programa. Aceitamos, porque seguem o princípio III (falha técnica nunca decide). A ressalva: o teste dos secundários em formato inesperado foi escrito junto com o código, sem um Red antes.
+- **[F1] `conftest.py` vazio na raiz:** o agente acrescentou um arquivo que o plano não previa. Aceitamos, porque sem ele `pytest -q` não encontra o pacote `validador` (só `python -m pytest` funcionava), e é esse comando que roda ao vivo na apresentação. Registrado no design (commit `b4af6be`).
+- **[F1] Commits da base e da consulta sem `test(...)` separado:** o agente escreveu os testes e o código de cada tarefa na mesma sessão, e subimos tudo em dois commits `feat` (`b4af6be` e `98dce60`). O Red de cada tarefa foi visto na hora, mas o histórico não mostra. A partir da SPEC-002, o trio passou a fazer um commit `test(...)` antes de cada `feat(...)`.
 
 ## Evidência
 
-Saída de `pytest -q` (colar a saída real, com a data):
+### Saída de `pytest -q`, em ordem de data
 
 ```text
+[17/12/2026 · Gyan · base e SPEC-001 T01 a T10 · commit 98dce60]
+$ pytest -q
+........................................                                 [100%]
+40 passed in 0.21s
+
 [17/12/2026 · Rodrigo · SPEC-002 T02 a T06 · commit 5ca36a2]
 $ pytest -q
 ................................................................         [100%]
@@ -89,4 +100,29 @@ $ pytest -q
 ........................................................................ [ 72%]
 ...........................                                              [100%]
 99 passed in 0.46s
+
+[18/12/2026 · Gyan · SPEC-001 + SPEC-002 juntas, depois do git pull · commit e825d38]
+$ pytest -q
+........................................................................ [ 72%]
+...........................                                              [100%]
+99 passed in 0.35s
 ```
+
+**Testes da SPEC-001 não foram afrouxados:** `tests/test_brasilapi.py` só aparece no commit `98dce60` (conferido com `git log -- tests/test_brasilapi.py` em 18/12/2026); nenhum teste da consulta foi apagado ou alterado depois.
+
+### SPEC-001: consulta à Receita Federal com a API real (17/12/2026, Gyan)
+
+Os testes automáticos simulam a API, como a constituição exige. Para conferir a integração de verdade, chamamos `buscar_empresa` à mão contra a BrasilAPI real:
+
+| Caso | CNPJ | Resultado real |
+| :--- | :--- | :--- |
+| Empresa existe (CA-01.1) | `00117351000187` | `Empresa(razao_social='MERCADO ELETRONICO S.A.', situacao='ATIVA', data_abertura=datetime.date(1994, 7, 20), cnae_principal='6202300', cnaes_secundarios=('6311900', '8230001', '6204000', '6209100'))` |
+| CNPJ não existe (CA-02.1) | `99888777000100` | `validador.brasilapi.CnpjNaoEncontrado: 99888777000100` |
+| Limite de consultas (CA-03.2) | `00117351` (8 dígitos, por engano) | `validador.brasilapi.FalhaConsulta: Limite de consultas da API atingido. Aguarde alguns minutos.` |
+
+O que isso confirmou:
+- **Campos:** a API real devolve os campos no formato que o `plan.md` previa, e os CNAEs saem com 7 dígitos.
+- **404 definitivo:** o 404 real de CNPJ inexistente traz "não encontrado" na mensagem. Isso resolve a pendência do `plan.md` da SPEC-001.
+- **Limite de consultas:** quando a API recusou por excesso de consultas (HTTP 429), o código mostrou a causa exata e não tentou de novo.
+- **Situação em maiúsculas:** a API real devolveu `situacao='ATIVA'`, em maiúsculas, o que afasta o risco anotado no item [F2] "Comparação exata com `ATIVA`".
+- **Pré-condição:** o terceiro teste usou um CNPJ de 8 dígitos, o que viola a pré-condição da SPEC-001. Na aplicação completa, esse CNPJ é barrado antes da consulta (SPEC-002), então não importa se o 429 veio do excesso de consultas ou do formato.
