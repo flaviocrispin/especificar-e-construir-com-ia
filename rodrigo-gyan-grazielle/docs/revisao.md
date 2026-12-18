@@ -45,6 +45,9 @@ Cada item responde três perguntas:
   T12. Para provar que o teste pega o erro, tiramos a normalização e vimos
   o caso com pontuação virar INAPTO enquanto o sem pontuação dava APTO;
   depois voltamos o código.
+- **[F2] T16 · limite do mesmo dia sem teste:** a IA implementou certo
+  (só data posterior é inconsistente), mas nenhum teste cobria o limite.
+  Acrescentamos e provamos trocando ">" por ">=".
 
 ## Aceito com ressalva
 
@@ -66,6 +69,10 @@ Cada item responde três perguntas:
   usa a data atual no fuso America/Sao_Paulo, como o plan pede. Não há
   teste disso porque a constituição proíbe usar o relógio do sistema nos
   testes; todos os testes passam a data fixa.
+- **[F2] T16 · razão social no NÃO VERIFICADO por data:** a spec não
+  diz se aparece; seguimos o padrão das falhas de consulta (sem razão
+  social) e o teste agora confere isso. Rodrigo, dono da SPEC-002,
+  pode mudar a spec se preferir mostrar.
 
 ## Evidência
 
