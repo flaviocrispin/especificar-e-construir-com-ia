@@ -336,3 +336,16 @@ def test_razao_social_com_html_e_escapada(client, busca):
 
     assert "&lt;script&gt;alert(1)&lt;/script&gt; Ltda" in html
     assert "<script>alert(1)</script>" not in html
+
+
+# T14 — Mensagem de carregamento (CA-01.3). O comportamento no navegador é conferido à mão.
+def test_pagina_tem_a_mensagem_de_carregamento_escondida_e_o_script(client):
+    html = pagina(client.get("/"))
+
+    inicio = html.index('id="consultando"')
+    elemento = html[html.rindex("<", 0, inicio):html.index("</div>", inicio)]
+    assert "hidden" in elemento
+    assert "Consultando a Receita Federal..." in elemento
+    script = html[html.index("<script>"):html.index("</script>")]
+    assert "consultando" in script
+    assert "disabled = true" in script
