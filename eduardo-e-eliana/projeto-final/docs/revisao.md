@@ -13,6 +13,7 @@
 - [Correção do M1](#correção-do-achado-m1-rodízio-da-folga-semanal-com-folgas-aprovadas-16122026): a discordância com o agente. No design, o agente disse que o rodízio da folga saía sozinho. A dupla recusou afrouxar a regra na spec e pediu teste antes e correção.
 - [Decisão sobre o M3](#decisão-sobre-o-achado-m3-cobrir-os-turnos-vem-antes-do-rodízio-16122026): com menos de 11 funcionários, cobrir os turnos vem antes do rodízio.
 - [Conferência final (tarefa 21)](#tarefa-21-conferência-final-17122026): saída atual do `npm test`, com 332 testes.
+- [Banco do Turso preparado](#produção-banco-do-turso-preparado-18122026): migrações e seed em produção; o deploy na Vercel ficou pendente.
 
 **Resumo:**
 
@@ -1186,3 +1187,25 @@ mudou. O roteiro de migração também não aplica cada migração numa transaç
 se uma falhar no meio, é preciso conferir o banco antes de rodar de novo.
 
 Os segredos de produção ficam em `.env.producao`, que está no `.gitignore`.
+
+## Produção: banco do Turso preparado (18/12/2026)
+
+Os passos do `README` para o banco de produção, feitos com o agente.
+
+- **Suíte de novo depois da troca de banco**, como o feedback de 18/12 pediu:
+  `npm test` com 25 arquivos e **332 testes passando**. Nesta máquina a suíte
+  levou cerca de 53 segundos, e não os ~8 segundos da tarefa 21.
+- **Banco no Turso:** criado pela dupla no painel do Turso. A URL e o token
+  ficam no `.env.producao`, que não vai para o Git. O agente encontrou um
+  espaço no começo dos dois valores, além de um token copiado pela metade, e os
+  dois foram corrigidos antes de usar o banco.
+- **Migrações:** `npm run db:migrar-turso` aplicou `20261216021304_modelo_inicial`.
+- **Seed:** gravado com `SENHA_INICIAL` própria. O banco ficou com 2 unidades e
+  15 usuários, sem escala, folga nem plantão.
+- **`SESSAO_SEGREDO`:** gerada aleatoriamente, com 64 caracteres.
+
+**Pendente:** o deploy na Vercel, feito a partir de um fork, abriu com "página
+não encontrada". A causa provável é a configuração do projeto na Vercel: o
+Root Directory precisa ser `eduardo-e-eliana/projeto-final`, e a branch de
+produção precisa ser `aluno/eduardo-e-eliana`. A dupla decidiu deixar o deploy
+para depois. A apresentação usa a aplicação local (`npm run dev`).
