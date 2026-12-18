@@ -99,5 +99,6 @@ def test_campo_vazio_mostra_aviso_e_nao_consulta(client, busca, cnpj, tipo, mens
 def test_cada_aviso_fica_abaixo_do_seu_campo(client):
     html = pagina(client.post("/validar", data={"cnpj": "", "tipo": ""}))
 
-    assert html.index('id="cnpj"') < html.index("Informe o CNPJ") < html.index('id="tipo"')
-    assert html.index('id="tipo"') < html.index("Escolha o tipo de compra") < html.index(">Validar</button>")
+    # ">texto<" para não confundir com o subtítulo "Informe o CNPJ e o tipo de compra..."
+    assert html.index('id="cnpj"') < html.index(">Informe o CNPJ<") < html.index('id="tipo"')
+    assert html.index('id="tipo"') < html.index(">Escolha o tipo de compra<") < html.index(">Validar</button>")

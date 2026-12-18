@@ -2,7 +2,7 @@
 
 Rodar: flask --app validador.web run  (escuta só em 127.0.0.1)
 """
-from flask import Flask, render_template
+from flask import Flask, render_template, request
 
 from validador import brasilapi, config
 from validador.config import ErroConfiguracao
@@ -15,6 +15,9 @@ TEXTOS = {
     "area_inicial": "O resultado aparece aqui: APTO, INAPTO ou NÃO VERIFICADO, com os motivos.",
     "configuracao_com_erro": "Não foi possível ler o arquivo de configuração",
     "validacao_indisponivel": "Validação indisponível até o arquivo ser corrigido.",
+    "campos_a_corrigir": "Nenhuma consulta foi feita. Corrija os campos acima.",
+    "cnpj_vazio": "Informe o CNPJ",
+    "tipo_vazio": "Escolha o tipo de compra",
 }
 
 
@@ -23,6 +26,9 @@ def criar_app(carregar_tipos=config.carregar_tipos, buscar_empresa=brasilapi.bus
     app = Flask(__name__)
 
     def mostrar(**estado):
+        estado.setdefault("erros", {})
+        estado.setdefault("cnpj", "")
+        estado.setdefault("tipo", "")
         return render_template("index.html", t=TEXTOS, **estado)
 
     def ler_tipos():
@@ -42,7 +48,18 @@ def criar_app(carregar_tipos=config.carregar_tipos, buscar_empresa=brasilapi.bus
         tipos, erro_config = ler_tipos()
         if erro_config:
             return mostrar(tipos=(), erro_config=erro_config)
-        return mostrar(tipos=tipos.values(), erro_config=None)
+
+        cnpj_digitado = request.form["cnpj"]
+        chave_tipo = request.form["tipo"]
+        erros = {}
+        if not cnpj_digitado.strip():
+            erros["cnpj"] = TEXTOS["cnpj_vazio"]
+        if not chave_tipo:
+            erros["tipo"] = TEXTOS["tipo_vazio"]
+        if erros:
+            return mostrar(tipos=tipos.values(), erro_config=None, erros=erros,
+                           cnpj=cnpj_digitado, tipo=chave_tipo)
+        return mostrar(tipos=tipos.values(), erro_config=None, cnpj=cnpj_digitado, tipo=chave_tipo)
 
     return app
 

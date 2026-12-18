@@ -17,16 +17,18 @@
     <fieldset{% if erro_config %} disabled{% endif %}>
       <div class="campo">
         <label for="cnpj">CNPJ</label>
-        <input id="cnpj" name="cnpj" placeholder="00.000.000/0000-00" autocomplete="off">
+        <input id="cnpj" name="cnpj" value="{{ cnpj }}" placeholder="00.000.000/0000-00" autocomplete="off"{% if erros.cnpj %} class="com-erro" aria-describedby="erro-cnpj"{% endif %}>
+        {% if erros.cnpj %}<span class="erro-campo" id="erro-cnpj">{{ erros.cnpj }}</span>{% endif %}
       </div>
       <div class="campo">
         <label for="tipo">Tipo de compra</label>
-        <select id="tipo" name="tipo">
+        <select id="tipo" name="tipo"{% if erros.tipo %} class="com-erro" aria-describedby="erro-tipo"{% endif %}>
           <option value="">{{ t.opcao_inicial }}</option>
-          {% for tipo in tipos %}
-          <option value="{{ tipo.chave }}">{{ tipo.nome }}</option>
+          {% for item in tipos %}
+          <option value="{{ item.chave }}"{% if item.chave == tipo %} selected{% endif %}>{{ item.nome }}</option>
           {% endfor %}
         </select>
+        {% if erros.tipo %}<span class="erro-campo" id="erro-tipo">{{ erros.tipo }}</span>{% endif %}
       </div>
       <button type="submit" class="botao-validar">Validar</button>
     </fieldset>
@@ -35,6 +37,8 @@
   <section class="resultado" aria-live="polite">
     {% if erro_config %}
     <div class="aviso-inicial">{{ t.validacao_indisponivel }}</div>
+    {% elif erros %}
+    <div class="aviso-inicial">{{ t.campos_a_corrigir }}</div>
     {% else %}
     <div class="aviso-inicial">{{ t.area_inicial }}</div>
     {% endif %}
