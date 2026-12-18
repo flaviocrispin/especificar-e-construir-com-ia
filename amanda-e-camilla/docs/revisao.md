@@ -174,8 +174,9 @@ decisões que valem para o que está no repositório hoje.
   ferramenta de navegador for aceita, cada linha do roteiro deve virar um teste automático.
 - **Roteiro executado pelo agente (17/12/2026).** A pedido de Camilla, o agente executou o
   roteiro no Chrome, e as 15 linhas passaram (registro no fim do roteiro). Aceitamos com
-  ressalvas: isso não cumpre a T21, porque o agente não é a pessoa da dupla que não escreveu o
-  código, e Amanda ainda executa ou confere o roteiro; o carregando (linha 10) foi visto atrasando
+  ressalvas: isso não cumpria a T21, porque o agente não é a pessoa da dupla que não escreveu o
+  código. Em 18/12/2026, Amanda executou o roteiro, e as 15 linhas passaram, o que cumpre a T21;
+  o carregando (linha 10) foi visto atrasando
   a resposta pelo console, e não com o "3G lento"; e os servidores rodaram nas portas 8780 a 8782,
   e não na 8000. O agente também notou que, sem nenhum produto, a faixa "Imperdíveis" aparece com
   o título e sem cards. Isso não é critério da spec e fica registrado aqui para a dupla decidir.
@@ -226,8 +227,8 @@ decisões que valem para o que está no repositório hoje.
   código deve ser escrito antes de a spec ser aprovada. Para chegar à apresentação, Camilla e o
   agente atualizaram a spec, os testes e o código no mesmo dia, e a aprovação de Amanda ficou
   para depois. Aceitamos com ressalva: o checklist da seção 6.3 está preenchido na spec
-  ("Aprovação"), e Amanda aprova a spec, executa o roteiro manual e revisa o código antes da
-  entrega. Se ela pedir mudanças, a spec, os testes e o código são ajustados.
+  ("Aprovação"). Em 18/12/2026, antes da entrega, Amanda executou o roteiro manual, revisou o
+  código e aprovou a spec, sem pedir mudanças.
 
 ### O que ficou sem teste automático
 
@@ -294,8 +295,8 @@ saída das funções.
   `seis` tem 6. No empate de 2 dias, o id maior vem antes, então `a-0003` fica antes de
   `a-0002`. `voltou` fica na posição da data original, entre 4 e 6 dias. Ordem:
   `a-0003, a-0002, quatro, voltou, seis`. **Ok.**
-- **CS08** (`test_cs08_categoria_mostra_todos_os_da_categoria_em_ordem`), conferido por Camilla;
-  falta Amanda: os produtos de "Casa" têm 0, 2, 4, …, 18 dias, e os livros, 1, 3, 5, …, 19 dias;
+- **CS08** (`test_cs08_categoria_mostra_todos_os_da_categoria_em_ordem`), conferido por Camilla
+  e por Amanda (18/12/2026): os produtos de "Casa" têm 0, 2, 4, …, 18 dias, e os livros, 1, 3, 5, …, 19 dias;
   o livro indisponível tem 0 dia. Em "Livros", saem os 10 livros disponíveis, de `livro00`
   (1 dia) a `livro09` (19 dias), nessa ordem, e o indisponível fica de fora. Sem categoria, são
   20. **Ok.**
