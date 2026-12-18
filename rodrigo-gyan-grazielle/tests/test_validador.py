@@ -2,7 +2,7 @@ from datetime import date
 
 import pytest
 
-from validador.brasilapi import CnpjNaoEncontrado
+from validador.brasilapi import CnpjNaoEncontrado, FalhaConsulta
 from validador.modelos import Empresa, Resultado, Status, TipoCompra
 from validador.validador import TipoCompraInvalido, validar
 
@@ -250,4 +250,44 @@ def test_cnpj_nao_encontrado_vira_inapto_sem_razao_social():
         tipo_nome="Informática",
         razao_social=None,
         motivos=("CNPJ não encontrado na Receita Federal",),
+    )
+
+
+# T15 — Falha na consulta vira NÃO VERIFICADO (CA-05.2, CA-05.3)
+
+
+@pytest.mark.parametrize(
+    "cnpj, chave_tipo, tipo_nome, causa",
+    [
+        pytest.param(
+            "44.333.222/0001-00",
+            "limpeza",
+            "Limpeza",
+            "Limite de consultas da API atingido. Aguarde alguns minutos.",
+            id="CA-05.2-limite-da-api",
+        ),
+        pytest.param(
+            "22.111.000/0001-00",
+            "material_escritorio",
+            "Material de escritório",
+            "A Receita Federal não respondeu corretamente (erro 503). Tente novamente.",
+            id="CA-05.3-erro-503",
+        ),
+    ],
+)
+def test_falha_na_consulta_vira_nao_verificado_com_a_causa_intacta(
+    cnpj, chave_tipo, tipo_nome, causa
+):
+    def receita_com_falha(_cnpj: str) -> Empresa:
+        raise FalhaConsulta(causa)
+
+    resultado = validar(cnpj, chave_tipo, TIPOS, buscar_empresa=receita_com_falha, hoje=HOJE)
+
+    assert resultado == Resultado(
+        status=Status.NAO_VERIFICADO,
+        cnpj=cnpj,
+        tipo_nome=tipo_nome,
+        razao_social=None,
+        motivos=(),
+        causa=causa,
     )
