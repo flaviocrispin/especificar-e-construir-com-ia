@@ -102,3 +102,15 @@ def test_cada_aviso_fica_abaixo_do_seu_campo(client):
     # ">texto<" para não confundir com o subtítulo "Informe o CNPJ e o tipo de compra..."
     assert html.index('id="cnpj"') < html.index(">Informe o CNPJ<") < html.index('id="tipo"')
     assert html.index('id="tipo"') < html.index(">Escolha o tipo de compra<") < html.index(">Validar</button>")
+
+
+# T05 — Tipo de compra inválido (CA-03.5)
+def test_tipo_fora_da_lista_mostra_aviso_e_nao_consulta(client, busca):
+    resposta = client.post("/validar", data={"cnpj": "11.222.333/0001-81", "tipo": "moveis"})
+
+    assert resposta.status_code == 200
+    html = pagina(resposta)
+    assert ">Tipo de compra inválido<" in html
+    assert CAMPOS_A_CORRIGIR in html
+    assert "data-status" not in html
+    assert busca.chamadas == []
