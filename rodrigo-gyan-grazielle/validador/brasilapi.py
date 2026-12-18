@@ -14,10 +14,10 @@ TIMEOUT_SEGUNDOS = 10
 
 CAUSA_TEMPO_LIMITE = "Tempo limite atingido: a Receita Federal não respondeu em 10 segundos."
 CAUSA_SEM_CONEXAO = "Não foi possível conectar à Receita Federal. Verifique a conexão e tente novamente."
-CAUSA_LIMITE_CONSULTAS = "Limite de consultas da API atingido. Aguarde alguns minutos."
+CAUSA_LIMITE_CONSULTAS = "Limite de consultas à Receita Federal atingido. Aguarde alguns minutos."
 CAUSA_ERRO_RECEITA = "A Receita Federal não respondeu corretamente (erro {codigo}). Tente novamente."
-CAUSA_RESPOSTA_ILEGIVEL = "A resposta da API não pôde ser lida."
-CAUSA_SEM_INFORMACAO = "A resposta da API veio sem {informacao}."
+CAUSA_RESPOSTA_ILEGIVEL = "A resposta da Receita Federal não pôde ser lida."
+CAUSA_SEM_INFORMACAO = "A resposta da Receita Federal veio sem {informacao}."
 
 
 class CnpjNaoEncontrado(Exception):
