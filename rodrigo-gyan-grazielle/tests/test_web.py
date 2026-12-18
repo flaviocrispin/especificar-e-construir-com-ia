@@ -292,3 +292,36 @@ def test_cartao_nao_verificado_mostra_a_causa_sem_alteracao(client, busca, prepa
     assert "Tentar novamente" in html
     assert "Razão social" not in html
     assert ">Motivos<" not in html
+
+
+# T12 — Tentar novamente (CA-04.2, invariante 5)
+def test_tentar_novamente_repete_o_mesmo_cnpj_e_o_mesmo_tipo(client, busca):
+    busca.falhas["22111000000100"] = TEMPO_LIMITE
+    enviado = {"cnpj": "22.111.000/0001-00", "tipo": "informatica"}
+    html = pagina(client.post("/validar", data=enviado))
+
+    formulario = html[html.index('class="form-tentar"'):]
+    formulario = formulario[:formulario.index("</form>")]
+    assert 'action="/validar"' in formulario
+    assert '<input type="hidden" name="cnpj" value="22.111.000/0001-00">' in formulario
+    assert '<input type="hidden" name="tipo" value="informatica">' in formulario
+
+    # Na nova tentativa, a Receita responde normalmente.
+    del busca.falhas["22111000000100"]
+    busca.empresas["22111000000100"] = busca.empresas["11222333000181"]
+    nova = pagina(client.post("/validar", data=enviado))
+
+    assert 'data-status="APTO"' in nova
+    assert busca.chamadas == ["22111000000100", "22111000000100"]
+
+
+@pytest.mark.parametrize(
+    "cnpj, tipo",
+    [("11222333000181", "informatica"), ("45.987.321/0001-60", "informatica")],
+    ids=["apto", "inapto"],
+)
+def test_tentar_novamente_so_aparece_no_nao_verificado(client, cnpj, tipo):
+    html = pagina(client.post("/validar", data={"cnpj": cnpj, "tipo": tipo}))
+
+    assert "Tentar novamente" not in html
+    assert "form-tentar" not in html
