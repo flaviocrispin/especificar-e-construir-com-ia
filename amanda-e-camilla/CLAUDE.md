@@ -141,5 +141,5 @@ A spec diz o quê e o porquê, sem decisão técnica. Os números são os da lis
 **Histórico da Constituição:**
 
 - **1.0.0 (15/12/2026):** primeira versão, aprovada por Amanda e Camilla. Antes da ratificação, as 16 suposições iniciais foram resolvidas (Anexo A do TechDesign 1.0), sem mudança no escopo do MVP.
-- **1.0.1 (15/12/2026):** correção de texto. O PRD_v2.0 passou a se chamar PRD_v1.0, e os documentos foram separados nas pastas `MVP 1.0/` e `MVP 2.0/`.
+- **1.0.1 (15/12/2026):** correção de texto. O PRD_v2.0 passou a se chamar PRD_v1.0, e os documentos foram separados em duas pastas. Depois, as pastas saíram: hoje vale só o MVP, com os arquivos direto em `amanda-e-camilla/`, e o que é futuro está marcado como Fase 2 no PRD.
 - **1.0, revisão de 16/12/2026:** reduzida a cinco princípios, conforme o feedback da Aula 07. O conteúdo técnico foi para o TechDesign 1.0, e o processo, para este arquivo, com a seção 6.2 corrigida.
