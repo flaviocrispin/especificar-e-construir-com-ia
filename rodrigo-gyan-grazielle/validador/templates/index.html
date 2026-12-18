@@ -6,25 +6,38 @@
 </section>
 
 <main class="conteudo">
+  {% if erro_config %}
+  <div class="aviso-configuracao" role="alert">
+    <h2>{{ t.configuracao_com_erro }}</h2>
+    <p>{{ erro_config }}</p>
+  </div>
+  {% endif %}
+
   <form class="formulario" method="post" action="/validar">
-    <div class="campo">
-      <label for="cnpj">CNPJ</label>
-      <input id="cnpj" name="cnpj" placeholder="00.000.000/0000-00" autocomplete="off">
-    </div>
-    <div class="campo">
-      <label for="tipo">Tipo de compra</label>
-      <select id="tipo" name="tipo">
-        <option value="">{{ t.opcao_inicial }}</option>
-        {% for tipo in tipos %}
-        <option value="{{ tipo.chave }}">{{ tipo.nome }}</option>
-        {% endfor %}
-      </select>
-    </div>
-    <button type="submit" class="botao-validar">Validar</button>
+    <fieldset{% if erro_config %} disabled{% endif %}>
+      <div class="campo">
+        <label for="cnpj">CNPJ</label>
+        <input id="cnpj" name="cnpj" placeholder="00.000.000/0000-00" autocomplete="off">
+      </div>
+      <div class="campo">
+        <label for="tipo">Tipo de compra</label>
+        <select id="tipo" name="tipo">
+          <option value="">{{ t.opcao_inicial }}</option>
+          {% for tipo in tipos %}
+          <option value="{{ tipo.chave }}">{{ tipo.nome }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <button type="submit" class="botao-validar">Validar</button>
+    </fieldset>
   </form>
 
   <section class="resultado" aria-live="polite">
+    {% if erro_config %}
+    <div class="aviso-inicial">{{ t.validacao_indisponivel }}</div>
+    {% else %}
     <div class="aviso-inicial">{{ t.area_inicial }}</div>
+    {% endif %}
   </section>
 </main>
 {% endblock %}
