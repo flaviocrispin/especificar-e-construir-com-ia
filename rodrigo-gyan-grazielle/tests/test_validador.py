@@ -2,6 +2,7 @@ from datetime import date
 
 import pytest
 
+from validador.brasilapi import CnpjNaoEncontrado
 from validador.modelos import Empresa, Resultado, Status, TipoCompra
 from validador.validador import TipoCompraInvalido, validar
 
@@ -227,3 +228,26 @@ def test_tipo_inexistente_lanca_erro_sem_consultar_a_receita():
 
     assert str(erro.value) == "Tipo de compra inválido"
     assert receita.chamadas == []
+
+
+# T14 — CNPJ não encontrado vira INAPTO (CA-05.1)
+
+
+def receita_sem_o_cnpj(cnpj: str) -> Empresa:
+    """Dublê da SPEC-001: a Receita confirma que o CNPJ não existe."""
+    assert cnpj == "99888777000100"
+    raise CnpjNaoEncontrado()
+
+
+def test_cnpj_nao_encontrado_vira_inapto_sem_razao_social():
+    resultado = validar(
+        "99.888.777/0001-00", "informatica", TIPOS, buscar_empresa=receita_sem_o_cnpj, hoje=HOJE
+    )
+
+    assert resultado == Resultado(
+        status=Status.INAPTO,
+        cnpj="99.888.777/0001-00",
+        tipo_nome="Informática",
+        razao_social=None,
+        motivos=("CNPJ não encontrado na Receita Federal",),
+    )
