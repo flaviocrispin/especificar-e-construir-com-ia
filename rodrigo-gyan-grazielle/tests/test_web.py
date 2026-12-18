@@ -223,3 +223,27 @@ def test_cartao_inapto_com_um_motivo_usa_o_singular(client):
     assert 'data-status="INAPTO"' in html
     assert "1 motivo — informe ao fornecedor." in html
     assert "Empresa aberta há 179 dias (mínimo: 180 dias)" in html
+
+
+# T10 — INAPTO sem razão social (CA-02.5, CA-02.6)
+def test_cnpj_nao_encontrado_mostra_inapto_sem_razao_social(client, busca):
+    busca.nao_encontrados.add("99888777000100")
+
+    html = pagina(client.post("/validar", data={"cnpj": "99.888.777/0001-00", "tipo": "informatica"}))
+
+    assert 'data-status="INAPTO"' in html
+    assert "CNPJ não encontrado na Receita Federal" in html
+    assert "1 motivo — informe ao fornecedor." in html
+    assert "<dd>99.888.777/0001-00</dd>" in html
+    assert "<dd>Informática</dd>" in html
+    assert "Razão social" not in html
+
+
+def test_cnpj_invalido_mostra_inapto_sem_razao_social_e_sem_consultar(client, busca):
+    html = pagina(client.post("/validar", data={"cnpj": "12.345.678/0001-00", "tipo": "informatica"}))
+
+    assert 'data-status="INAPTO"' in html
+    assert "<li>CNPJ inválido</li>" in html
+    assert "<dd>12.345.678/0001-00</dd>" in html
+    assert "Razão social" not in html
+    assert busca.chamadas == []
