@@ -184,7 +184,10 @@ decisões que valem para o que está no repositório hoje.
   MVP (`c5b82dc`), prévia visual e página inicial com login (`6ad59ea`), listagem só com login
   (`98014d1`) e saída da vitrine pública e da jornada do anunciante (`b66e208`). Ou seja, a
   última versão da spec foi escrita a partir do código já corrigido, e não o contrário. Isso não
-  deveria acontecer: a spec é que deve guiar o código. Aceitamos com ressalva, para chegar à
+  deveria acontecer: a spec é que deve guiar o código. O desvio tem relação com o nosso
+  processo de aprendizado: a dupla refez o MVP várias vezes (PRD v2.0, depois PRD_v1.0 com
+  MVP e Fase 2, as pastas "MVP 1.0" e "MVP 2.0" e, por fim, só o MVP), e a cada recorte
+  entendemos melhor o escopo ao ver a tela funcionando. Aceitamos com ressalva, para chegar à
   apresentação: em 18/12/2026, Amanda executou o roteiro manual, revisou o código e aprovou a
   spec sem pedir mudanças (spec, seção "Aprovação"). Nas próximas specs, a ordem do CLAUDE.md
   (seção 6.1) vale sem exceção: se o código mostrar que a spec está errada, o código para, a
