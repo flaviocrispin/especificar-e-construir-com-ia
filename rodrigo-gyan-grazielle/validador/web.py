@@ -25,6 +25,9 @@ TEXTOS = {
     "tipo_compra": "Tipo de compra",
     "ramo": "Ramo atendido por",
     "motivos": "Motivos",
+    "resumo_nao_verificado": "O fornecedor não foi aprovado nem reprovado.",
+    "causa": "Causa",
+    "tentar_novamente": "Tentar novamente",
 }
 
 

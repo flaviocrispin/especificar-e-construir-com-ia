@@ -43,13 +43,14 @@
     {% set r = resultado %}
     <article class="cartao cartao-{{ r.status.name | lower }}" data-status="{{ r.status.name }}">
       <header class="cartao-topo">
-        <span class="cartao-icone" aria-hidden="true">{% if r.status.name == "APTO" %}✓{% elif r.status.name == "INAPTO" %}✕{% endif %}</span>
+        <span class="cartao-icone" aria-hidden="true">{% if r.status.name == "APTO" %}✓{% elif r.status.name == "INAPTO" %}✕{% else %}?{% endif %}</span>
         <div>
           <h2>{{ r.status.value }}</h2>
-          <p>{% if r.status.name == "APTO" %}{{ t.resumo_apto }}{% elif r.status.name == "INAPTO" %}{{ resumo_inapto(r.motivos | length) }}{% endif %}</p>
+          <p>{% if r.status.name == "APTO" %}{{ t.resumo_apto }}{% elif r.status.name == "INAPTO" %}{{ resumo_inapto(r.motivos | length) }}{% else %}{{ t.resumo_nao_verificado }}{% endif %}</p>
         </div>
       </header>
       <dl class="cartao-dados">
+        {% if r.causa is not none %}<dt>{{ t.causa }}</dt><dd>{{ r.causa }}</dd>{% endif %}
         {% if r.razao_social is not none %}<dt>{{ t.razao_social }}</dt><dd>{{ r.razao_social }}</dd>{% endif %}
         <dt>{{ t.cnpj }}</dt><dd>{{ r.cnpj }}</dd>
         <dt>{{ t.tipo_compra }}</dt><dd>{{ r.tipo_nome }}</dd>
@@ -62,6 +63,13 @@
         <li>{{ motivo }}</li>
         {% endfor %}
       </ol>
+      {% endif %}
+      {% if r.status.name == "NAO_VERIFICADO" %}
+      <form class="form-tentar" method="post" action="/validar">
+        <input type="hidden" name="cnpj" value="{{ cnpj }}">
+        <input type="hidden" name="tipo" value="{{ tipo }}">
+        <button type="submit" class="botao-tentar">{{ t.tentar_novamente }}</button>
+      </form>
       {% endif %}
     </article>
     {% else %}
