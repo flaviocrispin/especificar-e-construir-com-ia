@@ -14,10 +14,10 @@
 
 ## Objetivos
 
-- Permitir que a equipe de homologação valide um fornecedor em uma única consulta, com resposta em menos de 5 segundos quando a API está disponível.
+- Permitir que a equipe de homologação valide um fornecedor em uma única consulta, com resposta em menos de 5 segundos quando a Receita Federal está disponível.
 - Explicar toda reprovação: cada resultado INAPTO lista todos os motivos que o causaram.
 - Nunca aprovar nem reprovar um fornecedor por falha técnica: falhas de consulta resultam em NÃO VERIFICADO.
-- Cobrir 100% das regras de negócio com testes automatizados que não dependem da API real.
+- Cobrir 100% das regras de negócio com testes automatizados que não dependem da consulta real à Receita Federal.
 
 ## Contexto e alinhamento estratégico
 
@@ -41,11 +41,11 @@ libera a equipe para os casos que exigem análise humana.
 - A BrasilAPI, pública, gratuita e sem chave, fornece situação cadastral, data de abertura e CNAEs principal e secundários.
 - A consulta tem tempo limite de 10 segundos, sem nova tentativa automática.
 - "Atuar no ramo da compra" significa ter o CNAE principal ou pelo menos um CNAE secundário na lista de CNAEs aceitos para o tipo de compra.
-- A analista informa só o CNPJ e o tipo de compra, nunca os CNAEs. A ferramenta busca na API o CNAE principal e todos os secundários do fornecedor e confere todos eles, qualquer que seja a quantidade.
+- A analista informa só o CNPJ e o tipo de compra, nunca os CNAEs. A ferramenta busca na Receita Federal o CNAE principal e todos os secundários do fornecedor e confere todos eles, qualquer que seja a quantidade.
 - Os tipos de compra formam uma lista fechada (ex.: `material_escritorio`, `informatica`, `limpeza`), mantida num arquivo de configuração junto com seu nome de exibição (ex.: "Material de escritório", "Informática", "Limpeza") e seus CNAEs. A tela e os textos de resultado usam o nome de exibição.
 - Só a situação cadastral ATIVA é aceita. SUSPENSA, INAPTA, BAIXADA e NULA reprovam.
 - O tempo de abertura é contado em dias corridos até a data da consulta, no fuso de Brasília. 180 dias ou mais é aceito.
-- Um CNPJ que a API informa não existir (404 com essa confirmação no corpo da resposta) é uma resposta definitiva e reprova o fornecedor. Qualquer outro erro, indisponibilidade, demora ou limite de consultas não são: resultam em NÃO VERIFICADO.
+- Um CNPJ que a Receita Federal informa não existir (404 com essa confirmação no corpo da resposta) é uma resposta definitiva e reprova o fornecedor. Qualquer outro erro, indisponibilidade, demora ou limite de consultas não são: resultam em NÃO VERIFICADO.
 
 ## Histórias e critérios de aceite
 
@@ -245,7 +245,7 @@ e layout do resultado.
 - Saída em formato para outros programas, como JSON.
 - Histórico ou banco de dados das consultas.
 - Outras certidões e checagens: CND federal, FGTS, débitos trabalhistas, Simples Nacional, sanções (CEIS/CNEP) e protestos.
-- Cache das respostas da API.
+- Cache das respostas da Receita Federal.
 - Integração com sistemas de compras, como ERP ou a plataforma do Mercado Eletrônico.
 - Fornecedores pessoa física (CPF) ou estrangeiros.
 - Cadastro de tipos de compra pela própria ferramenta.
