@@ -9,6 +9,11 @@ from validador.regras import avaliar_ramo, avaliar_situacao, avaliar_tempo_abert
 FUSO_CONSULTA = ZoneInfo("America/Sao_Paulo")
 
 MOTIVO_CNPJ_INVALIDO = "CNPJ inválido"
+MENSAGEM_TIPO_INVALIDO = "Tipo de compra inválido"
+
+
+class TipoCompraInvalido(Exception):
+    """O tipo de compra pedido não está na lista de tipos (CA-04.4)."""
 
 
 def validar(
@@ -20,6 +25,9 @@ def validar(
 ) -> Resultado:
     if hoje is None:
         hoje = datetime.now(FUSO_CONSULTA).date()
+    # Passo 1: tipo inexistente encerra a validação, sem consultar a Receita.
+    if chave_tipo not in tipos:
+        raise TipoCompraInvalido(MENSAGEM_TIPO_INVALIDO)
     tipo = tipos[chave_tipo]
     digitos = cnpj.normalizar(cnpj_digitado)
     cnpj_exibido = cnpj.formatar(digitos)
