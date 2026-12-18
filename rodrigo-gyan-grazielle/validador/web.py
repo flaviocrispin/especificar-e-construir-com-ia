@@ -2,7 +2,7 @@
 
 Rodar: flask --app validador.web run  (escuta só em 127.0.0.1)
 """
-from flask import Flask, render_template, request
+from flask import Flask, abort, render_template, request
 
 from validador import brasilapi, config
 from validador.config import ErroConfiguracao
@@ -46,6 +46,9 @@ def criar_app(carregar_tipos=config.carregar_tipos, buscar_empresa=brasilapi.bus
 
     @app.post("/validar")
     def validar_fornecedor():
+        # Passo 1 (plan, seção 3.2): requisição malformada, antes de qualquer outra coisa.
+        if "cnpj" not in request.form or "tipo" not in request.form:
+            abort(400)
         tipos, erro_config = ler_tipos()
         if erro_config:
             return mostrar(tipos=(), erro_config=erro_config)
