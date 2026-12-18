@@ -38,7 +38,7 @@ O assistente começou como a página `/agent`. Em 16/12/2026 virou o **TraceBot*
 | 4 | Plano | [`docs/plano.md`](../docs/plano.md) e [`docs/tarefas.md`](../docs/tarefas.md) (T01 a T53), sob a [constituição](../docs/constituicao.md) |
 | 5 | Código e testes | `src/backend/src/features/agent/` e `src/frontend/src/features/agent/`; testes escritos antes de cada implementação ([fases RED registradas](../docs/revisao.md#evidência)) |
 | 6 | README | Este arquivo, organizado nas [4 formas de documentação](#a-documentação-nas-4-formas) |
-| 7 | Commits | Branch `aluno/bruna-e-huann`, no padrão Conventional Commits (`feat(agent)`, `test(agent)`, `docs(agent)`…) |
+| 7 | Commits | Branch `aluno/bruna-e-huann`. Todos os commits a partir de `919892e` (16/12, 15h50) seguem o padrão Conventional Commits (`feat(agent)`, `test(agent)`, `docs(agent)`…). Os 15 anteriores fora dele (12 commits do início, de 09/12 a 16/12, e 3 merges) ficaram no histórico, porque corrigi-los exigiria reescrever uma branch compartilhada |
 | 8 | Revisão | [`docs/revisao.md`](../docs/revisao.md): o que foi rejeitado, corrigido e aceito com ressalva, e as decisões aprovadas; a [matriz de rastreabilidade](../docs/agent-acceptance-traceability.md) liga cada critério ao seu teste |
 
 ### O que é do laboratório e o que já existia

@@ -18,7 +18,7 @@ O AuditTrace já existia (Projeto Integrador). O trabalho do laboratório é só
 | 4 | Plano | [`docs/plano.md`](./docs/plano.md) e [`docs/tarefas.md`](./docs/tarefas.md), sob a [constituição](./docs/constituicao.md) |
 | 5 | Código e testes | [`auditTrace/src/backend/src/features/agent/`](./auditTrace/src/backend/src/features/agent/) e [`auditTrace/src/frontend/src/features/agent/`](./auditTrace/src/frontend/src/features/agent/), com os testes escritos antes do código |
 | 6 | README | [`auditTrace/README.md`](./auditTrace/README.md) |
-| 7 | Commits | Esta branch (`aluno/bruna-e-huann`), no padrão Conventional Commits |
+| 7 | Commits | Esta branch (`aluno/bruna-e-huann`). Todos os commits a partir de `919892e` (16/12, 15h50) seguem o padrão Conventional Commits. Os 15 anteriores fora dele (12 commits do início, de 09/12 a 16/12, e 3 merges) ficaram no histórico, porque corrigi-los exigiria reescrever uma branch compartilhada |
 | 8 | Revisão | [`docs/revisao.md`](./docs/revisao.md) (rejeitado, corrigido e aceito com ressalva, com a saída dos testes) e a [matriz de rastreabilidade](./docs/agent-acceptance-traceability.md) |
 
 ## Rodar em 2 minutos
