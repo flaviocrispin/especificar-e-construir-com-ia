@@ -59,7 +59,7 @@ A apresentação tem 4 minutos e mais 1 de perguntas, feita direto no navegador 
 
 **Mostrar:** o terminal na pasta `projeto-final`, com o comando `npm test` já digitado.
 
-- Rodar `npm test`. O resultado esperado é **332 testes passando, em 25 arquivos, em cerca de 8 segundos**.
+- Rodar `npm test`. O resultado esperado é **332 testes passando, em 25 arquivos**. A duração muda de máquina para máquina: no notebook da Eliana, em 18/12, foram cerca de 53 segundos. Rodem antes da aula para saber o tempo.
 - Os testes de domínio cobrem meses de 28, 30 e 31 dias, com 11, 12 e 15 funcionários, com e sem folgas aprovadas.
 - Os testes de integração usam um banco SQLite temporário, criado a cada teste.
 
