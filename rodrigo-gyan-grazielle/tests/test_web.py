@@ -171,3 +171,16 @@ def test_cartao_apto_mostra_so_o_cnae_que_atendeu_ao_ramo(client):
     for cnae in SECUNDARIOS_ATACADISTA_RECUSADOS + ("4639701",):
         assert formatar_cnae(cnae) not in html
         assert cnae not in html
+
+
+# T06 — O resultado anterior some com campo vazio (CA-03.4).
+# Feita depois da T08: antes do cartão APTO existir, o teste passaria sem testar nada.
+def test_resultado_anterior_some_quando_o_cnpj_e_apagado(client):
+    primeira = pagina(client.post("/validar", data={"cnpj": "11222333000181", "tipo": "informatica"}))
+    assert 'data-status="APTO"' in primeira
+
+    segunda = pagina(client.post("/validar", data={"cnpj": "", "tipo": "informatica"}))
+
+    assert 'data-status="APTO"' not in segunda
+    assert "Pode seguir com a homologação." not in segunda
+    assert CAMPOS_A_CORRIGIR in segunda
