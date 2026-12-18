@@ -11,6 +11,9 @@ FUSO_CONSULTA = ZoneInfo("America/Sao_Paulo")
 MOTIVO_CNPJ_INVALIDO = "CNPJ inválido"
 MOTIVO_CNPJ_NAO_ENCONTRADO = "CNPJ não encontrado na Receita Federal"
 MENSAGEM_TIPO_INVALIDO = "Tipo de compra inválido"
+CAUSA_DATA_INCONSISTENTE = (
+    "Data de abertura inconsistente: a Receita Federal informou uma data posterior à consulta."
+)
 
 
 class TipoCompraInvalido(Exception):
@@ -59,6 +62,15 @@ def validar(
             cnpj=cnpj_exibido,
             tipo_nome=tipo.nome,
             causa=falha.causa,
+        )
+
+    # Passo 4: data de abertura no futuro é dado inconsistente; as regras não são aplicadas.
+    if empresa.data_abertura > hoje:
+        return Resultado(
+            status=Status.NAO_VERIFICADO,
+            cnpj=cnpj_exibido,
+            tipo_nome=tipo.nome,
+            causa=CAUSA_DATA_INCONSISTENTE,
         )
 
     # Passo 5: aplica as três regras, todas, e junta os motivos na ordem.
