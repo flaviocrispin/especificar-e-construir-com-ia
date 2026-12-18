@@ -1,3 +1,4 @@
+from dataclasses import replace
 from datetime import date
 
 import pytest
@@ -290,4 +291,29 @@ def test_falha_na_consulta_vira_nao_verificado_com_a_causa_intacta(
         razao_social=None,
         motivos=(),
         causa=causa,
+    )
+
+
+# T16 — Data de abertura no futuro (CA-02.5)
+
+
+def test_data_de_abertura_no_futuro_vira_nao_verificado_sem_aplicar_as_regras():
+    # A Comercial Vale Azul do CA-02.4, mas aberta um dia depois da consulta.
+    vale_azul_no_futuro = replace(EMPRESAS["45987321000160"], data_abertura=date(2026, 12, 11))
+
+    def receita_com_data_futura(_cnpj: str) -> Empresa:
+        return vale_azul_no_futuro
+
+    resultado = validar(
+        "45.987.321/0001-60",
+        "informatica",
+        TIPOS,
+        buscar_empresa=receita_com_data_futura,
+        hoje=HOJE,
+    )
+
+    assert resultado.status == Status.NAO_VERIFICADO
+    assert resultado.motivos == ()
+    assert resultado.causa == (
+        "Data de abertura inconsistente: a Receita Federal informou uma data posterior à consulta."
     )
