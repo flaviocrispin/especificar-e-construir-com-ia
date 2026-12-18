@@ -21,7 +21,7 @@ def criar_app(carregar_tipos=config.carregar_tipos, buscar_empresa=brasilapi.bus
 
     @app.get("/")
     def inicio():
-        return render_template("index.html", t=TEXTOS)
+        return render_template("index.html", t=TEXTOS, tipos=carregar_tipos().values())
 
     return app
 
