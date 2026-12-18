@@ -160,3 +160,57 @@ def test_fornecedor_inapto_com_um_unico_motivo(cnpj, chave_tipo, motivo):
 
     assert resultado.status == Status.INAPTO
     assert resultado.motivos == (motivo,)
+
+
+# T12 — CNPJ inválido não consulta a Receita (CA-03.1 a CA-03.4)
+
+
+class ReceitaQueRegistra:
+    """Dublê da SPEC-001 que anota cada CNPJ consultado."""
+
+    def __init__(self):
+        self.chamadas: list[str] = []
+
+    def __call__(self, cnpj: str) -> Empresa:
+        self.chamadas.append(cnpj)
+        if cnpj not in EMPRESAS:
+            raise AssertionError(f"A Receita foi consultada com o CNPJ {cnpj}")
+        return EMPRESAS[cnpj]
+
+
+@pytest.mark.parametrize(
+    "cnpj",
+    [
+        pytest.param("12.345.678/0001-00", id="CA-03.2-digito-errado"),
+        pytest.param("00000000000000", id="CA-03.3-sequencia-repetida"),
+        pytest.param("1234567800019", id="CA-03.4-13-digitos"),
+        pytest.param("123456780001950", id="CA-03.4-15-digitos"),
+    ],
+)
+def test_cnpj_invalido_vira_inapto_sem_consultar_a_receita(cnpj):
+    receita = ReceitaQueRegistra()
+
+    resultado = validar(cnpj, "material_escritorio", TIPOS, buscar_empresa=receita, hoje=HOJE)
+
+    assert resultado.status == Status.INAPTO
+    assert resultado.motivos == ("CNPJ inválido",)
+    assert resultado.razao_social is None
+    assert receita.chamadas == []
+
+
+def test_cnpj_invalido_devolve_o_cnpj_digitado_formatado():
+    # CA-03.2
+    receita = ReceitaQueRegistra()
+
+    resultado = validar(
+        "12.345.678/0001-00", "material_escritorio", TIPOS, buscar_empresa=receita, hoje=HOJE
+    )
+
+    assert resultado.cnpj == "12.345.678/0001-00"
+
+
+def test_cnpj_com_e_sem_pontuacao_dao_o_mesmo_resultado():
+    # CA-03.1
+    assert _validar("12.345.678/0001-95", "material_escritorio") == _validar(
+        "12345678000195", "material_escritorio"
+    )
