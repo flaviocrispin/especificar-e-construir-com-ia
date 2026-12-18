@@ -6,7 +6,7 @@ import pytest
 
 from apoio_web import HOJE, SECUNDARIOS_ATACADISTA_RECUSADOS, pagina
 from validador.config import ErroConfiguracao
-from validador.web import criar_app, formatar_cnae
+from validador.web import criar_app, formatar_cnae, resumo_inapto
 
 
 # T01 — Página inicial (CA-01.1)
@@ -184,3 +184,42 @@ def test_resultado_anterior_some_quando_o_cnpj_e_apagado(client):
     assert 'data-status="APTO"' not in segunda
     assert "Pode seguir com a homologação." not in segunda
     assert CAMPOS_A_CORRIGIR in segunda
+
+
+
+# T09 — Cartão INAPTO e resumos (CA-02.3, CA-02.4)
+@pytest.mark.parametrize(
+    "quantidade, esperado",
+    [
+        (1, "1 motivo — informe ao fornecedor."),
+        (2, "2 motivos — informe todos ao fornecedor."),
+        (3, "3 motivos — informe todos ao fornecedor."),
+    ],
+)
+def test_resumo_inapto(quantidade, esperado):
+    assert resumo_inapto(quantidade) == esperado
+
+
+def test_cartao_inapto_com_tres_motivos_numerados_na_ordem(client):
+    html = pagina(client.post("/validar", data={"cnpj": "45.987.321/0001-60", "tipo": "informatica"}))
+
+    assert 'data-status="INAPTO"' in html
+    assert ">INAPTO<" in html
+    assert "3 motivos — informe todos ao fornecedor." in html
+    assert ">Motivos<" in html
+    lista = html[html.index("<ol"):html.index("</ol>")]
+    posicoes = [
+        lista.index("Situação cadastral: BAIXADA (exigido: ATIVA)"),
+        lista.index("Empresa aberta há 90 dias (mínimo: 180 dias)"),
+        lista.index("Nenhum CNAE da empresa atende ao tipo de compra Informática"),
+    ]
+    assert posicoes == sorted(posicoes)
+    assert lista.count("<li") == 3
+
+
+def test_cartao_inapto_com_um_motivo_usa_o_singular(client):
+    html = pagina(client.post("/validar", data={"cnpj": "55.666.777/0001-81", "tipo": "material_escritorio"}))
+
+    assert 'data-status="INAPTO"' in html
+    assert "1 motivo — informe ao fornecedor." in html
+    assert "Empresa aberta há 179 dias (mínimo: 180 dias)" in html
