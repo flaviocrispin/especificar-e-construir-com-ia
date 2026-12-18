@@ -1,10 +1,7 @@
-from pathlib import Path
-
 import pytest
 from ajudantes import AGORA
 
 from frete.cadastro import criar_modalidade
-from frete.ceps import BaseCeps
 from frete.relogio import RelogioFixo
 from frete.repositorio import Repositorio
 
@@ -19,12 +16,6 @@ def repo(tmp_path):
 def relogio():
     """Relógio parado em 2026-12-10 09:00, como no protótipo."""
     return RelogioFixo(AGORA)
-
-
-@pytest.fixture
-def ceps():
-    """Base fictícia: 01000-000 a 09999-999 e 20000-000 a 28999-999."""
-    return BaseCeps.carregar(Path(__file__).parent / "dados" / "ceps.json")
 
 
 @pytest.fixture

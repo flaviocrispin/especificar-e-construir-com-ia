@@ -217,9 +217,13 @@ Quando o frete é calculado
 Então aparece a mensagem "Não entregamos nessa região"
 
 **Critério 4.7**
-Dado que o CEP informado não existe ou tem formato inválido
+Dado que o CEP informado tem formato inválido (não tem 8 dígitos, com ou sem hífen)
 Quando o frete é calculado
 Então aparece uma mensagem pedindo um CEP válido
+
+Um CEP com formato válido não é conferido numa base de CEPs. Se nenhuma faixa
+o cobrir, vale o critério 4.6 (ver
+[CEP: só o formato é validado](#cep-só-o-formato-é-validado)).
 
 **Critério 4.8**
 Dado que a faixa de CEP 01000-000 a 09999-999 até 1 kg foi cadastrada antes da faixa de CEP 05000-000 a 05999-999 até 1 kg
@@ -352,6 +356,21 @@ outra por inteiro (por exemplo, 00500-000 a 09999-999 cadastrada sobre
 não cobria. Nesse caso, a faixa antiga continua na tabela com a etiqueta
 "Substituída (sem efeito)", e o aviso ao salvar diz que ela fica sem efeito
 (critério 1.7).
+
+### CEP: só o formato é validado
+
+O critério 4.7 pedia um CEP válido tanto para formato inválido quanto para um
+CEP que não existe. Saber se um CEP existe exige uma base de CEPs, e ninguém
+definiu de onde ela viria nem quem a manteria atualizada.
+
+Decidimos, em 17/12/2026, validar **só o formato**: 8 dígitos, com ou sem
+hífen. Um CEP com formato válido que não existe não é cobrado errado. Como
+nenhuma faixa cadastrada o cobre, o cliente vê "Não entregamos nessa região"
+(critério 4.6).
+
+Risco aceito: um cliente que digitar errado um CEP que existe, mas
+de outra região, vê o frete dessa região. O mesmo já acontecia com a
+verificação numa base de CEPs, que só detecta CEPs inexistentes.
 
 ## Perguntas em aberto
 

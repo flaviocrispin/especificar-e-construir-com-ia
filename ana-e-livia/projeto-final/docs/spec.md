@@ -308,7 +308,7 @@ Quando o frete é calculado
 Então aparece a mensagem "Não entregamos nessa região"
 
 **CS-5.7 CEP inválido** (PRD 4.7)
-Dado que o CEP informado não existe ou tem formato inválido
+Dado que o CEP informado tem formato inválido (não tem 8 dígitos, com ou sem hífen)
 Quando o frete é calculado
 Então aparece uma mensagem pedindo um CEP válido
 
@@ -347,3 +347,5 @@ Então vejo apenas as alterações correspondentes
   e alteração são feitos apenas pelo formulário.
 - **Reajuste que cria faixas**: o reajuste em lote atua só sobre faixas já
   cadastradas.
+- **Verificar se um CEP existe**: só o formato é validado. Um CEP com formato
+  válido que nenhuma faixa cobre recebe "Não entregamos nessa região" (CS-5.6).

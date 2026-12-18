@@ -197,7 +197,7 @@ def test_cs_3_4_reajuste_agendado(eco_exp, relogio):
     assert valores(eco_exp, "ECO", dia("2027-01-01")) == [(1749, 3), (2420, 4)]
 
 
-def test_cs_2_7_reajuste_nao_muda_qual_vale(eco_exp, relogio, ceps):
+def test_cs_2_7_reajuste_nao_muda_qual_vale(eco_exp, relogio):
     # CS-2.7: Dado que 01000-000 a 09999-999 foi cadastrada antes de 05000-000 a
     # 05999-999, quando aplico um reajuste em lote que inclui 01000-000 a
     # 09999-999, então, para um CEP entre 05000-000 e 05999-999, continua sendo
@@ -210,7 +210,7 @@ def test_cs_2_7_reajuste_nao_muda_qual_vale(eco_exp, relogio, ceps):
 
     reajustar(eco_exp, relogio, "ECO", [ampla.faixa_chave], DEZ_POR_CENTO)
 
-    [cotacao] = calcular(eco_exp, ceps, "05500-000", 800, (1, 1, 1), data=AGORA).cotacoes
+    [cotacao] = calcular(eco_exp, "05500-000", 800, (1, 1, 1), data=AGORA).cotacoes
     assert cotacao.faixa.faixa_chave == especifica.faixa_chave
     assert cotacao.valor_centavos == 1200
     assert etiquetas_da_tabela(eco_exp.carregar(), "ECO", AGORA) == etiquetas_antes

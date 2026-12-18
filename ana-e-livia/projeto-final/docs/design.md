@@ -79,7 +79,9 @@ exclusão acrescenta uma **versão** nova à lista `versoes` do arquivo:
 ```
 
 Todos os números são inteiros. As datas ficam em texto ISO 8601 com o fuso
-(`2026-12-10T09:00:00-03:00`) e são lidas no fuso `America/Sao_Paulo`. O
+(`2026-12-10T09:00:00-03:00`) e são lidas no fuso `America/Sao_Paulo`, com o
+`zoneinfo`. Ele usa a base de fusos do sistema operacional. O Windows não tem
+essa base, e lá ela vem do pacote `tzdata` (decisão 6 do plano). O
 `seq` faz o papel do id da versão: é por ele que o aviso de faixa igual, a
 prévia do reajuste e a cotação apontam uma versão.
 
@@ -147,27 +149,32 @@ memória.
   (`os.replace`). Se algo falhar antes da troca, o arquivo final continua como
   estava e o `.tmp` é apagado.
 - **Uma escrita por vez:** toda escrita roda numa transação que pega um lock
-  exclusivo (`fcntl.flock`) em `dados/frete.lock`, relê o arquivo, aplica a
-  operação e grava. Esse lock faz o papel do `SELECT ... FOR UPDATE` de um
+  exclusivo em `dados/frete.lock`, relê o arquivo, aplica a operação e grava. Esse lock faz o papel do `SELECT ... FOR UPDATE` de um
   banco. Ele serializa as escritas de todas as modalidades, e não só da mesma,
   o que é mais restritivo, mas suficiente para o volume de escritas do painel.
   Se a operação levanta um erro, nada é gravado; se o estado não mudou (um
   aviso de faixa igual, por exemplo), o arquivo não é regravado.
-- **Limite:** o `fcntl.flock` só serializa processos da mesma máquina e não
-  existe no Windows. Basta enquanto o armazenamento for um arquivo local; com
-  mais de um servidor, o armazenamento precisa mudar (ver
+- **Lock portável (decisão 4 do plano):** o mecanismo depende do sistema,
+  sempre com a biblioteca padrão. O lock fica num único lugar do código, e o
+  resto do repositório não sabe qual dos dois foi usado.
+  - **Linux e macOS:** `fcntl.flock`, que espera o lock pelo tempo que for
+    preciso.
+  - **Windows:** `msvcrt.locking` sobre o primeiro byte de `frete.lock`. Se o
+    lock não sair em cerca de 10 segundos, a escrita falha com erro, e nada é
+    gravado.
+- **Limite:** nos dois casos, o lock só serializa processos da mesma máquina.
+  Basta enquanto o armazenamento for um arquivo local; com mais de um
+  servidor, o armazenamento precisa mudar (ver
   [Alternativas](#alternativas-consideradas)).
-
-A base de CEPs existentes, usada para validar o CEP no cálculo, é outro
-arquivo JSON com faixas `[inicial, final]` (`ceps.json`). A origem dos dados
-reais ainda está em aberto (decisão 3 do plano).
 
 ### Serviço de cálculo
 
-`calcular(repo, ceps, cep, peso_real_g, dimensoes_cm, data) -> ResultadoCalculo`
+`calcular(repo, cep, peso_real_g, dimensoes_cm, data) -> ResultadoCalculo`
 
-1. Valida o formato do CEP e procura o CEP na base local de CEPs, sem serviço
-   externo por chamada. Se um dos dois falhar, a resposta pede um CEP válido.
+1. Valida o formato do CEP: 8 dígitos, com ou sem hífen. Se falhar, a
+   resposta pede um CEP válido (critério 4.7). Não há base de CEPs, e um CEP
+   com formato válido não é conferido (ver a decisão "CEP: só o formato é
+   validado" no PRD). Se nenhuma faixa o cobre, ele cai no passo 4.
 2. Calcula o peso considerado por modalidade: `max(peso_real, peso_cubado)`,
    com `fator_cubagem` na modalidade — assim o design atende tanto a resposta
    "fator único" quanto "um por modalidade". O peso cubado é
