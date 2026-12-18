@@ -85,14 +85,14 @@
 
 As empresas desta fase são montadas com a `Empresa` da SPEC-001: `Empresa(razao_social=..., situacao=..., data_abertura=..., cnae_principal=..., cnaes_secundarios=...)`.
 
-- [ ] **T07 — Regra de situação cadastral (CA-02.1)**
+- [x] **T07 — Regra de situação cadastral (CA-02.1)**
   - **Arquivos:** `tests/test_regras.py`, `validador/regras.py`
   - **Ação:** `ATIVA` passa (sem motivo). Casos parametrizados para `SUSPENSA`, `INAPTA`, `BAIXADA` e `NULA` esperando, por exemplo, `"Situação cadastral: SUSPENSA (exigido: ATIVA)"`.
   - **Critério Red:** Confirmar a falha.
   - **Critério Green:** Implementar `avaliar_situacao`.
   - **Verificação:** `python -m pytest tests/test_regras.py -v`
 
-- [ ] **T08 — Regra de tempo de abertura (CA-01.3, CA-02.2)**
+- [x] **T08 — Regra de tempo de abertura (CA-01.3, CA-02.2)**
   - **Arquivos:** `tests/test_regras.py`, `validador/regras.py`
   - **Ação:** Com `hoje = date(2026, 12, 10)`:
     * abertura em `date(2026, 6, 13)` (180 dias) passa;
@@ -103,7 +103,7 @@ As empresas desta fase são montadas com a `Empresa` da SPEC-001: `Empresa(razao
   - **Critério Green:** Implementar `avaliar_tempo_abertura` com `(hoje - data_abertura).days >= 180`.
   - **Verificação:** `python -m pytest tests/test_regras.py -v`
 
-- [ ] **T09 — Regra de ramo (CA-01.1, CA-01.2, CA-01.4, CA-02.3)**
+- [x] **T09 — Regra de ramo (CA-01.1, CA-01.2, CA-01.4, CA-02.3)**
   - **Arquivos:** `tests/test_regras.py`, `validador/regras.py`
   - **Ação:** Casos parametrizados com os tipos do T01:
     * principal `4751201` no tipo Informática: passa, com ramo `4751201` e principal;
