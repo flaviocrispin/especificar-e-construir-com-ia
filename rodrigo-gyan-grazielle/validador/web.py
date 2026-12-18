@@ -28,6 +28,7 @@ TEXTOS = {
     "resumo_nao_verificado": "O fornecedor não foi aprovado nem reprovado.",
     "causa": "Causa",
     "tentar_novamente": "Tentar novamente",
+    "consultando": "Consultando a Receita Federal...",
 }
 
 

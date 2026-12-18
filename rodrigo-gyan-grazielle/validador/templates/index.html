@@ -35,6 +35,7 @@
   </form>
 
   <section class="resultado" aria-live="polite">
+    <div class="aviso-consultando" id="consultando" hidden><span class="girando" aria-hidden="true"></span>{{ t.consultando }}</div>
     {% if erro_config %}
     <div class="aviso-inicial">{{ t.validacao_indisponivel }}</div>
     {% elif erros %}
@@ -77,4 +78,20 @@
     {% endif %}
   </section>
 </main>
+
+<script>
+  // Só o estado "Consultando" (CA-01.3): não valida campos nem apaga resultados ao editar.
+  (function () {
+    var enviando = false;
+    document.querySelectorAll('form[action="/validar"]').forEach(function (form) {
+      form.addEventListener("submit", function (evento) {
+        if (enviando) { evento.preventDefault(); return; }  // uma consulta por vez
+        enviando = true;
+        document.querySelectorAll(".resultado > :not(#consultando)").forEach(function (el) { el.hidden = true; });
+        document.getElementById("consultando").hidden = false;
+        document.querySelectorAll('form[action="/validar"] button').forEach(function (b) { b.disabled = true; });
+      });
+    });
+  })();
+</script>
 {% endblock %}
