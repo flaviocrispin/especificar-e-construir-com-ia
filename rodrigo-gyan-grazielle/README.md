@@ -111,3 +111,11 @@ Cada tabela é um tipo. A chave (ex.: `[informatica]`) é o valor enviado no cam
 | Resposta que não é JSON | `A resposta da Receita Federal não pôde ser lida.` |
 | Dado obrigatório ausente | `A resposta da Receita Federal veio sem <informação>.` |
 | Data de abertura no futuro | `Data de abertura inconsistente: a Receita Federal informou uma data posterior à consulta.` |
+
+## Por que funciona assim (explicação)
+
+- [`docs/design.md`](docs/design.md): arquitetura, contrato com a BrasilAPI e alternativas consideradas (ReceitaWS, base local da Receita, JSON, Streamlit, React).
+- [`docs/prd.md`](docs/prd.md): o problema da homologação manual e as decisões de produto, como listar todos os motivos e não só o primeiro.
+- [`docs/constitution.md`](docs/constitution.md): os princípios do projeto, como "falha técnica nunca decide pelo fornecedor", que é a razão de existir o NÃO VERIFICADO.
+- [`specs/`](specs/): uma spec por funcionalidade (001 consulta à Receita, 002 validação, 003 tela), cada uma com `plan.md` e `tasks.md`.
+- [`docs/revisao.md`](docs/revisao.md): o que o trio aceitou, corrigiu e rejeitou do que a IA produziu, e as evidências dos testes.
