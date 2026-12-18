@@ -9,6 +9,7 @@ from validador.regras import avaliar_ramo, avaliar_situacao, avaliar_tempo_abert
 FUSO_CONSULTA = ZoneInfo("America/Sao_Paulo")
 
 MOTIVO_CNPJ_INVALIDO = "CNPJ inválido"
+MOTIVO_CNPJ_NAO_ENCONTRADO = "CNPJ não encontrado na Receita Federal"
 MENSAGEM_TIPO_INVALIDO = "Tipo de compra inválido"
 
 
@@ -41,8 +42,16 @@ def validar(
             motivos=(MOTIVO_CNPJ_INVALIDO,),
         )
 
-    # Passo 3: busca a empresa (por enquanto, só o caminho dos dados obtidos).
-    empresa = buscar_empresa(digitos)
+    # Passo 3: busca a empresa. Só a confirmação de inexistência reprova sem os dados.
+    try:
+        empresa = buscar_empresa(digitos)
+    except brasilapi.CnpjNaoEncontrado:
+        return Resultado(
+            status=Status.INAPTO,
+            cnpj=cnpj_exibido,
+            tipo_nome=tipo.nome,
+            motivos=(MOTIVO_CNPJ_NAO_ENCONTRADO,),
+        )
 
     # Passo 5: aplica as três regras, todas, e junta os motivos na ordem.
     ramo = avaliar_ramo(empresa, tipo)
