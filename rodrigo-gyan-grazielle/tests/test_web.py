@@ -2,7 +2,11 @@
 
 Os textos esperados são copiados da spec, nunca da página gerada.
 """
-from apoio_web import pagina
+import pytest
+
+from apoio_web import HOJE, pagina
+from validador.config import ErroConfiguracao
+from validador.web import criar_app
 
 
 # T01 — Página inicial (CA-01.1)
@@ -31,3 +35,37 @@ def test_lista_mostra_so_os_nomes_dos_tipos_na_ordem(client):
     for codigo in ("4761-0/03", "4647-8/01", "4751-2/01", "4651-6/01", "4649-4/08", "8121-4/00",
                    "4761003", "4647801", "4751201", "4651601", "4649408", "8121400"):
         assert codigo not in html
+
+
+# T03 — Validação indisponível (CA-05.1)
+DETALHE_ERRO = "tipos_compra.toml, linha 12: valor sem aspas em cnaes"
+
+
+@pytest.fixture
+def client_sem_tipos(busca):
+    def carregar_com_erro():
+        raise ErroConfiguracao(DETALHE_ERRO)
+
+    return criar_app(carregar_tipos=carregar_com_erro, buscar_empresa=busca, hoje=HOJE).test_client()
+
+
+def _confere_validacao_indisponivel(html):
+    assert "Não foi possível ler o arquivo de configuração" in html
+    assert DETALHE_ERRO in html
+    assert "<fieldset disabled>" in html
+    assert "Validação indisponível até o arquivo ser corrigido." in html
+
+
+def test_arquivo_de_tipos_com_erro_deixa_a_validacao_indisponivel(client_sem_tipos):
+    resposta = client_sem_tipos.get("/")
+
+    assert resposta.status_code == 200
+    _confere_validacao_indisponivel(pagina(resposta))
+
+
+def test_com_arquivo_de_tipos_com_erro_nenhuma_consulta_e_feita(client_sem_tipos, busca):
+    resposta = client_sem_tipos.post("/validar", data={"cnpj": "11222333000181", "tipo": "informatica"})
+
+    assert resposta.status_code == 200
+    _confere_validacao_indisponivel(pagina(resposta))
+    assert busca.chamadas == []
