@@ -37,6 +37,12 @@ Cada item responde três perguntas:
 - **[F2] T03 · guarda de tamanho:** o agente apontou que 13 ou 15 dígitos já davam False sem a guarda, por efeito da comparação dos verificadores. Pusemos a guarda explícita de 14 dígitos mesmo sem um Red só dela, para a regra do CA-03.4 ficar visível no código e não depender de como a comparação foi escrita; os casos de 13 e 15 dígitos já cobrem o comportamento.
 - **[F2] T04 · caminho padrão do arquivo de tipos:** o agente implementou o padrão (TIPOS_COMPRA_CONFIG ou tipos_compra.toml) previsto no plan.md, mas nenhuma tarefa o testa. Mantido, porque a tela (SPEC-003) depende dele; o teste entra na T17.
 - **[F2] T06 · detalhe do erro em inglês:** o detalhe do TOML mal formatado vem do tomllib ("at line 3"). Mantido, porque o PRD fixa só o título do aviso e o detalhe serve a quem mantém o arquivo; a tela não deve testar esse texto letra por letra.
+- **[F2] T07 · formato das regras:** o plan não define a assinatura das
+  regras, e o agente escolheu `avaliar_situacao(empresa) -> str | None`
+  (o texto do motivo ou None). Aceitamos para a situação e para o tempo de
+  abertura. Para o ramo (T09) esse formato não basta: o APTO precisa saber
+  qual CNAE atendeu e se é o principal, então a regra de ramo devolve
+  também essa informação.
 
 ## Evidência
 
