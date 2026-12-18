@@ -176,3 +176,26 @@ python -m pytest -q
 ```
 
 Cada critério de aceite das specs (`../docs/spec.md` e `../docs/spec-002.md`) tem pelo menos um teste, com o número do critério no nome.
+
+## 7. Por que é assim
+
+As decisões completas, com as alternativas descartadas, estão em `../docs/design.md`.
+
+**O "agora" vem de fora.** As regras de prazo recebem o "agora" como parâmetro, e só a linha de comando (`prazos/cli.py`) lê o relógio do computador. Assim, um teste fixa o "agora" em 08/12/2026 às 10:00 e sempre dá o mesmo resultado, em qualquer dia em que rodar. A opção `--agora` faz o mesmo na demonstração.
+
+**O fuso é o da Bahia, fixo em UTC−3.** A aplicação é para estudantes da UFBA, e os prazos são dados no horário local. O "agora" é convertido para esse horário antes de decidir o que é "hoje", então a visão não muda se o computador estiver noutro fuso. O deslocamento é fixo porque o Brasil não tem horário de verão desde 2019, e o `zoneinfo` exigiria instalar o pacote `tzdata` no Windows.
+
+**As entregas ficam num arquivo JSON.** É texto: dá para abrir, ler e consertar num editor, e o roteiro da demonstração foi escrito à mão. O Python já lê JSON sem instalar nada. O SQLite também viria com o Python, mas é um arquivo binário, e para algumas dezenas de entregas seria complexidade sem ganho. Cada gravação vai primeiro para um arquivo temporário e só depois substitui o original, então uma interrupção nunca deixa o arquivo pela metade.
+
+**Como o código está dividido:**
+
+| Arquivo | O que faz |
+| :--- | :--- |
+| `prazos/modelo.py` | A entrega e a conversão de e para o JSON |
+| `prazos/datas.py` | O fuso da Bahia e a leitura de datas e horários |
+| `prazos/agrupamento.py` | A visão: separa em atrasadas, hoje e próximos 7 dias, ordena e monta o texto |
+| `prazos/operacoes.py` | Registrar e concluir, sem ler nem gravar arquivo |
+| `prazos/armazenamento.py` | Ler e gravar o arquivo de entregas |
+| `prazos/cli.py` | Os comandos, o modo interativo, o relógio e as mensagens de erro |
+
+Só os dois últimos leem o relógio, o teclado ou o disco. Os outros são funções que recebem tudo o que usam, e por isso são testadas sem arquivo e sem relógio.
