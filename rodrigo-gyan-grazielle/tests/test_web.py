@@ -114,3 +114,23 @@ def test_tipo_fora_da_lista_mostra_aviso_e_nao_consulta(client, busca):
     assert CAMPOS_A_CORRIGIR in html
     assert "data-status" not in html
     assert busca.chamadas == []
+
+
+# T07 — Requisição sem os campos (HTTP 400)
+@pytest.mark.parametrize(
+    "dados",
+    [{"tipo": "informatica"}, {"cnpj": "11222333000181"}, {}],
+    ids=["sem_campo_cnpj", "sem_campo_tipo", "sem_os_dois"],
+)
+def test_requisicao_sem_os_campos_responde_400_e_nao_consulta(client, busca, dados):
+    resposta = client.post("/validar", data=dados)
+
+    assert resposta.status_code == 400
+    assert busca.chamadas == []
+
+
+def test_requisicao_sem_os_campos_responde_400_antes_de_ler_os_tipos(client_sem_tipos, busca):
+    resposta = client_sem_tipos.post("/validar", data={"tipo": "informatica"})
+
+    assert resposta.status_code == 400
+    assert busca.chamadas == []
