@@ -29,7 +29,7 @@ def test_status_nao_verificado_e_exibido_com_acento_e_espaco():
 
 def test_resultado_tem_campos_opcionais_vazios_por_padrao():
     resultado = Resultado(status=Status.NAO_VERIFICADO, cnpj="22.111.000/0001-00", tipo_nome="Limpeza",
-                          causa="A resposta da API não pôde ser lida.")
+                          causa="A resposta da Receita Federal não pôde ser lida.")
 
     assert resultado.razao_social is None
     assert resultado.motivos == ()

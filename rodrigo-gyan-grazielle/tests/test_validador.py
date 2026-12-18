@@ -264,7 +264,7 @@ def test_cnpj_nao_encontrado_vira_inapto_sem_razao_social():
             "44.333.222/0001-00",
             "limpeza",
             "Limpeza",
-            "Limite de consultas da API atingido. Aguarde alguns minutos.",
+            "Limite de consultas à Receita Federal atingido. Aguarde alguns minutos.",
             id="CA-05.2-limite-da-api",
         ),
         pytest.param(

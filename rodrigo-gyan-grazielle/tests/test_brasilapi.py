@@ -176,7 +176,7 @@ def test_tempo_limite_nao_tenta_de_novo(get):
 @pytest.mark.parametrize(
     "status, causa",
     [
-        (429, "Limite de consultas da API atingido. Aguarde alguns minutos."),
+        (429, "Limite de consultas à Receita Federal atingido. Aguarde alguns minutos."),
         (503, "A Receita Federal não respondeu corretamente (erro 503). Tente novamente."),
         (500, "A Receita Federal não respondeu corretamente (erro 500). Tente novamente."),
         (400, "A Receita Federal não respondeu corretamente (erro 400). Tente novamente."),
@@ -203,7 +203,7 @@ def test_corpo_que_nao_e_json_vira_falha(get):
     with pytest.raises(FalhaConsulta) as falha:
         buscar_empresa("12345678000195")
 
-    assert falha.value.causa == "A resposta da API não pôde ser lida."
+    assert falha.value.causa == "A resposta da Receita Federal não pôde ser lida."
 
 
 @patch("validador.brasilapi.requests.get")
@@ -213,24 +213,24 @@ def test_json_que_nao_e_objeto_vira_falha(get):
     with pytest.raises(FalhaConsulta) as falha:
         buscar_empresa("12345678000195")
 
-    assert falha.value.causa == "A resposta da API não pôde ser lida."
+    assert falha.value.causa == "A resposta da Receita Federal não pôde ser lida."
 
 
 # T08: dado obrigatório ausente ou inválido (CA-04.1 a CA-04.3)
 @pytest.mark.parametrize(
     "sobrescritas, causa",
     [
-        ({"data_inicio_atividade": REMOVER}, "A resposta da API veio sem a data de abertura."),
-        ({"data_inicio_atividade": None}, "A resposta da API veio sem a data de abertura."),
-        ({"data_inicio_atividade": "2020-13-45"}, "A resposta da API veio sem a data de abertura."),
-        ({"razao_social": ""}, "A resposta da API veio sem a razão social."),
-        ({"razao_social": "   "}, "A resposta da API veio sem a razão social."),
-        ({"razao_social": REMOVER}, "A resposta da API veio sem a razão social."),
-        ({"descricao_situacao_cadastral": ""}, "A resposta da API veio sem a situação cadastral."),
-        ({"cnae_fiscal": REMOVER}, "A resposta da API veio sem os CNAEs."),
-        ({"cnae_fiscal": 0}, "A resposta da API veio sem os CNAEs."),
-        ({"cnae_fiscal": None}, "A resposta da API veio sem os CNAEs."),
-        ({"cnae_fiscal": "47A9099"}, "A resposta da API veio sem os CNAEs."),
+        ({"data_inicio_atividade": REMOVER}, "A resposta da Receita Federal veio sem a data de abertura."),
+        ({"data_inicio_atividade": None}, "A resposta da Receita Federal veio sem a data de abertura."),
+        ({"data_inicio_atividade": "2020-13-45"}, "A resposta da Receita Federal veio sem a data de abertura."),
+        ({"razao_social": ""}, "A resposta da Receita Federal veio sem a razão social."),
+        ({"razao_social": "   "}, "A resposta da Receita Federal veio sem a razão social."),
+        ({"razao_social": REMOVER}, "A resposta da Receita Federal veio sem a razão social."),
+        ({"descricao_situacao_cadastral": ""}, "A resposta da Receita Federal veio sem a situação cadastral."),
+        ({"cnae_fiscal": REMOVER}, "A resposta da Receita Federal veio sem os CNAEs."),
+        ({"cnae_fiscal": 0}, "A resposta da Receita Federal veio sem os CNAEs."),
+        ({"cnae_fiscal": None}, "A resposta da Receita Federal veio sem os CNAEs."),
+        ({"cnae_fiscal": "47A9099"}, "A resposta da Receita Federal veio sem os CNAEs."),
     ],
     ids=[
         "sem_data", "data_nula", "data_invalida",
@@ -256,7 +256,7 @@ def test_com_dois_dados_faltando_informa_so_o_primeiro_na_ordem(get):
     with pytest.raises(FalhaConsulta) as falha:
         buscar_empresa("66555444000100")
 
-    assert falha.value.causa == "A resposta da API veio sem a razão social."
+    assert falha.value.causa == "A resposta da Receita Federal veio sem a razão social."
 
 
 @pytest.mark.parametrize(
@@ -271,7 +271,7 @@ def test_cnaes_secundarios_em_formato_inesperado_vira_resposta_ilegivel(get, sec
     with pytest.raises(FalhaConsulta) as falha:
         buscar_empresa("12345678000195")
 
-    assert falha.value.causa == "A resposta da API não pôde ser lida."
+    assert falha.value.causa == "A resposta da Receita Federal não pôde ser lida."
 
 
 # T09: log sem corpo e sem sócios (Invariante 6)
