@@ -177,6 +177,18 @@ decisões que valem para o que está no repositório hoje.
   grupos são de outra spec e não aparecem no menu; no estado vazio com filtro, o PRD pede
   "Limpar busca e filtros", mas a busca é de outra spec, então o botão usa "Limpar filtros", texto
   da US11 (spec, seção 6); e a contagem "N produtos" acima da lista vem do protótipo (CS05).
+- **Código antes da aprovação, e spec ajustada ao código.** O CLAUDE.md (seção 6.1) diz que
+  nenhum código deve ser escrito antes de a spec ser aprovada. Isso não foi seguido. O código
+  começou em 16/12/2026 (commit `490ea19`), antes da primeira aprovação (17/12, `646034f`).
+  Depois dela, a spec continuou mudando para registrar o que o código já fazia: pessoa logada no
+  MVP (`c5b82dc`), prévia visual e página inicial com login (`6ad59ea`), listagem só com login
+  (`98014d1`) e saída da vitrine pública e da jornada do anunciante (`b66e208`). Ou seja, a
+  última versão da spec foi escrita a partir do código já corrigido, e não o contrário. Isso não
+  deveria acontecer: a spec é que deve guiar o código. Aceitamos com ressalva, para chegar à
+  apresentação: em 18/12/2026, Amanda executou o roteiro manual, revisou o código e aprovou a
+  spec sem pedir mudanças (spec, seção "Aprovação"). Nas próximas specs, a ordem do CLAUDE.md
+  (seção 6.1) vale sem exceção: se o código mostrar que a spec está errada, o código para, a
+  spec é corrigida e aprovada, e só então o código segue.
 
 
 ### O que ficou sem teste automático
