@@ -1,0 +1,54 @@
+"""Validação do fornecedor (SPEC-002, plan seção 3.3)."""
+from datetime import date, datetime
+from zoneinfo import ZoneInfo
+
+from validador import brasilapi, cnpj
+from validador.modelos import Resultado, Status, TipoCompra
+from validador.regras import avaliar_ramo, avaliar_situacao, avaliar_tempo_abertura
+
+FUSO_CONSULTA = ZoneInfo("America/Sao_Paulo")
+
+
+def validar(
+    cnpj_digitado: str,
+    chave_tipo: str,
+    tipos: dict[str, TipoCompra],
+    buscar_empresa=brasilapi.buscar_empresa,
+    hoje: date | None = None,
+) -> Resultado:
+    if hoje is None:
+        hoje = datetime.now(FUSO_CONSULTA).date()
+    tipo = tipos[chave_tipo]
+    digitos = cnpj.normalizar(cnpj_digitado)
+    cnpj_exibido = cnpj.formatar(digitos)
+
+    # Passo 3: busca a empresa (por enquanto, só o caminho dos dados obtidos).
+    empresa = buscar_empresa(digitos)
+
+    # Passo 5: aplica as três regras, todas, e junta os motivos na ordem.
+    ramo = avaliar_ramo(empresa, tipo)
+    motivos = tuple(
+        motivo
+        for motivo in (
+            avaliar_situacao(empresa),
+            avaliar_tempo_abertura(empresa, hoje),
+            ramo.motivo,
+        )
+        if motivo is not None
+    )
+    if motivos:
+        return Resultado(
+            status=Status.INAPTO,
+            cnpj=cnpj_exibido,
+            tipo_nome=tipo.nome,
+            razao_social=empresa.razao_social,
+            motivos=motivos,
+        )
+    return Resultado(
+        status=Status.APTO,
+        cnpj=cnpj_exibido,
+        tipo_nome=tipo.nome,
+        razao_social=empresa.razao_social,
+        cnae_ramo=ramo.cnae,
+        ramo_principal=ramo.principal,
+    )
