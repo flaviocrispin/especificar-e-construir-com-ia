@@ -314,6 +314,31 @@ def test_data_de_abertura_no_futuro_vira_nao_verificado_sem_aplicar_as_regras():
 
     assert resultado.status == Status.NAO_VERIFICADO
     assert resultado.motivos == ()
+    assert resultado.razao_social is None
     assert resultado.causa == (
         "Data de abertura inconsistente: a Receita Federal informou uma data posterior à consulta."
+    )
+
+
+def test_abertura_no_dia_da_consulta_nao_e_inconsistente_e_segue_para_as_regras():
+    # Limite do CA-02.5: só uma data posterior à consulta é inconsistente.
+    vale_azul_aberta_hoje = replace(EMPRESAS["45987321000160"], data_abertura=HOJE)
+
+    def receita_com_abertura_hoje(_cnpj: str) -> Empresa:
+        return vale_azul_aberta_hoje
+
+    resultado = validar(
+        "45.987.321/0001-60",
+        "informatica",
+        TIPOS,
+        buscar_empresa=receita_com_abertura_hoje,
+        hoje=HOJE,
+    )
+
+    assert resultado.status == Status.INAPTO
+    assert resultado.causa is None
+    assert resultado.motivos == (
+        "Situação cadastral: BAIXADA (exigido: ATIVA)",
+        "Empresa aberta há 0 dias (mínimo: 180 dias)",
+        "Nenhum CNAE da empresa atende ao tipo de compra Informática",
     )
