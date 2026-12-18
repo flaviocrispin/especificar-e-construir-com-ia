@@ -325,3 +325,14 @@ def test_tentar_novamente_so_aparece_no_nao_verificado(client, cnpj, tipo):
 
     assert "Tentar novamente" not in html
     assert "form-tentar" not in html
+
+
+# T13 — Textos da Receita sempre escapados (segurança)
+def test_razao_social_com_html_e_escapada(client, busca):
+    tech_norte = busca.empresas["11222333000181"]
+    busca.empresas["11222333000181"] = replace(tech_norte, razao_social="<script>alert(1)</script> Ltda")
+
+    html = pagina(client.post("/validar", data={"cnpj": "11222333000181", "tipo": "informatica"}))
+
+    assert "&lt;script&gt;alert(1)&lt;/script&gt; Ltda" in html
+    assert "<script>alert(1)</script>" not in html
