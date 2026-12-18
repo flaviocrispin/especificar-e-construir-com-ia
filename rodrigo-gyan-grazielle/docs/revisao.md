@@ -31,6 +31,11 @@ Cada item responde três perguntas:
   Trocamos ">=" por ">" de propósito e confirmamos que o caso de
   13/06/2026 (exatamente 180 dias, CA-01.3) falha; depois voltamos para
   ">=". Assim o teste prova que pega o erro mais comum dessa regra.
+- **[F2] T09 · formato da regra de ramo:** o agente propôs devolver só o
+  texto do motivo ou None, como nas outras regras. Isso perderia qual CNAE
+  atendeu e se é o principal, que o APTO precisa mostrar ("Ramo atendido
+  por"). Criamos AvaliacaoRamo com motivo, cnae e principal, e provamos o
+  caso dos 15 secundários fazendo a regra olhar só o principal.
 
 ## Aceito com ressalva
 
