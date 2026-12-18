@@ -40,6 +40,11 @@ Cada item responde três perguntas:
   T10, já devolve APTO e INAPTO, então os testes da T11 passaram sem Red.
   Para provar que pegam o erro, fizemos o validar parar na primeira regra
   que falha e vimos o teste dos 3 motivos falhar; depois voltamos o código.
+- **[F2] T12 · CA-03.1 sem Red:** o validar já normalizava o CNPJ desde a
+  T10, então o CNPJ com e sem pontuação já dava o mesmo resultado antes da
+  T12. Para provar que o teste pega o erro, tiramos a normalização e vimos
+  o caso com pontuação virar INAPTO enquanto o sem pontuação dava APTO;
+  depois voltamos o código.
 
 ## Aceito com ressalva
 
