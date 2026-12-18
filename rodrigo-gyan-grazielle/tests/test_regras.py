@@ -26,13 +26,19 @@ SECUNDARIOS_ATACADISTA = (
 )
 
 
-def _empresa(situacao: str = "ATIVA", data_abertura: date = date(2022, 11, 1)) -> Empresa:
+def _empresa(
+    situacao: str = "ATIVA",
+    data_abertura: date = date(2022, 11, 1),
+    principal: str = "4647801",
+    secundarios: tuple[str, ...] = (),
+) -> Empresa:
+    """Empresa da SPEC-001 com valores que passam em tudo, exceto o que o teste muda."""
     return Empresa(
-        razao_social="Distribuidora Sul Ltda",
+        razao_social="Empresa de Teste Ltda",
         situacao=situacao,
         data_abertura=data_abertura,
-        cnae_principal="4647801",
-        cnaes_secundarios=(),
+        cnae_principal=principal,
+        cnaes_secundarios=secundarios,
     )
 
 
@@ -84,39 +90,29 @@ def test_aberta_ha_menos_de_180_dias_gera_motivo(data_abertura, motivo):
 # T09 — Regra de ramo (CA-01.1, CA-01.2, CA-01.4, CA-02.3)
 
 
-def _empresa_cnaes(principal: str, secundarios: tuple[str, ...] = ()) -> Empresa:
-    return Empresa(
-        razao_social="Empresa de Teste Ltda",
-        situacao="ATIVA",
-        data_abertura=date(2022, 11, 1),
-        cnae_principal=principal,
-        cnaes_secundarios=secundarios,
-    )
-
-
 @pytest.mark.parametrize(
     "empresa, tipo, esperado",
     [
         pytest.param(
-            _empresa_cnaes("4751201"),
+            _empresa(principal="4751201"),
             INFORMATICA,
             AvaliacaoRamo(motivo=None, cnae="4751201", principal=True),
             id="CA-01.1-principal",
         ),
         pytest.param(
-            _empresa_cnaes("4789099", ("4647801",)),
+            _empresa(principal="4789099", secundarios=("4647801",)),
             MATERIAL_ESCRITORIO,
             AvaliacaoRamo(motivo=None, cnae="4647801", principal=False),
             id="CA-01.2-secundario",
         ),
         pytest.param(
-            _empresa_cnaes("4639701", SECUNDARIOS_ATACADISTA),
+            _empresa(principal="4639701", secundarios=SECUNDARIOS_ATACADISTA),
             MATERIAL_ESCRITORIO,
             AvaliacaoRamo(motivo=None, cnae="4647801", principal=False),
             id="CA-01.4-15-secundarios",
         ),
         pytest.param(
-            _empresa_cnaes("4789099", ("4647801",)),
+            _empresa(principal="4789099", secundarios=("4647801",)),
             INFORMATICA,
             AvaliacaoRamo(
                 motivo="Nenhum CNAE da empresa atende ao tipo de compra Informática",
