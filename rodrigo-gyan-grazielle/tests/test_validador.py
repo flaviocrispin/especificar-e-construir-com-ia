@@ -3,7 +3,7 @@ from datetime import date
 import pytest
 
 from validador.modelos import Empresa, Resultado, Status, TipoCompra
-from validador.validador import validar
+from validador.validador import TipoCompraInvalido, validar
 
 HOJE = date(2026, 12, 10)
 
@@ -214,3 +214,16 @@ def test_cnpj_com_e_sem_pontuacao_dao_o_mesmo_resultado():
     assert _validar("12.345.678/0001-95", "material_escritorio") == _validar(
         "12345678000195", "material_escritorio"
     )
+
+
+# T13 — Tipo de compra inexistente (CA-04.4)
+
+
+def test_tipo_inexistente_lanca_erro_sem_consultar_a_receita():
+    receita = ReceitaQueRegistra()
+
+    with pytest.raises(TipoCompraInvalido) as erro:
+        validar("11.222.333/0001-81", "moveis", TIPOS, buscar_empresa=receita, hoje=HOJE)
+
+    assert str(erro.value) == "Tipo de compra inválido"
+    assert receita.chamadas == []
