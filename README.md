@@ -385,10 +385,10 @@ O filtro por categoria fica no botão **"Filtros"** de "Achados", só com o grup
 
 ### Por que "Achados" tem uma prévia visual
 
-A dupla quis que a página "Achados" já tivesse a cara do protótipo, mesmo com só a listagem funcionando. Por isso, ela mostra partes de outras funcionalidades **sem comportamento**: nada salva nem busca. O botão "Filtros" é a exceção: o grupo "Tipo" funciona, porque o filtro por categoria faz parte da spec da listagem desde a versão 1.5.
+A dupla quis que a página "Achados" já tivesse a cara do protótipo, mesmo com só a listagem funcionando. Por isso, ela mostra partes de outras funcionalidades **sem comportamento**: nada salva nem busca. O botão "Filtros" é a exceção: o grupo "Tipo" funciona, porque o filtro por categoria faz parte da spec da listagem desde 17/12/2026.
 
 - **Do protótipo do MVP:** "Favoritos", o menu da conta ("Meus pedidos" e "Meus anúncios"), a busca e o coração dos cards. O coração muda de cor ao clicar, mas nada é salvo.
-- **Do protótipo completo (Fase 2, hoje só no histórico do git):** a faixa "Imperdíveis pra você" (US17). A faixa mostra os produtos que baixaram de preço, e não só os favoritos.
+- **Da US17, trazida do protótipo completo e hoje também no protótipo do MVP:** a faixa "Imperdíveis pra você". A faixa mostra os produtos que baixaram de preço, e não só os favoritos.
 
 O que é prévia, de onde vem cada texto e o que falta para funcionar estão na [spec, seção 5.1](amanda-e-camilla/docs/spec.md), e os textos permitidos, no [CLAUDE.md](amanda-e-camilla/CLAUDE.md) ("Textos da prévia visual"). Em 17/12/2026, a dupla trouxe a US17 ("Imperdíveis") da Fase 2 para o MVP no PRD, seguindo o feedback da Aula 04, que permite incluir no máximo uma história da Fase 2. Para funcionar de verdade, ela depende da funcionalidade de favoritos (US16). "Sugeridos pra você" (US18) continua na Fase 2 e não aparece na tela.
 
@@ -398,4 +398,4 @@ O que é prévia, de onde vem cada texto e o que falta para funcionar estão na 
 
 No início, planejamos um produto maior, com carrinho, pagamento simulado, cálculo de frete, chat do pedido e perfil. Percebemos que esse escopo não cabia no módulo e decidimos dar um passo para trás: ficamos com o MVP e, dentro dele, com a listagem de produtos. O resto virou Fase 2.
 
-O que vale para avaliação está em `amanda-e-camilla/`. A única parte da Fase 2 na tela é visual: a faixa "Imperdíveis pra você" da página "Achados" veio do protótipo completo ([saiba mais](#por-que-achados-tem-uma-prévia-visual)).
+O que vale para avaliação está em `amanda-e-camilla/`. Nenhuma parte da Fase 2 aparece na tela. A faixa "Imperdíveis pra você" da página "Achados" veio do protótipo completo, mas a US17 passou para o MVP em 17/12/2026 e a faixa hoje também está no protótipo do MVP ([saiba mais](#por-que-achados-tem-uma-prévia-visual)).
