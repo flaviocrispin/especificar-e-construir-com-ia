@@ -57,6 +57,7 @@ Marcadores: **[F1]** SPEC-001 (consulta à Receita Federal) · **[F2]** SPEC-002
 - **[F3] T07 · o 400 vinha antes por acaso:** os casos sem o campo passavam sem Red, porque o Flask já responde 400 quando falta um campo do formulário. Um mutante com `request.form.get(...)` provou que os testes pegam o erro. Acrescentamos o caso com o arquivo de tipos com erro, e esse falhou: a rota lia os tipos antes de conferir os campos. Corrigimos a ordem para a do plan (seção 3.2, passo 1).
 - **[F3] T08 · teste do tipo de compra pegava a lista:** `>Informática<` também casa com a opção da lista, que fica preenchida depois do envio. Passamos a conferir a linha do cartão (`<dd>Informática</dd>`).
 - **[F3] T17 · textos soltos nos templates:** o título da aba, o texto do cabeçalho, os rótulos e o botão Validar estavam escritos direto no HTML. Levamos para as constantes de `web.py`, como o princípio IV pede (commit `c558c50`).
+- **[F1] "API" nas mensagens que o usuário vê:** três causas da consulta, escritas com o agente, falavam em "API" (limite de consultas, resposta ilegível e dado faltando), enquanto as demais já falavam em "Receita Federal". O professor apontou no feedback de 18/12. Trocamos primeiro nos documentos (PRD, design, SPEC-001 e as citações na SPEC-002, commit `20dc79c`), depois nos testes, que ficaram vermelhos (18 falhas, commit `10a8cd4`), e por último no código (commit `438deae`). A spec 001 não fala mais em "API".
 
 ## Aceito com ressalva
 
@@ -122,9 +123,15 @@ $ pytest -q
 ........................................................................ [ 53%]
 ...............................................................          [100%]
 135 passed in 0.68s
+
+[18/12/2026 · Gyan · causas sem "API" (feedback do laboratório) · commit 438deae]
+$ pytest -q
+........................................................................ [ 53%]
+...............................................................          [100%]
+135 passed in 0.72s
 ```
 
-**Testes da SPEC-001 não foram afrouxados:** `tests/test_brasilapi.py` só aparece no commit `98dce60` (conferido com `git log -- tests/test_brasilapi.py` em 18/12/2026); nenhum teste da consulta foi apagado ou alterado depois.
+**Testes da SPEC-001 não foram afrouxados:** `tests/test_brasilapi.py` foi criado no commit `98dce60` e só mudou no `10a8cd4`, que troca "API" por "Receita Federal" nos textos esperados. Nenhum teste da consulta foi apagado ou afrouxado (conferido com `git log -- tests/test_brasilapi.py` em 18/12/2026).
 
 ### SPEC-001: consulta à Receita Federal com a API real (17/12/2026, Gyan)
 
@@ -135,6 +142,8 @@ Os testes automáticos simulam a API, como a constituição exige. Para conferir
 | Empresa existe (CA-01.1) | `00117351000187` | `Empresa(razao_social='MERCADO ELETRONICO S.A.', situacao='ATIVA', data_abertura=datetime.date(1994, 7, 20), cnae_principal='6202300', cnaes_secundarios=('6311900', '8230001', '6204000', '6209100'))` |
 | CNPJ não existe (CA-02.1) | `99888777000100` | `validador.brasilapi.CnpjNaoEncontrado: 99888777000100` |
 | Limite de consultas (CA-03.2) | `00117351` (8 dígitos, por engano) | `validador.brasilapi.FalhaConsulta: Limite de consultas da API atingido. Aguarde alguns minutos.` |
+
+Os textos da tabela são a saída daquele dia. Depois, a causa do limite passou a falar em "Receita Federal" no lugar de "API" (commit `438deae`).
 
 O que isso confirmou:
 - **Campos:** a API real devolve os campos no formato que o `plan.md` previa, e os CNAEs saem com 7 dígitos.
