@@ -5,7 +5,7 @@
 | Plano | [plano.md](plano.md), **variação A** (API JSON + JavaScript puro), a recomendada |
 | Spec | [spec.md](spec.md), critérios CS01 a CS25 |
 | Data | 15/12/2026 |
-| Situação | T01 a T20 e T22 construídas em 16 e 17/12/2026; T21 aguarda Amanda executar ou conferir o roteiro. Ver "Situação da implementação" |
+| Situação | T01 a T20 e T22 construídas em 16 e 17/12/2026; T21 cumprida por Amanda em 18/12/2026. Ver "Situação da implementação" |
 
 ## Situação da implementação (17/12/2026)
 
@@ -16,8 +16,8 @@ As tarefas abaixo são o plano original. O que foi feito de diferente:
 - **T02 a T08:** feitas, com 10 testes de lógica em `tests/test_listagem.py` (17 casos), no lugar da lista completa abaixo (ver `revisao.md`, "Corrigido").
 - **T09 a T20:** o código foi construído (leitura do JSON, seed com 12 anúncios, servidor, API, página "Achados" e menu "Filtros"). Os testes listados nessas tarefas chegaram a ser escritos, mas, por questão de tempo e por recomendação do professor, foram retirados. Ficam como trabalho futuro (README, "O que fica para depois").
 - **Extra:** o comando `python -m desapega.web`. No MVP, ele considera a pessoa logada (spec, seção 6); `--sem-login` mostra o CS02.
-- **T21:** o roteiro `tests/roteiro-tela.md` tem 15 linhas. Em 17/12/2026, o agente de IA o executou a pedido de Camilla, e as 15 passaram (ver "Registro" no roteiro). Isso não cumpre a T21: falta Amanda, que não escreveu o código, executá-lo ou conferi-lo.
-- **T22:** a tabela de rastreabilidade está na [spec, seção 11](spec.md#11-rastreabilidade). A spec aguarda a aprovação de Amanda.
+- **T21:** o roteiro `tests/roteiro-tela.md` tem 15 linhas. Em 17/12/2026, o agente de IA o executou a pedido de Camilla, e as 15 passaram (ver "Registro" no roteiro). Isso não cumpria a T21. Em 18/12/2026, Amanda, que não escreveu o código, executou o roteiro, e as 15 linhas passaram: a T21 está cumprida.
+- **T22:** a tabela de rastreabilidade está na [spec, seção 11](spec.md#11-rastreabilidade). A spec foi aprovada por Amanda em 18/12/2026.
 
 ## Como usar esta lista
 
