@@ -2,6 +2,9 @@
 
 Os textos esperados são copiados da spec, nunca da página gerada.
 """
+from dataclasses import replace
+from datetime import date
+
 import pytest
 
 from apoio_web import HOJE, SECUNDARIOS_ATACADISTA_RECUSADOS, pagina
@@ -247,3 +250,45 @@ def test_cnpj_invalido_mostra_inapto_sem_razao_social_e_sem_consultar(client, bu
     assert "<dd>12.345.678/0001-00</dd>" in html
     assert "Razão social" not in html
     assert busca.chamadas == []
+
+
+
+# T11 — Cartão NÃO VERIFICADO (CA-04.1, CA-04.3, CA-04.4)
+TEMPO_LIMITE = "Tempo limite atingido: a Receita Federal não respondeu em 10 segundos."
+ERRO_503 = "A Receita Federal não respondeu corretamente (erro 503). Tente novamente."
+DATA_INCONSISTENTE = "Data de abertura inconsistente: a Receita Federal informou uma data posterior à consulta."
+
+
+def _falha(causa):
+    def preparar(busca):
+        busca.falhas["22111000000100"] = causa
+        return "22.111.000/0001-00"
+    return preparar
+
+
+def _data_no_futuro(busca):
+    vale_azul = busca.empresas["45987321000160"]
+    busca.empresas["45987321000160"] = replace(vale_azul, data_abertura=date(2026, 12, 11))
+    return "45.987.321/0001-60"
+
+
+@pytest.mark.parametrize(
+    "preparar, causa",
+    [(_falha(TEMPO_LIMITE), TEMPO_LIMITE), (_falha(ERRO_503), ERRO_503), (_data_no_futuro, DATA_INCONSISTENTE)],
+    ids=["tempo_limite", "erro_503", "data_no_futuro"],
+)
+def test_cartao_nao_verificado_mostra_a_causa_sem_alteracao(client, busca, preparar, causa):
+    cnpj = preparar(busca)
+
+    html = pagina(client.post("/validar", data={"cnpj": cnpj, "tipo": "informatica"}))
+
+    assert 'data-status="NAO_VERIFICADO"' in html
+    assert ">NÃO VERIFICADO<" in html
+    assert "O fornecedor não foi aprovado nem reprovado." in html
+    assert ">Causa<" in html
+    assert f"<dd>{causa}</dd>" in html
+    assert f"<dd>{cnpj}</dd>" in html
+    assert "<dd>Informática</dd>" in html
+    assert "Tentar novamente" in html
+    assert "Razão social" not in html
+    assert ">Motivos<" not in html
