@@ -4,9 +4,9 @@ Os textos esperados são copiados da spec, nunca da página gerada.
 """
 import pytest
 
-from apoio_web import HOJE, pagina
+from apoio_web import HOJE, SECUNDARIOS_ATACADISTA_RECUSADOS, pagina
 from validador.config import ErroConfiguracao
-from validador.web import criar_app
+from validador.web import criar_app, formatar_cnae
 
 
 # T01 — Página inicial (CA-01.1)
@@ -134,3 +134,40 @@ def test_requisicao_sem_os_campos_responde_400_antes_de_ler_os_tipos(client_sem_
 
     assert resposta.status_code == 400
     assert busca.chamadas == []
+
+
+
+# T08 — Cartão APTO (CA-02.1, CA-02.2, CA-02.7)
+@pytest.mark.parametrize("cnae, esperado", [("4751201", "4751-2/01"), ("4647801", "4647-8/01")])
+def test_formatar_cnae(cnae, esperado):
+    assert formatar_cnae(cnae) == esperado
+
+
+def test_cartao_apto_pelo_cnae_principal(client):
+    html = pagina(client.post("/validar", data={"cnpj": "11222333000181", "tipo": "informatica"}))
+
+    assert 'data-status="APTO"' in html
+    assert ">APTO<" in html
+    assert "Pode seguir com a homologação." in html
+    assert "Tech Norte Informática Ltda" in html
+    assert "11.222.333/0001-81" in html
+    assert ">Informática<" in html
+    assert "Ramo atendido por" in html
+    assert "CNAE principal 4751-2/01" in html
+
+
+def test_cartao_apto_pelo_cnae_secundario(client):
+    html = pagina(client.post("/validar", data={"cnpj": "12.345.678/0001-95", "tipo": "material_escritorio"}))
+
+    assert 'data-status="APTO"' in html
+    assert "CNAE secundário 4647-8/01" in html
+
+
+def test_cartao_apto_mostra_so_o_cnae_que_atendeu_ao_ramo(client):
+    html = pagina(client.post("/validar", data={"cnpj": "13.579.246/0001-01", "tipo": "material_escritorio"}))
+
+    assert 'data-status="APTO"' in html
+    assert html.count("CNAE secundário 4647-8/01") == 1
+    for cnae in SECUNDARIOS_ATACADISTA_RECUSADOS + ("4639701",):
+        assert formatar_cnae(cnae) not in html
+        assert cnae not in html
